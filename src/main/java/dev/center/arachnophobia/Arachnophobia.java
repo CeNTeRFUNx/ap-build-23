@@ -62,8 +62,8 @@ public class Arachnophobia implements ModInitializer {
 		RegistryKey<EntityType<?>> shot = RegistryKey.of(RegistryKeys.ENTITY_TYPE, id("web_shot"));
 		WEB_SHOT = Registry.register(Registries.ENTITY_TYPE, shot, EntityType.Builder.<WebShot>create(WebShot::new, SpawnGroup.MISC).dimensions(.4f, .4f).maxTrackingRange(6).trackingTickInterval(5).build(shot));
 
+		Net.register(); // the messages first: what is registered below already listens to them
 		Content.register();
-		Net.register();
 		Fear.register();
 		Story.register();
 		EndEvent.register();
