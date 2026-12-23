@@ -29,6 +29,7 @@ public class ArachnophobiaClient implements ClientModInitializer {
 		BlockRenderLayerMap.INSTANCE.putBlock(dev.center.arachnophobia.BiomeBlocks.get("venom_slime"), RenderLayer.getTranslucent());
 		BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getCutout(), dev.center.arachnophobia.Ware.ALL.values().toArray(new net.minecraft.block.Block[0]));
 		net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(dev.center.arachnophobia.Ware.GEAR, GearRenderer::new);
+		net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(dev.center.arachnophobia.Stands.ENTITY, StandRenderer::new); BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getCutout(), dev.center.arachnophobia.Stands.MANNEQUIN, dev.center.arachnophobia.Stands.RACK, dev.center.arachnophobia.Stands.DOME);
 		BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getCutout(), dev.center.arachnophobia.Props.ALL.values().toArray(net.minecraft.block.Block[]::new));
 		BlockRenderLayerMap.INSTANCE.putBlock(Content.PORTAL, RenderLayer.getTranslucent());
 

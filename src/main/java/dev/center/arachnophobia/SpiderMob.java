@@ -332,6 +332,8 @@ public class SpiderMob extends SpiderEntity implements Combat.Limbed, Plague.Hos
 		if (!on.isAir()) for (int i = 0; i < (huge ? 9 : 3); i++) getWorld().addParticle(new BlockStateParticleEffect(ParticleTypes.BLOCK, on), x + random.nextGaussian() * .2, y + .1, z + random.nextGaussian() * .2, random.nextGaussian() * .1, .12, random.nextGaussian() * .1);
 	}
 
+	/** What a lord leaves behind does not burn in the lava of his own hall. */
+	@Override public net.minecraft.entity.ItemEntity dropStack(ServerWorld w, net.minecraft.item.ItemStack k, float up) { net.minecraft.entity.ItemEntity i = super.dropStack(w, k, up); if (i != null && kind.boss) { i.setInvulnerable(true); i.setGlowing(true); } return i; }
 	@Override
 	protected void mobTick(ServerWorld world) {
 		if (age > 700 && getCommandTags().contains("a_legion")) { discard(); return; }

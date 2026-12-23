@@ -247,7 +247,7 @@ for n in hand.FLAT:J(A_+f'items/{n}.json',{'model':{'type':'minecraft:model','mo
 hand.save_icons();import armor;armor.go()
 # boss bars: v4/bosses.py
 LR=json.load(open(A_+'lang/ru_ru.json'));LE=json.load(open(A_+'lang/en_us.json'))
-import beasts13 as BE,warnings;warnings.filterwarnings('ignore')
+import beasts14 as BE,warnings;warnings.filterwarnings('ignore')
 for q_ in [q for q in BE.MOB if q.startswith('gear_') or q=='tmp_']:BE.MOB.pop(q_)
 FA=[n for n in fauna.MOB if n not in BE.MOB]
 for n in FA+list(BE.MOB):
@@ -313,8 +313,15 @@ _add('web_hollows',[('whipspider',22,1,2),('sculkroach',16,2,4)],[('cavecricket'
 _add('bone_fields',[('karakurt',18,1,2),('antlion',14,1,2),('tarantulahawk',12,1,2)],[('fogbeetle',12,2,4),('sidewinder',10,1,1)])
 _add('venom_marsh',[('waterscorpion',26,1,3),('assassinbug',14,1,2)],[('divingbeetle',18,1,3),('backswimmer',18,2,5)])
 _add('crystal_depths',[('voidmoth',10,1,1),('whipspider',16,1,2)],[('chorushopper',14,2,4),('icecrawler',14,2,4)])
-tag('entity_type/arthropod',[N(x) for x in KN+list(BE.SP)+['moonmoth','leech','dragonfly','mosquito','candlebug','stonecrab']+BE.NEW7+BE.NEW10+BE.NEW11],'minecraft')
-tag('entity_type/can_breathe_under_water',[N(x) for x in('divingbeetle','backswimmer','waterscorpion','seastrider','isopod','seaspider','mantisshrimp','waterstrider')],'minecraft')
+tag('entity_type/arthropod',[N(x) for x in KN+list(BE.SP)+['moonmoth','leech','dragonfly','mosquito','candlebug','stonecrab']+BE.NEW7+BE.NEW10+BE.NEW11+BE.NEW14],'minecraft')
+tag('entity_type/can_breathe_under_water',[N(x) for x in('divingbeetle','backswimmer','waterscorpion','seastrider','isopod','seaspider','mantisshrimp','waterstrider','bubble_spider')],'minecraft')
+for k,q_ in dict(zebra_spider='silk venom',harvestman='silk',spade_spider='chitin silk fang',bubble_spider='silk jelly',sixeye_spider='venom silk',ant_spider='silk chitin',velvet_spider='silk venom',bark_spider='silk fang',tail_spider='silk venom',tree_python='meat fang',twohead_snake='meat venom fang',bone_snake='bone soul',azure_pede='chitin venom',ember_pede='ember chitin',snow_pede='chitin',leaf_mantis='chitin fang',bone_mantis='bone chitin',honeypot_ant='jelly jelly',bullet_ant='chitin venom',winged_ant='chitin moth',bombardier='chitin venom shell').items():lt(f'entities/{k}',[_m[x] for x in q_.split()],'entity')
+_add('webbed_forest',[('bark_spider',12,1,1),('leaf_mantis',8,1,1),('ant_spider',12,1,2)],[('harvestman',10,1,2)])
+_add('silk_caves',[('tail_spider',16,1,2),('bone_snake',8,1,1)],[('harvestman',12,1,2)])
+_add('ember_nest',[('ember_pede',26,1,3)],[])
+_add('bone_fields',[('bone_snake',22,1,2),('bone_mantis',16,1,1),('sixeye_spider',14,1,2)],[])
+_add('venom_marsh',[('bubble_spider',22,1,2),('twohead_snake',14,1,1),('azure_pede',14,1,2)],[])
+_add('crystal_depths',[('snow_pede',18,1,2),('zebra_spider',14,1,2)],[])
 # ---- the people of the thread
 lt('entities/progenitor',[_d('ichor',16,24),_d('lord_seal',3,5),_d('royal_chitin',4,8),_v('netherite_ingot',2,4),_v('diamond',12,20),_v('enchanted_golden_apple',1,2)],'entity')
 for k,q_ in dict(spinner='cloth',chitinsmith='iron',herbalist='meat',trapper='fang',elder='gold',silkguard='iron cloth',nomad='cloth',sporehermit='meat').items():lt(f'entities/{k}',[_m[x] for x in q_.split()],'entity')

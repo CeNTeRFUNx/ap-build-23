@@ -63,6 +63,7 @@ public class Brute extends Critter {
 
 	private final List<Move> moves;
 	private final int[] ready;
+	private int seen;
 	private final ServerBossBar bar = new ServerBossBar(getDisplayName(), BossBar.Color.RED, BossBar.Style.PROGRESS);
 	private Move move;
 	private int tick, rest = 20;
@@ -91,9 +92,12 @@ public class Brute extends Critter {
 		hunt();
 	}
 
+	/** What a lord leaves behind does not burn in the lava of his own hall. */
+	@Override public net.minecraft.entity.ItemEntity dropStack(ServerWorld w, net.minecraft.item.ItemStack k, float up) { net.minecraft.entity.ItemEntity i = super.dropStack(w, k, up); if (i != null) { i.setInvulnerable(true); i.setGlowing(true); } return i; }
 	@Override
 	protected void mobTick(ServerWorld world) {
 		super.mobTick(world);
+		if (getTarget() != null) seen = 600; else if (seen > 0 && --seen % 15 == 0) { PlayerEntity p = world.getClosestPlayer(getX(), getY(), getZ(), 36, true); if (p != null && canTarget(p) && Math.abs(p.getY() - getY()) < 14) setTarget(p); } // once woken it does not forget you behind a column
 		if (ghost > 0 && --ghost == 0) { shatter(world); return; }
 		bar.setPercent(getHealth() / getMaxHealth());
 		LivingEntity t = getTarget();

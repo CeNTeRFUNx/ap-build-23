@@ -2165,6 +2165,74 @@
     ]
    },
    {
+    "h": "Новые пауки",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:zebra_spider",
+      "t": "Скакун-зебра. Прыгает издалека."
+     },
+     {
+      "m": "arachnophobia_nightmare:spade_spider",
+      "t": "Паук-лопата. Сидит в земле, спина закрыта щитом."
+     },
+     {
+      "m": "arachnophobia_nightmare:sixeye_spider",
+      "t": "Шестиглаз. Лежит как камень. Яд гноит."
+     }
+    ]
+   },
+   {
+    "h": "Ещё пауки",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:harvestman",
+      "t": "Сенокосец. Мирный, ходит на ходулях."
+     },
+     {
+      "m": "arachnophobia_nightmare:bubble_spider",
+      "t": "Водяной паук. Носит воздух с собой."
+     },
+     {
+      "m": "arachnophobia_nightmare:tail_spider",
+      "t": "Паук с хвостом скорпиона. Плюёт сетью."
+     }
+    ]
+   },
+   {
+    "h": "Змеи и сколопендры",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:tree_python",
+      "t": "Питон джунглей. Не трогай, и он не тронет."
+     },
+     {
+      "m": "arachnophobia_nightmare:twohead_snake",
+      "t": "Две головы: яд и паралич."
+     },
+     {
+      "m": "arachnophobia_nightmare:ember_pede",
+      "t": "Угольная сколопендра. Поджигает."
+     }
+    ]
+   },
+   {
+    "h": "Богомолы и муравьи",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:leaf_mantis",
+      "t": "Лиственный богомол. Стоит как сухой лист."
+     },
+     {
+      "m": "arachnophobia_nightmare:bullet_ant",
+      "t": "Муравей-пуля. От жала кружится голова."
+     },
+     {
+      "m": "arachnophobia_nightmare:honeypot_ant",
+      "t": "Медовый муравей. Живая бочка мёда."
+     }
+    ]
+   },
+   {
     "h": "Небо пустыни и саванна",
     "x": [
      {
@@ -2289,6 +2357,86 @@
       "o": "arachnophobia_nightmare:hive_bench",
       "n": 1,
       "l": "Верстак Роя"
+     }
+    ]
+   },
+   {
+    "h": "Дом охотника",
+    "x": [
+     {
+      "t": "Манекен держит весь доспех: присядь с пустой рукой, и он поменяется с тобой. Ложе держит одно оружие."
+     },
+     {
+      "r": [
+       "",
+       "arachnophobia_nightmare:strong_silk",
+       "",
+       "arachnophobia_nightmare:chitin",
+       "minecraft:barrier",
+       "arachnophobia_nightmare:chitin",
+       "",
+       "minecraft:oak_planks",
+       ""
+      ],
+      "o": "arachnophobia_nightmare:mannequin",
+      "n": 1,
+      "l": "Манекен"
+     },
+     {
+      "r": [
+       "arachnophobia_nightmare:chitin",
+       "",
+       "arachnophobia_nightmare:chitin",
+       "minecraft:oak_planks",
+       "minecraft:oak_planks",
+       "minecraft:oak_planks",
+       "",
+       "",
+       ""
+      ],
+      "o": "arachnophobia_nightmare:weapon_cradle",
+      "n": 1,
+      "l": "Ложе"
+     }
+    ]
+   },
+   {
+    "h": "Коллекция",
+    "x": [
+     {
+      "t": "Приколи крошечное или израненное насекомое и поставь под колпак."
+     },
+     {
+      "r": [
+       "",
+       "",
+       "minecraft:iron_nugget",
+       "",
+       "minecraft:iron_nugget",
+       "",
+       "arachnophobia_nightmare:fang",
+       "",
+       ""
+      ],
+      "o": "arachnophobia_nightmare:specimen_pin",
+      "n": 2,
+      "l": "Булавка"
+     },
+     {
+      "r": [
+       "minecraft:glass",
+       "minecraft:glass",
+       "minecraft:glass",
+       "minecraft:glass",
+       "",
+       "minecraft:glass",
+       "minecraft:oak_planks",
+       "arachnophobia_nightmare:chitin",
+       "minecraft:oak_planks"
+      ],
+      "o": "arachnophobia_nightmare:specimen_dome",
+      "n": 1,
+      "l": "Колпак"
      }
     ]
    },

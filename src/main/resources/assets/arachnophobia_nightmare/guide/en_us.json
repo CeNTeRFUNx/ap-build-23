@@ -2165,6 +2165,74 @@
     ]
    },
    {
+    "h": "New spiders",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:zebra_spider",
+      "t": "Zebra Jumper. Leaps from afar."
+     },
+     {
+      "m": "arachnophobia_nightmare:spade_spider",
+      "t": "Spade Spider. Sits in the ground, a shield on its back."
+     },
+     {
+      "m": "arachnophobia_nightmare:sixeye_spider",
+      "t": "Six-eyed. Lies like a stone. Its venom rots."
+     }
+    ]
+   },
+   {
+    "h": "More spiders",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:harvestman",
+      "t": "Harvestman. Peaceful, walks on stilts."
+     },
+     {
+      "m": "arachnophobia_nightmare:bubble_spider",
+      "t": "Diving Bell Spider. Carries its own air."
+     },
+     {
+      "m": "arachnophobia_nightmare:tail_spider",
+      "t": "A spider with a scorpion tail. Spits web."
+     }
+    ]
+   },
+   {
+    "h": "Snakes and centipedes",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:tree_python",
+      "t": "Jungle python. Leave it be."
+     },
+     {
+      "m": "arachnophobia_nightmare:twohead_snake",
+      "t": "Two heads: venom and numbness."
+     },
+     {
+      "m": "arachnophobia_nightmare:ember_pede",
+      "t": "Ember Centipede. Sets you alight."
+     }
+    ]
+   },
+   {
+    "h": "Mantises and ants",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:leaf_mantis",
+      "t": "Dead-leaf Mantis. Stands like a dry leaf."
+     },
+     {
+      "m": "arachnophobia_nightmare:bullet_ant",
+      "t": "Bullet Ant. The sting makes your head spin."
+     },
+     {
+      "m": "arachnophobia_nightmare:honeypot_ant",
+      "t": "Honeypot Ant. A living barrel of honey."
+     }
+    ]
+   },
+   {
     "h": "Desert sky and savanna",
     "x": [
      {
@@ -2289,6 +2357,86 @@
       "o": "arachnophobia_nightmare:hive_bench",
       "n": 1,
       "l": "Hive Bench"
+     }
+    ]
+   },
+   {
+    "h": "A Hunter's Home",
+    "x": [
+     {
+      "t": "The mannequin holds a whole suit: crouch with an empty hand to swap with it. The cradle holds one weapon."
+     },
+     {
+      "r": [
+       "",
+       "arachnophobia_nightmare:strong_silk",
+       "",
+       "arachnophobia_nightmare:chitin",
+       "minecraft:barrier",
+       "arachnophobia_nightmare:chitin",
+       "",
+       "minecraft:oak_planks",
+       ""
+      ],
+      "o": "arachnophobia_nightmare:mannequin",
+      "n": 1,
+      "l": "Mannequin"
+     },
+     {
+      "r": [
+       "arachnophobia_nightmare:chitin",
+       "",
+       "arachnophobia_nightmare:chitin",
+       "minecraft:oak_planks",
+       "minecraft:oak_planks",
+       "minecraft:oak_planks",
+       "",
+       "",
+       ""
+      ],
+      "o": "arachnophobia_nightmare:weapon_cradle",
+      "n": 1,
+      "l": "Cradle"
+     }
+    ]
+   },
+   {
+    "h": "The Collection",
+    "x": [
+     {
+      "t": "Pin a tiny or badly hurt insect and put it under a dome."
+     },
+     {
+      "r": [
+       "",
+       "",
+       "minecraft:iron_nugget",
+       "",
+       "minecraft:iron_nugget",
+       "",
+       "arachnophobia_nightmare:fang",
+       "",
+       ""
+      ],
+      "o": "arachnophobia_nightmare:specimen_pin",
+      "n": 2,
+      "l": "Pin"
+     },
+     {
+      "r": [
+       "minecraft:glass",
+       "minecraft:glass",
+       "minecraft:glass",
+       "minecraft:glass",
+       "",
+       "minecraft:glass",
+       "minecraft:oak_planks",
+       "arachnophobia_nightmare:chitin",
+       "minecraft:oak_planks"
+      ],
+      "o": "arachnophobia_nightmare:specimen_dome",
+      "n": 1,
+      "l": "Dome"
      }
     ]
    },

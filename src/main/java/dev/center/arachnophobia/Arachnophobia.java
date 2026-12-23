@@ -40,7 +40,7 @@ public class Arachnophobia implements ModInitializer {
 			RegistryKey<EntityType<?>> key = RegistryKey.of(RegistryKeys.ENTITY_TYPE, id(kind.id()));
 			EntityType.Builder<SpiderMob> b = EntityType.Builder.<SpiderMob>create((t, w) -> new SpiderMob(t, w, kind), SpawnGroup.MONSTER)
 					.dimensions(kind.width, kind.height).maxTrackingRange(kind.tier == Tier.COLOSSAL ? 16 : kind.boss ? 12 : 8).trackingTickInterval(kind.boss ? 1 : 2);
-			if (kind == Kind.EMBER) b.makeFireImmune();
+			if (kind == Kind.EMBER || kind.boss) b.makeFireImmune();
 			EntityType<SpiderMob> type = Registry.register(Registries.ENTITY_TYPE, key, b.build(key));
 			TYPES.put(kind, type);
 			FabricDefaultAttributeRegistry.register(type, HostileEntity.createHostileAttributes()
@@ -52,7 +52,7 @@ public class Arachnophobia implements ModInitializer {
 		for (Critter.Species sp : Critter.Species.values()) {
 			RegistryKey<EntityType<?>> key = RegistryKey.of(RegistryKeys.ENTITY_TYPE, id(sp.id()));
 			EntityType.Builder<Critter> b = EntityType.Builder.<Critter>create((t, w) -> sp.mini ? new Brute(t, w, sp) : sp.folk() ? new Folk(t, w, sp) : new Critter(t, w, sp), sp.hostile ? SpawnGroup.MONSTER : SpawnGroup.CREATURE).dimensions(sp.width, sp.height).maxTrackingRange(sp.mini ? 12 : 8);
-			if (sp.fireproof()) b.makeFireImmune();
+			if (sp.fireproof() || sp.mini) b.makeFireImmune();
 			EntityType<Critter> type = Registry.register(Registries.ENTITY_TYPE, key, b.build(key));
 			CRITTERS.put(sp, type);
 			FabricDefaultAttributeRegistry.register(type, net.minecraft.entity.mob.MobEntity.createMobAttributes().add(EntityAttributes.MAX_HEALTH, sp.health).add(EntityAttributes.ATTACK_DAMAGE, sp.damage)
