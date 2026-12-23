@@ -45,6 +45,7 @@ public class Giants extends Feature<DefaultFeatureConfig> {
 	public boolean generate(FeatureContext<DefaultFeatureConfig> c) {
 		StructureWorldAccess w = c.getWorld(); Random r = c.getRandom(); BlockPos o = c.getOrigin();
 		if (!w.getBlockState(o).isReplaceable() && !w.isAir(o) || !w.getBlockState(o.down()).isSolidBlock(w, o.down()) || Registries.BLOCK.getId(w.getBlockState(o.down()).getBlock()).getPath().matches("blade_.*|petal_.*|giant_cap|stalk_block|.*leaves|fluff_block|leaf_.*")) return false;
+		for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) if (w.getChunk((o.getX() >> 4) + x, (o.getZ() >> 4) + z, net.minecraft.world.chunk.ChunkStatus.STRUCTURE_REFERENCES).hasStructureReferences()) return false; // nothing sprouts through a roof
 		Bed b = new Bed(w, r, o); double a = r.nextDouble() * Math.PI * 2;
 		switch (type) {
 			case BLADE, DRY_BLADE -> { // a tuft: every blade is a folded ribbon that rises, thins and tips over

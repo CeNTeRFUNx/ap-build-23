@@ -265,7 +265,7 @@ final class Engines {
 					double q = i * Math.PI / 2 + .5; Vec3d at = new Vec3d(o.x + Math.cos(q) * 2.6, 0, o.z + Math.sin(q) * 2.6); double y = Arsenal.ground(w, at.x, o.y, at.z); SpiderMob m = Arachnophobia.TYPES.get(i % 2 == 0 ? Kind.FIREANT : Kind.WORKER).create(w, SpawnReason.TRIGGERED); if (m == null) continue;
 					m.refreshPositionAndAngles(at.x, y, at.z, a.getYaw(), 0); m.serve(a, 640); w.spawnEntity(m); born.add(m); Fx.at(w, Fx.Kind.SHARDS, Fx.AMBER, m.getPos(), 1.2, 14);
 				}
-				Arsenal.later(t -> { if (t < 640 && !a.isRemoved()) return true; for (SpiderMob m : born) if (m.isAlive()) { w.spawnParticles(ParticleTypes.POOF, m.getX(), m.getBodyY(.5), m.getZ(), 8, .3, .2, .3, .02); m.discard(); } return false; });
+				Arsenal.later(t -> { if (t % 20 == 5) for (SpiderMob m : born) if (m.isAlive() && (m.getTarget() == null || !m.getTarget().isAlive())) Arsenal.around(w, a, m.getPos(), 14).stream().filter(e -> e instanceof net.minecraft.entity.mob.Monster || e instanceof Critter c && c.species.hostile).min(java.util.Comparator.comparingDouble(e -> e.squaredDistanceTo(m))).ifPresent(m::setTarget); if (t < 640 && !a.isRemoved()) return true; for (SpiderMob m : born) if (m.isAlive()) { w.spawnParticles(ParticleTypes.POOF, m.getX(), m.getBodyY(.5), m.getZ(), 8, .3, .2, .3, .02); m.discard(); } return false; });
 			}
 			case CLAMP -> { // bites and does not let go for two seconds
 				LivingEntity e = Arsenal.looked(w, a, 5.5); if (e == null) return false;

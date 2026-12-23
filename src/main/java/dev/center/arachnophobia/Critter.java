@@ -335,7 +335,7 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 	}
 
 	@Override public LivingEntity getControllingPassenger() { return saddled() && getFirstPassenger() instanceof PlayerEntity p ? p : super.getControllingPassenger(); }
-	@Override protected Vec3d getPassengerAttachmentPos(Entity passenger, net.minecraft.entity.EntityDimensions d, float scale) { double h = species.traits() != null && species.traits().seat > 0 ? species.traits().seat : switch (species) { case MOONSTAG -> 1.15; case SPINEBILL -> 1.35; case VOIDRAY -> .55; case CRYSTALBACK -> 1.75; case EMBERTORT -> 1.45; case THORNBOAR -> 1.2; default -> d.height() * .9; }; return new Vec3d(0, h, species == Species.MOONSTAG ? -.15 : 0).rotateY(-getYaw() * net.minecraft.util.math.MathHelper.RADIANS_PER_DEGREE); }
+	@Override protected Vec3d getPassengerAttachmentPos(Entity passenger, net.minecraft.entity.EntityDimensions d, float scale) { double h = species.traits() != null && species.traits().seat > 0 ? species.traits().seat : switch (species) { case MOONSTAG -> 1.15; case SPINEBILL -> 1.35; case VOIDRAY -> .55; case CRYSTALBACK -> 1.75; case EMBERTORT -> 1.45; case THORNBOAR -> 1.2; default -> d.height() * .9; }; if (hangs()) h = .25; return new Vec3d(0, h, species == Species.MOONSTAG ? -.15 : 0).rotateY(-getYaw() * net.minecraft.util.math.MathHelper.RADIANS_PER_DEGREE); }
 	@Override
 	protected void tickControlled(PlayerEntity rider, Vec3d input) {
 		super.tickControlled(rider, input);
