@@ -1,34 +1,43 @@
 package dev.center.arachnophobia.world;
 
 /**
- * The seats of the five queens and kings, plain arithmetic like {@link Vast}: a mountain the ants built, a glass garden of moths, the pagoda
- * of the mantis, the bed of the great scolopendra and the pit of the snake mother. Every floor is reached on foot.
+ * The seats of the five queens and kings, plain arithmetic like {@link Vast}: a mountain the ants built, a glass garden of moths, the praying
+ * colossus of the mantis, the bed of the great scolopendra and the gullet of the snake mother. Every floor is reached on foot.
  */
 final class Realm {
 	static final String[] SHAPES = {"anthill", "garden", "pagoda", "bed", "pit"};
 	static boolean is(String s) { for (String q : SHAPES) if (q.equals(s)) return true; return false; }
 	private static final String AIR = "air";
-	static int[] box(String s) { return switch (s) { case "anthill" -> new int[] {44, -30, 58, -44, 50}; case "garden" -> new int[] {42, -4, 46, -42, 48}; case "pagoda" -> new int[] {34, -6, 74, -44, 46}; case "bed" -> new int[] {46, -28, 12, -50, 50}; default -> new int[] {40, -40, 16, -40, 46}; }; }
-	static int[] door(String s) { return switch (s) { case "anthill" -> new int[] {0, 1, 46}; case "garden" -> new int[] {0, 1, 45}; case "pagoda" -> new int[] {0, 1, 42}; case "bed" -> new int[] {0, 1, 46}; default -> new int[] {0, 1, 42}; }; }
+	static int[] box(String s) { return switch (s) { case "anthill" -> new int[] {44, -30, 58, -44, 50}; case "garden" -> new int[] {42, -4, 46, -42, 48}; case "pagoda" -> new int[] {38, -4, 85, -52, 50}; case "bed" -> new int[] {46, -28, 12, -50, 50}; default -> new int[] {42, -40, 42, -42, 54}; }; }
+	static int[] door(String s) { return switch (s) { case "anthill" -> new int[] {0, 1, 46}; case "garden" -> new int[] {0, 1, 45}; case "pagoda" -> new int[] {0, 1, 38}; case "bed" -> new int[] {0, 1, 46}; default -> new int[] {0, 1, 49}; }; }
 	static Object[][] chests(String s) {
 		return switch (s) {
 			case "anthill" -> new Object[][] {{-24, 1, 6, "larder"}, {24, 1, 4, "barracks"}, {-3, -20, -16, "treasury"}, {3, -20, -16, "realm_anthill"}, {22, -11, -6, "nest"}, {-22, -11, -4, "garden"}, {0, 13, -9, "armory"}, {9, 25, 0, "treasury"}, {-8, 13, 4, "shrine"}};
 			case "garden" -> new Object[][] {{-26, 1, -14, "garden"}, {26, 1, -14, "alchemy"}, {4, 7, -24, "realm_garden"}, {-4, 7, -24, "treasury"}, {-28, 14, 8, "library"}, {28, 14, 8, "shrine"}, {0, 14, 31, "nest"}};
-			case "pagoda" -> new Object[][] {{-12, 1, -12, "armory"}, {12, 1, -12, "barracks"}, {11, 15, 9, "library"}, {-11, 15, 9, "shrine"}, {8, 28, -7, "treasury"}, {-8, 28, -7, "arena"}, {3, 41, -4, "realm_pagoda"}, {-3, 41, -4, "treasury"}, {20, 1, 22, "garden"}, {-20, 1, 22, "larder"}};
+			case "pagoda" -> new Object[][] {{9, 1, -13, "nest"}, {-9, 1, -21, "larder"}, {9, 1, -29, "garden"}, {7, 1, -31, "realm_pagoda"}, {-7, 1, -31, "treasury"}, {-8, 14, 2, "library"}, {8, 14, 6, "shrine"}, {8, 27, 2, "armory"}, {-8, 40, 2, "barracks"}, {6, 53, 9, "realm_pagoda"}, {-6, 53, 9, "treasury"}};
 			case "bed" -> new Object[][] {spot(.30, 2.4, "crypt"), spot(.44, -2.4, "forge"), spot(.56, 2.4, "mine"), spot(.68, -2.2, "arena"), spot(.80, 2.2, "traps"), {-5, -21, 5, "treasury"}, {5, -21, 5, "realm_bed"}};
-			default -> new Object[][] {{-4, -31, -19, "realm_pit"}, {4, -31, -19, "treasury"}, {35, -8, 0, "crypt"}, {-35, -14, 0, "shrine"}, {0, -17, -35, "nest"}, {0, -23, 35, "alchemy"}, {12, -34, 2, "larder"}};
+			default -> new Object[][] {left(.17, 5, "larder"), left(.33, 0, "nest"), left(.50, -5, "alchemy"), left(.66, 5, "crypt"), left(.81, 0, "treasury"), left(.78, 0, "shrine"), {-5, -36, -9, "realm_pit"}, {5, -36, -9, "treasury"}};
 		};
 	}
 	static int[][] folk(String s) {
 		return switch (s) {
 			case "anthill" -> new int[][] {{0, 1, 30, 0}, {4, 1, 12, 0}, {-1, 1, 20, 0}, {-20, 1, 2, 2}, {20, 1, 0, 1}, {18, -11, -4, 0}, {-18, -11, -4, 2}, {8, -21, 4, 0}, {-8, -21, 4, 0}, {0, 13, 6, 1}, {0, -21, -6, 3}};
 			case "garden" -> new int[][] {{8, 1, 24, 0}, {-8, 1, 24, 0}, {20, 1, 0, 0}, {-20, 1, 0, 1}, {24, 14, 14, 0}, {-24, 14, 14, 0}, {0, 7, -14, 3}};
-			case "pagoda" -> new int[][] {{0, 1, 30, 0}, {8, 1, 18, 0}, {-8, 1, 18, 1}, {0, 1, -4, 0}, {6, 15, 0, 0}, {-6, 15, 0, 1}, {0, 28, 4, 0}, {4, 28, -2, 0}, {0, 41, 0, 3}};
+			case "pagoda" -> new int[][] {{0, 1, 30, 0}, {3, 1, 24, 0}, {0, 1, -14, 1}, {4, 1, -24, 0}, {-4, 1, -28, 0}, {0, 14, 6, 0}, {2, 27, 6, 1}, {-2, 27, 0, 0}, {0, 40, 7, 0}, {0, 53, 5, 3}};
 			case "bed" -> new int[][] {{0, 0, 46, 0}, foe(.22, 0), foe(.36, 1), foe(.50, 0), foe(.62, 2), foe(.74, 1), foe(.86, 0), {0, -21, -5, 3}};
-			default -> new int[][] {{0, 1, 36, 0}, {33, -8, 2, 0}, {-33, -14, 2, 1}, {2, -17, -33, 0}, {2, -23, 33, 0}, {10, -34, 0, 0}, {-10, -34, 0, 1}, {0, -34, -9, 3}};
+			default -> new int[][] {{0, 1, 42, 0}, lurk(.11, 0, 0), lurk(.24, 0, 0), lurk(.36, 1, 1), lurk(.42, 0, 0), lurk(.52, 1, 0), lurk(.58, 0, 1), lurk(.70, 0, 0), lurk(.76, 0, 1), {5, -36, 4, 0}, {0, -36, 2, 3}};
 		};
 	}
-	static String zone(String s, int y) { return switch (s) { case "anthill" -> y < -16 ? "hive" : "hive"; case "garden" -> "moth"; case "pagoda" -> "dojo"; case "bed" -> "scar"; default -> "snake"; }; }
+	/** Which furniture belongs here: every room of a kingdom has its own. */
+	static String zone(String s, int x, int y, int z) {
+		switch (s) {
+			case "anthill": { double[] w = nearest(x, y, z); if (w == null || !ward(x, y, z, 0)) return "ant_way"; int i = 0; while (WARDS[i] != w) i++; return new String[] {"ant_store", "ant_guard", "ant_nurse", "ant_nurse", "ant_queen", "ant_farm", "ant_guard"}[i]; }
+			case "garden": return y > 12 ? x > 0 ? "moth_loom" : "moth_books" : z < -8 && y > 6 ? "moth_throne" : "moth_lawn";
+			case "pagoda": return y > 51 ? "man_skull" : y < 12 && z < -5 ? "man_belly" : y < 13 ? "man_hall" : y < 26 ? "man_books" : y < 39 ? "man_dojo" : "man_garden";
+			case "bed": return Math.hypot(x, z) < 11 ? "leg_lair" : (x + 60) / 14 % 2 == 0 ? "leg_way" : "leg_forge";
+			default: { if (y < -20 && Math.hypot(x, z) < 14.5) return "snake_heart"; double b = 1e9, u = 0; for (int i = 0; i < GUT.length; i += 3) { double[] g = GUT[i]; double d = Math.pow(g[0] - x, 2) + Math.pow(g[2] - z, 2) + Math.pow(g[1] - y, 2); if (d < b) { b = d; u = g[4]; } } int i = roomOf(u); return i < 0 ? "snake_way" : new String[] {"snake_wreck", "snake_nest", "snake_venom", "snake_skins", "snake_hoard"}[i]; }
+		}
+	}
 
 	private final String shape; private final long seed;
 	Realm(String shape, long seed) { this.shape = shape; this.seed = seed; }
@@ -168,56 +177,6 @@ final class Realm {
 		double q = Math.pow(dx / 6.2, 2) + Math.pow(dz / 6.2, 2) + Math.pow((y - 9.5) / 3.2, 2); return q < 1 && q > .30 + .35 * hash(x, y, z) - .3 && hash(x, y, z) < .9 ? "petalwood_leaves[persistent=true]" : null;
 	}
 
-	// ------------------------------------------------------------------ the Mantis Pagoda: four roofs over four floors of duels, a walled court with a pond in front
-
-	private static final int[] FLOORS = {0, 14, 27, 40, 53}, HALF = {17, 14, 11, 8};
-	private String pagoda(int x, int y, int z) {
-		int ax = Math.abs(x), az = Math.abs(z); double h = hash(x, y, z);
-		if (y < 0) return y < -3 || ax > 31 || z < -30 || z > 42 ? null : "jade_rock";
-		// the court
-		if (y == 0 && (ax <= 30 && z >= -28 && z <= 42) && !(ax <= 17 && az <= 17)) {
-			if (ax <= 2 && z > 0) return mod(z, 3) == 0 ? "chiseled_jade" : "jade_tiles"; double p = Math.hypot((ax - 17) / 8.0, (z - 30) / 7.0); if (p < 1) return p > .82 ? "jade_brick_slab[type=double]" : "minecraft:water"; return h < .3 ? "jade_gravel" : "jade_moss";
-		}
-		if (y > 0 && y < 7 && (ax == 30 && z >= -28 && z <= 42 || (z == -28 || z == 42) && ax <= 30)) {
-			if (z == 42 && ax <= 3 && y < 6) return AIR; if (y == 1) return "jade_bricks"; if (y <= 4) return mod(x + z, 6) == 0 ? "jade_pillar" : "paper_wall"; if (y == 5) return "jade_lacquer"; return "jade_brick_slab";
-		}
-		if (z >= 41 && z <= 43 && ax >= 4 && ax <= 5 && y < 9 && y > 0) return "jade_lacquer"; if (z >= 40 && z <= 44 && ax <= 8 - (y - 9) && y >= 9 && y <= 10) return y == 9 ? "jade_brick_slab[type=double]" : "jade_tiles";
-		if (y == 1 && ax > 4 && ax < 29 && z > 18 && z < 41 && Math.hypot((ax - 17) / 8.0, (z - 30) / 7.0) > 1.15 && h < .12) return h < .04 ? "mantis_orchid" : "jade_reed";
-		if (y >= 1 && y <= 4 && ax == 6 && z > 18 && z < 40 && mod(z, 7) == 0) return y == 4 ? "jade_brick_slab" : y == 3 ? "jade_lamp" : "jade_brick_wall";
-		if (ax > 17 + 6 && !(y > 5)) return y > 0 && ax < 30 && z > -28 && z < 42 ? AIR : null;
-		// the tower
-		int f = 3; while (f > 0 && y < FLOORS[f]) f--;
-		int H = HALF[f], base = FLOORS[f], up = y - base, top = FLOORS[f + 1] - base;
-		if (y >= FLOORS[3] + 13) { int k = y - 53; int w = 10 - k; if (k < 10 && ax <= w && az <= w) return k < 9 && ax < w - 1 && az < w - 1 ? "jade_lacquer" : "jade_tiles"; if (k >= 9 && k < 20 && ax == 0 && az == 0) return k == 19 ? "jade_lamp" : k % 3 == 0 ? "minecraft:gold_block" : "jade_brick_wall"; return null; }
-		int roof = top - 3; // each roof hangs out over the floor below, its corners turn up
-		if (up >= roof - 1) {
-			int out = H + 5 - (up - roof) * 2, m = Math.max(ax, az), n = Math.min(ax, az); double lift = Math.pow(n / (double) Math.max(1, H + 5), 4) * 2.4;
-			int line = up - (int) Math.round(lift);
-			if (m > H && line >= roof - 1 && line <= roof + 1) { int o = H + 5 - (line - roof + 1) * 2 + 1; if (m <= o && m > o - 3) return line == roof - 1 && m == o ? mod(x + z, 4) == 0 ? "jade_lamp" : "jade_brick_slab[type=top]" : "jade_tiles"; }
-		}
-		if (ax > H || az > H) return y > 0 && ax < 30 && z > -28 && z < 42 && y < 7 ? AIR : null;
-		if (up == 0) { if (f > 0 && stairHole(f, x, z)) return AIR; double q = Math.max(ax, az); return q == H ? "jade_lacquer" : f == 3 && q < 6 ? (q == 5 ? "chiseled_jade" : Math.abs(ax - az) < 1 ? "polished_jade" : "jade_tiles") : (mod(x, 4) == 0 || mod(z, 4) == 0) ? "jade_lacquer" : "scaleswood_planks"; }
-		if (ax == H || az == H) { // walls of paper between red posts; a door in front on the ground, balconies above
-			int t = ax == H ? z : x; boolean front = z == H; if (front && ax <= 2 && up <= 5 && (f == 0)) return up == 5 && ax == 2 ? "jade_lacquer" : AIR;
-			if (Math.abs(t) == H || mod(t + 100, 5) == 0) return "jade_lacquer"; if (up == 1 || up == top - 1) return "jade_bricks"; if (up == 6) return "scaleswood_planks"; return up > 7 ? "minecraft:green_stained_glass" : "paper_wall";
-		}
-		String st = flight(f, x, up, z); if (st != null) return st;
-		if (up == top - 1 && (mod(x, 5) == 0 || mod(z, 5) == 0)) return f < 3 && stairHole(f + 1, x, z) ? AIR : "jade_lacquer";
-		for (int sx = -1; sx <= 1; sx += 2) if (ax == H - 4 && az == H - 4) return up == 1 || up == top - 1 ? "chiseled_jade" : "jade_pillar";
-		if (f == 0 && z < -9 && ax <= 4 && up <= 9) return ax == 0 && z == -13 && up == 1 ? "altar[boss=10]" : z == -14 && up <= 8 ? up == 8 ? "minecraft:gold_block" : ax <= 1 && up > 2 ? "jade_lacquer" : "polished_jade" : up == 1 && z == -12 && ax == 2 ? "minecraft:candle[candles=3,lit=true]" : AIR;
-		if (up == top - 2 && mod(x, 8) == 4 && mod(z, 8) == 4) return "jade_lamp"; if (up == top - 1 && mod(x, 8) == 4 && mod(z, 8) == 4) return "minecraft:chain";
-		if (f == 3 && up == 1 && Math.max(ax, az) == 6 && h < .12) return "minecraft:candle[candles=2,lit=true]";
-		if (f == 1 && up <= 3 && ax == H - 1 && Math.abs(z) < 8 && mod(z, 3) != 0 && z < 4) return "minecraft:bookshelf";
-		return AIR;
-	}
-	/** Flights climb along the side walls, right and left in turn; the hole above each is as long as a tall one needs. */
-	private static int along(int f, int x, int z) { int H = HALF[f + 1], s = (f & 1) == 0 ? 1 : -1; return x * s < H - 4 || x * s > H - 3 ? -1 : z * s + H - 2; }
-	private static boolean stairHole(int f, int x, int z) { int u = along(f - 1, x, z), t = FLOORS[f] - FLOORS[f - 1]; return u >= t - 7 && u <= t - 2; }
-	private static String flight(int f, int x, int up, int z) {
-		if (f > 2) return null; int u = along(f, x, z), t = FLOORS[f + 1] - FLOORS[f]; if (u < 0 || u > t - 2) return null;
-		int step = u + 1; return up == step ? "scaleswood_stairs[facing=" + ((f & 1) == 0 ? "south" : "north") + "]" : up == step - 1 ? "scaleswood_planks" : up > step && up < step + 5 ? AIR : null;
-	}
-
 	// ------------------------------------------------------------------ the Bed: a dry river cut by something with a hundred legs, winding down to where it sleeps
 
 	private static final double[][] COURSE = new double[640][]; // x, floor, z of a shrinking spiral
@@ -254,51 +213,211 @@ final class Realm {
 	}
 	private String wall(int x, int y, int z, double h, double deep) { if (deep < 1.4) { if (h < .03) return "scarlet_lamp"; if (mod(y, 5) == 0) return "scolo_shell"; return mix("scarlet_bricks", "scarlet_rock", "cracked_scarlet_bricks", x, y, z); } return mix("scarlet_rock", "scarlet_ash", "scarlet_rock", x, y, z); }
 
-	// ------------------------------------------------------------------ the Pit: a stepped well under a snake of stone, a ramp around the wall, water and gold at the bottom
+	// ------------------------------------------------------------------ the Praying One: a mantis of jade as high as a cathedral. One walks in under her blades, prays in her belly, climbs her breast, duels in her skull
 
-	private static double slope(double a) { return turn((a + Math.PI * 1.5) / (2 * Math.PI)); }
-	/** Rooms cut into the rock behind the ramp: which way (0 east, 1 west, 2 north, 3 south) and the height of the floor. */
-	private static final int[][] CELLS = {{0, -9}, {1, -15}, {2, -18}, {3, -24}};
-	private static boolean cell(int x, int y, int z, int g) {
-		for (int[] c : CELLS) { int out = c[0] == 0 ? x : c[0] == 1 ? -x : c[0] == 2 ? -z : z, side = c[0] < 2 ? z : x; if (out >= 29 - g && out <= 37 + g && Math.abs(side) <= 4 + g && y > c[1] - g && y <= c[1] + 5 + g && (out > 31 || Math.abs(side) <= 1 + g)) return true; }
-		return false;
+	/** Distance to the skin of a limb that thins from one joint to the next; below zero is inside. */
+	private static double limb(double x, double y, double z, double ax, double ay, double az, double bx, double by, double bz, double ra, double rb) {
+		double dx = bx - ax, dy = by - ay, dz = bz - az, u = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy + (z - az) * dz) / (dx * dx + dy * dy + dz * dz)));
+		return Math.sqrt(Math.pow(x - ax - dx * u, 2) + Math.pow(y - ay - dy * u, 2) + Math.pow(z - az - dz * u, 2)) - ra - (rb - ra) * u;
 	}
-	private String pit(int x, int y, int z) {
-		double r = Math.hypot(x, z), a = Math.atan2(z, x), h = hash(x, y, z); if (r > 39.5 && !(Math.abs(x) <= 5 && z > 0 && z < 46)) return null;
-		int L = 12, bottom = -35; double R = 25; // one turn of the ramp takes twelve blocks down; three turns to the floor
-		if (y > 0) { // the temple over the mouth: columns wound with snakes, a roof with a hole for the sun
-			if (r > 32 && r < 35 && y < 13) { double k = turn(a * 14 / (2 * Math.PI)); if (Math.abs(k - .5) < .11 && !(Math.abs(x) <= 4 && z > 0)) { double w = Math.sin(y * .9 + Math.floor(a * 14 / (2 * Math.PI)) * 2); return Math.abs(w) > .55 && r > 33.6 ? "snake_skin" : y == 1 || y == 12 ? "chiseled_serpent" : "serpent_pillar"; } return y == 1 && r > 33 && r < 34 && !(Math.abs(x) <= 4 && z > 0) ? "serpent_brick_wall" : AIR; }
-			if (y >= 13 && y <= 15 && r > 29 - (y - 13) * 3 && r < 37 - (y - 13)) return y == 13 && r > 35.4 ? "serpent_brick_slab[type=top]" : y == 15 ? "serpent_tiles" : "serpent_bricks";
-			return r < 39 && y < 13 || r < 30 || Math.abs(x) <= 4 && z > 0 && y < 7 ? AIR : null;
+	private static final int STOREY = 13;
+	/** How far one has climbed on the stair of this storey: 0 at the front, 1 at the back, -1 beside it. East and west in turn. */
+	private static double climb(int k, int x, int z) {
+		int s = (k & 1) == 0 ? 1 : -1; double r = Math.hypot(x, z - 2); if (r < 5.6 || r > 10.2 || k > 3) return -1;
+		double a = Math.toDegrees(Math.atan2(z - 2, x * s)), u = (68 - a) / 136; return u < 0 || u >= 1 ? -1 : u;
+	}
+	private String jade(int x, int y, int z, int band) { double n = noise(x * .23 + 40, y * .23, z * .23); return band == 0 ? "chiseled_jade" : n > .68 ? "jade_moss" : n > .42 ? "polished_jade" : n > .24 ? "jade_tiles" : "jade_bricks"; }
+	private static double pod(double x, double y, double z, double cx, double cz) { return Math.pow((x - cx) / 3.2, 2) + Math.pow((y - 3.4) / 5.4, 2) + Math.pow((z - cz) / 3.2, 2); }
+	private String pagoda(int x, int y, int z) {
+		int ax = Math.abs(x); double h = hash(x, y, z), ground = Math.hypot(x, z - 4) / 38.0;
+		double belly = Math.pow(x / 14.6, 2) + Math.pow((y - 9) / 14.0, 2) + Math.pow((z + 20) / 23.5, 2), hide = Math.pow(x / 17.0, 2) + Math.pow((y - 9.5) / 16.4, 2) + Math.pow((z + 20) / 27.0, 2);
+		double r = Math.hypot(x, z - 2), chest = 11.6 + 2.4 * Math.max(0, Math.sin((y - 6) / 44.0 * Math.PI)) + 1.6 * mod(y, 9) / 8.0 + (y < 9 ? (9 - y) * .35 : 0), skin = Math.hypot(x, z - 2 - Math.max(0, y - 18) * .05);
+		if (y < 0) return ground < 1 && y >= -4 + 3 * ground ? "jade_rock" : null;
+		boolean shaft = r < 10.2 && y < 52, mouth = ax <= 2 && z > 8 && z < 20 && y <= 6 - (ax == 2 ? 1 : 0), arch = ax <= 4 && z <= -5 && z > -14 && y < 10 - ax * .7;
+		if (y == 0) {
+			if (belly < .93 || arch && belly < 1.4) return ax <= 1 ? mod(z, 4) == 0 ? "jade_lamp" : "chiseled_jade" : Math.abs(Math.sin(x * .45) * Math.cos(z * .45)) > .55 ? "polished_jade" : "jade_tiles";
+			if (r < 13) return Math.abs(r - 6) < .5 ? "chiseled_jade" : Math.abs(Math.sin(Math.atan2(z - 2, x) * 4 + r * .35)) < .3 ? "polished_jade" : "jade_tiles";
+			if (ground >= 1) return null; if (ax <= 2 && z > 0) return mod(z + ax, 4) == 0 ? "chiseled_jade" : "jade_tiles";
+			double p = Math.min(Math.hypot((ax - 20) / 6.5, (z - 24) / 5.0), Math.hypot((ax - 24) / 5.0, (z + 4) / 8.0)); if (p < 1) return p > .8 ? "polished_jade" : "minecraft:water";
+			return mod((int) (Math.min(Math.hypot(ax - 11, z - 34), Math.hypot(ax - 27, z - 12)) * 1.0), 3) == 0 ? "jade_moss" : "jade_gravel"; // raked round the stones
 		}
-		if (y < -38) return null;
-		if (r <= 30.4 || cell(x, y, z, 0)) {
-			if (cell(x, y, z, 0) && r > 30.4) { int f = 0; for (int[] c : CELLS) if (y > c[1] && y <= c[1] + 5 && (c[0] == 0 ? x > 28 : c[0] == 1 ? x < -28 : c[0] == 2 ? z < -28 : z > 28)) f = c[1]; return y == f + 5 && (x + z) % 5 == 0 ? "serpent_lamp" : y == f + 1 && h < .08 && Math.max(Math.abs(x), Math.abs(z)) > 35 ? "egg_sac" : AIR; }
-			if (y <= bottom) {
-				if (y < bottom) return "serpent_rock"; double q = Math.hypot(x, z + 10);
-				if (r > 15 && r < 21 && Math.abs(x) > 3 && Math.abs(z) > 3) return "minecraft:water";
-				return q < 9 ? Math.abs(q - 6) < .6 ? "chiseled_serpent" : Math.abs(Math.sin(Math.atan2(z + 10, x) * 3 + q * .5)) < .25 ? "minecraft:gold_block" : "serpent_tiles" : mix("serpent_tiles", "polished_serpent", "serpent_bricks", x, y, z);
+		// the head: a wedge with two lanterns for eyes
+		if (y >= 52 && y < 72 || y == 51 && !shaft) {
+			double v = (y - 52) / 17.0, wide = 10.5 + 8.0 * Math.sqrt(Math.max(0, Math.min(1, v))) - Math.max(0, v - .72) * 26, deep = 11.5 - Math.max(0, v - .6) * 12 + (v > .1 && v < .6 ? 1 : 0), cz = 4, q = Math.pow(ax / wide, 2.4) + Math.pow(Math.abs(z - cz) / deep, 2.4);
+			double e = Math.pow((ax - 15.5) / 5.6, 2) + Math.pow((y - 62) / 7.2, 2) + Math.pow((z - 7) / 6.6, 2);
+			if (e < 1) { if (e > .72) return mod(x + y, 3) == 0 && mod(z - y, 3) == 0 ? "polished_jade" : Math.hypot(ax - 21, y - 62) < 2.4 && z > 9 ? "minecraft:black_stained_glass" : "minecraft:orange_stained_glass"; return ax > 14 && e < .10 ? "honey_lamp" : q < .8 && y > 52 || ax < 17 ? AIR : "minecraft:yellow_stained_glass"; }
+			if (q < .80 && v < .92) {
+				if (y < 52) return "jade_bricks"; if (y == 52) return climb(3, x, z) > .62 ? AIR : Math.abs(Math.hypot(x, z - 4) - 7) < .5 ? "chiseled_jade" : mod(ax, 5) == 0 || mod(z, 5) == 4 ? "jade_lacquer" : "jade_tiles";
+				if (y == 53 && climb(3, x, z) < 0 && Math.abs(r - 5.4) < .4 && x < 0 && z > -4 && z < 7) return "jade_brick_wall";
+				double m = Math.hypot(x, z + 3.5); if (y >= 53 && m < 1.6 && y <= 54) return y == 53 ? "chiseled_jade" : m < .5 ? "bone_throne[facing=south]" : null == null && m < 1.1 ? AIR : AIR;
+				if (ax == 8 && (z == -2 || z == 10) && y < 66) return y == 53 || y == 62 ? "chiseled_jade" : "jade_pillar";
+				return AIR;
 			}
-			double t = slope(a); int above = 99;
-			if (r >= R - 1) for (int k = 0; k < 3; k++) {
-				int f = Math.max(bottom, (int) Math.floor(-(t + k) * L));
-				if (y == f) return r < R + .8 || r > R + 4.4 ? "chiseled_serpent" : mix("serpent_tiles", "serpent_bricks", "serpent_sand", x, y, z);
-				if (y > f) {
-					if (above < 99 && y >= above - 1) return "serpent_bricks";
-					if (r < R) return y == f + 1 && f > bottom + 1 ? mod((int) Math.round(a * 26), 5) == 0 ? "serpent_lamp" : "serpent_brick_wall" : Math.abs(turn(a * 12 / (2 * Math.PI)) - .5) < .10 && above < 99 ? "serpent_pillar" : AIR;
-					return y == f + 1 && r > R + 4.2 && h < .05 ? h < .02 ? "egg_sac" : "serpent_tongue" : AIR;
-				}
-				above = f;
+			if (q < 1 && v < 1.02) { if (z > 12 && ax < 2 && y > 60 && y < 66) return "jade_lamp"; if (z > 10 && y < 58 && mod(ax, 3) == 1) return "jade_lacquer"; return jade(x, y, z, mod(y, 8)); }
+		}
+		for (int s = -1; s <= 1; s += 2) { // feelers, jaws
+			double t = (y - 68) / 16.0; if (t >= 0 && t <= 1 && Math.hypot(x - s * (4 + 13 * t * t), z - 8 - 10 * Math.sin(t * 2.2)) < 1.3 - .7 * t) return mod(y, 4) == 0 ? "jade_lamp" : "jade_lacquer";
+			if (y > 44 && y < 54 && limb(x, y, z, s * 6, 54, 14, s * 1.5, 45, 17, 2.3, .6) < 0 && z > 12) return y < 47 ? "bone_tiles" : "jade_lacquer";
+		}
+		// the blades: folded before the breast, their tips are the gate
+		if (y < 50 && z > 0) {
+			double c = limb(ax, y, z, 11, 44, 8, 20, 27, 20, 4.2, 3.6), f = limb(ax, y, z, 20, 27, 20, 17, 46, 36, 4.0, 3.2), t = limb(ax, y, z, 17, 46, 36, 9 + 4 * Math.sin((46 - y) / 44.0 * Math.PI), 2, 43, 3.3, .9);
+			if (f < 0) return f < -1.2 ? "jade_bricks" : z < 27 && mod(y, 4) == 0 ? "jade_lacquer" : jade(x, y, z, 1); if (c < 0) return jade(x, y, z, 1);
+			if (t < 0) return Math.abs(z - 37 - (46 - y) * .15) > 1.4 ? "jade_lacquer" : y < 8 ? "minecraft:quartz_block" : "polished_jade";
+			double in = 9 + 4 * Math.sin((46 - y) / 44.0 * Math.PI) + (y - 2) / 44.0 * 8, pz = 43 - (y - 2) / 44.0 * 7; // thorns along the inner edge, each thinner to its tip
+			if (t < 4.2 && y > 6 && y < 44 && ax < in - 1 && Math.abs(z - pz) < 1.1 && mod(y, 5) <= (t < 1.6 ? 1 : 0) + 0) return "bone_tiles";
+		}
+		for (int s = -1; s <= 1; s += 2) { // four legs to stand on
+			double kz = s > 0 ? 14 : -30, a = limb(ax, y, z, 9, 17, s > 0 ? 6 : -10, 25, 33, kz, 2.8, 1.9), b = limb(ax, y, z, 25, 33, kz, 32, 0, s > 0 ? 26 : -40, 1.9, 1.3); if ((a < 0 || b < 0) && belly > 1) return y > 30 && b < 0 && a < 0 ? "chiseled_jade" : mod(y, 7) == 0 ? "jade_lacquer" : jade(x, y, z, 1);
+		}
+		// inside the belly
+		if ((belly < 1 || arch && hide < 1.2 && belly < 1.5) && z < -4 && !(r < 10.2)) {
+			for (int i = 0; i < 6; i++) { // the cases her daughters came out of
+				double cx = (i & 1) == 0 ? 9.4 : -9.4, cz = -13 - (i >> 1) * 8, d = pod(x, y, z, cx, cz); if (d >= 1) continue; boolean gap = ax < 9.4 && Math.abs(z - cz) <= 1 && y <= 4;
+				return gap ? AIR : d > .62 ? mod(y, 2) == 0 ? "wax_block" : "nursery_comb" : y == 6 && x == Math.round(cx) && z == cz ? "honey_lamp" : AIR;
 			}
-			if (r >= R - 1) return "serpent_bricks";
-			// the open shaft: a dais under the great snake of stone
-			if (y <= bottom + 3 && z < -13 && Math.abs(x) < 9 && r < 24) { int st = Math.min(3, -13 - z); if (y - bottom <= st) return y - bottom == st && st < 3 ? "serpent_brick_stairs[facing=north]" : "polished_serpent"; }
-			if (y == bottom + 4 && x == 0 && z == -19) return "altar[boss=12]";
-			if (y > bottom + 8 && y < bottom + 30) { double u = (y - bottom - 8) / 22.0, sx = Math.sin(u * 9) * (8 - 4 * u), sz = -19 - Math.cos(u * 9) * 1.5, w = 2.6 - 1.0 * u; if (Math.hypot(x - sx, z - sz) < w && r < R - 1) return h < .08 ? "serpent_lamp" : "snake_skin"; }
+			double q = Math.hypot(x, z + 35); if (y == 1 && q < 6.4 || y == 2 && q < 4.4) { if (y == 1 && z > -31 && ax <= 2) return "jade_brick_stairs[facing=north]"; if (y == 2 && z > -33 && ax <= 1) return "jade_brick_stairs[facing=north]"; return y == 1 ? q > 5.6 ? "chiseled_jade" : "jade_tiles" : "polished_jade"; }
+			if (y == 3 && x == 0 && z == -36) return "altar[boss=10]"; if (y == 3 && ax == 3 && z == -35) return "minecraft:candle[candles=4,lit=true]"; if (y == 2 && ax == 5 && z == -36) return "minecraft:candle[candles=3,lit=true]";
+			double sc = Math.abs(ax - (1.4 + 6.5 * Math.sin(Math.min(1, (y - 2) / 13.0) * Math.PI))); if (z <= -39 && z >= -40 && y > 1 && y < 16 && sc < 1.3 - y * .03) return y > 13 ? "bone_tiles" : sc < .5 ? "minecraft:quartz_block" : "polished_jade"; // two scythes crossed over the altar
+			boolean rib = mod(z, 6) == 1; if (rib && belly > .84) return y == 4 ? "jade_lamp" : "jade_lacquer"; if (belly > .93 && y > 2 && y < 17) return h < .10 ? "honey_lamp" : "nursery_comb";
+			if (y > 20 && ax == 0 && mod(z, 6) == 4) return "minecraft:chain"; if (y == 20 && ax == 0 && mod(z, 6) == 4) return "oothec_lamp[facing=north]";
 			return AIR;
 		}
-		if (y == 0) return r < 39 || z > 0 ? mix("serpent_tiles", "serpent_sand", "serpent_bricks", x, y, z) : null;
-		if (cell(x, y, z, 1) || r < 32) return h < .02 ? "serpent_lamp" : mix("serpent_bricks", "serpent_rock", "cracked_serpent_bricks", x, y, z);
-		return r < 39 ? "serpent_rock" : null;
+		// inside the breast: a stair along the wall, three rooms over each other
+		if (mouth) return AIR;
+		if (shaft) {
+			int k = y / STOREY, up = y - k * STOREY; double now = climb(k, x, z), below = k > 0 ? climb(k - 1, x, z) : -1;
+			if (up == 0 && k > 0) return below * STOREY > 7.6 ? AIR : k == 2 && r < 5 ? "jade_gravel" : Math.abs(r - 5) < .5 ? "chiseled_jade" : mod(x + z, 2) == 0 ? "jade_lacquer" : "polished_jade";
+			if (now >= 0) { int st = 1 + (int) (now * (STOREY - .01)); if (up == st) return "jade_tiles"; if (up == st - 1 && up > 0) return "jade_bricks"; if (up == st + 1 && r < 6.4 && now > .16 && now < .93) return mod(st, 4) == 0 ? "jade_lamp" : "jade_brick_wall"; if (up > st) return AIR; }
+			if (up == STOREY - 1 && !(now * STOREY > 7.6)) return Math.abs(Math.sin(Math.atan2(z - 2, x) * 4)) * r < .8 ? "jade_lacquer" : "scaleswood_planks";
+			String m = middle(k, x, up, z, r, h); return m != null ? m : AIR;
+		}
+		if (skin < chest && y < 54) return z > 9 && ax < 6 && y > 12 && mod(y, 5) == 0 ? "jade_lacquer" : ax <= 1 && z > 10 && mod(y, 10) == 3 ? "jade_lamp" : jade(x, y, z, mod(y + ax / 3, 13));
+		if (hide < 1 + .05 * Math.floorMod(z, 6) / 6) { double w = Math.atan2(y - 9, ax); return w > .75 ? ax < 1 || mod((int) (z * .5 + ax * 1.2), 5) == 0 ? "leaf_rib" : "blade_block" : mod(z, 6) == 1 ? "jade_lacquer" : jade(x, y, z, 1); }
+		double tail = (-z - 34) / 16.0; if (tail > 0 && tail < 1 && Math.abs(y - (21 - 8 * tail - ax * .55)) < 1.1 && ax < 10 * Math.sqrt(1 - tail)) return ax < 1 || mod((int) (z * .5 + ax * 1.2), 5) == 0 ? "leaf_rib" : "blade_block"; // the wings reach over her tail
+		// the ring of thorns she drew round herself
+		double g = Math.atan2(z - 4, x), gr = Math.hypot(x, z - 4); int n = (int) Math.floor(g * 18 / (2 * Math.PI)); double tall = 8 + 8 * hash(n, 3, 5), mid = (turn(g * 18 / (2 * Math.PI)) - .5) * 2 * Math.PI * gr / 18, lean = 35.5 - 5 * Math.pow(y / tall, 2);
+		if (y <= tall && Math.hypot(mid, gr - lean) < 1.9 * (1 - y / (tall + 1)) + .3 && !(ax < 6 && z > 30) && !(ax > 26 && (Math.abs(z - 26) < 6 || Math.abs(z + 40) < 6))) return y > tall - 3 ? "bone_tiles" : y == 2 ? "jade_lamp" : jade(x, y, z, 1);
+		if (y == 1 && ground < .84 && hide > 1.1 && skin > chest + 1 && ax > 3) { double p = Math.min(Math.hypot((ax - 20) / 6.5, (z - 24) / 5.0), Math.hypot((ax - 24) / 5.0, (z + 4) / 8.0)); if (p > .8 && p < 1.35 && h < .4) return h < .2 ? "jade_reed" : "mantis_orchid"; if (ax == 5 && z > 18 && mod(z, 6) == 0) return z % 12 == 0 ? "orchid_shrine[facing=" + (x > 0 ? "west" : "east") + "]" : "blade_tree[facing=" + (x > 0 ? "west" : "east") + "]"; if (p > 1.5 && h < .03) return "jade_reed"; }
+		return ground < 1.1 && y < 50 && (hide < 1.6 && z < 0 || y < 8 && ax < 5 && z > 0) ? AIR : null;
+	}
+	/** What stands in the middle of each room of the breast. */
+	private String middle(int k, int x, int up, int z, double r, double h) {
+		int ax = Math.abs(x), az = Math.abs(z - 2);
+		return switch (k) {
+			case 0 -> up <= 9 && r < 1.6 ? up == 1 || up == 9 ? "chiseled_jade" : up == 5 ? "jade_lamp" : "jade_pillar" : up == 1 && r > 2.6 && r < 3.6 && ax == az ? "blade_tree[facing=" + (z > 2 ? "south" : "north") + "]" : null;
+			case 1 -> up <= 3 && Math.abs(r - 4.2) < .6 && ax > 1 && az > 1 ? up == 3 && h < .3 ? "minecraft:candle[candles=3,lit=true]" : up == 3 ? null : "scroll_nest[facing=" + (ax > az ? x > 0 ? "west" : "east" : z > 2 ? "north" : "south") + "]" : up == 1 && r < 1 ? "ritual_table[facing=south]" : null;
+			case 2 -> up == 1 && ax == 3 && az == 3 ? "duel_dummy[facing=" + (z > 2 ? "north" : "south") + "]" : up == 1 && x == 0 && z == -2 ? "jade_gong[facing=south]" : up == 1 && r < 5 && h < .05 ? "jade_reed" : null;
+			default -> up <= 6 && r < 2.2 ? up == 6 ? "chiseled_jade" : r < 1.2 ? "honey_lamp" : "minecraft:orange_stained_glass" : up == 1 && r > 3 && r < 4 && (ax == 0 || az == 0) ? "orchid_shrine[facing=south]" : null;
+		};
+	}
+
+	// ------------------------------------------------------------------ the Swallowed: a cobra half under the sand. Her open mouth is the door, her gullet winds down past everything she ever ate to the heart
+
+	private static final double[][] GUT = new double[900][]; // x, floor, z, half width, share, length so far
+	private static final double[] ROOMS = {.17, .33, .50, .66, .82};
+	static { double len = 0; for (int i = 0; i < GUT.length; i++) {
+		double u = i / (GUT.length - 1.0), a = Math.PI / 2 + Math.max(0, u - .05) * 2 * Math.PI * 2.12, r = 28 - 17 * u + 16 * Math.max(0, 1 - u / .05), f = u < .05 ? 1 : u < .30 ? 1 + 7 * Math.sin((u - .05) / .25 * Math.PI) : 1 - 38 * Math.min(1, (u - .30) / .62), w = 3.7; for (double q : ROOMS) w += 4.4 * Math.exp(-Math.pow((u - q) / .032, 2));
+		GUT[i] = new double[] {Math.cos(a) * r, f, Math.sin(a) * r, u < .05 ? 4 : w, u, len}; if (i > 0) len += Math.hypot(GUT[i][0] - GUT[i - 1][0], GUT[i][2] - GUT[i - 1][2]); GUT[i][5] = len; } }
+	private static int[] down(double u, double aside) { int k = (int) (u * (GUT.length - 1)); double[] a = GUT[Math.max(0, k - 4)], b = GUT[Math.min(GUT.length - 1, k + 4)], c = GUT[k]; double dx = b[0] - a[0], dz = b[2] - a[2], l = Math.hypot(dx, dz); int x = (int) Math.round(c[0] - dz / l * aside), z = (int) Math.round(c[2] + dx / l * aside); double best = 1e9; int f = 0; for (double[] g : GUT) { double d = Math.hypot(g[0] - x, g[2] - z) + Math.abs(g[1] - c[1]) * .5; if (d < best) { best = d; f = (int) Math.floor(g[1]); } } return new int[] {x, f, z}; }
+	private static Object[] left(double u, double aside, String loot) { int[] p = down(u, aside); return new Object[] {p[0], p[1], p[2], loot}; }
+	private static int[] lurk(double u, double aside, int who) { int[] p = down(u, aside); return new int[] {p[0], p[1], p[2], who}; }
+	private final int[][] coils = new int[128 * 128][];
+	/** The nearest point of every coil that passes this column. */
+	private int[] coil(int x, int z) {
+		int at = (x & 127) << 7 | z & 127; int[] o = coils[at]; if (o != null) return o; int[] t = new int[8]; int n = 0; double before = 1e9; boolean falling = true;
+		for (int i = 0; i <= GUT.length; i++) { double d = i == GUT.length ? 1e9 : Math.hypot(GUT[i][0] - x, GUT[i][2] - z); if (d > before && falling) { if (before < 11.5 && n < 8) t[n++] = i - 1; falling = false; } else if (d < before) falling = true; before = d; }
+		return coils[at] = java.util.Arrays.copyOf(t, n);
+	}
+	private String pit(int x, int y, int z) {
+		double h = hash(x, y, z), r = Math.hypot(x, z); int ax = Math.abs(x);
+		// the heart at the bottom
+		double hr = Math.pow(r / 14.5, 2) + Math.pow((y + 37) / 17.0, 2);
+		if (y > -37 && hr < 1) return heart(x, y, z, r, h, hr);
+		if (y <= -37 && y > -40 && r < 14.5) return y < -37 ? "serpent_rock" : Math.abs(Math.sin(Math.atan2(z, x) * 3 + r * .45)) < .22 ? "honey_tiles" : Math.abs(r - 11) < .6 ? "chiseled_serpent" : "serpent_tiles";
+		int in = -1; double out = 9; int skin = -1; double pd = 0;
+		for (int k : coil(x, z)) {
+			double[] g = GUT[k]; double d = Math.hypot(g[0] - x, g[2] - z), w = g[3], f = Math.floor(g[1]) - 1, tall = w * 1.15 + 2.6, v = y - f; if (v < -3 || v > tall + 4) continue;
+			double q = Math.pow(d / w, 2) + (v > 2 ? Math.pow((v - 2) / (tall - 2), 2) : 0); if (v > 0 && q < 1) { in = k; pd = d; break; }
+			double e = Math.pow(d / (w + 2.4), 2) + Math.pow((v - 2) / (tall + (v > 2 ? .4 : 0) + (v < 2 ? -tall + 5 : 0)), 2); if (e < out) { out = e; skin = k; }
+		}
+		if (in >= 0 && (GUT[in][4] > .045 || z < 38)) return gullet(x, y, z, GUT[in], in, pd, h);
+		// her head on the sand: jaws, fangs, the hood with its two eyes
+		String c = cobra(x, y, z, ax, h); if (c != null) return c;
+		if (hr < 1.28 && y > -40) return h < .05 ? "marrow_vein" : mix("sang_rock", "marrow_block", "sang_bricks", x, y, z);
+		if (out < 1 && GUT[skin][4] > .03) {
+			double[] g = GUT[skin]; double d = Math.hypot(g[0] - x, g[2] - z); int v = y - (int) Math.floor(g[1]) + 1; double lim = g[3] + 1.2;
+			boolean deep = out < .72 || y < -1 && out < .8; if (deep && y < 1) return y == Math.floor(g[1]) - 1 ? floorOf(g, d, x, z, h) : lining(x, y, z, g, h);
+			if (y == Math.floor(g[1]) - 1 && d < lim) return floorOf(g, d, x, z, h);
+			int s = (int) (g[5] * .9), row = (int) (d * .9); boolean stripe = d < 1.4 + 1.8 * Math.abs(mod(s, 12) - 6) / 6.0 && v > 4; // diamonds down her back
+			return stripe ? mod(s, 12) == 6 ? "chiseled_serpent" : "serpent_moss" : v < 3 ? "serpent_tiles" : mod(s + row * 2, 5) == 0 ? "serpent_bricks" : mod(s + row, 4) == 0 ? "shed_skin" : "snake_skin";
+		}
+		if (y > 0) { // the rattle stands up out of the sand in the middle of her coils
+			double t = y / 40.0, cx = 7 * Math.sin(t * 4.2), cz = 6 * Math.cos(t * 3.4) - 4, w = 4.6 - 2.6 * t; if (t < 1) { double d = Math.hypot(x - cx, z - cz); boolean ring = y > 20; if (ring) w = 4.4 - 2.4 * (t - .5) * 2 + (mod(y, 4) < 2 ? .9 : -.5); if (d < w) return ring ? mod(y, 4) == 3 ? "serpent_lamp" : "bone_tiles" : mod(y + (int) (Math.atan2(z - cz, x - cx) * 3), 5) == 0 ? "serpent_moss" : "snake_skin"; }
+			return z > 30 && ax < 5 && y < 8 ? AIR : null;
+		}
+		if (y == 0 && (r < 8 || z > 36 && ax < 9 && z < 52)) return mix("serpent_sand", "serpent_tiles", "serpent_sand", x, y, z);
+		return null;
+	}
+	private String cobra(int x, int y, int z, int ax, double h) {
+		if (z < 28 || y < -2) return null;
+		double along = (z - 36) / 15.0; // back of the skull to the lip
+		double hx = ax / 19.0, hy = (y - 13) / 17.0, bow = 34 - Math.pow(ax / 19.0, 2) * -5; boolean pass = ax < 5 && y < 9;
+		if (z < 41 && hx * hx + hy * hy < 1 && y > 0 && Math.abs(z - bow) < 1.7 && !pass) { double e = Math.hypot((ax - 10) / 4.6, (y - 16) / 5.4); return e < .35 ? "minecraft:black_concrete" : e < .7 ? "serpent_lamp" : e < 1 ? "chiseled_serpent" : hx * hx + hy * hy > .86 ? "serpent_moss" : mod(ax + y, 4) == 0 ? "serpent_bricks" : mod(ax - y, 4) == 0 ? "shed_skin" : "snake_skin"; }
+		if (y == 0 && z >= 33 && z < 37 && ax < 6) return ax <= 1 ? "sang_tiles" : "polished_sang";
+		if (along < 0 || along > 1) return along > 1 && z < 52 && y == 0 && Math.abs(ax - (z - 48)) < 1.2 ? "sang_tiles" : null;
+		double wide = 9.6 - 3.4 * along * along, top = 17 - 5.5 * along * along, lip = 8.4 + 1.2 * along;
+		if (ax <= wide && y >= lip && y <= top - Math.pow(ax / wide, 3) * 3.4) { // the upper jaw
+			double e = Math.pow((z - 43) / 2.6, 2) + Math.pow((y - 12.4) / 1.9, 2); if (ax > wide - 1.8 && e < 1) return Math.abs(z - 43) < .6 ? "minecraft:black_concrete" : "minecraft:shroomlight";
+			if (y < lip + 1) return "polished_sang"; if (z == 50 && ax == 2 && y == 12) return "minecraft:black_concrete"; return mod(z + ax, 4) == 0 ? "serpent_bricks" : ax < 2 ? "serpent_moss" : "snake_skin";
+		}
+		if (ax <= wide - .4 && y <= 0) return y < 0 ? "serpent_rock" : ax <= 1 ? "sang_tiles" : ax > wide - 1.6 ? "serpent_tiles" : "polished_sang"; // the lower jaw with the tongue for a carpet
+		if (y > 0 && y < 3 && ax > wide - 1.6 && ax <= wide - .4) return y == 1 ? "sang_bricks" : mod(z, 3) == 0 ? "minecraft:quartz_block" : null;
+		double fang = Math.hypot(ax - 4.2, z - 47 + (lip - y) * .28); if (y < lip && y > 1.4 && fang < 1.5 - (lip - y) * .15) return y < 4 ? "venom_lamp" : "minecraft:quartz_block";
+		if (z < 40 && y > 0 && y < lip && ax > 3.6 + along * 6 && ax < wide) return "sang_rock";
+		return y > 0 && y < lip && ax < wide ? AIR : null;
+	}
+	private String lining(int x, int y, int z, double[] g, double h) {
+		int room = roomOf(g[4]); int s = mod((int) g[5], 6);
+		if (s == 0) return "minecraft:bone_block"; if (h < .035) return room == 2 ? "venom_lamp" : "serpent_lamp";
+		return switch (room) { case 1 -> h < .3 ? "nursery_comb" : "shed_skin"; case 2 -> mix("mire_rock", "venom_web", "sang_rock", x, y, z); case 3 -> mix("shed_skin", "snake_skin", "serpent_sand", x, y, z); case 4 -> mix("serpent_bricks", "chiseled_serpent", "serpent_tiles", x, y, z); default -> mix("sang_rock", "marrow_block", "sang_bricks", x, y, z); };
+	}
+	private String floorOf(double[] g, double d, int x, int z, double h) {
+		int room = roomOf(g[4]); if (d < 1.2) return mod((int) g[5], 4) == 0 ? "chiseled_serpent" : "serpent_tiles";
+		return switch (room) { case 1 -> h < .4 ? "wax_block" : "serpent_sand"; case 2 -> d > 3 && noise(x * .35, 3, z * .35) > .5 ? "minecraft:lime_stained_glass" : "mire_bricks"; case 3 -> "serpent_sand"; case 4 -> h < .25 ? "honey_tiles" : "serpent_tiles"; case 0 -> h < .5 ? "scaleswood_planks" : "serpent_sand"; default -> mix("sang_tiles", "polished_sang", "serpent_tiles", x, 0, z); };
+	}
+	private static int roomOf(double u) { for (int i = 0; i < ROOMS.length; i++) if (Math.abs(u - ROOMS[i]) < .052) return i; return -1; }
+	private String gullet(int x, int y, int z, double[] g, int k, double d, double h) {
+		int f = (int) Math.floor(g[1]) - 1, v = y - f, room = roomOf(g[4]); double w = g[3], tall = w * 1.15 + 2.6; int s = mod((int) g[5], 6);
+		double[] a = GUT[Math.max(0, k - 5)], b = GUT[Math.min(GUT.length - 1, k + 5)]; double tx = b[0] - a[0], tz = b[2] - a[2], l = Math.hypot(tx, tz), side = (-(x - g[0]) * tz + (z - g[2]) * tx) / l; // plus is the outer wall
+		double edge = Math.pow(d / w, 2) + (v > 2 ? Math.pow((v - 2) / (tall - 2), 2) : 0);
+		if (s == 0 && edge > .80 && (v > 3 || d > 2.4)) return "minecraft:bone_block"; // ribs
+		if (room < 0) return s == 3 && edge > .84 && v > 3 && h < .25 ? "marrow_lamp" : AIR;
+		double c = g[5] - GUT[(int) (ROOMS[room] * (GUT.length - 1))][5]; // along the room, zero in its middle
+		switch (room) {
+			case 0 -> { // a caravan went in here: half a hut, a cart, the mast of a boat
+				if (side > 2.4 && side < 7.4 && Math.abs(c) < 4) { boolean wall = side > 6.4 || Math.abs(c) > 3 || side < 3.4; if (v <= 4 && wall && !(side < 3.4 && Math.abs(c) < 1.2) && h > .12) return v == 2 && h < .4 ? "minecraft:glass_pane" : "scaleswood_planks"; if (v == 5 && h > .25) return "scaleswood_slab"; if (v == 4 && !wall && h < .06) return "web_lantern[facing=north]"; }
+				if (side < -4 && side > -6 && Math.abs(c - 2) < .7 && v < 9) return "stripped_scaleswood_log"; if (side < -2.6 && side > -7 && Math.abs(c - 2) < .6 && v == 7) return "silk_block";
+				if (side < -3 && v == 1 && c < -2 && h < .4) return h < .2 ? "old_crate[facing=north]" : "urn[facing=east]"; }
+			case 1 -> { // eggs as high as a man, warm
+				for (int q = 0; q < 6; q++) { double cs = (q & 1) == 0 ? 4.9 : -4.9, cc = -5 + (q >> 1) * 5, e = Math.pow((side - cs) / 1.9, 2) + Math.pow((c - cc) / 1.9, 2) + Math.pow((v - 2.3) / 2.9, 2); if (e < 1) return e < .25 ? "honey_lamp" : v < 2 ? "wax_block" : h < .12 ? "honey_lamp" : "minecraft:smooth_quartz"; }
+				if (v == 1 && Math.abs(side) > 2.4 && h < .22) return h < .12 ? "egg_sac" : "egg_basket[facing=north]"; }
+			case 2 -> { // her glands hang from the roof and drip
+				for (int q = 0; q < 5; q++) { double cs = (q & 1) == 0 ? 3.6 : -3.6, cc = -6 + q * 3, e = Math.pow((side - cs) / 1.8, 2) + Math.pow((c - cc) / 1.8, 2) + Math.pow((v - tall + 3.4) / 2.6, 2); if (e < 1) return e < .3 ? "venom_lamp" : "minecraft:lime_stained_glass"; }
+				if (v == 1 && Math.abs(side) > 3.4 && h < .16) return h < .05 ? "venom_vat[facing=north]" : h < .09 ? "venom_fount[facing=" + (side > 0 ? "west" : "east") + "]" : "toxic_cap"; }
+			case 3 -> { // every skin she ever shed, hung up like flags
+				if (mod((int) Math.round(c), 4) == 2 && v > 1) { double gapAt = mod((int) Math.round(c), 8) == 2 ? 2.5 : -2.5; if (Math.abs(side - gapAt) > 2.2 && v > 1 + 2 * noise(x * .8, 3, z * .8) && h > .1) return h < .6 ? "shed_skin" : "snake_skin"; } }
+			default -> { // the hoard
+				double pile = 3.6 * noise(x * .3, 7, z * .3) + (d - 4) * .7; if (d > 2.6 && v <= pile) return h < .06 ? "minecraft:gold_block" : h < .3 ? "honey_tiles" : h < .5 ? "chiseled_honey" : "honey_bricks"; if (d > 2.6 && v <= pile + 1 && v > 0 && h < .16) return h < .10 ? "hoard[facing=north]" : "tall_urn[facing=north]"; }
+		}
+		return AIR;
+	}
+	private String heart(int x, int y, int z, double r, double h, double hr) {
+		int v = y + 37; double a = Math.atan2(z, x), rib = Math.abs(Math.sin(a * 5 + .3)) * r;
+		double b = 1 + .12 * Math.sin(y * 1.3), e = Math.pow(x / (4.2 * b), 2) + Math.pow((v - 11) / 4.0, 2) + Math.pow(z / (3.6 * b), 2); if (e < 1) return e < .45 ? "blood_lamp" : h < .3 ? "marrow_vein" : h < .45 ? "blood_lamp" : "marrow_block"; // it still beats
+		if (v > 12 && (Math.hypot(x - 1.5, z) < 1.2 || Math.hypot(x + 2, z - 1) < .9)) return "marrow_vein";
+		if (hr > .80 && rib < 1.3 && v > 1) return v == 5 ? "serpent_lamp" : "minecraft:bone_block"; if (hr > .90 && v > 3) return h < .06 ? "marrow_lamp" : "sang_rock";
+		double q = Math.hypot(x, z + 7); if (v == 1 && q < 4.6) return z > -5 && Math.abs(x) <= 1 ? "serpent_brick_stairs[facing=north]" : q > 3.8 ? "chiseled_serpent" : "polished_serpent"; if (v == 2 && x == 0 && z == -8) return "altar[boss=12]"; if (v == 2 && Math.abs(x) == 3 && z == -8) return "coil_lamp[facing=south]";
+		return AIR;
 	}
 }

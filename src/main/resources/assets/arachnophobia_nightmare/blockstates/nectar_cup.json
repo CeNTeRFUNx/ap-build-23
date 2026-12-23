@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "arachnophobia_nightmare:block/prop_nectar_cup"}, "facing=east": {"model": "arachnophobia_nightmare:block/prop_nectar_cup", "y": 90}, "facing=south": {"model": "arachnophobia_nightmare:block/prop_nectar_cup", "y": 180}, "facing=west": {"model": "arachnophobia_nightmare:block/prop_nectar_cup", "y": 270}}}

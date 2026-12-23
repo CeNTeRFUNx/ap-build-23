@@ -18,7 +18,8 @@ public final class Traits {
 		/** a statue until you are near */ DORMANT, /** stands still while you look */ UNSEEN, /** steps through the void */ BLINK, /** spits venom */ SPIT, /** spits web */ WEB, /** throws vials */ VIAL, /** a beam from the eye */ BEAM,
 		/** two blows of five go through it */ PHASE, /** cannot be seen from afar */ INVISIBLE, /** drinks what it takes */ LEECH, /** poisons the air around */ RADIATE, /** leaves fire behind */ TRAIL, /** lightning jumps to the next one */ SHOCK,
 		/** hits the ground */ SLAM, /** thorns */ THORNS, /** runs away with its gold */ GREEDY, /** howls for help */ HOWL, /** steps on ice, brings frost */ FROST,
-		/** bursts when it dies */ EXPLODE, /** heals its own from behind */ CHANT, /** a scream that freezes the blood */ SCREAM, /** raises the dead */ RAISE, /** drops its prey with a long tongue or arm */ GRAB
+		/** bursts when it dies */ EXPLODE, /** heals its own from behind */ CHANT, /** a scream that freezes the blood */ SCREAM, /** raises the dead */ RAISE, /** drops its prey with a long tongue or arm */ GRAB,
+		/** stands and glides on water */ SKATE, /** swims */ SWIM, /** walks on the bottom and breathes there */ BOTTOM, /** lives under the ground */ DEEP
 	}
 	record Touch(RegistryEntry<StatusEffect> what, int ticks, int level) { }
 
@@ -48,5 +49,7 @@ public final class Traits {
 	Traits fireproof() { fireproof = true; return this; }
 	Traits near(int blocks) { near = blocks; return this; }
 	Traits aura(int every, Supplier<ParticleEffect> p) { aura = p; auraEvery = every; return this; }
+	/** Born in the water or on it. */
+	public boolean wet() { return is(Habit.SKATE) || is(Habit.SWIM) || is(Habit.BOTTOM); }
 	boolean is(Habit h) { return habits.contains(h); }
 }

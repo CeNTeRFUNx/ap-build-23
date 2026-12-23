@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "arachnophobia_nightmare:block/prop_venom_fount"}, "facing=east": {"model": "arachnophobia_nightmare:block/prop_venom_fount", "y": 90}, "facing=south": {"model": "arachnophobia_nightmare:block/prop_venom_fount", "y": 180}, "facing=west": {"model": "arachnophobia_nightmare:block/prop_venom_fount", "y": 270}}}

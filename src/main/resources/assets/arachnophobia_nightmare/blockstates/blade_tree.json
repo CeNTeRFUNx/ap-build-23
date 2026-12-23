@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "arachnophobia_nightmare:block/prop_blade_tree"}, "facing=east": {"model": "arachnophobia_nightmare:block/prop_blade_tree", "y": 90}, "facing=south": {"model": "arachnophobia_nightmare:block/prop_blade_tree", "y": 180}, "facing=west": {"model": "arachnophobia_nightmare:block/prop_blade_tree", "y": 270}}}

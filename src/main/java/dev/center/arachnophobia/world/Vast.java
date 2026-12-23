@@ -50,8 +50,8 @@ public final class Vast {
 		String d = Dress.at(this::raw, x, y, z, zone(x, y, z), seed);
 		return d == null ? s : d;
 	}
-	private boolean indoors(int x, int y, int z) { for (int k = 1; k < 48; k++) { String s = raw(x, y + k, z); if (s == null) return false; if (Dress.full(s)) return true; } return false; }
-	private String zone(int x, int y, int z) { if (realm != null) return Realm.zone(shape, y); return switch (shape) { case "cathedral" -> y < -2 ? "crypt" : "church"; case "well" -> "web"; case "citadel" -> y < -1 ? "jail" : "fort"; default -> y < -4 ? "crypt" : "bones"; }; }
+	private boolean indoors(int x, int y, int z) { if (realm != null && !shape.equals("garden")) return true; for (int k = 1; k < 48; k++) { String s = raw(x, y + k, z); if (s == null) return false; if (Dress.full(s)) return true; } return false; }
+	private String zone(int x, int y, int z) { if (realm != null) return Realm.zone(shape, x, y, z); return switch (shape) { case "cathedral" -> y < -2 ? "crypt" : "church"; case "well" -> "web"; case "citadel" -> y < -1 ? "jail" : "fort"; default -> y < -4 ? "crypt" : "bones"; }; }
 	private boolean busy(int x, int y, int z) {
 		int[] d = door(shape); if (Math.abs(x - d[0]) + Math.abs(z - d[2]) < 7 && Math.abs(y - d[1]) < 5) return true;
 		for (Object[] c : CHESTS) if (Math.abs(x - (int) c[0]) <= 1 && Math.abs(y - (int) c[1]) <= 1 && Math.abs(z - (int) c[2]) <= 1) return true;

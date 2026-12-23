@@ -60,8 +60,15 @@ public final class WorldGen {
 			else SpawnRestriction.register(type, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, HostileEntity::canSpawnInDark);
 		}
 
-		for (Critter.Species sp : Critter.Species.values()) SpawnRestriction.register(Arachnophobia.CRITTERS.get(sp), SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,
-				(t, world, reason, pos, random) -> !sp.hostile || world.getDifficulty() != Difficulty.PEACEFUL && (sp.mini ? world.getEntitiesByClass(dev.center.arachnophobia.Critter.class, new net.minecraft.util.math.Box(pos).expand(96, 48, 96), c -> c.species.mini).isEmpty() : world.getLightLevel(pos) < 9));
+		// striders are put on the water, swimmers and walkers of the bottom into it, everybody else on the ground
+		net.minecraft.entity.SpawnLocation onWater = (world, pos, type) -> type != null && world.getWorldBorder().contains(pos) && world.getFluidState(pos.down()).isIn(FluidTags.WATER) && world.getBlockState(pos).isAir();
+		for (Critter.Species sp : Critter.Species.values()) {
+			boolean skate = sp.is(dev.center.arachnophobia.Traits.Habit.SKATE), swim = sp.is(dev.center.arachnophobia.Traits.Habit.SWIM) || sp.is(dev.center.arachnophobia.Traits.Habit.BOTTOM), deep = sp.is(dev.center.arachnophobia.Traits.Habit.DEEP);
+			if (skate) SpawnRestriction.register(Arachnophobia.CRITTERS.get(sp), onWater, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, (t, world, reason, pos, random) -> !sp.hostile || world.getDifficulty() != Difficulty.PEACEFUL);
+			else if (swim) SpawnRestriction.register(Arachnophobia.CRITTERS.get(sp), SpawnLocationTypes.IN_WATER, Heightmap.Type.OCEAN_FLOOR, (t, world, reason, pos, random) -> !sp.hostile || world.getDifficulty() != Difficulty.PEACEFUL);
+			else SpawnRestriction.register(Arachnophobia.CRITTERS.get(sp), SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,
+				(t, world, reason, pos, random) -> !(deep && reason == net.minecraft.entity.SpawnReason.NATURAL && world.isSkyVisible(pos)) && (!sp.hostile || world.getDifficulty() != Difficulty.PEACEFUL && (sp.mini ? world.getEntitiesByClass(dev.center.arachnophobia.Critter.class, new net.minecraft.util.math.Box(pos).expand(96, 48, 96), c -> c.species.mini).isEmpty() : world.getLightLevel(pos) < 9)));
+		}
 
 		NetherBiomes.addNetherBiome(EMBER_NEST, MultiNoiseUtil.createNoiseHypercube(.35f, .35f, 0, 0, 0, 0, .1f));
 		TheEndBiomes.addHighlandsBiome(CRYSTAL_WEB, 2.5);
@@ -200,6 +207,55 @@ public final class WorldGen {
 		spawn(BiomeSelectors.includeByKey(BiomeKeys.DRIPSTONE_CAVES, BiomeKeys.DEEP_DARK), Kind.ALBINO, 20, 1, 1); spawn(BiomeSelectors.includeByKey(BiomeKeys.LUSH_CAVES), Kind.LANTERN, 20, 1, 1);
 		spawn(BiomeSelectors.tag(BiomeTags.IS_OCEAN), Kind.DIVER, 6, 1, 2);
 		spawn(BiomeSelectors.foundInTheNether(), Kind.EMBER, 8, 1, 1); spawn(BiomeSelectors.includeByKey(BiomeKeys.END_HIGHLANDS, BiomeKeys.END_MIDLANDS), Kind.CRYSTAL, 6, 1, 1);
+		// ---- 1.0: nowhere without somebody with six legs
+		var fresh = BiomeSelectors.includeByKey(BiomeKeys.RIVER, BiomeKeys.FROZEN_RIVER, BiomeKeys.SWAMP, BiomeKeys.MANGROVE_SWAMP); var sea = BiomeSelectors.tag(BiomeTags.IS_OCEAN);
+		var sand = BiomeSelectors.includeByKey(BiomeKeys.DESERT, BiomeKeys.BADLANDS, BiomeKeys.ERODED_BADLANDS, BiomeKeys.WOODED_BADLANDS); var snow = BiomeSelectors.includeByKey(BiomeKeys.SNOWY_PLAINS, BiomeKeys.ICE_SPIKES, BiomeKeys.SNOWY_TAIGA, BiomeKeys.GROVE, BiomeKeys.SNOWY_SLOPES, BiomeKeys.FROZEN_PEAKS, BiomeKeys.JAGGED_PEAKS, BiomeKeys.SNOWY_BEACH);
+		var rock = BiomeSelectors.includeByKey(BiomeKeys.WINDSWEPT_HILLS, BiomeKeys.WINDSWEPT_GRAVELLY_HILLS, BiomeKeys.WINDSWEPT_FOREST, BiomeKeys.STONY_PEAKS, BiomeKeys.STONY_SHORE); var steppe = BiomeSelectors.includeByKey(BiomeKeys.SAVANNA, BiomeKeys.SAVANNA_PLATEAU, BiomeKeys.WINDSWEPT_SAVANNA);
+		var shore = BiomeSelectors.includeByKey(BiomeKeys.BEACH, BiomeKeys.SNOWY_BEACH, BiomeKeys.STONY_SHORE); var meadow = BiomeSelectors.includeByKey(BiomeKeys.PLAINS, BiomeKeys.SUNFLOWER_PLAINS, BiomeKeys.MEADOW, BiomeKeys.CHERRY_GROVE); var wood = BiomeSelectors.tag(BiomeTags.IS_FOREST).or(BiomeSelectors.tag(BiomeTags.IS_TAIGA)).or(BiomeSelectors.includeByKey(BiomeKeys.PALE_GARDEN));
+		critter(fresh.or(sea), dev.center.arachnophobia.Critter.Species.WATERSTRIDER, 30, 2, 5);
+		critter(fresh, dev.center.arachnophobia.Critter.Species.DIVINGBEETLE, 22, 1, 2);
+		critter(fresh, dev.center.arachnophobia.Critter.Species.BACKSWIMMER, 24, 2, 5);
+		critter(fresh, dev.center.arachnophobia.Critter.Species.WATERSCORPION, 26, 1, 2);
+		critter(sea, dev.center.arachnophobia.Critter.Species.SEASTRIDER, 10, 1, 2);
+		critter(sea, dev.center.arachnophobia.Critter.Species.BACKSWIMMER, 10, 2, 4);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.DEEP_OCEAN, BiomeKeys.DEEP_COLD_OCEAN, BiomeKeys.DEEP_FROZEN_OCEAN, BiomeKeys.DEEP_LUKEWARM_OCEAN, BiomeKeys.COLD_OCEAN), dev.center.arachnophobia.Critter.Species.ISOPOD, 24, 1, 3);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.COLD_OCEAN, BiomeKeys.DEEP_COLD_OCEAN, BiomeKeys.FROZEN_OCEAN, BiomeKeys.DEEP_FROZEN_OCEAN, BiomeKeys.OCEAN, BiomeKeys.DEEP_OCEAN), dev.center.arachnophobia.Critter.Species.SEASPIDER, 14, 1, 2);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.WARM_OCEAN, BiomeKeys.LUKEWARM_OCEAN, BiomeKeys.DEEP_LUKEWARM_OCEAN), dev.center.arachnophobia.Critter.Species.MANTISSHRIMP, 18, 1, 2);
+		critter(shore, dev.center.arachnophobia.Critter.Species.SANDHOPPER, 40, 4, 8);
+		critter(sand, dev.center.arachnophobia.Critter.Species.KARAKURT, 26, 1, 3);
+		critter(sand, dev.center.arachnophobia.Critter.Species.SIDEWINDER, 16, 1, 2);
+		critter(sand, dev.center.arachnophobia.Critter.Species.ANTLION, 16, 1, 2);
+		critter(sand, dev.center.arachnophobia.Critter.Species.TARANTULAHAWK, 10, 1, 1);
+		critter(sand, dev.center.arachnophobia.Critter.Species.FOGBEETLE, 20, 2, 4);
+		critter(steppe, dev.center.arachnophobia.Critter.Species.TERMITE, 34, 3, 6);
+		critter(steppe, dev.center.arachnophobia.Critter.Species.KARAKURT, 10, 1, 1);
+		critter(steppe, dev.center.arachnophobia.Critter.Species.ASSASSINBUG, 10, 1, 1);
+		critter(steppe, dev.center.arachnophobia.Critter.Species.MOLECRICKET, 10, 1, 2);
+		critter(snow, dev.center.arachnophobia.Critter.Species.SNOWFLY, 26, 4, 7);
+		critter(snow, dev.center.arachnophobia.Critter.Species.ICECRAWLER, 18, 2, 4);
+		critter(snow, dev.center.arachnophobia.Critter.Species.FROSTMOTH, 10, 1, 3);
+		critter(rock, dev.center.arachnophobia.Critter.Species.GIANTWETA, 12, 1, 2);
+		critter(rock, dev.center.arachnophobia.Critter.Species.CICADA, 12, 1, 3);
+		critter(meadow, dev.center.arachnophobia.Critter.Species.MOLECRICKET, 14, 1, 2);
+		critter(wood, dev.center.arachnophobia.Critter.Species.BARKBEETLE, 20, 3, 6);
+		critter(wood, dev.center.arachnophobia.Critter.Species.LONGHORN, 9, 1, 1);
+		critter(wood, dev.center.arachnophobia.Critter.Species.WOODWASP, 10, 1, 2);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.JUNGLE, BiomeKeys.SPARSE_JUNGLE, BiomeKeys.BAMBOO_JUNGLE, BiomeKeys.DARK_FOREST, BiomeKeys.PALE_GARDEN), dev.center.arachnophobia.Critter.Species.ASSASSINBUG, 16, 1, 1);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.JUNGLE, BiomeKeys.SPARSE_JUNGLE, BiomeKeys.BAMBOO_JUNGLE), dev.center.arachnophobia.Critter.Species.LEAFINSECT, 18, 1, 3);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.JUNGLE, BiomeKeys.SPARSE_JUNGLE, BiomeKeys.BAMBOO_JUNGLE), dev.center.arachnophobia.Critter.Species.LONGHORN, 10, 1, 1);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.PALE_GARDEN), dev.center.arachnophobia.Critter.Species.DEATHHEAD, 20, 2, 4);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.MUSHROOM_FIELDS), dev.center.arachnophobia.Critter.Species.SPOREANT, 14, 2, 4);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.MUSHROOM_FIELDS), dev.center.arachnophobia.Critter.Species.GLOWCRAWLER, 10, 1, 3);
+		critter(BiomeSelectors.foundInOverworld(), dev.center.arachnophobia.Critter.Species.CAVECRICKET, 8, 1, 3);
+		critter(BiomeSelectors.foundInOverworld(), dev.center.arachnophobia.Critter.Species.WHIPSPIDER, 7, 1, 1);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.DRIPSTONE_CAVES, BiomeKeys.LUSH_CAVES), dev.center.arachnophobia.Critter.Species.WHIPSPIDER, 18, 1, 2);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.DEEP_DARK), dev.center.arachnophobia.Critter.Species.SCULKROACH, 30, 2, 5);
+		critter(BiomeSelectors.foundInTheNether(), dev.center.arachnophobia.Critter.Species.MAGMAROACH, 12, 2, 4);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.SOUL_SAND_VALLEY, BiomeKeys.WARPED_FOREST), dev.center.arachnophobia.Critter.Species.SOULMOTH, 20, 2, 5);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.CRIMSON_FOREST, BiomeKeys.WARPED_FOREST), dev.center.arachnophobia.Critter.Species.SPOREANT, 8, 2, 3);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.NETHER_WASTES, BiomeKeys.BASALT_DELTAS), dev.center.arachnophobia.Critter.Species.EMBERWING, 14, 2, 4);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.END_HIGHLANDS, BiomeKeys.END_MIDLANDS, BiomeKeys.END_BARRENS, BiomeKeys.SMALL_END_ISLANDS), dev.center.arachnophobia.Critter.Species.CHORUSHOPPER, 16, 2, 4);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.END_HIGHLANDS, BiomeKeys.END_MIDLANDS, BiomeKeys.THE_END), dev.center.arachnophobia.Critter.Species.VOIDMOTH, 3, 1, 1);
 	}
 
 	private static void critter(Predicate<BiomeSelectionContext> where, dev.center.arachnophobia.Critter.Species sp, int weight, int min, int max) {

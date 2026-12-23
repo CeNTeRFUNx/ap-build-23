@@ -129,7 +129,7 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 		RAZORWING(true, true, 26, 7, .32, 1.3f, 1.1f, t -> t.like("wing", .8).wind(5).armor(6)), RIBWING(true, true, 34, 8, .24, 1.5f, 1.2f, t -> t.like("shrieker", .6).wind(6).be(Habit.LEECH)), STAREWEAVER(true, true, 30, 6, .20, 1.5f, 1.2f, t -> t.like("webpriest", 1.1).wind(9).be(Habit.BEAM)), SPOREWING(true, true, 28, 5, .22, 1.4f, 1.1f, t -> t.like("wing", .6).wind(7).touch(StatusEffects.POISON, 100, 0).be(Habit.RADIATE).aura(4, () -> ParticleTypes.SPORE_BLOSSOM_AIR)),
 		LEAFCRAWLER(false, 8, 0, .10, .6f, .4f, t -> t.size(.62).pitch(0).eats(() -> Items.WHEAT)), WOOLCRAWLER(false, 10, 0, .11, .7f, .5f, t -> t.size(.7).pitch(0).eats(() -> Items.WHEAT).be(Habit.THORNS)), GLOWCRAWLER(false, 8, 0, .10, .6f, .5f, t -> t.size(.62).pitch(0).eats(() -> Items.GLOW_BERRIES)), SPIKECRAWLER(false, 12, 0, .11, .7f, .6f, t -> t.size(.7).pitch(0).fireproof().be(Habit.THORNS)), PEARLCRAWLER(false, 8, 0, .10, .6f, .5f, t -> t.size(.62).pitch(0).eats(() -> Items.WHEAT)),
 		CHRYSALING(false, 20, 0, 0, .6f, 1.2f, t -> t.pitch(0).armor(10)), MAWCRAWLER(true, 60, 9, .20, 1.5f, 1.2f, t -> t.like("gnawer", .5).wind(8).be(Habit.SPIT)),
-		CICADA(false, 6, 0, .16, .6f, .4f, t -> t.size(.7).like("cicada", 1).be(Habit.SHY)), LOCUST(false, 8, 0, .26, .7f, .6f, t -> t.size(.8).pitch(0).be(Habit.SHY)), STICKBUG(false, 10, 0, .10, .8f, .8f, t -> t.pitch(0)), WATERSTRIDER(false, 6, 0, .30, .8f, .4f, t -> t.size(.8).pitch(0).be(Habit.SHY)), DUNGBEETLE(false, 12, 0, .13, .7f, .7f, t -> t.size(.8).pitch(0).armor(6)),
+		CICADA(false, 6, 0, .16, .6f, .4f, t -> t.size(.7).like("cicada", 1).be(Habit.SHY)), LOCUST(false, 8, 0, .26, .7f, .6f, t -> t.size(.8).pitch(0).be(Habit.SHY)), STICKBUG(false, 10, 0, .10, .8f, .8f, t -> t.pitch(0)), WATERSTRIDER(false, 6, 0, .34, .8f, .4f, t -> t.size(.8).pitch(0).be(Habit.SHY, Habit.SKATE)), DUNGBEETLE(false, 12, 0, .13, .7f, .7f, t -> t.size(.8).pitch(0).armor(6)),
 		EARWIG(true, 14, 4, .32, .8f, .4f, t -> t.size(.9).pitch(1.8).wind(5).be(Habit.CLIMB, Habit.PACK)), BLOODTICK(true, 16, 3, .26, .8f, .6f, t -> t.size(.85).pitch(1.7).wind(4).be(Habit.CLIMB, Habit.LEECH, Habit.POUNCE)), FIREFLY(false, true, 2, 0, .12, .3f, .3f, t -> t.size(.35).pitch(0).aura(26, () -> ParticleTypes.GLOW)),
 		MEGANEURA(false, true, 54, 7, .30, 2.2f, 1.5f, t -> t.like("wing", .7).wind(6).eats(() -> Items.RABBIT).ride(.92, 0, 1.35).be(Habit.CALM)), ARTHROPLEURA(false, 130, 10, .19, 2.0f, 1.1f, t -> t.like("crystalback", .8).armor(14).wind(9).eats(() -> Items.BROWN_MUSHROOM).ride(.26, .3, .85).be(Habit.CALM, Habit.CLIMB)),
 		HERCULESBEETLE(false, 90, 12, .22, 1.9f, 1.5f, t -> t.like("thornboar", .7).armor(16).wind(8).eats(() -> Items.MELON_SLICE).ride(.28, .7, 1.25).be(Habit.CALM, Habit.SLAM)), EURYPTERID(true, 56, 9, .26, 1.9f, .9f, t -> t.like("skullcrab", .6).armor(10).wind(8).touch(StatusEffects.POISON, 80, 0).be(Habit.GRAB)),
@@ -142,6 +142,22 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 		TOOTHWORM(true, 48, 9, .30, 1.3f, 1.0f, t -> t.like("gnawer", .45).wind(6).be(Habit.POUNCE, Habit.LEECH)), LUNGBAG(true, true, 34, 5, .14, 1.3f, 1.5f, t -> t.like("lungbag", 1).wind(10).be(Habit.SCREAM, Habit.RADIATE)), HEARTROOT(true, 40, 6, .28, 1.2f, 1.4f, t -> t.like("heartroot", 1).wind(7).be(Habit.CHANT, Habit.LEECH)),
 		RIBCRAWLER(true, 36, 8, .33, 1.4f, 1.1f, t -> t.like("skullcrab", .7).wind(6).armor(8).be(Habit.CLIMB, Habit.POUNCE)), FLESHPILLAR(true, 90, 11, .08, 1.5f, 2.4f, t -> t.like("rotcow", .45).wind(11).be(Habit.SPIT, Habit.SCREAM)), WOMBFLY(true, true, 30, 5, .24, 1.4f, 1.2f, t -> t.like("wing", .55).wind(7).be(Habit.SPIT)),
 		MAWKING(540, 15, .21, 3.0f, 3.6f, t -> t.like("mawking", 1).armor(4)),
+		// ======== 1.0: one for every biome. Water
+		DIVINGBEETLE(false, 26, 5, .34, 1.1f, .7f, t -> t.size(1.1).pitch(0).armor(6).be(Habit.SWIM, Habit.CALM)), BACKSWIMMER(false, 6, 0, .30, .7f, .5f, t -> t.size(.9).pitch(0).be(Habit.SWIM, Habit.SHY)), WATERSCORPION(true, 32, 6, .22, 1.4f, .8f, t -> t.like("skullcrab", .9).wind(6).touch(StatusEffects.POISON, 60, 0).be(Habit.BOTTOM, Habit.GRAB)),
+		SEASTRIDER(true, 36, 6, .46, 2.0f, 1.0f, t -> t.size(1.25).pitch(.7).wind(6).be(Habit.SKATE)), ISOPOD(false, 44, 3, .15, 1.2f, .8f, t -> t.size(1.1).pitch(0).armor(14).be(Habit.BOTTOM, Habit.CALM)), SEASPIDER(true, 30, 5, .20, 1.5f, 1.6f, t -> t.size(1.15).pitch(.5).wind(9).be(Habit.BOTTOM, Habit.LEECH)), MANTISSHRIMP(true, 54, 12, .26, 1.4f, 1.1f, t -> t.like("skullcrab", 1.3).armor(8).wind(5).be(Habit.BOTTOM, Habit.SLAM)),
+		// sand
+		ANTLION(true, 40, 8, .24, 1.4f, .8f, t -> t.size(1.2).like("gnawer", .8).wind(6).near(5).be(Habit.DORMANT, Habit.GRAB)), TARANTULAHAWK(true, true, 34, 8, .32, 1.4f, 1.2f, t -> t.like("wing", .7).wind(6).touch(StatusEffects.SLOWNESS, 60, 3)), FOGBEETLE(false, 14, 0, .15, .9f, .8f, t -> t.pitch(0).armor(8)),
+		KARAKURT(true, 16, 3, .30, .8f, .6f, t -> t.size(.85).pitch(1.5).wind(6).touch(StatusEffects.POISON, 220, 1).touch(StatusEffects.WEAKNESS, 200, 0).be(Habit.CLIMB)), SIDEWINDER(false, 26, 8, .30, 1.2f, .6f, t -> t.like("hoodsnake", 1.2).wind(4).touch(StatusEffects.POISON, 140, 1).be(Habit.CALM, Habit.POUNCE)),
+		// snow and stone
+		ICECRAWLER(false, 10, 0, .24, .7f, .6f, t -> t.size(.8).like("cicada", 1.5).be(Habit.SHY)), GIANTWETA(false, 60, 9, .24, 1.7f, 1.4f, t -> t.like("cicada", .4).armor(8).wind(7).be(Habit.CALM, Habit.POUNCE)), CAVECRICKET(false, 12, 0, .28, 1.0f, 1.0f, t -> t.like("cicada", .8).be(Habit.SHY, Habit.DEEP)), CHORUSHOPPER(false, 16, 0, .28, .9f, .9f, t -> t.like("cicada", .6).be(Habit.SHY).aura(14, () -> ParticleTypes.PORTAL)),
+		MOLECRICKET(false, 22, 5, .24, 1.1f, .7f, t -> t.like("cicada", .7).be(Habit.CALM)), SNOWFLY(false, 3, 0, .26, .4f, .4f, t -> t.size(.7).pitch(0).be(Habit.SHY)), FROSTMOTH(false, true, 16, 0, .15, 1.2f, .9f, t -> t.size(.9).pitch(0).aura(12, () -> ParticleTypes.SNOWFLAKE)), SOULMOTH(false, true, 10, 0, .16, .8f, .7f, t -> t.size(.6).pitch(0).fireproof().aura(9, () -> ParticleTypes.SOUL)),
+		VOIDMOTH(true, true, 40, 8, .27, 1.5f, 1.2f, t -> t.like("shrieker", .7).wind(6).touch(StatusEffects.LEVITATION, 40, 0).be(Habit.BLINK).aura(6, () -> ParticleTypes.REVERSE_PORTAL)),
+		// bark, grass, jungle
+		LONGHORN(false, 40, 8, .22, 1.2f, .9f, t -> t.like("thornboar", 1.5).armor(12).wind(6).be(Habit.CALM)), BARKBEETLE(false, 5, 0, .20, .5f, .4f, t -> t.size(.8).pitch(0)), WOODWASP(true, true, 26, 6, .30, 1.3f, 1.1f, t -> t.like("wing", .85).wind(6).touch(StatusEffects.HUNGER, 100, 1)), TERMITE(true, 14, 4, .32, .7f, .7f, t -> t.like("gnawer", 1.7).wind(4).be(Habit.PACK)),
+		ASSASSINBUG(true, 32, 8, .33, 1.1f, 1.0f, t -> t.like("skullcrab", 1.5).wind(5).touch(StatusEffects.WITHER, 60, 0).be(Habit.POUNCE, Habit.LEECH)), LEAFINSECT(false, 12, 0, .12, .9f, .6f, t -> t.pitch(0)),
+		// under the earth, in the fire, among the spores
+		WHIPSPIDER(true, 34, 7, .32, 1.9f, .9f, t -> t.size(1.05).pitch(.85).wind(6).be(Habit.CLIMB, Habit.GRAB, Habit.DEEP)), SCULKROACH(true, 14, 4, .36, 1.0f, .6f, t -> t.size(.9).pitch(1.3).wind(4).touch(StatusEffects.DARKNESS, 60, 0).be(Habit.CLIMB, Habit.PACK).aura(20, () -> ParticleTypes.SCULK_SOUL)), MAGMAROACH(true, 20, 5, .32, 1.2f, .7f, t -> t.pitch(1.1).fireproof().burns(3).wind(4).armor(6).be(Habit.CLIMB, Habit.PACK).aura(14, () -> ParticleTypes.SMALL_FLAME)),
+		SPOREANT(true, 22, 5, .24, .9f, 1.1f, t -> t.like("rotwalker", 1.6).wind(7).touch(StatusEffects.NAUSEA, 120, 0).be(Habit.PACK, Habit.EXPLODE).aura(12, () -> ParticleTypes.SPORE_BLOSSOM_AIR)), SANDHOPPER(false, 3, 0, .28, .5f, .4f, t -> t.size(.7).pitch(0).be(Habit.SHY)),
 		// ======== dead chitin with a seat in it
 		EXO_SPIDER(false, 180, 9, .30, 2.4f, 2.4f, t -> t.pitch(0).armor(10).ride(.34, .95, 1.14).be(Habit.CLIMB, Habit.CALM)), EXO_BEETLE(false, 260, 12, .24, 2.3f, 2.5f, t -> t.pitch(0).armor(18).ride(.27, .3, 1.08).be(Habit.CALM)), EXO_DRAGONFLY(false, true, 120, 7, .30, 2.4f, 2.3f, t -> t.pitch(0).armor(6).ride(.95, 0, 1.02).be(Habit.CALM)),
 		EXO_SCORPION(false, 200, 14, .26, 2.6f, 2.4f, t -> t.pitch(0).armor(14).ride(.29, .4, .98).be(Habit.CALM)), EXO_MANTIS(false, 150, 16, .30, 2.0f, 3.2f, t -> t.pitch(0).armor(8).ride(.36, .5, 1.52).be(Habit.CALM));
@@ -199,6 +215,7 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 		this.species = species;
 		this.experiencePoints = species.hostile ? 5 : 2;
 		if (species.flies) setNoGravity(true);
+		if (wet()) { setPathfindingPenalty(net.minecraft.entity.ai.pathing.PathNodeType.WATER, 0); setPathfindingPenalty(net.minecraft.entity.ai.pathing.PathNodeType.WATER_BORDER, 0); }
 		if (!world.isClient) goals();
 	}
 
@@ -391,7 +408,7 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 
 	protected void goals() {
 		if (!species.flies) {
-			goalSelector.add(0, new SwimGoal(this));
+			if (!wet()) goalSelector.add(0, new SwimGoal(this));
 			goalSelector.add(6, new WanderAroundFarGoal(this, .8, .002f));
 		}
 		goalSelector.add(7, new LookAtEntityGoal(this, PlayerEntity.class, 8f));
@@ -456,6 +473,7 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 		if (sheared > 0) sheared--;
 		if (species.traits() != null) live(world, species.traits());
 		if (species.flies && !asleep()) fly(world);
+		if (wet() && !species.is(Habit.BOTTOM) && afloat()) paddle(world);
 		if (swing > 0 && --swing == 0 && prey != null && prey.isAlive()) land(world, prey);
 		switch (species) {
 			case MIMIC -> { if (asleep()) { getNavigation().stop(); setTarget(null); PlayerEntity p = world.getClosestPlayer(this, 2.6); if (p != null && !p.isCreative() && !p.isSpectator()) wake(world, p); } }
@@ -627,8 +645,46 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 		bodyYaw = getYaw();
 	}
 
+	public boolean wet() { return species != null && species.traits() != null && species.traits().wet(); }
+	/** In the water, or for a strider on it. */
+	public boolean afloat() { return isTouchingWater() || species.is(Habit.SKATE) && getWorld().getFluidState(BlockPos.ofFloored(getX(), getY() - .3, getZ())).isIn(net.minecraft.registry.tag.FluidTags.WATER); }
+	@Override public boolean canBreatheInWater() { return wet() || super.canBreatheInWater(); }
+	@Override public boolean isPushedByFluids() { return !wet() && super.isPushedByFluids(); }
+	private boolean water(ServerWorld w, Vec3d p) { return w.getFluidState(BlockPos.ofFloored(p)).isIn(net.minecraft.registry.tag.FluidTags.WATER); }
+	/** Strokes: a push, a glide, another push. Striders stay in the plane of the surface, swimmers go anywhere the water is. */
+	private void paddle(ServerWorld world) {
+		boolean flat = species.is(Habit.SKATE); LivingEntity foe = getTarget(); if (foe != null && (!foe.isAlive() || !foe.isTouchingWater() && !(foe.getVehicle() instanceof net.minecraft.entity.vehicle.AbstractBoatEntity) && squaredDistanceTo(foe) > 9)) foe = null;
+		getNavigation().stop(); double y = flat ? getY() - .3 : getY();
+		PlayerEntity near = species.is(Habit.SHY) ? world.getClosestPlayer(this, 6) : null;
+		if (foe != null) { goal = foe.getPos().add(0, foe.getHeight() * .4, 0); getLookControl().lookAt(foe, 30, 30); double r = getWidth() * .7 + foe.getWidth() + .9; if (squaredDistanceTo(foe) < r * r && cooldown == 0) { cooldown = 26; tryAttack(world, foe); } }
+		else if (near != null && !near.isSneaking() && age % 6 == 0) goal = getPos().add(getPos().subtract(near.getPos()).multiply(1, flat ? 0 : .3, 1).normalize().multiply(8));
+		else if (goal == Vec3d.ZERO || squaredDistanceTo(goal.x, flat ? getY() : goal.y, goal.z) < 1.4 || horizontalCollision || random.nextInt(120) == 0) {
+			for (int i = 0; i < 8; i++) { Vec3d q = new Vec3d(getX() + random.nextGaussian() * 7, flat ? y : getY() + random.nextGaussian() * 2.4, getZ() + random.nextGaussian() * 7); if (water(world, q) && water(world, getPos().lerp(q, .5).add(0, flat ? -.3 : 0, 0))) { goal = q; break; } }
+		}
+		Vec3d d = goal.subtract(getPos()); if (flat) d = d.multiply(1, 0, 1); if (d.lengthSquared() < .1) return;
+		float yaw = net.minecraft.util.math.MathHelper.stepUnwrappedAngleTowards(getYaw(), (float) Math.toDegrees(Math.atan2(-d.x, d.z)), 14); setYaw(yaw); bodyYaw = yaw;
+		if (Combat.stunned(this)) return;
+		int beat = foe != null ? 9 : near != null ? 8 : 24; if ((age + getId()) % beat != 0) return;
+		Vec3d push = d.normalize().multiply(species.speed * (foe != null || near != null ? 1.15 : .6)), ahead = getPos().add(push.normalize().multiply(getWidth() * .5 + .8));
+		if (!water(world, new Vec3d(ahead.x, flat ? y : ahead.y, ahead.z))) { goal = Vec3d.ZERO; return; }
+		setVelocity(getVelocity().add(push)); if (flat) world.spawnParticles(ParticleTypes.SPLASH, getX(), getY() + .05, getZ(), 3, getWidth() * .4, 0, getWidth() * .4, 0);
+	}
+
 	@Override
 	public void travel(Vec3d input) {
+		if (wet() && !species.is(Habit.BOTTOM) && isLogicalSideForUpdatingMovement() && afloat()) {
+			Vec3d v = getVelocity();
+			if (species.is(Habit.SKATE)) {
+				BlockPos b = BlockPos.ofFloored(getX(), getY() - .3, getZ()); while (getWorld().getFluidState(b.up()).isIn(net.minecraft.registry.tag.FluidTags.WATER) && b.getY() < getY() + 3) b = b.up();
+				double top = b.getY() + getWorld().getFluidState(b).getHeight(getWorld(), b); v = new Vec3d(v.x, net.minecraft.util.math.MathHelper.clamp((top + .02 - getY()) * .4, -.2, .25), v.z);
+			} else if (!isSubmergedInWater() && v.y > -.02) v = v.add(0, -.02, 0);
+			setVelocity(v); move(net.minecraft.entity.MovementType.SELF, v); v = getVelocity(); setVelocity(v.x * .93, v.y * .86, v.z * .93); fallDistance = 0; updateLimbs(false);
+			return;
+		}
+		if (species.is(Habit.BOTTOM) && isTouchingWater() && isLogicalSideForUpdatingMovement()) { // heavy enough to walk down there as we do here
+			updateVelocity((float) (getMovementSpeed() * .11 / .1 * .1), input); move(net.minecraft.entity.MovementType.SELF, getVelocity()); Vec3d v = getVelocity(); double up = horizontalCollision ? .24 : v.y - .035; setVelocity(v.x * .62, Math.max(-.22, up), v.z * .62); fallDistance = 0; updateLimbs(false);
+			return;
+		}
 		if (!species.flies) {
 			super.travel(input);
 			if (species == Species.EMBERTORT && saddled() && isInLava() && getControllingPassenger() != null) { Vec3d v = getVelocity(); double q = Math.toRadians(getYaw()); setVelocity(v.x * .6 - Math.sin(q) * input.z * .16, Math.min(.12, v.y + .06), v.z * .6 + Math.cos(q) * input.z * .16); } // it swims in fire as others do in water

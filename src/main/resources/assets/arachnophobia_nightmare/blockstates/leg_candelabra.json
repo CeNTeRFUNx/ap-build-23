@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "arachnophobia_nightmare:block/prop_leg_candelabra"}, "facing=east": {"model": "arachnophobia_nightmare:block/prop_leg_candelabra", "y": 90}, "facing=south": {"model": "arachnophobia_nightmare:block/prop_leg_candelabra", "y": 180}, "facing=west": {"model": "arachnophobia_nightmare:block/prop_leg_candelabra", "y": 270}}}

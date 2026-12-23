@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "arachnophobia_nightmare:block/prop_hoard"}, "facing=east": {"model": "arachnophobia_nightmare:block/prop_hoard", "y": 90}, "facing=south": {"model": "arachnophobia_nightmare:block/prop_hoard", "y": 180}, "facing=west": {"model": "arachnophobia_nightmare:block/prop_hoard", "y": 270}}}

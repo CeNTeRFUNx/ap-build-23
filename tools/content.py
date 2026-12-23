@@ -247,7 +247,7 @@ for n in hand.FLAT:J(A_+f'items/{n}.json',{'model':{'type':'minecraft:model','mo
 hand.save_icons();import armor;armor.go()
 # boss bars: v4/bosses.py
 LR=json.load(open(A_+'lang/ru_ru.json'));LE=json.load(open(A_+'lang/en_us.json'))
-import beasts9 as BE,warnings;warnings.filterwarnings('ignore')
+import beasts10 as BE,warnings;warnings.filterwarnings('ignore')
 for q_ in [q for q in BE.MOB if q.startswith('gear_') or q=='tmp_']:BE.MOB.pop(q_)
 FA=[n for n in fauna.MOB if n not in BE.MOB]
 for n in FA+list(BE.MOB):
@@ -304,6 +304,16 @@ _add('bone_fields',[('ribwing',22,1,3),('tigerpede',18,1,2),('scarab',14,1,3)],[
 _add('venom_marsh',[('sporewing',24,1,3),('eurypterid',18,1,2),('pondspider',22,1,2),('cobra',18,1,2),('bloodtick',20,2,4)],[('meganeura',8,1,2),('waterstrider',18,2,5),('peacockeye',10,1,3),('glowcrawler',12,1,3)])
 _add('crystal_depths',[('stareweaver',18,1,2),('razorwing',18,1,3)],[('glasswing',18,2,5),('morpho',16,1,4),('pearlcrawler',12,1,3)])
 tag('entity_type/arthropod',[N(x) for x in KN+list(BE.SP)+['moonmoth','leech','dragonfly','mosquito','candlebug','stonecrab']+BE.NEW7],'minecraft')
+for k,q_ in dict(divingbeetle='chitin jelly',backswimmer='jelly',waterscorpion='chitin venom',seastrider='chitin jelly',isopod='shell',seaspider='chitin slime',mantisshrimp='shell shard',antlion='chitin fang',tarantulahawk='moth venom',fogbeetle='chitin',karakurt='venom silk',sidewinder='venom fang',icecrawler='chitin',giantweta='shell meat',cavecricket='chitin',chorushopper='chitin shard',molecricket='chitin',snowfly='jelly',frostmoth='moth silk',soulmoth='soul',voidmoth='moth soul shard',longhorn='shell wood',barkbeetle='wood',woodwasp='moth wood',termite='chitin wood',assassinbug='chitin venom',leafinsect='wood',whipspider='chitin fang silk',sculkroach='soul chitin',magmaroach='ember chitin',sporeant='chitin slime',sandhopper='jelly').items():lt(f'entities/{k}',[_m[x] for x in q_.split()],'entity')
+_add('webbed_forest',[('assassinbug',10,1,2),('karakurt',14,1,2),('woodwasp',6,1,2)],[('barkbeetle',14,3,6),('longhorn',8,1,1),('leafinsect',8,1,2)])
+_add('silk_caves',[('whipspider',22,1,2)],[('cavecricket',18,2,4)])
+_add('ember_nest',[('magmaroach',26,2,4)],[('soulmoth',12,2,4)])
+_add('crystal_web',[('voidmoth',6,1,1)],[('chorushopper',12,2,4)])
+_add('web_hollows',[('whipspider',22,1,2),('sculkroach',16,2,4)],[('cavecricket',16,2,4),('soulmoth',12,2,4)])
+_add('bone_fields',[('karakurt',18,1,2),('antlion',14,1,2),('tarantulahawk',12,1,2)],[('fogbeetle',12,2,4),('sidewinder',10,1,1)])
+_add('venom_marsh',[('waterscorpion',26,1,3),('assassinbug',14,1,2)],[('divingbeetle',18,1,3),('backswimmer',18,2,5)])
+_add('crystal_depths',[('voidmoth',10,1,1),('whipspider',16,1,2)],[('chorushopper',14,2,4),('icecrawler',14,2,4)])
+tag('entity_type/arthropod',[N(x) for x in KN+list(BE.SP)+['moonmoth','leech','dragonfly','mosquito','candlebug','stonecrab']+BE.NEW7+BE.NEW10],'minecraft')
 # ---- the Rot
 for k,q_ in dict(rotcow='rot meat',rotpig='rot meat',rotsheep='rot cloth',rotwolf='rot fang',rothorse='rot bone',rothen='rot feather',rotwalker='rot iron',rotvillager='rot gold',splitjaw='fang meat ichor',gutwalker='rot meat ichor',ocular='soul slime',toothworm='fang bone',lungbag='rot slime',heartroot='ichor rot',ribcrawler='bone fang',fleshpillar='rot meat ichor bone',wombfly='rot slime').items():lt(f'entities/{k}',[_m[x] for x in q_.split()],'entity')
 lt('entities/mawking',[_d('ichor',6,10),_d('lord_seal',1,1),_d('fang',6,12),_v('diamond',3,8),_v('netherite_scrap',1,2),_v('experience_bottle',10,20)],'entity')

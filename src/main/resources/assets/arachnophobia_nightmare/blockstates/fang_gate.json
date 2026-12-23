@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "arachnophobia_nightmare:block/prop_fang_gate"}, "facing=east": {"model": "arachnophobia_nightmare:block/prop_fang_gate", "y": 90}, "facing=south": {"model": "arachnophobia_nightmare:block/prop_fang_gate", "y": 180}, "facing=west": {"model": "arachnophobia_nightmare:block/prop_fang_gate", "y": 270}}}

@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "arachnophobia_nightmare:block/prop_silk_loom"}, "facing=east": {"model": "arachnophobia_nightmare:block/prop_silk_loom", "y": 90}, "facing=south": {"model": "arachnophobia_nightmare:block/prop_silk_loom", "y": 180}, "facing=west": {"model": "arachnophobia_nightmare:block/prop_silk_loom", "y": 270}}}

@@ -28,11 +28,32 @@ public final class Dress {
 		java.util.Map.entry("camp", s("weapon_rack old_crate brazier", "crossed_blades beast_trophy bone_sconce", "web_lantern", "old_crate")),
 		java.util.Map.entry("mine", s("old_crate crystal_cluster_big skull_pile", "shackles bone_sconce", "web_lantern", "crystal_cluster_big")),
 		java.util.Map.entry("garden", s("weeping_statue tall_urn grave_cross", "bone_sconce", "web_lantern", "grave_cross")),
-		java.util.Map.entry("hive", s("egg_clutch urn old_crate egg_clutch tall_urn", "bone_sconce shackles", "web_lantern", "egg_clutch")),
-		java.util.Map.entry("moth", s("weeping_statue tall_urn bone_candelabra urn", "tapestry bone_sconce", "soul_censer web_lantern", "weeping_statue")),
-		java.util.Map.entry("dojo", s("weapon_rack knight_statue tall_urn brazier weapon_rack", "crossed_blades tapestry bone_sconce", "soul_censer", "weapon_rack")),
-		java.util.Map.entry("scar", s("skull_pile brazier egg_clutch skull_pile", "shackles bone_sconce", "hanged_bones", "skull_pile")),
-		java.util.Map.entry("snake", s("tall_urn urn web_idol brazier sarcophagus", "bone_sconce tapestry", "soul_censer", "tall_urn")),
+		java.util.Map.entry("ant_way", s("scent_brazier leaf_stack egg_clutch urn", "comb_banner", "honey_ant", "scent_brazier")),
+		java.util.Map.entry("ant_store", s("leaf_stack old_crate urn mushroom_bed", "comb_banner", "honey_ant", "leaf_stack")),
+		java.util.Map.entry("ant_guard", s("jaw_rack weapon_rack scent_brazier jaw_rack", "comb_banner crossed_blades", "honey_ant", "scent_brazier")),
+		java.util.Map.entry("ant_nurse", s("larva_cradle larva_cradle egg_clutch scent_brazier", "comb_banner", "honey_ant web_lantern", "larva_cradle")),
+		java.util.Map.entry("ant_queen", s("swarm_idol scent_brazier larva_cradle jaw_rack", "comb_banner", "honey_ant", "scent_brazier larva_cradle")),
+		java.util.Map.entry("ant_farm", s("mushroom_bed mushroom_bed leaf_stack", "comb_banner", "honey_ant", "mushroom_bed")),
+		java.util.Map.entry("moth_lawn", s("nectar_cup moon_idol pollen_harp nectar_cup", "wing_banner", "chrysalis_lamp", "nectar_cup moon_idol")),
+		java.util.Map.entry("moth_loom", s("silk_loom egg_clutch pollen_harp silk_loom", "wing_banner", "chrysalis_lamp", "silk_loom nectar_cup")),
+		java.util.Map.entry("moth_books", s("moth_mirror book_pile pollen_harp moon_idol", "wing_banner", "chrysalis_lamp", "moth_mirror nectar_cup")),
+		java.util.Map.entry("moth_throne", s("moon_idol nectar_cup moth_mirror", "wing_banner", "chrysalis_lamp", "moon_idol nectar_cup")),
+		java.util.Map.entry("man_hall", s("blade_tree orchid_shrine jade_gong", "mantis_mask", "oothec_lamp", "")),
+		java.util.Map.entry("man_belly", s("orchid_shrine blade_tree duel_dummy orchid_shrine", "mantis_mask", "oothec_lamp", "orchid_shrine blade_tree")),
+		java.util.Map.entry("man_books", s("scroll_nest book_pile orchid_shrine scroll_nest", "mantis_mask", "oothec_lamp", "")),
+		java.util.Map.entry("man_dojo", s("weapon_rack blade_tree duel_dummy", "mantis_mask crossed_blades", "oothec_lamp", "")),
+		java.util.Map.entry("man_garden", s("orchid_shrine jade_gong scroll_nest", "mantis_mask", "oothec_lamp", "")),
+		java.util.Map.entry("man_skull", s("blade_tree scroll_nest jade_gong orchid_shrine", "mantis_mask", "oothec_lamp", "orchid_shrine blade_tree")),
+		java.util.Map.entry("leg_way", s("molt_husk segment_drum leg_candelabra skull_pile", "claw_trophy", "hanging_leg", "segment_drum molt_husk")),
+		java.util.Map.entry("leg_forge", s("venom_vat leg_candelabra jaw_rack molt_husk", "claw_trophy", "hanging_leg", "venom_vat leg_candelabra")),
+		java.util.Map.entry("leg_lair", s("leg_candelabra molt_husk venom_vat segment_drum", "claw_trophy", "hanging_leg", "leg_candelabra molt_husk segment_drum")),
+		java.util.Map.entry("snake_way", s("coil_lamp egg_basket skull_pile urn", "fang_gate", "hanged_bones", "coil_lamp")),
+		java.util.Map.entry("snake_wreck", s("old_crate urn book_pile coil_lamp weapon_rack", "skin_curtain", "web_lantern", "old_crate")),
+		java.util.Map.entry("snake_nest", s("egg_basket coil_lamp", "skin_curtain", "chrysalis_lamp", "egg_basket")),
+		java.util.Map.entry("snake_venom", s("venom_vat venom_fount alchemy_set", "fang_gate", "hanged_bones", "venom_vat")),
+		java.util.Map.entry("snake_skins", s("serpent_idol coil_lamp egg_basket", "skin_curtain", "hanged_bones", "coil_lamp")),
+		java.util.Map.entry("snake_hoard", s("hoard tall_urn hoard serpent_idol", "fang_gate", "bone_chandelier", "hoard")),
+		java.util.Map.entry("snake_heart", s("serpent_idol coil_lamp hoard venom_fount", "fang_gate", "hanged_bones", "coil_lamp hoard")),
 		java.util.Map.entry("arena", s("gargoyle_statue brazier skull_pile stocks", "shackles tapestry bone_sconce", "", "")));
 	private static final java.util.Set<String> LONG = java.util.Set.of("sarcophagus", "torture_rack");
 
@@ -48,11 +69,14 @@ public final class Dress {
 	private static final int[][] SIDES = {{0, -1}, {0, 1}, {-1, 0}, {1, 0}};
 	private static String name(int dx, int dz) { return dz < 0 ? "north" : dz > 0 ? "south" : dx < 0 ? "west" : "east"; }
 
+	/** The five kingdoms are furnished twice as thick as the dungeons above. */
+	private static boolean own(String zone) { return zone.startsWith("ant_") || zone.startsWith("moth_") || zone.startsWith("man_") || zone.startsWith("leg_") || zone.startsWith("snake_"); }
+
 	/** Called where the plan says "air". */
 	public static String at(Plan p, int x, int y, int z, String zone, long seed) {
 		Set set = SETS.get(zone);
 		String under = p.at(x, y - 1, z);
-		if (full(under)) return floor(p, x, y, z, set, seed);
+		if (full(under)) return floor(p, x, y, z, set, seed, own(zone));
 		// on the wall, three above the floor; tapestries once more higher up
 		for (int[] d : SIDES) {
 			if (!full(p.at(x + d[0], y, z + d[1])) || !full(p.at(x + d[0], y - 1, z + d[1]))) continue;
@@ -60,15 +84,16 @@ public final class Dress {
 			int t = Math.abs(d[0] != 0 ? z : x), k = 1; while (k < 10 && open(p.at(x, y - k, z))) k++;
 			if (k < 10 && !full(p.at(x, y - k, z))) return null;
 			String f = "[facing=" + name(-d[0], -d[1]) + "]";
+			if (own(zone)) return (k == 3 && t % 4 == 1 || k == 7 && t % 6 == 3) && set.wall.length > 0 ? set.wall[(int) (hash(seed, x / 3, y, z / 3) * set.wall.length)] + f : null;
 			if (k == 3 && t % 6 == 2) return "bone_sconce" + f;
 			if (k == 3 && t % 6 == 5 && set.wall.length > 0) { String w = set.wall[(int) (hash(seed, x / 3, y, z / 3) * set.wall.length)]; return w.equals("bone_sconce") ? null : w + f; }
 			if (k == 8 && t % 10 == 0) for (String w : set.wall) if (w.equals("tapestry") || w.equals("crossed_blades")) return w + f;
 			return null;
 		}
-		return hang(p, x, y, z, set, seed);
+		return hang(p, x, y, z, set, seed, own(zone));
 	}
 
-	private static String floor(Plan p, int x, int y, int z, Set set, long seed) {
+	private static String floor(Plan p, int x, int y, int z, Set set, long seed, boolean own) {
 		if (!open(p.at(x, y + 1, z)) || !open(p.at(x, y + 2, z))) return null;
 		for (int[] d : SIDES) {
 			int bx = d[0], bz = d[1], lx = d[1], lz = d[0];
@@ -82,18 +107,18 @@ public final class Dress {
 				tight |= !open(p.at(x + lx * q * 2, y, z + lz * q * 2));
 			}
 			int t = Math.abs(bx != 0 ? z : x);
-			if (set.floor.length == 0 || !corner && t % 4 != 0 || corner && hash(seed, x, y, z) > .75) return null;
+			if (set.floor.length == 0 || !corner && t % (own ? 3 : 4) != 0 || corner && hash(seed, x, y, z) > (own ? .9 : .75)) return null;
 			String w = set.floor[(int) (hash(seed, x / 2, y, z / 2) * set.floor.length)];
 			if (LONG.contains(w)) return corner || tight ? "urn[facing=north]" : w + "[facing=" + name(lx, lz) + "]";
 			return w + "[facing=" + name(-bx, -bz) + "]";
 		}
-		if (set.open.length == 0 || Math.floorMod(Math.abs(x), 7) != 5 || Math.floorMod(Math.abs(z), 7) != 5) return null;
-		for (int i = -2; i <= 2; i++) for (int j = -2; j <= 2; j++) if ((i != 0 || j != 0) && (!open(p.at(x + i, y, z + j)) || !open(p.at(x + i, y + 1, z + j)) || !full(p.at(x + i, y - 1, z + j)))) return null;
+		if (set.open.length == 0 || Math.floorMod(Math.abs(x), own ? 5 : 7) != (own ? 3 : 5) || Math.floorMod(Math.abs(z), own ? 5 : 7) != (own ? 3 : 5)) return null;
+		int m = own ? 1 : 2; for (int i = -m; i <= m; i++) for (int j = -m; j <= m; j++) if ((i != 0 || j != 0) && (!open(p.at(x + i, y, z + j)) || !open(p.at(x + i, y + 1, z + j)) || !full(p.at(x + i, y - 1, z + j)))) return null;
 		return set.open[(int) (hash(seed, x, y, z) * set.open.length)] + "[facing=" + name(x > 0 ? -1 : 1, 0) + "]";
 	}
 
-	private static String hang(Plan p, int x, int y, int z, Set set, long seed) {
-		if (set.hang.length == 0 || Math.floorMod(Math.abs(x), 6) != 3 || Math.floorMod(Math.abs(z) + (Math.abs(x) / 6) * 3, 6) != 3 || hash(seed, x, 77, z) > .62) return null;
+	private static String hang(Plan p, int x, int y, int z, Set set, long seed, boolean own) {
+		if (set.hang.length == 0 || Math.floorMod(Math.abs(x), 6) != 3 || Math.floorMod(Math.abs(z) + (Math.abs(x) / 6) * 3, 6) != 3 || hash(seed, x, 77, z) > (own ? .9 : .62)) return null;
 		int up = 1; while (up <= 9 && open(p.at(x, y + up, z))) up++;
 		if (up > 9 || !full(p.at(x, y + up, z))) return null;
 		int top = y + up - 1, room = 1; while (room < 26 && open(p.at(x, top - room, z))) room++; // how much air there is under this ceiling

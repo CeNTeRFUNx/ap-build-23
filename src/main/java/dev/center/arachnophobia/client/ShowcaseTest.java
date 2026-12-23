@@ -46,7 +46,7 @@ public class ShowcaseTest implements FabricClientGameTest {
 			context.runOnClient(c -> c.setScreen(new TitleScreen()));
 			context.waitTicks(5);
 		}
-		if (want("fx") || want("ware") || want("horde") || want("kinds") || want("blocky") || want("wings") || want("combat") || want("flesh") || want("props") || want("tourmobs") || want("tourgear") || want("halls") || want("guide") || want("duel") || want("models") || want("fight") || want("flora") || want("beasts") || want("arsenal") || want("rooms") || want("tiles") || want("riding") || want("panels") || want("exo") || want("kingarms") || want("paths") || want("moves") || want("haunt") || want("climb")) try (TestSingleplayerContext game = context.worldBuilder().create()) { flat(context, game); }
+		if (want("fx") || want("ware") || want("horde") || want("kinds") || want("blocky") || want("wings") || want("combat") || want("flesh") || want("props") || want("tourmobs") || want("tourgear") || want("halls") || want("guide") || want("duel") || want("models") || want("fight") || want("flora") || want("beasts") || want("arsenal") || want("rooms") || want("tiles") || want("riding") || want("biofolk") || want("panels") || want("exo") || want("kingarms") || want("paths") || want("moves") || want("haunt") || want("climb")) try (TestSingleplayerContext game = context.worldBuilder().create()) { flat(context, game); }
 		if (want("world") || want("end") || want("gen") || want("wilds") || want("newland") || want("grass") || want("tourworld") || want("vast") || want("tourfix")) try (TestSingleplayerContext game = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(w -> w.setSeed("8812")).create()) { real(context, game); }
 		System.out.println("[Arachnophobia] SHOWCASE FINISHED");
 	}
@@ -138,7 +138,7 @@ public class ShowcaseTest implements FabricClientGameTest {
 		if (SCENES.contains("horde") || SCENES.contains("kinds") || SCENES.contains("blocky") || SCENES.contains("wings") || SCENES.contains("combat") || SCENES.contains("flesh")) tourMobs(context, server);
 		if (want("tourgear")) tourGear(context, server);
 		if (want("tiles")) tiles(context, server);
-		if (want("arsenal")) arsenal(context, server); if (want("panels")) panels(context, server); if (want("exo")) exo(context, server); if (want("kingarms")) kingArms(context, server);
+		if (want("arsenal")) arsenal(context, server); if (want("panels")) panels(context, server); if (want("exo")) exo(context, server); if (want("biofolk")) biofolk(context, server); if (want("kingarms")) kingArms(context, server);
 		if (want("rooms")) rooms(context, game, server);
 		if (want("halls")) halls(context, game, server);
 		if (want("fx")) effects(context, server);
@@ -507,9 +507,9 @@ public class ShowcaseTest implements FabricClientGameTest {
 				case "citadel" -> new double[][] {{0, 72, 44, 100, 0, 16, 10, 60}, {80, 10, 30, 92, 0, 18, 0, 60}, {130, 0, 8, 66, 0, 8, 20, 66}, {180, 0, 6, 34, 0, 9, 0, 68}, {230, 0, 6, 16, 0, 7, -19, 74}, {280, 0, 8, 4, 0, 6, -19, 74}};
 				case "anthill" -> new double[][] {{0, 74, 44, 84, 0, 18, 0, 60}, {60, 30, 20, 76, 0, 14, 0, 60}, {61, 0, 5, 34, 0, 7, 0, 74}, {130, 0, 6, 8, 6, 8, -14, 76}, {131, 4, -13, 12, 0, -17, -16, 76}, {200, -6, -14, 2, 0, -18, -16, 72}};
 				case "garden" -> new double[][] {{0, 64, 40, 80, 0, 14, 0, 60}, {60, 20, 16, 72, 0, 12, 0, 60}, {61, 0, 9, 34, 0, 8, -10, 78}, {130, 10, 12, 10, -4, 9, -24, 78}, {131, 24, 19, 16, -10, 10, -14, 78}, {200, 6, 14, -8, 0, 9, -28, 72}};
-				case "pagoda" -> new double[][] {{0, 62, 44, 88, 0, 26, 0, 60}, {60, 0, 9, 54, 0, 18, 0, 72}, {120, 0, 5, 26, 0, 8, -4, 74}, {121, 6, 6, 12, -2, 3, -13, 78}, {160, -4, 5, 4, 2, 3, -13, 76}, {161, 6, 46, 6, -3, 42, -5, 82}, {210, -6, 46, 4, 3, 42, -4, 82}};
+				case "pagoda" -> new double[][] {{0, 60, 46, 92, 0, 32, 0, 62}, {60, 0, 9, 62, 0, 26, 0, 76}, {61, 0, 5, -7, 0, 6, -36, 80}, {120, 3, 5, -24, 0, 6, -38, 76}, {121, 5, 18, 7, -3, 15, -2, 84}, {150, 3, 17, 8, 3, 16, -4, 84}, {151, 5, 31, 7, -2, 28, -1, 84}, {180, 0, 57, 11, 0, 55, -6, 84}, {230, -6, 57, 8, 8, 56, 2, 84}};
 				case "bed" -> new double[][] {{0, 44, 56, 64, 0, -8, 0, 60}, {60, 20, 26, 56, 0, -6, 0, 66}, {61, 2, 5, 48, 26, 0, 32, 76}, {130, 28, 4, 30, 26, -2, -6, 76}, {131, 2, -13, 14, 0, -19, 0, 78}, {200, -12, -13, 4, 2, -20, -2, 74}};
-				case "pit" -> new double[][] {{0, 48, 44, 66, 0, -6, 0, 60}, {60, 0, 12, 44, 0, -12, 0, 74}, {61, 22, -4, 18, -10, -16, -10, 78}, {130, -20, -12, 14, 6, -24, -12, 78}, {131, 6, -26, 14, 0, -31, -19, 78}, {200, -8, -28, 4, 0, -31, -19, 74}};
+				case "pit" -> new double[][] {{0, 46, 34, 82, 0, 8, 10, 62}, {50, 6, 9, 70, 0, 9, 40, 70}, {51, 0, 4, 44, 0, 4, 30, 78}, {80, 0, 4, 34, -4, 4, 20, 78}, {81, -19, 11, 7, -20, 8, -4, 84}, {82, 7, 3, -20, 14, 0, -17, 84}, {83, 14, -8, 18, 6, -10, 23, 84}, {84, -13, -18, 8, -16, -21, -4, 84}, {85, 13, -27, 1, 8, -30, -11, 84}, {86, 6, -32, 10, 0, -30, -6, 82}, {140, -8, -31, 6, 0, -33, -8, 80}};
 				default -> new double[][] {{0, 62, 34, 66, 0, 14, 0, 64}, {90, 20, 30, 78, 0, 14, -10, 64}, {150, 0, 7, 58, 0, 14, 0, 72}, {210, 0, 7, 12, 0, 13, -45, 74}, {260, 0, 6, -26, 0, 9, -60, 72}, {310, 0, 5, -50, 0, 6, -66, 78}};
 			};
 			java.util.function.Function<double[], double[]> turn = v -> { double x = v[0], z = v[2]; for (int k = 0; k < o[3]; k++) { double q = x; x = -z; z = q; } return new double[] {o[0] + .5 + x, o[1] + v[1], o[2] + .5 + z}; };
@@ -598,6 +598,33 @@ public class ShowcaseTest implements FabricClientGameTest {
 			context.runOnClient(c -> c.options.setPerspective(net.minecraft.client.option.Perspective.FIRST_PERSON)); context.waitTicks(3); shot(context, "hand_" + w);
 		}
 		clear(server); server.runCommand("clear @a"); server.runCommand("gamemode spectator @a");
+	}
+
+	/** The insects of the ordinary biomes: a tank for those of the water, a walk for the rest, and who lives where. */
+	private static void biofolk(ClientGameTestContext context, TestServerContext server) {
+		if (mine("biofolk", 0, 6)) server.runOnServer(s -> {
+			var reg = s.getRegistryManager().getOrThrow(net.minecraft.registry.RegistryKeys.BIOME);
+			for (var e : reg.getIndexedEntries()) {
+				java.util.TreeSet<String> names = new java.util.TreeSet<>();
+				for (net.minecraft.entity.SpawnGroup g : net.minecraft.entity.SpawnGroup.values()) for (var q : e.value().getSpawnSettings().getSpawnEntries(g).getEntries()) { var id = net.minecraft.registry.Registries.ENTITY_TYPE.getId(q.type); if (id.getNamespace().equals(Arachnophobia.ID)) names.add(id.getPath()); }
+				System.out.println("[Lives] " + e.registryKey().getValue() + " " + names.size() + " " + names);
+			}
+		});
+		java.util.List<dev.center.arachnophobia.Critter.Species> all = java.util.Arrays.stream(dev.center.arachnophobia.Critter.Species.values()).filter(q -> q.ordinal() >= dev.center.arachnophobia.Critter.Species.DIVINGBEETLE.ordinal() && q.ordinal() <= dev.center.arachnophobia.Critter.Species.SANDHOPPER.ordinal()).toList();
+		if (mine("biofolk", 0, 6)) {
+			clear(server); server.runCommand("time set 5000"); server.runCommand("fill -12 -60 -12 12 -53 12 glass"); server.runCommand("fill -11 -60 -11 11 -54 11 water"); server.runCommand("fill -11 -61 -11 11 -61 11 sand"); server.runCommand("fill -11 -53 -11 11 -53 11 air");
+			String[] who = {"divingbeetle", "backswimmer", "backswimmer", "waterscorpion", "seastrider", "isopod", "seaspider", "mantisshrimp", "waterstrider", "waterstrider", "waterstrider"};
+			for (int i = 0; i < who.length; i++) server.runCommand(String.format(Locale.ROOT, "summon %s:%s %.1f %.1f %.1f {PersistenceRequired:1b}", Arachnophobia.ID, who[i], -6 + i * 1.2, who[i].contains("strider") ? -53.0 : i < 3 ? -56.5 : -60.0, -3 + (i * 7 % 5) * 1.5));
+			context.waitTicks(20);
+			camera(context, -1, eye(0, .5, -51.6, 11, .5, -54, -2, 70), eye(120, 7, -51.8, 7, -2, -54, -2, 70));
+			for (int i = 0; i < 120; i++) { context.waitTick(); frames(context, "w0_surface", 2); }
+			System.out.println("[Water] " + server.computeOnServer(s -> { StringBuilder b = new StringBuilder(); for (Entity e : s.getOverworld().iterateEntities()) if (e instanceof dev.center.arachnophobia.Critter c) b.append(c.species.id()).append(String.format(Locale.ROOT, " y%.2f moved %.1f hp%.0f; ", c.getY() + 60, Math.hypot(c.getX(), c.getZ()), c.getHealth())); return b.toString(); }));
+			camera(context, -1, eye(0, .5, -57.5, 10, .5, -59, -2, 74), eye(140, -8, -58, 5, 2, -59, -2, 74));
+			for (int i = 0; i < 140; i++) { context.waitTick(); frames(context, "w1_under", 2); }
+			context.runOnClient(c -> { Cinema.stop(); Cinema.tour = false; }); clear(server); server.runCommand("fill -12 -60 -12 12 -53 12 air"); server.runCommand("fill -12 -61 -12 12 -61 12 grass_block");
+		}
+		clear(server); server.runCommand("time set 2200"); int n = 0; java.util.List<dev.center.arachnophobia.Critter.Species> dry = all.stream().filter(q -> !q.traits().wet()).toList();
+		for (var sp : dry) { int i = n++; if (mine("biofolk", i + 5, dry.size() + 5)) walk(context, server, String.format(Locale.ROOT, "q%03d_%s", i, sp.id()), sp.id(), sp.width, sp.height, sp.flies, 40); }
 	}
 
 	/** Tamed beasts under a real rider pressing real keys. */
