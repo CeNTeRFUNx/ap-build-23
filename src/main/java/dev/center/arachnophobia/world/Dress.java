@@ -47,6 +47,7 @@ public final class Dress {
 		java.util.Map.entry("leg_way", s("molt_husk segment_drum leg_candelabra skull_pile", "claw_trophy", "hanging_leg", "segment_drum molt_husk")),
 		java.util.Map.entry("leg_forge", s("venom_vat leg_candelabra jaw_rack molt_husk", "claw_trophy", "hanging_leg", "venom_vat leg_candelabra")),
 		java.util.Map.entry("leg_lair", s("leg_candelabra molt_husk venom_vat segment_drum", "claw_trophy", "hanging_leg", "leg_candelabra molt_husk segment_drum")),
+		java.util.Map.entry("bare", s("", "", "", "")), java.util.Map.entry("snake_yard", s("coil_lamp urn egg_basket tall_urn", "", "", "")),
 		java.util.Map.entry("snake_way", s("coil_lamp egg_basket skull_pile urn", "fang_gate", "hanged_bones", "coil_lamp")),
 		java.util.Map.entry("snake_wreck", s("old_crate urn book_pile coil_lamp weapon_rack", "skin_curtain", "web_lantern", "old_crate")),
 		java.util.Map.entry("snake_nest", s("egg_basket coil_lamp", "skin_curtain", "chrysalis_lamp", "egg_basket")),
@@ -120,7 +121,7 @@ public final class Dress {
 			if (LONG.contains(w)) return corner || tight ? "urn[facing=north]" : w + "[facing=" + name(lx, lz) + "]";
 			return w + "[facing=" + name(-bx, -bz) + "]";
 		}
-		if (set.open.length == 0 || Math.floorMod(Math.abs(x), own ? 5 : 7) != (own ? 3 : 5) || Math.floorMod(Math.abs(z), own ? 5 : 7) != (own ? 3 : 5)) return null;
+		if (set.open.length == 0 || Math.floorMod(Math.abs(x) + (int) (hash(seed, x < 0 ? 1 : 2, 5, Math.floorDiv(z, 8)) * 5), 9) != 4 || Math.floorMod(z, 8) != 5 || hash(seed, x, y + 9, z) < .35) return null;
 		int m = own ? 1 : 2; for (int i = -m; i <= m; i++) for (int j = -m; j <= m; j++) if ((i != 0 || j != 0) && (!open(p.at(x + i, y, z + j)) || !open(p.at(x + i, y + 1, z + j)) || !full(p.at(x + i, y - 1, z + j)))) return null;
 		return set.open[(int) (hash(seed, x, y, z) * set.open.length)] + "[facing=" + name(x > 0 ? -1 : 1, 0) + "]";
 	}

@@ -65,7 +65,7 @@ final class Keep {
 	private void opening(int xa, int ya, int za, int xb, int yb, int zb) { box(Math.min(xa, xb), ya, Math.min(za, zb), Math.max(xa, xb), yb, Math.max(za, zb), AIR); }
 
 	// ------------------------------------------------------------------ the Conservatory of the mantis: a cathedral of glass and old copper with a garden for a nave
-	private static final String[] TUFF = {"minecraft:tuff_bricks", "jade_bricks", "cracked_jade_bricks", "minecraft:polished_tuff"};
+	private static final String[] TUFF = {"minecraft:tuff_bricks", "minecraft:polished_tuff", "minecraft:tuff", "minecraft:polished_tuff"};
 	private static final String CU = "minecraft:waxed_oxidized_cut_copper", CUB = "minecraft:waxed_oxidized_copper", TT = "minecraft:tuff_brick", PT = "minecraft:polished_tuff";
 	private static final int CZ = -3;
 	private static boolean hi(int x, int z) { x = Math.abs(x); return x <= 11 && z >= -34 && z <= 32 || x <= 29 && Math.abs(z - CZ) <= 11 || z < -34 && Math.hypot(x, z + 34) <= 11.3; }
@@ -181,7 +181,7 @@ final class Keep {
 	}
 
 	// ------------------------------------------------------------------ the Foundry of the scolopendra: a hall of brick and iron over a casting pit
-	private static final String[] IRON = {"minecraft:deepslate_bricks", "scarlet_bricks", "minecraft:cracked_deepslate_bricks", "minecraft:polished_deepslate"}, RED = {"scarlet_bricks", "minecraft:deepslate_bricks", "cracked_scarlet_bricks", "minecraft:deepslate_bricks"};
+	private static final String[] IRON = {"minecraft:deepslate_bricks", "minecraft:deepslate_tiles", "minecraft:cracked_deepslate_bricks", "minecraft:polished_deepslate"}, RED = {"scarlet_bricks", "polished_scarlet", "cracked_scarlet_bricks", "minecraft:deepslate_bricks"};
 	private static final int PZ = 2, DEEP = -21;
 	private void foundry() {
 		String DB = "minecraft:deepslate_brick", glow = "minecraft:orange_stained_glass", rust = "minecraft:waxed_weathered_cut_copper";
