@@ -43,6 +43,7 @@ import net.minecraft.world.gen.structure.StructureType;
 public class Colossus extends Structure {
 	public static final MapCodec<Colossus> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(configCodecBuilder(i), Codec.STRING.fieldOf("shape").forGetter(s -> s.shape),
 			Codec.INT.optionalFieldOf("y", 999).forGetter(s -> s.y)).apply(i, Colossus::new));
+	private static final java.util.Set<String> VOID = java.util.Set.of("nautilus", "chrysalis", "clockwork", "organ");
 	private final String shape;
 	/** The floor, or 999: on the ground. */
 	private final int y;
@@ -52,12 +53,17 @@ public class Colossus extends Structure {
 	protected Optional<StructurePosition> getStructurePosition(Context c) {
 		int x = c.chunkPos().getCenterX(), z = c.chunkPos().getCenterZ(), at = y;
 		if (y == 999) {
-			int lo = 999, hi = -999; long sum = 0;
-			for (int a = -2; a <= 2; a++) for (int b = -2; b <= 2; b++) { int h = c.chunkGenerator().getHeightInGround(x + a * 21, z + b * 21, Heightmap.Type.OCEAN_FLOOR_WG, c.world(), c.noiseConfig()); lo = Math.min(lo, h); hi = Math.max(hi, h); sum += h; }
-			if (!shape.equals("sunken")) if (lo < (shape.equals("mastaba") || shape.equals("apiary") ? 63 : 58) || hi - lo > (shape.equals("hamlet") ? 9 : shape.equals("mastaba") || shape.equals("apiary") ? 12 : 26)) return Optional.empty();
-			if (shape.equals("sunken")) { if (hi > 41 || hi - lo > 12) return Optional.empty(); return found(c, x, (int) (sum / 25), z); }
-			if (shape.equals("lanternmine") || shape.equals("viaduct")) if (lo < 62 || hi - lo > (shape.equals("viaduct") ? 22 : 15)) return Optional.empty();
-			at = (int) (sum / 25);
+			int[] h = new int[25]; for (int a = -2; a <= 2; a++) for (int b = -2; b <= 2; b++) h[(a + 2) * 5 + b + 2] = c.chunkGenerator().getHeightInGround(x + a * 21, z + b * 21, Heightmap.Type.OCEAN_FLOOR_WG, c.world(), c.noiseConfig());
+			int mid = h[12]; java.util.Arrays.sort(h);
+			if (VOID.contains(shape)) { // islands: enough ground in the middle, the rest may hang over nothing on its own foundation
+				if (mid < 52 || h[13] < 48) return Optional.empty(); return found(c, x, h[18], z);
+			}
+			int lo = h[3], hi = h[21]; long sum = 0; for (int k = 3; k < 22; k++) sum += h[k]; // a single pit or crag does not count
+			int even = (int) (sum / 19);
+			if (shape.equals("sunken")) { if (h[23] > 43 || hi - lo > 16) return Optional.empty(); return found(c, x, Math.min(even, 40), z); }
+			int dry = switch (shape) { case "hamlet" -> 62; case "mastaba", "apiary", "lanternmine", "viaduct" -> 63; default -> 58; }, slope = switch (shape) { case "hamlet" -> 11; case "mastaba", "apiary" -> 17; case "lanternmine" -> 18; case "viaduct" -> 22; default -> 24; };
+			if (lo < dry || hi - lo > slope || h[0] < dry - 6) return Optional.empty();
+			at = even;
 		}
 		return found(c, x, at, z);
 	}

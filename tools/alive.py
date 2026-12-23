@@ -34,9 +34,13 @@ def go():
         nm(f'chronicle.{M}.{i}',r,e)
         for j in range(3):nm(f'chronicle.{M}.{i}.{j+1}',rp[j],ep[j])
 def apart():
-    # one structure does not grow through another
-    for n,o in(('catacombs','hamlets'),('sleeper_hall','hamlets'),('ember_catacombs','ember_bastions'),('end_catacombs','void_halls')):
-        p=D+f'worldgen/structure_set/{n}.json';j=json.load(open(p));j['placement']['exclusion_zone']={'other_set':N(o),'chunk_count':8};J(p,j)
+    # how often the large ones stand, and that none grows through another
+    P=D+'worldgen/structure_set/';g=lambda n:json.load(open(P+n+'.json'))
+    for n,o,k in(('catacombs','hamlets',8),('sleeper_hall','vast_web',8),('end_catacombs','void_halls',8)):j=g(n);j['placement']['exclusion_zone']={'other_set':N(o),'chunk_count':k};J(P+n+'.json',j)
+    j=g('hamlets');j['placement'].update(spacing=20,separation=9);J(P+'hamlets.json',j)
+    j=g('sunken_halls');j['placement'].update(spacing=20,separation=9);J(P+'sunken_halls.json',j)
+    j=g('ember_catacombs');j['structures']=[{'structure':N('ember_catacombs'),'weight':3},{'structure':N('pyrefort'),'weight':2}];j['placement'].update(spacing=20,separation=10,exclusion_zone={'other_set':'minecraft:nether_complexes','chunk_count':7});J(P+'ember_catacombs.json',j)
+    if os.path.exists(P+'ember_bastions.json'):os.remove(P+'ember_bastions.json')
 if __name__=='__main__':
     RU.clear();EN.clear();go();apart()
     for f,L in(('ru_ru',RU),('en_us',EN)):
