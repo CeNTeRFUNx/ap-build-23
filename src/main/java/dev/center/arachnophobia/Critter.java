@@ -143,7 +143,7 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 		RIBCRAWLER(true, 36, 8, .33, 1.4f, 1.1f, t -> t.like("skullcrab", .7).wind(6).armor(8).be(Habit.CLIMB, Habit.POUNCE)), FLESHPILLAR(true, 90, 11, .08, 1.5f, 2.4f, t -> t.like("rotcow", .45).wind(11).be(Habit.SPIT, Habit.SCREAM)), WOMBFLY(true, true, 30, 5, .24, 1.4f, 1.2f, t -> t.like("wing", .55).wind(7).be(Habit.SPIT)),
 		MAWKING(540, 15, .21, 3.0f, 3.6f, t -> t.like("mawking", 1).armor(4)),
 		// ======== the last one
-		PROGENITOR(1400, 19, .24, 4.6f, 4.6f, t -> t.like("mawking", 1).armor(8)),
+		PROGENITOR(1400, 19, .30, 6.4f, 7.6f, t -> t.like("mawking", 1).armor(8).size(1.85).pitch(.7)),
 		// ======== 1.0: one for every biome. Water
 		DIVINGBEETLE(false, 26, 5, .34, 1.1f, .7f, t -> t.size(1.1).pitch(0).armor(6).be(Habit.SWIM, Habit.CALM)), BACKSWIMMER(false, 6, 0, .30, .7f, .5f, t -> t.size(.9).pitch(0).be(Habit.SWIM, Habit.SHY)), WATERSCORPION(true, 32, 6, .22, 1.4f, .8f, t -> t.like("skullcrab", .9).wind(6).touch(StatusEffects.POISON, 60, 0).be(Habit.BOTTOM, Habit.GRAB)),
 		SEASTRIDER(true, 36, 6, .46, 2.0f, 1.0f, t -> t.size(1.25).pitch(.7).wind(6).be(Habit.SKATE)), ISOPOD(false, 44, 3, .15, 1.2f, .8f, t -> t.size(1.1).pitch(0).armor(14).be(Habit.BOTTOM, Habit.CALM)), SEASPIDER(true, 30, 5, .20, 1.5f, 1.6f, t -> t.size(1.15).pitch(.5).wind(9).be(Habit.BOTTOM, Habit.LEECH)), MANTISSHRIMP(true, 54, 12, .26, 1.4f, 1.1f, t -> t.like("skullcrab", 1.3).armor(8).wind(5).be(Habit.BOTTOM, Habit.SLAM)),
