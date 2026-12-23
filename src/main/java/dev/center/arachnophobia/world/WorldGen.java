@@ -261,26 +261,26 @@ public final class WorldGen {
 		critter(BiomeSelectors.includeByKey(BiomeKeys.END_HIGHLANDS, BiomeKeys.END_MIDLANDS, BiomeKeys.END_BARRENS, BiomeKeys.SMALL_END_ISLANDS), dev.center.arachnophobia.Critter.Species.CHORUSHOPPER, 16, 2, 4);
 		critter(BiomeSelectors.includeByKey(BiomeKeys.END_HIGHLANDS, BiomeKeys.END_MIDLANDS, BiomeKeys.THE_END), dev.center.arachnophobia.Critter.Species.VOIDMOTH, 3, 1, 1);
 		// marvels of the ordinary lands
-		marvels(BiomeSelectors.includeByKey(BiomeKeys.PLAINS, BiomeKeys.SUNFLOWER_PLAINS, BiomeKeys.MEADOW), "plains", "spires ribs stump carapace claw roots tree");
-		marvels(BiomeSelectors.includeByKey(BiomeKeys.FOREST, BiomeKeys.BIRCH_FOREST, BiomeKeys.OLD_GROWTH_BIRCH_FOREST, BiomeKeys.WINDSWEPT_FOREST), "forest", "tree stump log cocoons roots corpse");
-		marvels(BiomeSelectors.includeByKey(BiomeKeys.FLOWER_FOREST, BiomeKeys.CHERRY_GROVE), "blossom", "tree rafflesia sundew eggs stump");
-		marvels(BiomeSelectors.includeByKey(BiomeKeys.DARK_FOREST, BiomeKeys.PALE_GARDEN), "dark", "tree cocoons hand skull log roots eggs");
-		marvels(BiomeSelectors.includeByKey(BiomeKeys.TAIGA, BiomeKeys.OLD_GROWTH_PINE_TAIGA, BiomeKeys.OLD_GROWTH_SPRUCE_TAIGA, BiomeKeys.SNOWY_TAIGA), "taiga", "tree stump log skull needles tusks");
-		marvels(BiomeSelectors.includeByKey(BiomeKeys.JUNGLE, BiomeKeys.SPARSE_JUNGLE, BiomeKeys.BAMBOO_JUNGLE), "jungle", "tree pitcher flytrap rafflesia roots corpse sundew");
-		marvels(BiomeSelectors.includeByKey(BiomeKeys.SWAMP, BiomeKeys.MANGROVE_SWAMP), "swamp", "tar pitcher sundew roots spine eggs");
-		marvels(BiomeSelectors.includeByKey(BiomeKeys.DESERT), "desert", "ribs spine skull funnel chimney claw arch");
-		marvels(BiomeSelectors.includeByKey(BiomeKeys.BADLANDS, BiomeKeys.ERODED_BADLANDS, BiomeKeys.WOODED_BADLANDS), "mesa", "arch needles skull spine funnel carapace");
-		marvels(BiomeSelectors.includeByKey(BiomeKeys.SAVANNA, BiomeKeys.SAVANNA_PLATEAU, BiomeKeys.WINDSWEPT_SAVANNA), "savanna", "chimney carapace ribs spires corpse");
-		marvels(BiomeSelectors.includeByKey(BiomeKeys.SNOWY_PLAINS, BiomeKeys.ICE_SPIKES, BiomeKeys.GROVE, BiomeKeys.SNOWY_SLOPES, BiomeKeys.FROZEN_PEAKS, BiomeKeys.JAGGED_PEAKS), "snow", "tusks ribs skull needles crystals hand");
-		marvels(BiomeSelectors.includeByKey(BiomeKeys.WINDSWEPT_HILLS, BiomeKeys.WINDSWEPT_GRAVELLY_HILLS, BiomeKeys.STONY_PEAKS, BiomeKeys.STONY_SHORE), "stone", "needles arch spires claw crystals");
-		marvels(BiomeSelectors.includeByKey(BiomeKeys.MUSHROOM_FIELDS), "caps", "spires eggs tubes stump corpse");
-		marvels(BiomeSelectors.includeByKey(BiomeKeys.BEACH, BiomeKeys.SNOWY_BEACH), "shore", "spine carapace ribs claw");
-		marvels(BiomeSelectors.tag(BiomeTags.IS_OCEAN), "sea", "tubes ribs spine carapace arch skull tusks");
-		marvels(BiomeSelectors.includeByKey(BiomeKeys.NETHER_WASTES), "waste", "ribs skull spires claw");
-		marvels(BiomeSelectors.includeByKey(BiomeKeys.CRIMSON_FOREST, BiomeKeys.WARPED_FOREST), "fungus", "roots hand tubes cocoons");
-		marvels(BiomeSelectors.includeByKey(BiomeKeys.SOUL_SAND_VALLEY), "soul", "ribs spine skull hand");
-		marvels(BiomeSelectors.includeByKey(BiomeKeys.BASALT_DELTAS), "basalt", "needles tusks carapace");
-		marvels(BiomeSelectors.includeByKey(BiomeKeys.END_HIGHLANDS, BiomeKeys.END_MIDLANDS, BiomeKeys.END_BARRENS), "end", "crystals arch spine corpse tree ribs needles claw");
+		marvels(BiomeSelectors.includeByKey(BiomeKeys.PLAINS, BiomeKeys.SUNFLOWER_PLAINS, BiomeKeys.MEADOW), "plains", "drift boulder pool grove tree ribs");
+		marvels(BiomeSelectors.includeByKey(BiomeKeys.FOREST, BiomeKeys.BIRCH_FOREST, BiomeKeys.OLD_GROWTH_BIRCH_FOREST, BiomeKeys.WINDSWEPT_FOREST), "forest", "drift boulder pool tree stump log roots");
+		marvels(BiomeSelectors.includeByKey(BiomeKeys.FLOWER_FOREST, BiomeKeys.CHERRY_GROVE), "blossom", "drift boulder pool tree rafflesia");
+		marvels(BiomeSelectors.includeByKey(BiomeKeys.DARK_FOREST, BiomeKeys.PALE_GARDEN), "dark", "drift boulder tree roots log cocoons");
+		marvels(BiomeSelectors.includeByKey(BiomeKeys.TAIGA, BiomeKeys.OLD_GROWTH_PINE_TAIGA, BiomeKeys.OLD_GROWTH_SPRUCE_TAIGA, BiomeKeys.SNOWY_TAIGA), "taiga", "drift boulder pool tree log stump");
+		marvels(BiomeSelectors.includeByKey(BiomeKeys.JUNGLE, BiomeKeys.SPARSE_JUNGLE, BiomeKeys.BAMBOO_JUNGLE), "jungle", "drift boulder pool tree pitcher flytrap rafflesia");
+		marvels(BiomeSelectors.includeByKey(BiomeKeys.SWAMP, BiomeKeys.MANGROVE_SWAMP), "swamp", "drift tar pitcher sundew roots");
+		marvels(BiomeSelectors.includeByKey(BiomeKeys.DESERT), "desert", "drift hoodoo boulder arch funnel chimney spine");
+		marvels(BiomeSelectors.includeByKey(BiomeKeys.BADLANDS, BiomeKeys.ERODED_BADLANDS, BiomeKeys.WOODED_BADLANDS), "mesa", "hoodoo arch boulder spine");
+		marvels(BiomeSelectors.includeByKey(BiomeKeys.SAVANNA, BiomeKeys.SAVANNA_PLATEAU, BiomeKeys.WINDSWEPT_SAVANNA), "savanna", "drift boulder grove chimney ribs");
+		marvels(BiomeSelectors.includeByKey(BiomeKeys.SNOWY_PLAINS, BiomeKeys.ICE_SPIKES, BiomeKeys.GROVE, BiomeKeys.SNOWY_SLOPES, BiomeKeys.FROZEN_PEAKS, BiomeKeys.JAGGED_PEAKS), "snow", "drift boulder crystals tusks");
+		marvels(BiomeSelectors.includeByKey(BiomeKeys.WINDSWEPT_HILLS, BiomeKeys.WINDSWEPT_GRAVELLY_HILLS, BiomeKeys.STONY_PEAKS, BiomeKeys.STONY_SHORE), "stone", "boulder hoodoo arch crystals");
+		marvels(BiomeSelectors.includeByKey(BiomeKeys.MUSHROOM_FIELDS), "caps", "boulder stump tubes");
+		marvels(BiomeSelectors.includeByKey(BiomeKeys.BEACH, BiomeKeys.SNOWY_BEACH), "shore", "boulder arch ribs");
+		marvels(BiomeSelectors.tag(BiomeTags.IS_OCEAN), "sea", "boulder tubes arch ribs spine");
+		marvels(BiomeSelectors.includeByKey(BiomeKeys.NETHER_WASTES), "waste", "hoodoo ribs");
+		marvels(BiomeSelectors.includeByKey(BiomeKeys.CRIMSON_FOREST, BiomeKeys.WARPED_FOREST), "fungus", "roots tubes");
+		marvels(BiomeSelectors.includeByKey(BiomeKeys.SOUL_SAND_VALLEY), "soul", "ribs spine");
+		marvels(BiomeSelectors.includeByKey(BiomeKeys.BASALT_DELTAS), "basalt", "hoodoo");
+		marvels(BiomeSelectors.includeByKey(BiomeKeys.END_HIGHLANDS, BiomeKeys.END_MIDLANDS, BiomeKeys.END_BARRENS), "end", "crystals hoodoo arch tree");
 		// end of marvels
 	}
 

@@ -7,7 +7,7 @@ import java.util.Random;
  * arithmetic, no Minecraft in here, so that every one of them can be looked at before it is ever generated. Nothing leaves a radius of 15.
  */
 public final class Marvel {
-	public enum Type { SPIRES, CHIMNEY, RIBS, SKULL, SPINE, HAND, TREE, STUMP, LOG, ARCH, FUNNEL, EGGS, CARAPACE, CORPSE, CRYSTALS, TAR, TUSKS, NEEDLES, PITCHER, FLYTRAP, RAFFLESIA, ROOTS, SUNDEW, TUBES, COCOONS, CLAW }
+	public enum Type { SPIRES, CHIMNEY, RIBS, SKULL, SPINE, HAND, TREE, STUMP, LOG, ARCH, FUNNEL, EGGS, CARAPACE, CORPSE, CRYSTALS, TAR, TUSKS, NEEDLES, PITCHER, FLYTRAP, RAFFLESIA, ROOTS, SUNDEW, TUBES, COCOONS, CLAW, BOULDER, POOL, HOODOO, YOUNG, GROVE, DRIFT }
 	/** What a land is made of. */
 	public record Stuff(String soil, String rock, String rough, String moss, String log, String leaf, String lamp, String bone) { }
 	/** firm: may replace the ground itself. */
@@ -33,7 +33,12 @@ public final class Marvel {
 	private static Path line(double... v) { return t -> new double[] {v[0] + (v[3] - v[0]) * t, v[1] + (v[4] - v[1]) * t, v[2] + (v[5] - v[2]) * t}; }
 	private static Path bend(double... v) { return t -> { double u = 1 - t; return new double[] {u * u * v[0] + 2 * u * t * v[3] + t * t * v[6], u * u * v[1] + 2 * u * t * v[4] + t * t * v[7], u * u * v[2] + 2 * u * t * v[5] + t * t * v[8]}; }; }
 	private double rnd(double from, double to) { return from + (to - from) * r.nextDouble(); }
-	private Skin rocky(String x, String y, String z) { return (i, j, k, e) -> { double h = hash(i >> 1, j >> 1, k >> 1); return h < .30 ? y : h < .44 ? z : x; }; }
+	private static double soft(double x, double y, double z) {
+		int a = (int) Math.floor(x), b = (int) Math.floor(y), c = (int) Math.floor(z); double u = x - a, v = y - b, w = z - c, o = 0; u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v); w = w * w * (3 - 2 * w);
+		for (int i = 0; i < 8; i++) o += hash(a + (i & 1), b + (i >> 1 & 1), c + (i >> 2)) * ((i & 1) == 1 ? u : 1 - u) * ((i >> 1 & 1) == 1 ? v : 1 - v) * ((i >> 2) == 1 ? w : 1 - w); return o;
+	}
+	/** One stone, a second one in long stains, a third in thin layers. */
+	private Skin rocky(String x, String y, String z) { return (i, j, k, e) -> { double h = soft(i * .19 + 7, j * .30, k * .19); int l = Math.floorMod(j + (int) (soft(i * .1, 3, k * .1) * 4), 9); return l == 0 ? z : h > .62 ? y : x; }; }
 	private Skin all(String b) { return (i, j, k, e) -> b; }
 	private Skin boned() { return (i, j, k, e) -> hash(i, j, k) < .12 ? "crumbling_bone" : m.bone; }
 
@@ -82,6 +87,23 @@ public final class Marvel {
 				for (int i = 0; i < 5; i++) { double g = (i - 2) * .42, w = i == 0 ? 5.4 : 0, bx = (i - 2) * 1.9, l = h * (i == 0 ? .55 : i == 2 ? 1.08 : i == 4 ? .74 : 1), x1 = bx * 1.5 - (i == 0 ? 2.4 : 0), x2 = bx * 1.9 - (i == 0 ? 2.4 : 0), x3 = bx * 1.7 + (i == 0 ? 0 : 0), f = 1.6;
 					double[][] j = {{bx, 2, 0}, {x1, l * .52 + 1, -f}, {x2, l * .84 + 1, 1.2}, {x3, l * .9, 4.8}}; for (int q = 0; q < 3; q++) { double[] p = j[q], o = j[q + 1]; tube(line(turn(p, o)), 5, q == 0 ? 1.15 : .95, q == 2 ? .4 : .8, k); double[] v = turn(o, o); if (q < 2) ball(v[0], v[1], v[2], 1.35, m.bone); } }
 			}
+			case BOULDER -> { // rounded by rain, bedded in the grass, moss where the sun does not reach
+				Skin k = rocky(m.rock, m.rough, m.rock); int n = 2 + r.nextInt(3);
+				for (int i = 0; i < n; i++) { double g = a + i * 2.2, d = i == 0 ? 0 : rnd(4, 7), q = i == 0 ? rnd(2.8, 4.4) : rnd(1.1, 2.2), x = Math.cos(g) * d, z = Math.sin(g) * d, fx = rnd(.85, 1.3), fz = rnd(.85, 1.2), y = q * .30; ball(x, y, z, q * fx, q * .82, q * fz, 0, (u, v, w, e) -> { double w2 = e + .16 * soft(u * .6, v * .6, w * .6); return w2 > 1.06 ? null : v > y + q * .30 && soft(u * .4, 4, w * .4) > .36 && e > .55 ? m.moss : k.at(u, v, w, e); }); for (int t = 0; t < 9; t++) { double f = rnd(0, 6.28), c = q * 1.15 + rnd(0, 1.6); put(x + Math.cos(f) * c, 1, z + Math.sin(f) * c, "flora:" + r.nextInt(3)); } }
+			}
+			case POOL -> { // clear water with a shore of loose stones, reeds on one side
+				double w = rnd(4.5, 7.5); for (int x = -11; x <= 11; x++) for (int z = -11; z <= 11; z++) { double d = Math.hypot(x, z), g = Math.atan2(z, x), e = w * (1 + .20 * Math.sin(g * 2 + a) + .10 * Math.sin(g * 5 + a * 3)); if (d > e + 1.8) continue;
+					if (d <= e) { int deep = 1 + (int) Math.round((1 - d / e) * 2.6); for (int y = 5; y > 0; y--) put(x, y, z, "air", true); for (int y = 0; y > -deep; y--) put(x, y, z, "minecraft:water", true); put(x, -deep, z, m.soil, true); put(x, -deep - 1, z, m.rock, true); if (d > e * .45 && hash(x, 2, z) < .10) put(x, 1, z, "minecraft:lily_pad"); }
+					else { double h = soft(x * .5, 1, z * .5); put(x, 0, z, h > .6 ? m.rock : h > .35 ? m.moss : m.soil, true); put(x, -1, z, m.soil, true); if (h > .72) put(x, 1, z, m.rock); else if (hash(x, 5, z) < .5) put(x, 1, z, "flora:" + (Math.sin(g + a) > 0 ? 0 : 1)); } }
+			}
+			case HOODOO -> { // soft rock washed away under hard caps: a family of pillars in layers
+				int n = 3 + r.nextInt(3); double big = rnd(12, 19); for (int i = 0; i < n; i++) { double g = a + i * 2.4, d = i == 0 ? 0 : rnd(4.5, 9), h = i == 0 ? big : big * rnd(.35, .75), x0 = Math.cos(g) * d, z0 = Math.sin(g) * d, w = 1.5 + h * .11; for (int y = -3; y <= h; y++) { double q = Math.max(0, y / h), cap = q > .86 ? 1.25 : q > .78 ? .72 : 1 - .30 * q + .13 * Math.sin(y * 1.25 + i) + (q < .16 ? (.16 - q) * 3.4 : 0), e = w * cap; int l = Math.floorMod(y + i, 7); String b = q > .86 ? m.rock : l < 1 ? m.rough : l < 4 ? m.soil : m.rock; for (int x = -7; x <= 7; x++) for (int z = -7; z <= 7; z++) if (Math.hypot(x, z) <= e + .5 * soft((x0 + x) * .5, y * .2, (z0 + z) * .5)) put(x0 + x, y, z0 + z, b); } }
+			}
+			case YOUNG -> { // a tree of the size the game likes, but with boughs and a crown of cushions
+				double h = rnd(7, 12), lean = rnd(.4, 2.4), tx = cs * lean, tz = sn * lean; Path p = bend(0, -1, 0, 0, h * .6, 0, tx, h, tz); tube(p, h + 1, .5, .5, all(m.log)); for (int i = 0; i < 3; i++) { double g = a + i * 2.1; put(Math.cos(g) * .9, 0, Math.sin(g) * .9, m.log); if (h > 9) put(Math.cos(g) * .9, 1, Math.sin(g) * .9, i == 0 ? m.log : null); }
+				crown(tx, h + .6, tz, rnd(2.6, 3.4)); int n = 3 + r.nextInt(2); for (int i = 0; i < n; i++) { double g = a + .5 + i * 6.283 / n, d = rnd(2.2, 3.4), y = h - rnd(1, 3.4); double[] f = p.at(.55 + .1 * i); tube(line(f[0], f[1], f[2], tx + Math.cos(g) * d, y, tz + Math.sin(g) * d), 4, .4, .4, all(m.log)); crown(tx + Math.cos(g) * d, y + .4, tz + Math.sin(g) * d, rnd(1.9, 2.7)); }
+			}
+			case GROVE, DRIFT -> { } // these follow the ground: see Wonders
 			case TREE -> tree();
 			case STUMP -> { // of a tree older than the hill; somebody lives in it
 				double w = rnd(6.2, 8.4), h = rnd(6, 10); String bark = m.log;
