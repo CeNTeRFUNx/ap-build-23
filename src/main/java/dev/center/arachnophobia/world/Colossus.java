@@ -139,6 +139,8 @@ public class Colossus extends Structure {
 					case "anthill" -> rank == 3 ? c.apply(Critter.Species.HERCULESBEETLE) : rank == 1 ? k.apply(Kind.STAGBEETLE) : rank == 2 ? k.apply(Kind.WORKER) : k.apply(i % 3 == 2 ? Kind.ANT : Kind.FIREANT);
 					case "garden" -> rank == 3 ? c.apply(Critter.Species.SKYQUEEN) : rank == 1 ? c.apply(Critter.Species.STAREWEAVER) : c.apply(i % 2 == 0 ? Critter.Species.RAZORWING : Critter.Species.SPOREWING);
 					case "pagoda" -> rank == 3 ? c.apply(Critter.Species.MIRRORKNIGHT) : k.apply(rank == 1 ? Kind.GHOSTMANTIS : i % 3 == 0 ? Kind.MANTIS : Kind.ORCHIDMANTIS);
+					case "nautilus" -> rank == 3 ? c.apply(Critter.Species.VOIDHERALD) : rank == 1 ? c.apply(Critter.Species.CRYSTALMAN) : c.apply(i % 2 == 0 ? Critter.Species.VOIDMOTH : Critter.Species.ENDER_SPIDER);
+					case "chrysalis" -> rank == 3 ? c.apply(Critter.Species.MOTHQUEEN) : rank == 1 ? c.apply(Critter.Species.STAREWEAVER) : c.apply(i % 2 == 0 ? Critter.Species.VOIDMOTH : Critter.Species.SHADOW_SPIDER);
 					case "bed" -> rank == 3 ? c.apply(Critter.Species.ARTHROPLEURA) : rank == 1 ? c.apply(Critter.Species.RIBCRAWLER) : k.apply(i % 3 == 0 ? Kind.HOUSEPEDE : i % 3 == 1 ? Kind.TIGERPEDE : Kind.CENTIPEDE);
 					default -> rank == 3 ? c.apply(Critter.Species.HYDRA) : k.apply(rank == 1 ? Kind.SERPENT : i % 2 == 0 ? Kind.COBRA : Kind.VIPER);
 				};

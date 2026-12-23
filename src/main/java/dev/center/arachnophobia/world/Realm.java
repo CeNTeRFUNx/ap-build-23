@@ -5,17 +5,19 @@ package dev.center.arachnophobia.world;
  * colossus of the mantis, the bed of the great scolopendra and the gullet of the snake mother. Every floor is reached on foot.
  */
 final class Realm {
-	static final String[] SHAPES = {"anthill", "garden", "pagoda", "bed", "pit"};
+	static final String[] SHAPES = {"anthill", "garden", "pagoda", "bed", "pit", "nautilus", "chrysalis"};
 	static boolean is(String s) { for (String q : SHAPES) if (q.equals(s)) return true; return false; }
 	private static final String AIR = "air";
-	static int[] box(String s) { return switch (s) { case "anthill" -> new int[] {44, -30, 58, -44, 50}; case "garden" -> new int[] {42, -4, 46, -42, 48}; case "pagoda" -> new int[] {38, -4, 85, -52, 50}; case "bed" -> new int[] {46, -28, 26, -50, 56}; default -> new int[] {42, -40, 42, -42, 54}; }; }
-	static int[] door(String s) { return switch (s) { case "anthill" -> new int[] {0, 1, 46}; case "garden" -> new int[] {0, 1, 45}; case "pagoda" -> new int[] {0, 1, 38}; case "bed" -> new int[] {0, 1, 46}; default -> new int[] {0, 1, 49}; }; }
+	static int[] box(String s) { return switch (s) { case "anthill" -> new int[] {44, -30, 58, -44, 50}; case "garden" -> new int[] {42, -4, 46, -42, 48}; case "pagoda" -> new int[] {38, -4, 85, -52, 50}; case "bed" -> new int[] {46, -28, 26, -50, 56}; case "nautilus" -> new int[] {42, -5, 26, -38, 44}; case "chrysalis" -> new int[] {28, -6, 74, -26, 34}; default -> new int[] {42, -40, 42, -42, 54}; }; }
+	static int[] door(String s) { return switch (s) { case "anthill" -> new int[] {0, 1, 46}; case "garden" -> new int[] {0, 1, 45}; case "pagoda" -> new int[] {0, 1, 38}; case "bed" -> new int[] {0, 1, 46}; case "nautilus" -> new int[] {-3, 1, 27}; case "chrysalis" -> new int[] {0, 1, 22}; default -> new int[] {0, 1, 49}; }; }
 	static Object[][] chests(String s) {
 		return switch (s) {
 			case "anthill" -> new Object[][] {{-24, 1, 6, "larder"}, {24, 1, 4, "barracks"}, {-3, -20, -16, "treasury"}, {3, -20, -16, "realm_anthill"}, {22, -11, -6, "nest"}, {-22, -11, -4, "garden"}, {0, 13, -9, "armory"}, {9, 25, 0, "treasury"}, {-8, 13, 4, "shrine"}};
 			case "garden" -> new Object[][] {{-26, 1, -14, "garden"}, {26, 1, -14, "alchemy"}, {4, 7, -24, "realm_garden"}, {-4, 7, -24, "treasury"}, {-28, 14, 8, "library"}, {28, 14, 8, "shrine"}, {0, 14, 31, "nest"}};
 			case "pagoda" -> new Object[][] {{9, 1, -13, "nest"}, {-9, 1, -21, "larder"}, {9, 1, -29, "garden"}, {7, 1, -31, "realm_pagoda"}, {-7, 1, -31, "treasury"}, {-8, 14, 2, "library"}, {8, 14, 6, "shrine"}, {8, 27, 2, "armory"}, {-8, 40, 2, "barracks"}, {6, 53, 9, "realm_pagoda"}, {-6, 53, 9, "treasury"}};
 			case "bed" -> new Object[][] {spot(.30, 2.4, "crypt"), spot(.44, -2.4, "forge"), spot(.56, 2.4, "mine"), spot(.68, -2.2, "arena"), spot(.80, 2.2, "traps"), {-5, -21, 5, "treasury"}, {5, -21, 5, "realm_bed"}};
+			case "nautilus" -> new Object[][] {pearl(.9, .5, "garden"), pearl(1.9, -.5, "larder"), pearl(2.8, .4, "library"), pearl(3.7, .1, "alchemy"), {-3, 1, -5, "realm_nautilus"}, {3, 1, -5, "treasury"}, {5, 1, 2, "shrine"}};
+			case "chrysalis" -> new Object[][] {{7, 1, 5, "nest"}, {-7, 14, 5, "library"}, {7, 27, 5, "armory"}, {-7, 40, 5, "alchemy"}, {4, 53, -6, "realm_chrysalis"}, {-6, 53, 9, "treasury"}};
 			default -> new Object[][] {left(.17, 5, "larder"), left(.33, 0, "nest"), left(.50, -5, "alchemy"), left(.66, 5, "crypt"), left(.81, 0, "treasury"), left(.78, 0, "shrine"), {-5, -36, -9, "realm_pit"}, {5, -36, -9, "treasury"}};
 		};
 	}
@@ -25,6 +27,8 @@ final class Realm {
 			case "garden" -> new int[][] {{8, 1, 24, 0}, {-8, 1, 24, 0}, {20, 1, 0, 0}, {-20, 1, 0, 1}, {24, 14, 14, 0}, {-24, 14, 14, 0}, {0, 7, -14, 3}};
 			case "pagoda" -> new int[][] {{0, 1, 30, 0}, {3, 1, 24, 0}, {0, 1, -14, 1}, {4, 1, -24, 0}, {-4, 1, -28, 0}, {0, 14, 6, 0}, {2, 27, 6, 1}, {-2, 27, 0, 0}, {0, 40, 7, 0}, {0, 53, 5, 3}};
 			case "bed" -> new int[][] {{0, 0, 46, 0}, foe(.22, 0), foe(.36, 1), foe(.50, 0), foe(.62, 2), foe(.74, 1), foe(.86, 0), {0, -21, -5, 3}};
+			case "nautilus" -> new int[][] {drift(.5, 0), drift(1.2, 1), drift(2.0, 0), drift(2.9, 0), drift(3.6, 1), {0, 1, 1, 3}};
+			case "chrysalis" -> new int[][] {{0, 1, 15, 0}, {3, 14, 8, 0}, {-3, 14, -4, 1}, {-3, 27, 8, 0}, {3, 40, 8, 1}, {1, 40, 10, 0}, {0, 53, 2, 3}};
 			default -> new int[][] {{0, 1, 42, 0}, lurk(.11, 0, 0), lurk(.24, 0, 0), lurk(.36, 1, 1), lurk(.42, 0, 0), lurk(.52, 1, 0), lurk(.58, 0, 1), lurk(.70, 0, 0), lurk(.76, 0, 1), {5, -36, 4, 0}, {0, -36, 2, 3}};
 		};
 	}
@@ -34,6 +38,8 @@ final class Realm {
 			case "anthill": { double[] w = nearest(x, y, z); if (w == null || !ward(x, y, z, 0)) return "ant_way"; int i = 0; while (WARDS[i] != w) i++; return new String[] {"ant_store", "ant_guard", "ant_nurse", "ant_nurse", "ant_queen", "ant_farm", "ant_guard"}[i]; }
 			case "garden": return y > 12 ? x > 0 ? "moth_loom" : "moth_books" : z < -8 && y > 6 ? "moth_throne" : "moth_lawn";
 			case "pagoda": return y > 51 ? "man_skull" : y < 12 && z < -5 ? "man_belly" : y < 13 ? "man_hall" : y < 26 ? "man_books" : y < 39 ? "man_dojo" : "man_garden";
+			case "nautilus": { if (Math.hypot(x, z) < 9) return "end_pearl"; int c = (int) (theta(x, z) / .8); return new String[] {"end_shore", "end_reef", "end_pearl", "end_stars", "end_reef", "end_pearl", "end_stars", "end_stars"}[Math.min(7, c)]; }
+			case "chrysalis": return y < 13 ? "end_hatch" : y < 26 ? "end_stars" : y < 39 ? "end_wings" : y < 52 ? "end_dusk" : "end_throne";
 			case "bed": return Math.hypot(x, z) < 11 ? "leg_lair" : (x + 60) / 14 % 2 == 0 ? "leg_way" : "leg_forge";
 			default: { if (y < -20 && Math.hypot(x, z) < 14.5) return "snake_heart"; double b = 1e9, u = 0; for (int i = 0; i < GUT.length; i += 3) { double[] g = GUT[i]; double d = Math.pow(g[0] - x, 2) + Math.pow(g[2] - z, 2) + Math.pow(g[1] - y, 2); if (d < b) { b = d; u = g[4]; } } int i = roomOf(u); return i < 0 ? "snake_way" : new String[] {"snake_wreck", "snake_nest", "snake_venom", "snake_skins", "snake_hoard"}[i]; }
 		}
@@ -41,7 +47,7 @@ final class Realm {
 
 	private final String shape; private final long seed;
 	Realm(String shape, long seed) { this.shape = shape; this.seed = seed; }
-	String at(int x, int y, int z) { return switch (shape) { case "anthill" -> anthill(x, y, z); case "garden" -> garden(x, y, z); case "pagoda" -> pagoda(x, y, z); case "bed" -> bed(x, y, z); default -> pit(x, y, z); }; }
+	String at(int x, int y, int z) { return switch (shape) { case "anthill" -> anthill(x, y, z); case "garden" -> garden(x, y, z); case "pagoda" -> pagoda(x, y, z); case "bed" -> bed(x, y, z); case "nautilus" -> nautilus(x, y, z); case "chrysalis" -> chrysalis(x, y, z); default -> pit(x, y, z); }; }
 
 	private double hash(int x, int y, int z) { return Dress.hash(seed, x, y, z); }
 	private double noise(double x, double y, double z) {
@@ -124,7 +130,7 @@ final class Realm {
 			double q = Math.hypot(x, z + 16); if (y == f && q < 5) return q > 4 ? "formic_brick_slab" : "polished_formic";
 			if (y == f + 1 && q < 1 && x == 0) return "altar[boss=9]"; if (y == f + 1 && Math.abs(q - 3) < .5 && Math.abs(x) == 3) return "minecraft:candle[candles=4,lit=true]";
 			for (int i = 0; i < 6; i++) { double a = i * 1.0472 + .52; if (Math.hypot(x - Math.cos(a) * 11.6, z + 4 - Math.sin(a) * 10.2) < 1.25) return y == f + 5 ? "formic_lamp" : y == f || y > f + 9 ? "chiseled_formic" : "formic_pillar"; }
-			for (int i = 0; i < 5; i++) { double a = i * 1.2566 + .2, cx = Math.cos(a) * 6.8, cz = -4 + Math.sin(a) * 6.2, low = f + 6.4 + (i % 2) * 1.6, d = Math.pow((x - cx) / 1.7, 2) + Math.pow((y - low) / 2.4, 2) + Math.pow((z - cz) / 1.7, 2); if (d < 1) return d < .3 ? "honey_lamp" : "minecraft:orange_stained_glass"; if (Math.hypot(x - cx, z - cz) < .8 && y > low) return "wax_block"; } // drops of amber as big as a man, still growing
+			for (int i = 0; i < 4; i++) { double a = i * 1.571 + .2, cx = Math.cos(a) * 7, cz = -4 + Math.sin(a) * 6.4, low = f + 8 + (i % 2) * 1.6, d = Math.pow((x - cx) / 1.4, 2) + Math.pow((y - low) / 1.9, 2) + Math.pow((z - cz) / 1.4, 2); if (d < 1) return d < .4 ? "honey_lamp" : "amber_fossil"; if (Math.hypot(x - cx, z - cz) < .6 && y > low) return "wax_block"; } // drops of amber as big as a man, still growing
 			if (y >= f + 2 && y < f + 9 && Math.abs(x) <= 5 && z <= -17 && z >= -19) { double e = Math.pow(x / 5.2, 2) + Math.pow((y - f - 1) / 8.0, 2); if (e < 1) return e > .74 ? "chiseled_honey" : e > .5 ? "honeycomb_wall" : mod(x + y, 3) == 0 ? "honey_lamp" : "amber_fossil"; } // the wall behind her
 			if (y == f && r > 13.2 && mod(x + z, 2) == 0) return h < .5 ? "egg_sac" : "royal_jelly_block";
 			return null;
@@ -433,5 +439,75 @@ final class Realm {
 		if (hr > .80 && rib < 1.3 && v > 1) return v == 5 ? "serpent_lamp" : "minecraft:bone_block"; if (hr > .90 && v > 3) return h < .06 ? "marrow_lamp" : "sang_rock";
 		double q = Math.hypot(x, z + 7); if (v == 1 && q < 4.6) return z > -5 && Math.abs(x) <= 1 ? "serpent_brick_stairs[facing=north]" : q > 3.8 ? "chiseled_serpent" : "polished_serpent"; if (v == 2 && x == 0 && z == -8) return "altar[boss=12]"; if (v == 2 && Math.abs(x) == 3 && z == -8) return "coil_lamp[facing=south]";
 		return AIR;
+	}
+
+	// ------------------------------------------------------------------ the Nautilus: an empty shell on the reef of the End, one chamber after another, each smaller, to the pearl
+
+	private static final double COIL = Math.log(3) / (2 * Math.PI);
+	/** How far into the shell, in radians from the mouth. */
+	private static double theta(double x, double z) { double a = (Math.PI / 2 - Math.atan2(z, x)) % (2 * Math.PI); return a < 0 ? a + 2 * Math.PI : a; }
+	private static int[] inShell(double t, double aside) { double o = 40 * Math.exp(-COIL * t), in = Math.max(o / 3, 9.7), c = (o + in) / 2, r = c + aside * (o - in) * .32, a = Math.PI / 2 - t; return new int[] {(int) Math.round(Math.cos(a) * r), 1, (int) Math.round(Math.sin(a) * r)}; }
+	private static Object[] pearl(double t, double aside, String loot) { int[] p = inShell(t, aside); return new Object[] {p[0], p[1], p[2], loot}; }
+	private static int[] drift(double t, int who) { int[] p = inShell(t, 0); return new int[] {p[0], p[1], p[2], who}; }
+	private String nautilus(int x, int y, int z) {
+		double r = Math.hypot(x, z), t = theta(x, z), o = 40 * Math.exp(-COIL * t), in = o / 3, c = (o + in) / 2, w = (o - in) / 2, h = hash(x, y, z), tall = w * 1.02 + 3;
+		if (y < 0) return y > -4 && r < o + 1 ? "nacre_rock" : null;
+		if (r < 9.7) { // the pearl hall
+			double d = Math.pow(r / 9.7, 2) + Math.pow(y / 15.0, 2); if (d >= 1) return d < 1.25 ? "polished_nacre" : null; boolean door = t > 5.2 && t < 5.75 && y < 5; if (y == 0) return r < 2.6 ? "nacre_lamp" : Math.abs(r - 5) < .5 ? "chiseled_nacre" : Math.abs(Math.sin(t * 4 + r * .5)) < .28 ? "polished_nacre" : "nacre_tiles";
+			if (r > 8.3 || d > .80) return door ? AIR : y == 4 && (int) (t * 5) % 4 == 0 ? "nacre_lamp" : y % 5 == 0 ? "chiseled_nacre" : "nacre_bricks";
+			double q = Math.pow(x / 2.6, 2) + Math.pow((y - 8.5) / 2.6, 2) + Math.pow(z / 2.6, 2); if (q < 1) return q > .6 ? "minecraft:pearlescent_froglight" : "nacre_lamp"; return AIR; // the pearl hangs where nothing holds it
+		}
+		double e = Math.pow((r - c) / w, 2) + Math.pow(y / tall, 2), inner = Math.pow((r - c) / Math.max(.5, w - 1.6), 2) + Math.pow(y / Math.max(1, tall - 1.7), 2);
+		if (t > 5.1 && t < 5.85 && r < 12 && y > 0 && y < 5) return t > 5.2 && t < 5.75 ? AIR : "nacre_bricks";
+		if (r <= o && e < 1) {
+			boolean mouth = t < .06; if (y == 0) return Math.abs(r - c) < 1.3 ? (int) (t * r) % 4 == 0 ? "nacre_lamp" : "chiseled_nacre" : (int) (t / .8) % 2 == 0 ? mix("nacre_tiles", "polished_nacre", "nacre_sand", x, y, z) : mix("umbral_tiles", "polished_umbral", "nacre_tiles", x, y, z);
+			if (inner < 1 && r > 9.7) {
+				double f = t % .8, arc = f * r; if (t > .5 && arc < 1.1 && !(Math.abs(r - (c + (r < 12 ? 1 : 0))) < 1.8 && y < 5 - Math.abs(r - c) * .5)) return y == 6 && Math.abs(r - c) < 1 ? "nacre_lamp" : inner > .8 ? "chiseled_nacre" : h < .3 ? "minecraft:light_blue_stained_glass" : (y + (int) r) % 3 == 0 ? "polished_nacre" : "minecraft:white_stained_glass"; // walls the animal left behind it, thin as nails
+				int room = (int) (t / .8); double mid = (t - (room + .5) * .8) * r;
+				if (room == 1) for (int i = 0; i < 4; i++) { double cr = c + ((i & 1) == 0 ? w * .5 : -w * .5), cm = (i < 2 ? -1 : 1) * 4.6, d = Math.hypot(r - cr, mid - cm), top = 4 + i * 1.7; if (d < 1.7 && y < top) return d > .8 ? y % 4 == 3 ? "polished_nacre" : "nacre_bricks" : y > top - 2 ? "nacre_lamp" : "nacre_bricks"; if (d < 2.2 && y >= top && y < top + 2 && h < .5) return "vein_coral"; }
+				if (room == 2) for (int i = 0; i < 3; i++) { double d = Math.pow((r - c - w * .5 * (i - 1)) / 2.2, 2) + Math.pow((mid - (i == 1 ? 5 : -4)) / 2.2, 2) + Math.pow((y - 2) / 2.4, 2); if (d < 1 && i != 1) return d < .3 ? "nacre_lamp" : "minecraft:pearlescent_froglight"; }
+				if (room == 3) { double d = Math.hypot(r - c, mid); if (y == (int) (6 + 1.5 * Math.sin(t * 9)) && Math.abs(d - 3.4) < .6) return h < .4 ? "minecraft:end_rod" : "umbral_brick_slab"; if (d < 1 && y < 3) return y == 2 ? "umbral_lamp" : "umbral_pillar"; }
+				return AIR;
+			}
+			if (mouth) return AIR; double flame = Math.sin(t * 13 + Math.sin(y * .35 + r * .2) * 1.3); return e > .74 && flame > .45 ? y > tall * .3 ? "brood_tiles" : "polished_brood" : h < .03 && y > 2 ? "nacre_lamp" : mix("polished_nacre", "nacre_tiles", "husk_tiles", x, y, z);
+		}
+		if (x <= 0 && x > -17 && z > 12 && z < 42) { // what is left of the animal: a hood, two eyes, arms that feel the ground
+			for (int i = 0; i < 9; i++) { double b = (i - 4) * .30, y0 = 5 + 4 * Math.cos(b * 1.5), sx = -13 - 2 * Math.cos(i * 2.1), ez = 27 + (i - 4) * 3.2; if (Math.abs(i - 4) > 0 && (limb(x, y, z, 1, y0 + 3, 27 + (i - 4) * 2.2, sx * .55, y0 + 4.5, ez, 1.5, 1.1) < 0 || limb(x, y, z, sx * .55, y0 + 4.5, ez, sx, 0, ez + (i - 4) * .7, 1.1, .5) < 0)) return (x + y) % 4 == 0 ? "polished_brood" : "brood_rock"; }
+			for (int q = -1; q <= 1; q += 2) { double d = Math.pow((x + 1) / 2.0, 2) + Math.pow((y - 9) / 2.4, 2) + Math.pow((z - 27 - q * 10.5) / 2.4, 2); if (d < 1) return x < -1 && Math.abs(z - 27 - q * 10.5) < 1.2 ? "minecraft:black_concrete" : "honey_lamp"; }
+			if (y == 0 && Math.abs(z - 27) < 9 && x > -13) return mix("nacre_sand", "nacre_moss", "nacre_sand", x, y, z); if (Math.abs(z - 27) < 5 && y > 0 && y < 7) return AIR;
+		}
+		return null;
+	}
+
+	// ------------------------------------------------------------------ the Chrysalis: what hangs in it has not hatched since the void had stars. Five rooms over each other inside a cocoon as high as a tower
+
+	private String chrysalis(int x, int y, int z) {
+		double dx = x, dz = z - 2, r = Math.hypot(dx, dz), a = Math.atan2(dz, dx), h = hash(x, y, z), v = Math.abs(y - 30) / 34.0, wide = v >= 1 ? 0 : 20.5 * Math.pow(1 - Math.pow(v, 3), .45);
+		if (y > 60) wide = Math.min(wide, 14 - (y - 60) * 1.1); if (y < 14) wide = Math.max(wide, 12.4);
+		if (y <= 0) return y == 0 ? r < 21 + 3 * Math.sin(a * 5) ? r < 12 ? Math.abs(r - 8) < .6 ? "chiseled_umbral" : "umbral_tiles" : mix("umbral_moss", "umbral_soil", "umbral_rock", x, y, z) : null : y > -5 && r < 19 + y ? "umbral_rock" : null;
+		for (int i = 0; i < 7; i++) { double g = i * .8976 + .45, d = limb(dx, y, dz, Math.cos(g) * 11, 17, Math.sin(g) * 11, Math.cos(g + .25) * 24, 0, Math.sin(g + .25) * 24, 2.0, .9); if (d < 0 && r > 11.6 && !(Math.abs(x) < 4 && z > 0 && y < 8)) return hash(x >> 1, y >> 1, z >> 1) < .3 ? "silk_block" : "umbral_pillar"; } // roots of silk
+		if (Math.abs(x) <= 2 && z > 8 && z < 24 && y < 7 - Math.abs(x)) return AIR;
+		if (y > 66) return r < 1.6 - (y - 66) * .12 ? y % 4 == 0 ? "umbral_lamp" : "silk_block" : null;
+		if (r > wide + 1.4 || wide < 1) return Math.abs(x) < 4 && z > 0 && z < 26 && y < 7 ? AIR : null;
+		boolean in = y < 62 && (r < Math.min(10.2, wide - 1.6) || y > 51 && r < wide - 1.8);
+		if (in) {
+			int k = Math.min(4, y / STOREY), up = y - k * STOREY; double now = climb(k, x, z), below = k > 0 ? climb(k - 1, x, z) : -1;
+			if (up == 0 && k > 0) return below * STOREY > 7.6 ? AIR : k == 1 ? h < .06 ? "nacre_lamp" : "umbral_tiles" : k == 4 && Math.abs(r - 7) < .6 ? "umbral_lamp" : Math.abs(Math.sin(a * 3 + r * .4)) < .3 ? "polished_umbral" : "umbral_tiles";
+			if (now >= 0) { int st = 1 + (int) (now * (STOREY - .01)); if (up == st) return "polished_umbral"; if (up == st - 1 && up > 0) return "umbral_bricks"; if (up == st + 1 && r < 6.4 && now > .16 && now < .93) return st % 4 == 0 ? "umbral_lamp" : "umbral_brick_wall"; if (up > st) return AIR; }
+			if (up == STOREY - 1 && k < 4 && !(now * STOREY > 7.6)) return Math.abs(Math.sin(a * 5)) * r < .8 ? "umbral_pillar" : "nightwood_planks";
+			int ax = Math.abs(x), az = Math.abs(z - 2);
+			switch (k) {
+				case 0 -> { for (int i = 0; i < 4; i++) { double g = i * 1.571 + .785, d = Math.pow((dx - Math.cos(g) * 4) / 1.3, 2) + Math.pow((y - 7.6) / 2.8, 2) + Math.pow((dz - Math.sin(g) * 4) / 1.3, 2); if (d < 1) return d < .3 ? "umbral_lamp" : h < .6 ? "silk_block" : "cocoon"; } if (up == 1 && r < 3 && h < .5) return "egg_sac"; }
+				case 1 -> { double ring = Math.abs(Math.hypot(r - 4.2, (up - 6 - Math.sin(a) * 2.4))); if (ring < .7) return h < .3 ? "minecraft:end_rod" : "nacre_brick_slab"; double q = Math.hypot(r, up - 6); if (q < 1.7) return q < 1 ? "nacre_lamp" : "minecraft:pearlescent_froglight"; if (r < 1 && up < 4) return "umbral_pillar"; } // the sky as the moths know it
+				case 2 -> { if (up >= 2 && up <= 9 && ax < 1 && az < 1) return "silk_pillar"; if (az == 0 && ax > 0 && ax < 5.4 && up > 2 && Math.hypot((ax - 2.8) / 2.7, (up - 6.4) / 3.4) < 1) { double q = Math.hypot(ax - 3, up - 7); return q < .8 ? "minecraft:black_concrete" : q < 1.8 ? "wing_eye" : "wing_silk"; } if (up == 1 && ax < 1 && az < 1) return "chiseled_umbral"; }
+				case 3 -> { if (r < 2.4 && up == 1) return "umbral_moss"; double q = Math.pow(dx / 3.6, 2) + Math.pow((up - 7) / 2.6, 2) + Math.pow(dz / 3.6, 2); if (r < .8 && up < 7) return "nightwood_log[axis=y]"; if (q < 1 && h < .72) return h < .06 ? "umbral_lamp" : "nightwood_leaves[persistent=true]"; if (up == 1 && r > 2.4 && r < 3.6 && h < .5) return h < .2 ? "star_bud" : "umbral_grass"; }
+				default -> { if (z == -8 && up == 1 && x == 0) return "bone_throne[facing=south]"; if (z <= -9 && z >= -10 && up < 9) { double q = Math.hypot((ax - 4.4) / 4.2, (up - 5) / 4.0); if (q < 1) { double g = Math.hypot(ax - 4.6, up - 5.4); return g < .9 ? "minecraft:black_concrete" : g < 2 ? "wing_eye" : g < 2.7 ? "umbral_lamp" : "wing_silk"; } } }
+			}
+			return AIR;
+		}
+		// the skin: ribs that turn, windows of violet glass between them, light behind
+		double tw = turn(a * 9 / (2 * Math.PI) + y * .035), seg = mod(y, 9); if (r < wide - 1.2) return y % STOREY == 0 ? "umbral_bricks" : r < 11.4 ? h < .05 ? "umbral_lamp" : "umbral_bricks" : "umbral_rock";
+		if (r > wide + .5) return tw < .12 || seg == 0 ? "umbral_pillar" : null; if (tw < .18 || seg == 0) return seg == 0 && tw < .18 ? "umbral_lamp" : "chiseled_umbral";
+		return Math.abs(tw - .59) < .16 && seg > 2 && seg < 8 ? r > wide - .6 ? "minecraft:purple_stained_glass" : "umbral_lamp" : seg % 3 == 1 ? "silk_block" : mix("polished_umbral", "umbral_tiles", "silk_block", x, y, z);
 	}
 }

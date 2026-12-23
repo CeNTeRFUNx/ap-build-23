@@ -54,6 +54,14 @@ public final class Dress {
 		java.util.Map.entry("snake_skins", s("serpent_idol coil_lamp egg_basket", "skin_curtain", "hanged_bones", "coil_lamp")),
 		java.util.Map.entry("snake_hoard", s("hoard tall_urn hoard serpent_idol", "fang_gate", "bone_chandelier", "hoard")),
 		java.util.Map.entry("snake_heart", s("serpent_idol coil_lamp hoard venom_fount", "fang_gate", "hanged_bones", "coil_lamp hoard")),
+		java.util.Map.entry("end_shore", s("crystal_cluster_big nectar_cup coil_lamp", "claw_trophy wing_banner", "chrysalis_lamp", "crystal_cluster_big nectar_cup")),
+		java.util.Map.entry("end_reef", s("crystal_cluster_big nectar_cup egg_basket", "comb_banner", "chrysalis_lamp", "nectar_cup crystal_cluster_big")),
+		java.util.Map.entry("end_pearl", s("moth_mirror hoard egg_basket crystal_cluster_big", "wing_banner", "soul_censer chrysalis_lamp", "hoard nectar_cup")),
+		java.util.Map.entry("end_stars", s("scroll_nest book_pile moth_mirror pollen_harp", "wing_banner tapestry", "soul_censer", "moth_mirror scroll_nest")),
+		java.util.Map.entry("end_hatch", s("larva_cradle egg_clutch egg_basket molt_husk", "skin_curtain", "web_lantern", "larva_cradle")),
+		java.util.Map.entry("end_wings", s("moon_idol silk_loom moth_mirror", "wing_banner", "chrysalis_lamp", "moon_idol")),
+		java.util.Map.entry("end_dusk", s("alchemy_set nectar_cup orchid_shrine", "mantis_mask wing_banner", "chrysalis_lamp", "nectar_cup")),
+		java.util.Map.entry("end_throne", s("moon_idol moth_mirror hoard pollen_harp", "wing_banner", "chrysalis_lamp soul_censer", "moon_idol nectar_cup")),
 		java.util.Map.entry("arena", s("gargoyle_statue brazier skull_pile stocks", "shackles tapestry bone_sconce", "", "")));
 	private static final java.util.Set<String> LONG = java.util.Set.of("sarcophagus", "torture_rack");
 
@@ -70,7 +78,7 @@ public final class Dress {
 	private static String name(int dx, int dz) { return dz < 0 ? "north" : dz > 0 ? "south" : dx < 0 ? "west" : "east"; }
 
 	/** The five kingdoms are furnished twice as thick as the dungeons above. */
-	private static boolean own(String zone) { return zone.startsWith("ant_") || zone.startsWith("moth_") || zone.startsWith("man_") || zone.startsWith("leg_") || zone.startsWith("snake_"); }
+	private static boolean own(String zone) { return zone.startsWith("ant_") || zone.startsWith("moth_") || zone.startsWith("man_") || zone.startsWith("leg_") || zone.startsWith("snake_") || zone.startsWith("end_"); }
 
 	/** Called where the plan says "air". */
 	public static String at(Plan p, int x, int y, int z, String zone, long seed) {
