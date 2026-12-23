@@ -1983,6 +1983,50 @@
   ]
  },
  {
+  "i": "arachnophobia_nightmare:venom_gland",
+  "n": "Brews",
+  "c": 5929606,
+  "l": [
+   {
+    "h": "Six brews",
+    "x": [
+     {
+      "t": "An ordinary brewing stand, an awkward potion and one thing. Redstone makes each last longer."
+     },
+     {
+      "w": "arachnophobia_nightmare:chitin",
+      "t": "Shrinking: half your height."
+     },
+     {
+      "w": "arachnophobia_nightmare:royal_chitin",
+      "t": "Growth: larger, and a harder blow."
+     },
+     {
+      "w": "arachnophobia_nightmare:venom_gland",
+      "t": "Clear Blood: poison, wither and rot do not hold."
+     }
+    ]
+   },
+   {
+    "h": "Of the spider",
+    "x": [
+     {
+      "w": "arachnophobia_nightmare:strong_silk",
+      "t": "Silk Step: you climb walls."
+     },
+     {
+      "w": "arachnophobia_nightmare:fang",
+      "t": "Sense: enemies near you glow."
+     },
+     {
+      "w": "arachnophobia_nightmare:moth_silk",
+      "t": "Hush: they notice you from half as far."
+     }
+    ]
+   }
+  ]
+ },
+ {
   "i": "arachnophobia_nightmare:honey_lamp",
   "n": "Tomb and Citadel",
   "c": 11565598,

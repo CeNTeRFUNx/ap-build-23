@@ -68,7 +68,7 @@ public class Arachnophobia implements ModInitializer {
 		Story.register();
 		EndEvent.register();
 		Suits.register();
-		Gift.register(); Omens.register(); Womb.register(); Folk.init();
+		Gift.register(); Brews.register(); Omens.register(); Womb.register(); Folk.init();
 		WorldGen.register();
 		net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register((player, world, hand, hit) -> { // a mere spark does not wake the other way out of a web frame
 			net.minecraft.item.ItemStack s = player.getStackInHand(hand);

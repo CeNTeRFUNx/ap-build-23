@@ -1983,6 +1983,50 @@
   ]
  },
  {
+  "i": "arachnophobia_nightmare:venom_gland",
+  "n": "Зелья",
+  "c": 5929606,
+  "l": [
+   {
+    "h": "Шесть зелий",
+    "x": [
+     {
+      "t": "Обычная варочная стойка, грубое зелье и одна вещь. Красная пыль продлевает каждое."
+     },
+     {
+      "w": "arachnophobia_nightmare:chitin",
+      "t": "Уменьшение: рост вдвое меньше."
+     },
+     {
+      "w": "arachnophobia_nightmare:royal_chitin",
+      "t": "Рост: ты больше и бьёшь сильнее."
+     },
+     {
+      "w": "arachnophobia_nightmare:venom_gland",
+      "t": "Чистая кровь: яд, иссушение и гниль не держатся."
+     }
+    ]
+   },
+   {
+    "h": "Паучьи",
+    "x": [
+     {
+      "w": "arachnophobia_nightmare:strong_silk",
+      "t": "Шёлковый шаг: лазаешь по стенам."
+     },
+     {
+      "w": "arachnophobia_nightmare:fang",
+      "t": "Чутьё: враги рядом светятся."
+     },
+     {
+      "w": "arachnophobia_nightmare:moth_silk",
+      "t": "Тишина: замечают тебя вполовину ближе."
+     }
+    ]
+   }
+  ]
+ },
+ {
   "i": "arachnophobia_nightmare:honey_lamp",
   "n": "Гробница и цитадель",
   "c": 11565598,
