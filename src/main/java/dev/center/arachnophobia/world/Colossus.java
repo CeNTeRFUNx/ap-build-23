@@ -151,6 +151,8 @@ public class Colossus extends Structure {
 					case "viaduct" -> rank == 1 ? c.apply(Critter.Species.BONE_MANTIS) : c.apply(i % 3 == 0 ? Critter.Species.BONE_SNAKE : i % 3 == 1 ? Critter.Species.RIBCRAWLER : Critter.Species.SIXEYE_SPIDER);
 					case "pyrefort" -> rank == 1 ? c.apply(Critter.Species.EMBER_PEDE) : i % 4 == 3 ? c.apply(Critter.Species.MAGMAROACH) : k.apply(Kind.FIREANT);
 					case "apiary" -> k.apply(rank == 1 ? Kind.HONEYGUARD : i % 3 == 0 ? Kind.HORNET : Kind.HONEYGUARD);
+					case "clockwork" -> rank == 3 ? c.apply(Critter.Species.CLOCKMAKER) : rank == 1 ? c.apply(Critter.Species.CRYSTALMAN) : c.apply(i % 2 == 0 ? Critter.Species.VOIDMOTH : Critter.Species.ENDER_SPIDER);
+					case "organ" -> rank == 3 ? c.apply(Critter.Species.ORGANIST) : rank == 1 ? c.apply(Critter.Species.STAREWEAVER) : c.apply(i % 2 == 0 ? Critter.Species.SHADOW_SPIDER : Critter.Species.VOIDMOTH);
 					case "nautilus" -> rank == 3 ? c.apply(Critter.Species.VOIDHERALD) : rank == 1 ? c.apply(Critter.Species.CRYSTALMAN) : c.apply(i % 2 == 0 ? Critter.Species.VOIDMOTH : Critter.Species.ENDER_SPIDER);
 					case "chrysalis" -> rank == 3 ? c.apply(Critter.Species.MOTHQUEEN) : rank == 1 ? c.apply(Critter.Species.STAREWEAVER) : c.apply(i % 2 == 0 ? Critter.Species.VOIDMOTH : Critter.Species.SHADOW_SPIDER);
 					case "bed" -> rank == 3 ? c.apply(Critter.Species.ARTHROPLEURA) : rank == 1 ? c.apply(Critter.Species.RIBCRAWLER) : k.apply(i % 3 == 0 ? Kind.HOUSEPEDE : i % 3 == 1 ? Kind.TIGERPEDE : Kind.CENTIPEDE);

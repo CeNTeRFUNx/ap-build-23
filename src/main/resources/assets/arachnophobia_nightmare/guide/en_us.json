@@ -2099,6 +2099,21 @@
     ]
    },
    {
+    "h": "Halls of the End",
+    "x": [
+     {
+      "t": "The Clock of the Void: a winding stair through four floors, an arena between lit dials on top."
+     },
+     {
+      "m": "arachnophobia_nightmare:clockmaker",
+      "t": "The Clockmaker. Slows the time around him."
+     },
+     {
+      "t": "The Silent Organ: a cathedral with galleries and pipes up to the vault. The Organist plays."
+     }
+    ]
+   },
+   {
     "h": "The Ember Bastion",
     "x": [
      {
