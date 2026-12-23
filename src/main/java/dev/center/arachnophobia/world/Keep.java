@@ -567,7 +567,7 @@ final class Keep {
 	private void papyrus(int cx, int cz, int a, int b, boolean fat) {
 		for (int y = a; y <= b; y++) for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) {
 			double r = Math.hypot(x, z), w = y == a ? fat ? 2.3 : 1.5 : y >= b - 1 ? fat ? y == b ? 2.9 : 2.3 : 1.5 : fat ? 1.5 : .5; if (r > w) continue;
-			s(cx + x, y, cz + z, y == a ? SS : y >= b - 1 ? y == b ? GOLD : TEAL : y == b - 2 || y == a + 1 ? GOLD : mod(y - a, 5) == 0 ? CS : fat && r < 1 ? SS : "husk_pillar");
+			s(cx + x, y, cz + z, y == a ? SS : y >= b - 1 ? y == b ? GOLD : TEAL : y == b - 2 || y == a + 1 ? GOLD : mod(y - a, 5) == 0 ? fat && (x == 0 || z == 0) ? "husk_lamp" : CS : fat && r < 1 ? SS : "husk_pillar");
 		}
 	}
 	private void mastaba() {
@@ -614,7 +614,7 @@ final class Keep {
 		for (int x = -21; x <= 21; x++) for (int z = -13; z <= 25; z++) { int a = Math.abs(x); boolean wall = a == 21 || z == -13 || z == 25; double v = a > 11 ? -11 : -11 + ogive(a, 11.4, 14) * .42; for (int y = F - 2; y <= -5; y++) { int t = a == 21 ? z : x; boolean top = y > v; s(x, y, z, y < F ? y == F - 1 ? a <= 1 && z < 6 ? GOLD : a == 2 && z < 6 ? TEAL : mod(x, 6) == 0 || mod(z - 1, 6) == 0 ? "polished_husk" : "husk_tiles" : "minecraft:sandstone" : wall ? y == F + 3 ? TEAL : y == F + 4 ? GOLD : y == F + 8 ? CS : mod(t, 6) == 3 && y < F + 9 ? "husk_pillar" : stone(DUNE, x, y, z) : top ? y - v < 1 ? hash(x, y, z) < .05 ? "lunar_lamp" : a > 11 ? mod(z - 1, 6) == 0 ? GOLD : TEAL : mod(z - 1, 6) == 0 ? GOLD : "minecraft:blue_terracotta" : "minecraft:sandstone" : AIR); } }
 		for (int z = -11; z <= 19; z += 6) for (int k = -1; k <= 1; k += 2) { papyrus(12 * k, z, F, -11, true); s(18 * k, F + 9, z, "minecraft:chain"); s(18 * k, F + 8, z, "honey_lamp"); }
 		box(8, F, -15, 10, F + 4, -13, AIR); box(8, F - 1, -15, 10, F - 1, -14, "husk_tiles");
-		for (int x = -4; x <= 4; x++) for (int z = 2; z <= 10; z++) { double r = Math.max(Math.abs(x), Math.abs(z - 6)); s(x, F, z, r == 4 ? Math.abs(x) == 4 ? Math.abs(z - 6) == 4 ? SS : stair("minecraft:smooth_sandstone", x > 0 ? "west" : "east") : stair("minecraft:smooth_sandstone", z > 6 ? "north" : "south") : r == 3 ? GOLD : TEAL); } s(0, F + 1, 6, "altar[boss=13]");
+		for (int x = -4; x <= 4; x++) for (int z = 2; z <= 10; z++) { double r = Math.max(Math.abs(x), Math.abs(z - 6)); s(x, F, z, r == 4 ? Math.abs(x) == 4 ? Math.abs(z - 6) == 4 ? "honey_lamp" : stair("minecraft:smooth_sandstone", x > 0 ? "west" : "east") : stair("minecraft:smooth_sandstone", z > 6 ? "north" : "south") : r == 3 ? GOLD : TEAL); } s(0, F + 1, 6, "altar[boss=13]");
 		for (int x = -8; x <= 8; x++) for (int z = 18; z <= 24; z++) { int a = Math.abs(x); boolean st = z < 20; if (st && a > 4) { s(x, F, z, z == 18 ? AIR : SS); continue; } s(x, F, z, z == 18 ? stair("minecraft:smooth_sandstone", "south") : SS); if (z >= 19) s(x, F + 1, z, z == 19 ? stair("minecraft:smooth_sandstone", "south") : a == 8 ? GOLD : "husk_tiles"); }
 		for (int x = -9; x <= 9; x++) for (int y = F + 2; y <= -9; y++) { int a = Math.abs(x); double r = Math.hypot(x, y - (F + 8)); if (a > 8) continue; s(x, y, 25, r < 3 ? "honey_lamp" : r < 4.2 ? GOLD : Math.abs(y - (F + 8)) <= 3 - a * .25 + 0 && a > 3 ? mod(a + y, 2) == 0 ? TEAL : GOLD : at(x, y, 25)); }
 		for (int k = -1; k <= 1; k += 2) { for (int y = F + 2; y <= F + 6; y++) s(7 * k, y, 23, y == F + 6 ? "brazier" : y == F + 5 ? GOLD : "husk_pillar"); }

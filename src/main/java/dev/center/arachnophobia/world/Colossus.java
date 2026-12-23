@@ -54,7 +54,7 @@ public class Colossus extends Structure {
 		if (y == 999) {
 			int lo = 999, hi = -999; long sum = 0;
 			for (int a = -2; a <= 2; a++) for (int b = -2; b <= 2; b++) { int h = c.chunkGenerator().getHeightInGround(x + a * 21, z + b * 21, Heightmap.Type.OCEAN_FLOOR_WG, c.world(), c.noiseConfig()); lo = Math.min(lo, h); hi = Math.max(hi, h); sum += h; }
-			if (lo < 58 || hi - lo > (shape.equals("hamlet") ? 9 : shape.equals("mastaba") || shape.equals("apiary") ? 12 : 26)) return Optional.empty();
+			if (lo < (shape.equals("mastaba") || shape.equals("apiary") ? 63 : 58) || hi - lo > (shape.equals("hamlet") ? 9 : shape.equals("mastaba") || shape.equals("apiary") ? 12 : 26)) return Optional.empty();
 			at = (int) (sum / 25);
 		}
 		BlockPos o = new BlockPos(x, at, z);
