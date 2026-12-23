@@ -37,6 +37,7 @@ def apart():
     # how often the large ones stand, and that none grows through another
     P=D+'worldgen/structure_set/';g=lambda n:json.load(open(P+n+'.json'))
     for n,o,k in(('catacombs','hamlets',8),('sleeper_hall','vast_web',8),('end_catacombs','void_halls',8)):j=g(n);j['placement']['exclusion_zone']={'other_set':N(o),'chunk_count':k};J(P+n+'.json',j)
+    j=g('void_halls');j['placement']['exclusion_zone']={'other_set':'minecraft:end_cities','chunk_count':6};J(P+'void_halls.json',j)
     j=g('hamlets');j['placement'].update(spacing=20,separation=9);J(P+'hamlets.json',j)
     j=g('sunken_halls');j['placement'].update(spacing=20,separation=9);J(P+'sunken_halls.json',j)
     j=g('ember_catacombs');j['structures']=[{'structure':N('ember_catacombs'),'weight':3},{'structure':N('pyrefort'),'weight':2}];j['placement'].update(spacing=20,separation=10,exclusion_zone={'other_set':'minecraft:nether_complexes','chunk_count':7});J(P+'ember_catacombs.json',j)
