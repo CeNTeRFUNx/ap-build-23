@@ -52,6 +52,7 @@ public final class WorldGen {
 		COLOSSUS = Registry.register(Registries.STRUCTURE_TYPE, Arachnophobia.id("colossus"), () -> Colossus.CODEC);
 		COLOSSUS_PIECE = Registry.register(Registries.STRUCTURE_PIECE, Arachnophobia.id("colossus"), Colossus.Piece::new);
 		for (Giants.Type t : Giants.Type.values()) Registry.register(Registries.FEATURE, Arachnophobia.id("giant_" + t.name().toLowerCase(java.util.Locale.ROOT)), (Feature<DefaultFeatureConfig>) new Giants(t));
+		for (Marvel.Type t : Marvel.Type.values()) Registry.register(Registries.FEATURE, Arachnophobia.id("marvel_" + t.name().toLowerCase(java.util.Locale.ROOT)), (Feature<DefaultFeatureConfig>) new Wonders(t));
 		for (Decor.Type t : Decor.Type.values()) Registry.register(Registries.FEATURE, Arachnophobia.id(t.name().toLowerCase(java.util.Locale.ROOT)), (Feature<DefaultFeatureConfig>) new Decor(t));
 
 		for (Kind k : Kind.values()) {
@@ -256,6 +257,32 @@ public final class WorldGen {
 		critter(BiomeSelectors.includeByKey(BiomeKeys.NETHER_WASTES, BiomeKeys.BASALT_DELTAS), dev.center.arachnophobia.Critter.Species.EMBERWING, 14, 2, 4);
 		critter(BiomeSelectors.includeByKey(BiomeKeys.END_HIGHLANDS, BiomeKeys.END_MIDLANDS, BiomeKeys.END_BARRENS, BiomeKeys.SMALL_END_ISLANDS), dev.center.arachnophobia.Critter.Species.CHORUSHOPPER, 16, 2, 4);
 		critter(BiomeSelectors.includeByKey(BiomeKeys.END_HIGHLANDS, BiomeKeys.END_MIDLANDS, BiomeKeys.THE_END), dev.center.arachnophobia.Critter.Species.VOIDMOTH, 3, 1, 1);
+		// marvels of the ordinary lands
+		marvels(BiomeSelectors.includeByKey(BiomeKeys.PLAINS, BiomeKeys.SUNFLOWER_PLAINS, BiomeKeys.MEADOW), "plains", "spires ribs stump carapace claw roots tree");
+		marvels(BiomeSelectors.includeByKey(BiomeKeys.FOREST, BiomeKeys.BIRCH_FOREST, BiomeKeys.OLD_GROWTH_BIRCH_FOREST, BiomeKeys.WINDSWEPT_FOREST), "forest", "tree stump log cocoons roots corpse");
+		marvels(BiomeSelectors.includeByKey(BiomeKeys.FLOWER_FOREST, BiomeKeys.CHERRY_GROVE), "blossom", "tree rafflesia sundew eggs stump");
+		marvels(BiomeSelectors.includeByKey(BiomeKeys.DARK_FOREST, BiomeKeys.PALE_GARDEN), "dark", "tree cocoons hand skull log roots eggs");
+		marvels(BiomeSelectors.includeByKey(BiomeKeys.TAIGA, BiomeKeys.OLD_GROWTH_PINE_TAIGA, BiomeKeys.OLD_GROWTH_SPRUCE_TAIGA, BiomeKeys.SNOWY_TAIGA), "taiga", "tree stump log skull needles tusks");
+		marvels(BiomeSelectors.includeByKey(BiomeKeys.JUNGLE, BiomeKeys.SPARSE_JUNGLE, BiomeKeys.BAMBOO_JUNGLE), "jungle", "tree pitcher flytrap rafflesia roots corpse sundew");
+		marvels(BiomeSelectors.includeByKey(BiomeKeys.SWAMP, BiomeKeys.MANGROVE_SWAMP), "swamp", "tar pitcher sundew roots spine eggs");
+		marvels(BiomeSelectors.includeByKey(BiomeKeys.DESERT), "desert", "ribs spine skull funnel chimney claw arch");
+		marvels(BiomeSelectors.includeByKey(BiomeKeys.BADLANDS, BiomeKeys.ERODED_BADLANDS, BiomeKeys.WOODED_BADLANDS), "mesa", "arch needles skull spine funnel carapace");
+		marvels(BiomeSelectors.includeByKey(BiomeKeys.SAVANNA, BiomeKeys.SAVANNA_PLATEAU, BiomeKeys.WINDSWEPT_SAVANNA), "savanna", "chimney carapace ribs spires corpse");
+		marvels(BiomeSelectors.includeByKey(BiomeKeys.SNOWY_PLAINS, BiomeKeys.ICE_SPIKES, BiomeKeys.GROVE, BiomeKeys.SNOWY_SLOPES, BiomeKeys.FROZEN_PEAKS, BiomeKeys.JAGGED_PEAKS), "snow", "tusks ribs skull needles crystals hand");
+		marvels(BiomeSelectors.includeByKey(BiomeKeys.WINDSWEPT_HILLS, BiomeKeys.WINDSWEPT_GRAVELLY_HILLS, BiomeKeys.STONY_PEAKS, BiomeKeys.STONY_SHORE), "stone", "needles arch spires claw crystals");
+		marvels(BiomeSelectors.includeByKey(BiomeKeys.MUSHROOM_FIELDS), "caps", "spires eggs tubes stump corpse");
+		marvels(BiomeSelectors.includeByKey(BiomeKeys.BEACH, BiomeKeys.SNOWY_BEACH), "shore", "spine carapace ribs claw");
+		marvels(BiomeSelectors.tag(BiomeTags.IS_OCEAN), "sea", "tubes ribs spine carapace arch skull tusks");
+		marvels(BiomeSelectors.includeByKey(BiomeKeys.NETHER_WASTES), "waste", "ribs skull spires claw");
+		marvels(BiomeSelectors.includeByKey(BiomeKeys.CRIMSON_FOREST, BiomeKeys.WARPED_FOREST), "fungus", "roots hand tubes cocoons");
+		marvels(BiomeSelectors.includeByKey(BiomeKeys.SOUL_SAND_VALLEY), "soul", "ribs spine skull hand");
+		marvels(BiomeSelectors.includeByKey(BiomeKeys.BASALT_DELTAS), "basalt", "needles tusks carapace");
+		marvels(BiomeSelectors.includeByKey(BiomeKeys.END_HIGHLANDS, BiomeKeys.END_MIDLANDS, BiomeKeys.END_BARRENS), "end", "crystals arch spine corpse tree ribs needles claw");
+		// end of marvels
+	}
+
+	private static void marvels(Predicate<BiomeSelectionContext> where, String land, String kinds) {
+		for (String t : kinds.split(" ")) BiomeModifications.addFeature(where, net.minecraft.world.gen.GenerationStep.Feature.SURFACE_STRUCTURES, RegistryKey.of(net.minecraft.registry.RegistryKeys.PLACED_FEATURE, Arachnophobia.id("marvel_" + land + "_" + t)));
 	}
 
 	private static void critter(Predicate<BiomeSelectionContext> where, dev.center.arachnophobia.Critter.Species sp, int weight, int min, int max) {

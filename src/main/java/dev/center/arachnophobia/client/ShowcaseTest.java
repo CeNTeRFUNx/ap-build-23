@@ -46,7 +46,7 @@ public class ShowcaseTest implements FabricClientGameTest {
 			context.runOnClient(c -> c.setScreen(new TitleScreen()));
 			context.waitTicks(5);
 		}
-		if (want("fx") || want("ware") || want("horde") || want("kinds") || want("blocky") || want("wings") || want("combat") || want("flesh") || want("props") || want("tourmobs") || want("tourgear") || want("halls") || want("guide") || want("duel") || want("models") || want("fight") || want("flora") || want("beasts") || want("arsenal") || want("rooms") || want("tiles") || want("riding") || want("biofolk") || want("panels") || want("exo") || want("kingarms") || want("paths") || want("moves") || want("haunt") || want("climb")) try (TestSingleplayerContext game = context.worldBuilder().create()) { flat(context, game); }
+		if (want("fx") || want("ware") || want("horde") || want("kinds") || want("blocky") || want("wings") || want("combat") || want("flesh") || want("props") || want("tourmobs") || want("tourgear") || want("halls") || want("guide") || want("duel") || want("models") || want("fight") || want("flora") || want("beasts") || want("arsenal") || want("rooms") || want("tiles") || want("riding") || want("marvels") || want("biofolk") || want("panels") || want("exo") || want("kingarms") || want("paths") || want("moves") || want("haunt") || want("climb")) try (TestSingleplayerContext game = context.worldBuilder().create()) { flat(context, game); }
 		if (want("world") || want("end") || want("gen") || want("wilds") || want("newland") || want("grass") || want("tourworld") || want("vast") || want("tourfix")) try (TestSingleplayerContext game = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(w -> w.setSeed("8812")).create()) { real(context, game); }
 		System.out.println("[Arachnophobia] SHOWCASE FINISHED");
 	}
@@ -138,7 +138,7 @@ public class ShowcaseTest implements FabricClientGameTest {
 		if (SCENES.contains("horde") || SCENES.contains("kinds") || SCENES.contains("blocky") || SCENES.contains("wings") || SCENES.contains("combat") || SCENES.contains("flesh")) tourMobs(context, server);
 		if (want("tourgear")) tourGear(context, server);
 		if (want("tiles")) tiles(context, server);
-		if (want("arsenal")) arsenal(context, server); if (want("panels")) panels(context, server); if (want("exo")) exo(context, server); if (want("biofolk")) biofolk(context, server); if (want("kingarms")) kingArms(context, server);
+		if (want("arsenal")) arsenal(context, server); if (want("panels")) panels(context, server); if (want("exo")) exo(context, server); if (want("biofolk")) biofolk(context, server); if (want("marvels")) marvels(context, server); if (want("kingarms")) kingArms(context, server);
 		if (want("rooms")) rooms(context, game, server);
 		if (want("halls")) halls(context, game, server);
 		if (want("fx")) effects(context, server);
@@ -598,6 +598,13 @@ public class ShowcaseTest implements FabricClientGameTest {
 			context.runOnClient(c -> c.options.setPerspective(net.minecraft.client.option.Perspective.FIRST_PERSON)); context.waitTicks(3); shot(context, "hand_" + w);
 		}
 		clear(server); server.runCommand("clear @a"); server.runCommand("gamemode spectator @a");
+	}
+
+	/** Every marvel on its own meadow. */
+	private static void marvels(ClientGameTestContext context, TestServerContext server) {
+		server.runCommand("time set 2600"); clear(server); int n = 0; var all = dev.center.arachnophobia.world.Marvel.Type.values();
+		for (var t : all) { int i = n++; if (!mine("marvels", i, all.length)) continue; String id = t.name().toLowerCase(Locale.ROOT); int x = 200 + i * 80; server.runCommand("execute in overworld run tp @a " + x + " -40 40"); context.waitTicks(30); server.runCommand("place feature " + Arachnophobia.ID + ":marvel_" + id + " " + x + " -60 0"); context.waitTicks(16);
+			camera(context, -1, eye(0, x + 24, t == dev.center.arachnophobia.world.Marvel.Type.TREE ? -36 : -48, 24, x, t == dev.center.arachnophobia.world.Marvel.Type.TREE ? -40 : -54, 0, 72), eye(60, x + 4, t == dev.center.arachnophobia.world.Marvel.Type.TREE ? -40 : -55, 22, x, t == dev.center.arachnophobia.world.Marvel.Type.TREE ? -40 : -55, 0, 72)); for (int q = 0; q < 60; q++) { context.waitTick(); frames(context, "z" + String.format("%02d", i) + "_" + id, 2); } context.runOnClient(c -> { Cinema.stop(); Cinema.tour = false; }); }
 	}
 
 	/** The insects of the ordinary biomes: a tank for those of the water, a walk for the rest, and who lives where. */
