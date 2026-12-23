@@ -90,6 +90,7 @@ public class Folk extends Critter implements Merchant {
 	protected ActionResult interactMob(PlayerEntity player, Hand hand) {
 		if (hand == Hand.OFF_HAND) return ActionResult.PASS;
 		if (getWorld().isClient) return ActionResult.SUCCESS;
+		if (species == Species.ELDER && player.isSneaking() && isAlive() && fame(player) > -10 && player instanceof net.minecraft.server.network.ServerPlayerEntity sp) { Tasks.talk(sp); playSound(getYesSound(), 1, 1); return ActionResult.SUCCESS; }
 		if (!isAlive() || customer != null || player.shouldCancelInteraction()) return ActionResult.PASS;
 		int f = fame(player);
 		if (f <= -10 || getTarget() == player) { say(player, "angry"); world().spawnParticles(ParticleTypes.ANGRY_VILLAGER, getX(), getY() + 2.1, getZ(), 4, .3, .2, .3, 0); return ActionResult.SUCCESS; }

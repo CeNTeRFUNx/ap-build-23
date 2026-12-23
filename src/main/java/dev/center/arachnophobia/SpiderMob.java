@@ -213,7 +213,7 @@ public class SpiderMob extends SpiderEntity implements Combat.Limbed, Plague.Hos
 		targetSelector.add(1, new Guard(this));
 		var hp = getAttributeInstance(net.minecraft.entity.attribute.EntityAttributes.MAX_HEALTH); if (hp != null && hp.getBaseValue() < 80) { hp.setBaseValue(80); setHealth(80); }
 	}
-	@Override public boolean canTarget(LivingEntity t) { return (!isTame() || !t.getUuid().equals(owner())) && super.canTarget(t); }
+	@Override public boolean canTarget(LivingEntity t) { return (!isTame() || !t.getUuid().equals(owner())) && !Tasks.spares(this, t) && super.canTarget(t); }
 	@Override protected boolean isDisallowedInPeaceful() { return !isTame() && super.isDisallowedInPeaceful(); }
 	@Override
 	protected net.minecraft.util.ActionResult interactMob(PlayerEntity player, net.minecraft.util.Hand hand) {

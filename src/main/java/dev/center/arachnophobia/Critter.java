@@ -167,6 +167,8 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 		EXO_SCORPION(false, 200, 14, .26, 2.6f, 2.4f, t -> t.pitch(0).armor(14).ride(.29, .4, .98).be(Habit.CALM)), EXO_MANTIS(false, 150, 16, .30, 2.0f, 3.2f, t -> t.pitch(0).armor(8).ride(.36, .5, 1.52).be(Habit.CALM)),
 		// ======== 1.1: the lords of the tomb and of the hive
 		PHARAOH(640, 16, .25, 2.6f, 3.6f, t -> t.like("chitinknight", .6).armor(12)), SWARMQUEEN(580, 14, .30, 2.4f, 3.2f, t -> t.like("skyqueen", 1.35).armor(4).touch(StatusEffects.POISON, 80, 0)),
+		TIDELORD(620, 15, .24, 3.0f, 2.2f, t -> t.like("skullcrab", .5).armor(14).be(Habit.BOTTOM)), DEADLAMP(560, 14, .27, 2.2f, 3.4f, t -> t.like("shrieker", .5).aura(4, () -> ParticleTypes.SMOKE)), ELDERPEDE(780, 17, .25, 3.0f, 2.2f, t -> t.like("gnawer", .4).armor(16)), PYREMARSHAL(660, 17, .27, 2.4f, 3.4f, t -> t.like("cinderbull", .8).armor(12).fireproof()),
+		LEAFCUTTER_ANT(false, 18, 4, .30, 1.0f, 1.2f, t -> t.like("gnawer", 1.9).wind(4).be(Habit.CALM, Habit.PACK)),
 		// ======== 1.1: more real spiders and their neighbours
 		ZEBRA_SPIDER(true, 16, 4, .34, 1.0f, .8f, t -> t.size(.9).pitch(1.6).wind(5).be(Habit.CLIMB, Habit.POUNCE)), HARVESTMAN(false, 30, 3, .26, 2.0f, 2.2f, t -> t.size(1.2).pitch(.6).be(Habit.CLIMB, Habit.CALM)), SPADE_SPIDER(true, 44, 8, .22, 1.3f, .9f, t -> t.size(1.15).pitch(.8).armor(10).wind(8).near(6).be(Habit.DORMANT, Habit.POUNCE)),
 		BUBBLE_SPIDER(true, 22, 5, .28, 1.0f, .8f, t -> t.pitch(1.2).wind(6).touch(StatusEffects.SLOWNESS, 60, 1).be(Habit.BOTTOM, Habit.GRAB)), SIXEYE_SPIDER(true, 26, 6, .30, 1.4f, .5f, t -> t.pitch(1.1).wind(5).near(4).touch(StatusEffects.WITHER, 80, 0).be(Habit.DORMANT)), ANT_SPIDER(true, 18, 5, .36, .9f, .8f, t -> t.size(.9).like("gnawer", 1.8).wind(4).be(Habit.CLIMB, Habit.POUNCE)),
@@ -343,7 +345,7 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 		if (getAttributeValue(net.minecraft.entity.attribute.EntityAttributes.ATTACK_DAMAGE) > 0) { if (!species.flies) goalSelector.add(3, new MeleeAttackGoal(this, 1.25, true)); targetSelector.add(1, new Guard(this)); }
 		goalSelector.add(7, new LookAtEntityGoal(this, PlayerEntity.class, 8f)); goalSelector.add(8, new LookAroundGoal(this));
 	}
-	@Override public boolean canTarget(LivingEntity t) { return (!isTame() || !t.getUuid().equals(owner())) && super.canTarget(t); }
+	@Override public boolean canTarget(LivingEntity t) { return (!isTame() || !t.getUuid().equals(owner())) && !Tasks.spares(this, t) && super.canTarget(t); }
 
 	/** Food tames and heals, a saddle makes a mount of it, an empty hand rides it, sneaking tells it to wait. */
 	private ActionResult hand(PlayerEntity player, Hand hand, ItemStack s) {
@@ -487,6 +489,7 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 		if (cooldown > 0) cooldown--;
 		if (sheared > 0) sheared--;
 		if (species.traits() != null) live(world, species.traits());
+		if (nature(world)) return;
 		if (species.flies && !asleep()) fly(world);
 		if (wet() && !species.is(Habit.BOTTOM) && afloat()) paddle(world);
 		if (swing > 0 && --swing == 0 && prey != null && prey.isAlive()) land(world, prey);
@@ -630,6 +633,23 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 		if (squaredDistanceTo(t) > reach * reach) return;
 		strike(world, t);
 	}
+
+	/** Hunger and the hours: hunters take the small and peaceful, butterflies sleep at night, moths by day. True: it rests. */
+	private int hunger = 1200;
+	private boolean nature(ServerWorld world) {
+		if (species.mini || species.folk() || species.exo() || isTame() || hasPassengers()) return false;
+		if (hunger > 0) hunger--;
+		else if (species.hostile && !species.rot() && getTarget() == null && age % 80 == getId() % 80) {
+			java.util.List<Critter> l = world.getEntitiesByClass(Critter.class, getBoundingBox().expand(12, 4, 12), c -> !c.species.hostile && !c.species.mini && !c.species.folk() && !c.species.exo() && !c.isTame() && !c.hasCustomName() && c.species.width <= species.width && !c.getCommandTags().contains("caravan"));
+			if (l.size() > 2) setTarget(l.get(random.nextInt(l.size()))); else hunger = 400; // the last ones are left alone
+		}
+		if (!species.flies || species.hostile || world.getRegistryKey() != World.OVERWORLD || hurtTime > 0) return false;
+		boolean moth = switch (species) { case DEATHHEAD, SOULMOTH, FROSTMOTH, MOONMOTH, FIREFLY, EMBERWING, VOIDMOTH -> true; default -> false; };
+		if (world.isNight() == moth || world.isRaining() && moth || world.getClosestPlayer(this, 4) != null) return false;
+		if (!isOnGround()) return false; // it lands by itself and then stays
+		getNavigation().stop(); setVelocity(0, -.04, 0); return true;
+	}
+	@Override public boolean onKilledOther(ServerWorld world, LivingEntity other) { if (!(other instanceof PlayerEntity)) { hunger = 9000 + random.nextInt(6000); heal(6); } return super.onKilledOther(world, other); }
 
 	private void fly(ServerWorld world) {
 		LivingEntity target = getTarget();

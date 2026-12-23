@@ -20,7 +20,18 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 abstract class VanillaBiomeParametersMixin {
 	@ModifyVariable(method = "writeOverworldBiomeParameters", at = @At("HEAD"), argsOnly = true)
 	private Consumer<Pair<MultiNoiseUtil.NoiseHypercube, RegistryKey<Biome>>> arachnophobia$webs(Consumer<Pair<MultiNoiseUtil.NoiseHypercube, RegistryKey<Biome>>> out) {
-		return pair -> out.accept(pair.getSecond() == BiomeKeys.DARK_FOREST && pair.getFirst().weirdness().min() < 0 ? Pair.of(pair.getFirst(), WorldGen.WEBBED_FOREST) : pair);
+		return pair -> {
+			MultiNoiseUtil.NoiseHypercube q = pair.getFirst();
+			if (pair.getSecond() == BiomeKeys.LUKEWARM_OCEAN && q.weirdness().min() < 0 && q.weirdness().max() > 0) { // the sea is one piece: cut it in two
+				out.accept(Pair.of(new MultiNoiseUtil.NoiseHypercube(q.temperature(), q.humidity(), q.continentalness(), q.erosion(), q.depth(), new MultiNoiseUtil.ParameterRange(q.weirdness().min(), 0), q.offset()), WorldGen.REEF));
+				out.accept(Pair.of(new MultiNoiseUtil.NoiseHypercube(q.temperature(), q.humidity(), q.continentalness(), q.erosion(), q.depth(), new MultiNoiseUtil.ParameterRange(0, q.weirdness().max()), q.offset()), BiomeKeys.LUKEWARM_OCEAN)); return;
+			}
+			RegistryKey<Biome> now = arachnophobia$old(pair.getSecond(), pair.getFirst().weirdness().min() < 0); out.accept(now == null ? pair : Pair.of(pair.getFirst(), now)); };
+	}
+	/** Which half of a land is still as it was before there were birds. */
+	private static RegistryKey<Biome> arachnophobia$old(RegistryKey<Biome> was, boolean strange) {
+		if (!strange) return null;
+		return was == BiomeKeys.OLD_GROWTH_PINE_TAIGA ? WorldGen.FUNGUS : was == BiomeKeys.DARK_FOREST ? WorldGen.WEBBED_FOREST : was == BiomeKeys.SPARSE_JUNGLE || was == BiomeKeys.JUNGLE ? WorldGen.FERNS : was == BiomeKeys.SWAMP ? WorldGen.MARSH : was == BiomeKeys.SAVANNA ? WorldGen.TAR : was == BiomeKeys.DESERT ? WorldGen.BONES : null;
 	}
 
 	@Inject(method = "writeCaveBiomes", at = @At("TAIL"))

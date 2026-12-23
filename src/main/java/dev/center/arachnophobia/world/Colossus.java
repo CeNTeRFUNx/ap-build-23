@@ -54,9 +54,14 @@ public class Colossus extends Structure {
 		if (y == 999) {
 			int lo = 999, hi = -999; long sum = 0;
 			for (int a = -2; a <= 2; a++) for (int b = -2; b <= 2; b++) { int h = c.chunkGenerator().getHeightInGround(x + a * 21, z + b * 21, Heightmap.Type.OCEAN_FLOOR_WG, c.world(), c.noiseConfig()); lo = Math.min(lo, h); hi = Math.max(hi, h); sum += h; }
-			if (lo < (shape.equals("mastaba") || shape.equals("apiary") ? 63 : 58) || hi - lo > (shape.equals("hamlet") ? 9 : shape.equals("mastaba") || shape.equals("apiary") ? 12 : 26)) return Optional.empty();
+			if (!shape.equals("sunken")) if (lo < (shape.equals("mastaba") || shape.equals("apiary") ? 63 : 58) || hi - lo > (shape.equals("hamlet") ? 9 : shape.equals("mastaba") || shape.equals("apiary") ? 12 : 26)) return Optional.empty();
+			if (shape.equals("sunken")) { if (hi > 41 || hi - lo > 12) return Optional.empty(); return found(c, x, (int) (sum / 25), z); }
+			if (shape.equals("lanternmine") || shape.equals("viaduct")) if (lo < 63 || hi - lo > 14) return Optional.empty();
 			at = (int) (sum / 25);
 		}
+		return found(c, x, at, z);
+	}
+	private Optional<StructurePosition> found(Context c, int x, int at, int z) {
 		BlockPos o = new BlockPos(x, at, z);
 		return Optional.of(new StructurePosition(o, p -> p.addPiece(new Piece(shape, o, c.random().nextLong(), c.random().nextInt(4)))));
 	}
@@ -141,6 +146,10 @@ public class Colossus extends Structure {
 					case "garden" -> rank == 3 ? c.apply(Critter.Species.SKYQUEEN) : rank == 1 ? c.apply(Critter.Species.STAREWEAVER) : c.apply(i % 2 == 0 ? Critter.Species.RAZORWING : Critter.Species.SPOREWING);
 					case "pagoda" -> rank == 3 ? c.apply(Critter.Species.MIRRORKNIGHT) : k.apply(rank == 1 ? Kind.GHOSTMANTIS : i % 3 == 0 ? Kind.MANTIS : Kind.ORCHIDMANTIS);
 					case "mastaba" -> rank == 2 ? c.apply(Critter.Species.EMPTYARMOR) : k.apply(rank == 1 ? Kind.STAGBEETLE : Kind.SCARAB);
+					case "sunken" -> c.apply(rank == 1 ? Critter.Species.WATERSCORPION : i % 2 == 0 ? Critter.Species.BUBBLE_SPIDER : Critter.Species.WATERSCORPION);
+					case "lanternmine" -> rank == 1 ? c.apply(Critter.Species.WHIPSPIDER) : i % 3 == 0 ? c.apply(Critter.Species.SCULKROACH) : c.apply(i % 3 == 1 ? Critter.Species.TAIL_SPIDER : Critter.Species.BONE_SNAKE);
+					case "viaduct" -> rank == 1 ? c.apply(Critter.Species.BONE_MANTIS) : c.apply(i % 3 == 0 ? Critter.Species.BONE_SNAKE : i % 3 == 1 ? Critter.Species.RIBCRAWLER : Critter.Species.SIXEYE_SPIDER);
+					case "pyrefort" -> rank == 1 ? c.apply(Critter.Species.EMBER_PEDE) : i % 4 == 3 ? c.apply(Critter.Species.MAGMAROACH) : k.apply(Kind.FIREANT);
 					case "apiary" -> k.apply(rank == 1 ? Kind.HONEYGUARD : i % 3 == 0 ? Kind.HORNET : Kind.HONEYGUARD);
 					case "nautilus" -> rank == 3 ? c.apply(Critter.Species.VOIDHERALD) : rank == 1 ? c.apply(Critter.Species.CRYSTALMAN) : c.apply(i % 2 == 0 ? Critter.Species.VOIDMOTH : Critter.Species.ENDER_SPIDER);
 					case "chrysalis" -> rank == 3 ? c.apply(Critter.Species.MOTHQUEEN) : rank == 1 ? c.apply(Critter.Species.STAREWEAVER) : c.apply(i % 2 == 0 ? Critter.Species.VOIDMOTH : Critter.Species.SHADOW_SPIDER);

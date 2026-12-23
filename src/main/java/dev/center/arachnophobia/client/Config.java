@@ -12,6 +12,8 @@ import net.fabricmc.loader.api.FabricLoader;
 public final class Config {
 	public boolean menu = true, scares = true, fog = true, shake = true, bossBars = true, music = true, gibs = true;
 	public float scareVolume = 1f, barSize = .66f, shakePower = 1f;
+	/** No more effects than this at once; the oldest go first. */
+	public int maxEffects = 400;
 
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 	private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("arachnophobia.json");

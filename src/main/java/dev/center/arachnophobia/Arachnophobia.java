@@ -68,8 +68,9 @@ public class Arachnophobia implements ModInitializer {
 		Story.register();
 		EndEvent.register();
 		Suits.register();
-		Gift.register(); Brews.register(); Omens.register(); Womb.register(); Folk.init();
+		Gift.register(); Brews.register(); Omens.register(); Womb.register(); Folk.init(); Tasks.register(); Siege.register();
 		WorldGen.register();
+		net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer(ID).ifPresent(m -> net.fabricmc.fabric.api.resource.ResourceManagerHelper.registerBuiltinResourcePack(id("depths"), m, net.minecraft.text.Text.translatable("pack.arachnophobia_nightmare.depths"), System.getProperty("arachnophobia.test", "").contains("depths") ? net.fabricmc.fabric.api.resource.ResourcePackActivationType.ALWAYS_ENABLED : net.fabricmc.fabric.api.resource.ResourcePackActivationType.NORMAL));
 		net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register((player, world, hand, hit) -> { // a mere spark does not wake the other way out of a web frame
 			net.minecraft.item.ItemStack s = player.getStackInHand(hand);
 			if (!s.isOf(net.minecraft.item.Items.FIRE_CHARGE) || !world.getBlockState(hit.getBlockPos()).isOf(Content.WEB_FRAME) || player.isSpectator()) return net.minecraft.util.ActionResult.PASS;

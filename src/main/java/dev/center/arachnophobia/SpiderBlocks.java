@@ -185,9 +185,9 @@ public final class SpiderBlocks {
 	/** Boss altar: the first awakening is free, later ones cost ichor. */
 	public static class Altar extends Block {
 		public static final Kind[] BOSSES = {Kind.BROODMOTHER, Kind.TWIN, Kind.ABYSS, Kind.BONEKING, Kind.HIVE, Kind.SKULLBACK, Kind.COLOSSUS, Kind.REAPER, Kind.THOUSAND, Kind.ANTQUEEN, Kind.MANTISDRAGON, Kind.SCOLOMOTHER, Kind.SERPENTMOTHER};
-		public static final IntProperty BOSS = IntProperty.of("boss", 0, 14);
+		public static final IntProperty BOSS = IntProperty.of("boss", 0, 18);
 		/** The numbers after the great kinds belong to lords built from boxes. */
-		public static net.minecraft.entity.EntityType<? extends net.minecraft.entity.mob.MobEntity> who(int i) { return i < BOSSES.length ? Arachnophobia.TYPES.get(BOSSES[i]) : Arachnophobia.CRITTERS.get(i == 13 ? Critter.Species.PHARAOH : Critter.Species.SWARMQUEEN); }
+		public static net.minecraft.entity.EntityType<? extends net.minecraft.entity.mob.MobEntity> who(int i) { return i < BOSSES.length ? Arachnophobia.TYPES.get(BOSSES[i]) : Arachnophobia.CRITTERS.get(switch (i) { case 13 -> Critter.Species.PHARAOH; case 14 -> Critter.Species.SWARMQUEEN; case 15 -> Critter.Species.TIDELORD; case 16 -> Critter.Species.DEADLAMP; case 17 -> Critter.Species.ELDERPEDE; default -> Critter.Species.PYREMARSHAL; }); }
 		public static final BooleanProperty SPENT = BooleanProperty.of("spent");
 		private static final VoxelShape SHAPE = createCuboidShape(0, 0, 0, 16, 14, 16);
 		public Altar(Settings s) { super(s); setDefaultState(getStateManager().getDefaultState().with(BOSS, 0).with(SPENT, false)); }

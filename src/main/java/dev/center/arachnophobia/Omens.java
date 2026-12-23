@@ -39,7 +39,7 @@ public final class Omens {
 		ServerTickEvents.END_WORLD_TICK.register(w -> { if (w.getRegistryKey() == World.OVERWORLD) tick(w); });
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STARTED.register(s -> { now = Omen.NONE; left = 0; });
 		ServerPlayConnectionEvents.JOIN.register((h, sender, server) -> server.execute(() -> Net.send(h.player, new Net.Omen(now.ordinal()))));
-		CommandRegistrationCallback.EVENT.register((d, access, env) -> { var root = CommandManager.literal("arachnophobia").requires(s -> s.hasPermissionLevel(2)); var omen = CommandManager.literal("omen"); for (Omen o : Omen.values()) omen.then(CommandManager.literal(o.name().toLowerCase(java.util.Locale.ROOT)).executes(c -> { begin(c.getSource().getServer().getOverworld(), o); return 1; })); d.register(root.then(omen)); });
+		CommandRegistrationCallback.EVENT.register((d, access, env) -> { var root = CommandManager.literal("arachnophobia").requires(s -> s.hasPermissionLevel(2)); var omen = CommandManager.literal("omen"); for (Omen o : Omen.values()) omen.then(CommandManager.literal(o.name().toLowerCase(java.util.Locale.ROOT)).executes(c -> { begin(c.getSource().getServer().getOverworld(), o); return 1; })); d.register(root.then(omen).then(CommandManager.literal("siege").executes(c -> Siege.begin(c.getSource().getServer().getOverworld(), BlockPos.ofFloored(c.getSource().getPosition())) ? 1 : 0))); });
 	}
 	private static void tick(ServerWorld w) {
 		long t = w.getTimeOfDay() % 24000, day = w.getTimeOfDay() / 24000;

@@ -74,6 +74,19 @@ public final class Dress {
 		java.util.Map.entry("hive_lore", s("scroll_nest alchemy_set book_pile scent_brazier", "comb_banner", "honey_ant", "")),
 		java.util.Map.entry("hive_gallery", s("nectar_cup scent_brazier scroll_nest", "comb_banner", "", "")),
 		java.util.Map.entry("hive_heart", s("larva_cradle egg_clutch swarm_idol scent_brazier", "comb_banner", "honey_ant", "larva_cradle egg_clutch")),
+		java.util.Map.entry("sea_hall", s("tall_urn hoard egg_basket venom_fount", "wing_banner", "", "")),
+		java.util.Map.entry("sea_books", s("scroll_nest book_pile moth_mirror", "", "", "scroll_nest")),
+		java.util.Map.entry("sea_rest", s("nectar_cup old_crate scroll_nest tall_urn", "", "", "nectar_cup")),
+		java.util.Map.entry("sea_works", s("alchemy_set venom_vat old_crate", "", "", "alchemy_set")),
+		java.util.Map.entry("mine_store", s("old_crate weapon_rack hoard urn old_crate", "crossed_blades", "", "old_crate hoard")),
+		java.util.Map.entry("mine_house", s("old_crate weapon_rack leaf_stack", "crossed_blades", "", "")),
+		java.util.Map.entry("bone_bank", s("standing_coffin skull_pile urn sarcophagus", "beast_trophy claw_trophy", "hanged_bones", "")),
+		java.util.Map.entry("bone_walk", s("scroll_nest tall_urn brazier old_crate", "tapestry crossed_blades", "", "")),
+		java.util.Map.entry("bone_pump", s("skull_pile hoard standing_coffin brazier", "beast_trophy", "", "skull_pile")),
+		java.util.Map.entry("pyre_ring", s("weapon_rack old_crate jaw_rack", "crossed_blades", "", "")),
+		java.util.Map.entry("pyre_hall", s("brazier jaw_rack tall_urn", "tapestry crossed_blades", "", "brazier")),
+		java.util.Map.entry("pyre_arms", s("weapon_rack duel_dummy jaw_rack", "crossed_blades", "", "duel_dummy")),
+		java.util.Map.entry("pyre_lore", s("scroll_nest book_pile alchemy_set hoard", "tapestry", "", "")),
 		java.util.Map.entry("arena", s("gargoyle_statue brazier skull_pile stocks", "shackles tapestry bone_sconce", "", "")));
 	private static final java.util.Set<String> LONG = java.util.Set.of("sarcophagus", "torture_rack");
 
@@ -90,7 +103,7 @@ public final class Dress {
 	private static String name(int dx, int dz) { return dz < 0 ? "north" : dz > 0 ? "south" : dx < 0 ? "west" : "east"; }
 
 	/** The five kingdoms are furnished twice as thick as the dungeons above. */
-	private static boolean own(String zone) { return zone.startsWith("ant_") || zone.startsWith("moth_") || zone.startsWith("man_") || zone.startsWith("leg_") || zone.startsWith("snake_") || zone.startsWith("end_") || zone.startsWith("tomb_") || zone.startsWith("hive_"); }
+	private static boolean own(String zone) { return zone.startsWith("ant_") || zone.startsWith("moth_") || zone.startsWith("man_") || zone.startsWith("leg_") || zone.startsWith("snake_") || zone.startsWith("end_") || zone.startsWith("tomb_") || zone.startsWith("hive_") || zone.startsWith("sea_") || zone.startsWith("mine_") || zone.startsWith("bone_") || zone.startsWith("pyre_"); }
 
 	/** Called where the plan says "air". */
 	public static String at(Plan p, int x, int y, int z, String zone, long seed) {

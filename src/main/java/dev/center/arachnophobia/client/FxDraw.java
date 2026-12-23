@@ -27,7 +27,7 @@ public final class FxDraw {
 	private static final class Live { final Fx f; final double born; final long seed; Live(Fx f, double born) { this.f = f; this.born = born; seed = Double.doubleToLongBits(f.x() * 31 + f.z() * 17 + born); } }
 	private static final List<Live> ALIVE = new ArrayList<>();
 
-	static void play(Fx f) { if (ALIVE.size() > 400) ALIVE.remove(0); ALIVE.add(new Live(f, Cinema.now())); }
+	static void play(Fx f) { while (ALIVE.size() > Math.max(40, Config.I.maxEffects)) ALIVE.remove(0); ALIVE.add(new Live(f, Cinema.now())); }
 	static void stop() { ALIVE.clear(); }
 
 	private static BufferBuilder out; private static Vec3d eye, right, up; private static boolean light;

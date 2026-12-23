@@ -116,7 +116,8 @@ public class ArachnoMenu extends TitleScreen {
 			int x = width / 2 - 130, y = height / 2 - 92;
 			toggle(x, y, "scares", g.scares, v -> g.scares = v); toggle(x, y + 27, "fog", g.fog, v -> g.fog = v); toggle(x, y + 54, "shake", g.shake, v -> g.shake = v);
 			toggle(x, y + 81, "bossbars", g.bossBars, v -> g.bossBars = v); toggle(x, y + 108, "menu", g.menu, v -> g.menu = v); toggle(x, y + 135, "music", g.music, v -> g.music = v);
-			addDrawableChild(new SilkButton(x, y + 168, 260, 24, Text.translatable("gui.done"), this::close));
+			addDrawableChild(new SilkButton(x, y + 162, 260, 24, Text.translatable("menu.arachnophobia.effects").append(": " + g.maxEffects), () -> { g.maxEffects = g.maxEffects >= 400 ? 60 : g.maxEffects >= 200 ? 400 : g.maxEffects >= 120 ? 200 : 120; g.save(); clearAndInit(); }));
+			addDrawableChild(new SilkButton(x, y + 192, 260, 24, Text.translatable("gui.done"), this::close));
 		}
 		private void toggle(int x, int y, String key, boolean now, Consumer<Boolean> set) {
 			addDrawableChild(new SilkButton(x, y, 260, 24, Text.translatable("menu.arachnophobia." + key).append(": ").append(Text.translatable(now ? "options.on" : "options.off")), () -> { set.accept(!now); Config.I.save(); clearAndInit(); }));

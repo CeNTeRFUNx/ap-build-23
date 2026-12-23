@@ -37,6 +37,8 @@ public final class WorldGen {
 	private WorldGen() { }
 
 	public static RegistryKey<Biome> biome(String name) { return RegistryKey.of(RegistryKeys.BIOME, Arachnophobia.id(name)); }
+	/** The ordinary world as it was long ago. */
+	public static final RegistryKey<Biome> FERNS = biome("fern_lowland"), MARSH = biome("horsetail_marsh"), TAR = biome("tar_flats"), FUNGUS = biome("fungus_wood"), BONES = biome("bone_steppe"), REEF = biome("trilobite_reef");
 	public static final RegistryKey<Biome> WEBBED_FOREST = biome("webbed_forest"), SILK_CAVES = biome("silk_caves"), EMBER_NEST = biome("ember_nest"), CRYSTAL_WEB = biome("crystal_web");
 
 	public static StructureType<LairStructure> LAIR;
@@ -237,6 +239,7 @@ public final class WorldGen {
 		critter(rock, dev.center.arachnophobia.Critter.Species.ZEBRA_SPIDER, 10, 1, 1);
 		critter(BiomeSelectors.includeByKey(BiomeKeys.JUNGLE, BiomeKeys.SPARSE_JUNGLE, BiomeKeys.BAMBOO_JUNGLE), dev.center.arachnophobia.Critter.Species.TREE_PYTHON, 12, 1, 1);
 		critter(BiomeSelectors.includeByKey(BiomeKeys.JUNGLE, BiomeKeys.SPARSE_JUNGLE, BiomeKeys.BAMBOO_JUNGLE), dev.center.arachnophobia.Critter.Species.BULLET_ANT, 16, 2, 4);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.JUNGLE, BiomeKeys.SPARSE_JUNGLE, BiomeKeys.BAMBOO_JUNGLE, BiomeKeys.FOREST, BiomeKeys.FLOWER_FOREST, FERNS, FUNGUS), dev.center.arachnophobia.Critter.Species.LEAFCUTTER_ANT, 12, 3, 5);
 		critter(BiomeSelectors.includeByKey(BiomeKeys.JUNGLE, BiomeKeys.SPARSE_JUNGLE, BiomeKeys.BAMBOO_JUNGLE), dev.center.arachnophobia.Critter.Species.AZURE_PEDE, 14, 1, 2);
 		critter(BiomeSelectors.includeByKey(BiomeKeys.JUNGLE, BiomeKeys.SPARSE_JUNGLE, BiomeKeys.BAMBOO_JUNGLE), dev.center.arachnophobia.Critter.Species.ANT_SPIDER, 10, 1, 2);
 		critter(BiomeSelectors.foundInOverworld(), dev.center.arachnophobia.Critter.Species.BONE_SNAKE, 4, 1, 1);
@@ -308,6 +311,7 @@ public final class WorldGen {
 		marvels(BiomeSelectors.includeByKey(BiomeKeys.BASALT_DELTAS), "basalt", "hoodoo");
 		marvels(BiomeSelectors.includeByKey(BiomeKeys.END_HIGHLANDS, BiomeKeys.END_MIDLANDS, BiomeKeys.END_BARRENS), "end", "crystals hoodoo arch tree");
 		// end of marvels
+		for (String n : new String[] {"gold", "diamond", "arachnite", "amber", "jelly", "marrow"}) BiomeModifications.addFeature(BiomeSelectors.foundInOverworld(), net.minecraft.world.gen.GenerationStep.Feature.UNDERGROUND_ORES, RegistryKey.of(net.minecraft.registry.RegistryKeys.PLACED_FEATURE, Arachnophobia.id("depth_" + n))); // under -64 there is only the deep world
 		BiomeModifications.addFeature(BiomeSelectors.foundInOverworld(), net.minecraft.world.gen.GenerationStep.Feature.RAW_GENERATION, RegistryKey.of(net.minecraft.registry.RegistryKeys.PLACED_FEATURE, Arachnophobia.id("warren")));
 	}
 

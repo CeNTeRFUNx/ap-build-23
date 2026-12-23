@@ -2058,6 +2058,126 @@
   ]
  },
  {
+  "i": "arachnophobia_nightmare:ichor",
+  "n": "Four New Halls",
+  "c": 9058858,
+  "l": [
+   {
+    "h": "The Sunken Observatory",
+    "x": [
+     {
+      "t": "The floor of warm and common seas. Five glass domes. The way in: a trench by the southern dome, under its wall, up into a pool."
+     },
+     {
+      "m": "arachnophobia_nightmare:tidelord",
+      "t": "The Tidelord. The whirl pulls you in: keep behind a pillar."
+     }
+    ]
+   },
+   {
+    "h": "The Lantern Mine",
+    "x": [
+     {
+      "t": "Taiga, hills, dark forest. A winding stair under the hoist, a cave of lanterns below."
+     },
+     {
+      "m": "arachnophobia_nightmare:deadlamp",
+      "t": "The Dead Lamp puts out the light. Walk towards the two embers."
+     }
+    ]
+   },
+   {
+    "h": "The Dry Viaduct",
+    "x": [
+     {
+      "t": "Savanna, badlands, steppe. A brick canal with galleries on three storeys. The altar is in the round pump house."
+     },
+     {
+      "m": "arachnophobia_nightmare:elderpede",
+      "t": "The Elder Arthropleura. Strike the side between the plates."
+     }
+    ]
+   },
+   {
+    "h": "The Ember Bastion",
+    "x": [
+     {
+      "t": "The Nether. Eight towers over lava, an arena on the roof of the round keep."
+     },
+     {
+      "m": "arachnophobia_nightmare:pyremarshal",
+      "t": "The Pyre Marshal. The meteor falls where you stood."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "i": "arachnophobia_nightmare:formic_soil",
+  "n": "The Living World",
+  "c": 8018474,
+  "l": [
+   {
+    "h": "A colony of your own",
+    "x": [
+     {
+      "t": "Feed the nest with sweets or any food. Workers gather what lies about, reap ripe fields and bring finds from below."
+     },
+     {
+      "r": [
+       "arachnophobia_nightmare:formic_soil",
+       "arachnophobia_nightmare:chitin",
+       "arachnophobia_nightmare:formic_soil",
+       "arachnophobia_nightmare:chitin",
+       "arachnophobia_nightmare:ichor",
+       "arachnophobia_nightmare:chitin",
+       "arachnophobia_nightmare:formic_soil",
+       "arachnophobia_nightmare:chitin",
+       "arachnophobia_nightmare:formic_soil"
+      ],
+      "o": "arachnophobia_nightmare:colony_nest",
+      "n": 1,
+      "l": "A Colony of One's Own"
+     }
+    ]
+   },
+   {
+    "h": "The elder and the siege",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:elder",
+      "t": "Crouch and use the elder: he gives a task and pays for it."
+     },
+     {
+      "t": "Some nights the swarm marches on a village. Three waves. Stand with them: fame and emeralds."
+     }
+    ]
+   },
+   {
+    "h": "Five crowns",
+    "x": [
+     {
+      "t": "Each queen under the grass leaves a chronicle. Gather all five and the realms will no longer strike first."
+     },
+     {
+      "g": "Strike one of them and the peace with it is over."
+     }
+    ]
+   },
+   {
+    "h": "The old lands",
+    "x": [
+     {
+      "t": "Fern lowland, horsetail marsh, tar flats, fungus wood, bone steppe and trilobite reef."
+     },
+     {
+      "t": "Depth down to −128 is a data pack you switch on when creating a world."
+     }
+    ]
+   }
+  ]
+ },
+ {
   "i": "arachnophobia_nightmare:leaf_heart",
   "n": "Under the Grass",
   "c": 5929530,
