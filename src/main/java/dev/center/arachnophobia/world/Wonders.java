@@ -26,6 +26,8 @@ import net.minecraft.world.gen.feature.util.FeatureContext;
 
 /** Puts the shapes of {@link Marvel} into the world, each made of the stuff of the land it stands in. */
 public class Wonders extends Feature<DefaultFeatureConfig> {
+	/** What has grown since the start and where; the tests ask. */
+	public static final java.util.List<Object[]> SEEN = java.util.Collections.synchronizedList(new java.util.ArrayList<>());
 	private final Marvel.Type type;
 	public Wonders(Marvel.Type type) { super(DefaultFeatureConfig.CODEC); this.type = type; }
 
@@ -84,6 +86,7 @@ public class Wonders extends Feature<DefaultFeatureConfig> {
 			if (firm || was.isAir() || was.isReplaceable() || was.isIn(BlockTags.LEAVES)) { if (!air && name.equals("minecraft:cobweb") && wet) return; w.setBlockState(m, now, Block.NOTIFY_LISTENERS); }
 		});
 		if (chest != null && !wet && r.nextInt(3) != 0) { int x = chest[0], z = chest[2]; for (int k = 0; k < turn; k++) { int q = x; x = -z; z = q; } BlockPos p = o.add(x, chest[1], z); if (w.getBlockState(p).isReplaceable()) dev.center.arachnophobia.Ware.chest(w, new BlockBox(p), r, p, RegistryKey.of(RegistryKeys.LOOT_TABLE, Arachnophobia.id("chests/" + new String[] {"nest", "larder", "mine", "crypt"}[r.nextInt(4)])), "web"); }
+		if (SEEN.size() < 5000) SEEN.add(new Object[] {type, o.toImmutable(), w.toServerWorld().getRegistryKey()});
 		return true;
 	}
 }

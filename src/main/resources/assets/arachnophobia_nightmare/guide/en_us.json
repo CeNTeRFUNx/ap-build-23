@@ -1900,5 +1900,331 @@
     ]
    }
   ]
+ },
+ {
+  "i": "arachnophobia_nightmare:leaf_heart",
+  "n": "Under the Grass",
+  "c": 5929530,
+  "l": [
+   {
+    "h": "As tall as an ant",
+    "x": [
+     {
+      "t": "The same frame. Touch it with a heart of grass and the blades close overhead. Eight lands, five kingdoms."
+     },
+     {
+      "r": [
+       "",
+       "minecraft:moss_block",
+       "",
+       "minecraft:moss_block",
+       "arachnophobia_nightmare:venom_heart",
+       "minecraft:moss_block",
+       "",
+       "arachnophobia_nightmare:royal_chitin",
+       ""
+      ],
+      "o": "arachnophobia_nightmare:leaf_heart",
+      "n": 1,
+      "l": "Heart of Grass"
+     }
+    ]
+   },
+   {
+    "h": "The Queen's Anthill",
+    "x": [
+     {
+      "t": "Anthill Steppe. Tunnels lead to the larder, the barracks and the nursery; the throne lies lowest."
+     },
+     {
+      "m": "arachnophobia_nightmare:antqueen",
+      "t": "She calls the swarm. Clear the workers first."
+     },
+     {
+      "w": "arachnophobia_nightmare:formic_mace",
+      "t": "The Swarm Mace calls ants to your side."
+     }
+    ]
+   },
+   {
+    "h": "The Praying One",
+    "x": [
+     {
+      "t": "Jade Grove. One enters under her blades. The altar is in the belly, the stair in the breast, the Mirror Knight in the skull."
+     },
+     {
+      "m": "arachnophobia_nightmare:mantisdragon",
+      "t": "A leap, fire, two blades. Stay at its side."
+     }
+    ]
+   },
+   {
+    "h": "The Swallowed",
+    "x": [
+     {
+      "t": "Serpent Dunes. The door is a cobra's mouth. Then the gullet, a caravan, eggs, glands, skins, a hoard and the heart."
+     },
+     {
+      "m": "arachnophobia_nightmare:serpentmother",
+      "t": "Venom and a pull. Never stand in line."
+     }
+    ]
+   },
+   {
+    "h": "The Garden and the Bed",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:skyqueen",
+      "t": "Garden of Wings. Dust, a whirl, a cry from above."
+     },
+     {
+      "m": "arachnophobia_nightmare:scolomother",
+      "t": "Bed of the Scolopendra. Strike the tail: the head is armoured."
+     }
+    ]
+   },
+   {
+    "h": "Great finds",
+    "x": [
+     {
+      "t": "A hollow stump, a beetle's shell, a dead spider on her back, a skull with four sockets. There is often a cocooned chest inside."
+     },
+     {
+      "g": "Somebody waits in the funnel of sand."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "i": "arachnophobia_nightmare:fang",
+  "n": "Insects of the Lands",
+  "c": 8022576,
+  "l": [
+   {
+    "h": "Fresh water",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:waterstrider",
+      "t": "Water Strider. Stands on the water."
+     },
+     {
+      "m": "arachnophobia_nightmare:divingbeetle",
+      "t": "Diving Beetle. Leave it and it leaves you."
+     },
+     {
+      "m": "arachnophobia_nightmare:waterscorpion",
+      "t": "Water Scorpion. Waits on the bottom and pulls you in."
+     }
+    ]
+   },
+   {
+    "h": "The sea",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:seastrider",
+      "t": "Sea Skater. Chases boats."
+     },
+     {
+      "m": "arachnophobia_nightmare:mantisshrimp",
+      "t": "Mantis Shrimp. One blow is worth ten."
+     },
+     {
+      "m": "arachnophobia_nightmare:seaspider",
+      "t": "Sea Spider. The cold floor."
+     }
+    ]
+   },
+   {
+    "h": "Sand",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:karakurt",
+      "t": "Karakurt. Small, but the venom is long: keep tea at hand."
+     },
+     {
+      "m": "arachnophobia_nightmare:sidewinder",
+      "t": "Sidewinder. It rattles before it strikes."
+     },
+     {
+      "m": "arachnophobia_nightmare:antlion",
+      "t": "Antlion. Lies still until you come near."
+     }
+    ]
+   },
+   {
+    "h": "Desert sky and savanna",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:tarantulahawk",
+      "t": "Tarantula Hawk. The sting locks your legs."
+     },
+     {
+      "m": "arachnophobia_nightmare:termite",
+      "t": "Termite Soldier. Always a squad."
+     },
+     {
+      "m": "arachnophobia_nightmare:fogbeetle",
+      "t": "Fog-basking Beetle. Drinks dew off its back."
+     }
+    ]
+   },
+   {
+    "h": "Snow and rock",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:icecrawler",
+      "t": "Ice Crawler."
+     },
+     {
+      "m": "arachnophobia_nightmare:frostmoth",
+      "t": "Snow Moth. It snows under her wings."
+     },
+     {
+      "m": "arachnophobia_nightmare:giantweta",
+      "t": "Rock Weta. Peaceful until struck."
+     }
+    ]
+   },
+   {
+    "h": "Forest and jungle",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:longhorn",
+      "t": "Longhorn. Armour and jaws."
+     },
+     {
+      "m": "arachnophobia_nightmare:woodwasp",
+      "t": "Woodwasp. Drills in flight."
+     },
+     {
+      "m": "arachnophobia_nightmare:assassinbug",
+      "t": "Assassin Bug. Drinks through its beak."
+     }
+    ]
+   },
+   {
+    "h": "Underground",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:whipspider",
+      "t": "Whip Spider. Claws wider than you."
+     },
+     {
+      "m": "arachnophobia_nightmare:sculkroach",
+      "t": "Sculk Roach. Puts out the light in your eyes."
+     },
+     {
+      "m": "arachnophobia_nightmare:cavecricket",
+      "t": "Cave Cricket. Sings while all is quiet."
+     }
+    ]
+   },
+   {
+    "h": "Fire, spores, void",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:magmaroach",
+      "t": "Magma Roach."
+     },
+     {
+      "m": "arachnophobia_nightmare:sporeant",
+      "t": "Spore-ridden Ant. Bursts into spores."
+     },
+     {
+      "m": "arachnophobia_nightmare:voidmoth",
+      "t": "Void Moth. Steps through the End."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "i": "arachnophobia_nightmare:hive_bench",
+  "n": "Hive and Jewels",
+  "c": 9067038,
+  "l": [
+   {
+    "h": "Jewels",
+    "x": [
+     {
+      "t": "Key B. Five places: amulet, cloak, belt, ring, limbs. Three things of one kin grant its favour."
+     },
+     {
+      "w": "arachnophobia_nightmare:jewel_ant_ring",
+      "t": "They lie in the chests of the five kingdoms."
+     }
+    ]
+   },
+   {
+    "h": "Hive Bench",
+    "x": [
+     {
+      "t": "The arms and armour of the kingdoms are made here."
+     },
+     {
+      "r": [
+       "arachnophobia_nightmare:royal_chitin",
+       "arachnophobia_nightmare:strong_silk",
+       "arachnophobia_nightmare:royal_chitin",
+       "arachnophobia_nightmare:chitin",
+       "minecraft:smithing_table",
+       "arachnophobia_nightmare:chitin",
+       "arachnophobia_nightmare:chitin",
+       "",
+       "arachnophobia_nightmare:chitin"
+      ],
+      "o": "arachnophobia_nightmare:hive_bench",
+      "n": 1,
+      "l": "Hive Bench"
+     }
+    ]
+   },
+   {
+    "h": "Gene Table",
+    "x": [
+     {
+      "t": "Grafts a stranger's gene to a thing. Each mutation costs a tenth of its durability, two at most."
+     },
+     {
+      "r": [
+       "arachnophobia_nightmare:ichor",
+       "arachnophobia_nightmare:venom_heart",
+       "arachnophobia_nightmare:ichor",
+       "arachnophobia_nightmare:royal_chitin",
+       "minecraft:enchanting_table",
+       "arachnophobia_nightmare:royal_chitin",
+       "arachnophobia_nightmare:royal_chitin",
+       "arachnophobia_nightmare:royal_chitin",
+       "arachnophobia_nightmare:royal_chitin"
+      ],
+      "o": "arachnophobia_nightmare:gene_table",
+      "n": 1,
+      "l": "Gene Table"
+     }
+    ]
+   },
+   {
+    "h": "Exoskeletons",
+    "x": [
+     {
+      "w": "arachnophobia_nightmare:exo_spider",
+      "t": "Spider: walls and ceilings. Jump lets go."
+     },
+     {
+      "w": "arachnophobia_nightmare:exo_beetle",
+      "t": "Beetle: the jump bar charges a ram."
+     },
+     {
+      "w": "arachnophobia_nightmare:exo_dragonfly",
+      "t": "Dragonfly: flight and a dash."
+     },
+     {
+      "w": "arachnophobia_nightmare:exo_mantis",
+      "t": "Mantis: two blades before it."
+     }
+    ]
+   }
+  ]
  }
 ]

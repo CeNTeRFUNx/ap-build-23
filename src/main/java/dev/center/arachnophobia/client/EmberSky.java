@@ -34,8 +34,17 @@ final class EmberSky {
 		RenderSystem.enableBlend(); RenderSystem.defaultBlendFunc(); RenderSystem.depthMask(false); RenderSystem.enableDepthTest(); RenderSystem.disableCull();
 		RenderSystem.setShader(ShaderProgramKeys.POSITION_TEX_COLOR);
 		float breath = .90f + .10f * (float) Math.sin(t * .021) * (float) Math.sin(t * .008);
-		dome(far, far == GRASS ? .004 * Math.sin(t * .012) : t * .000006, breath, reach); dome(near, -t * .000030, 1, reach * .98f);
+		dome(far, far == GRASS ? .004 * Math.sin(t * .012) : t * .000006, breath, reach); dome(near, -t * .000030, 1, reach * .98f); haze(reach * .96f);
 		RenderSystem.enableCull(); RenderSystem.depthMask(true); RenderSystem.disableBlend();
+	}
+
+	/** The colour of the fog climbs a little way up the sky, so that far hills melt into it instead of standing before a painted wall. */
+	private static void haze(float r) {
+		net.minecraft.client.render.Fog f = RenderSystem.getShaderFog(); int rgb = (int) (255 * Math.min(1, f.red())) << 16 | (int) (255 * Math.min(1, f.green())) << 8 | (int) (255 * Math.min(1, f.blue()));
+		RenderSystem.setShader(ShaderProgramKeys.POSITION_COLOR); BufferBuilder b = Tessellator.getInstance().begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR);
+		double[] el = {24, 12, 5, 0, -8, -90}; int[] a = {0, 50, 130, 205, 250, 255}; int n = 32;
+		for (int j = 0; j < el.length - 1; j++) for (int i = 0; i < n; i++) for (int k = 0; k < 4; k++) { double az = (i + (k == 1 || k == 2 ? 1 : 0)) * 2 * Math.PI / n, e = Math.toRadians(el[j + (k > 1 ? 1 : 0)]); b.vertex((float) (Math.cos(e) * Math.cos(az) * r), (float) (Math.sin(e) * r), (float) (Math.cos(e) * Math.sin(az) * r)).color(a[j + (k > 1 ? 1 : 0)] << 24 | rgb); }
+		BufferRenderer.drawWithGlobalProgram(b.end());
 	}
 
 	private static void dome(Identifier tex, double turn, float bright, float r) {

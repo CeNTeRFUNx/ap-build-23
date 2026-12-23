@@ -1900,5 +1900,331 @@
     ]
    }
   ]
+ },
+ {
+  "i": "arachnophobia_nightmare:leaf_heart",
+  "n": "Под травой",
+  "c": 5929530,
+  "l": [
+   {
+    "h": "Ростом с муравья",
+    "x": [
+     {
+      "t": "Рама та же. Ударь по ней травяным сердцем, и трава сомкнётся над головой. Восемь земель, пять царств."
+     },
+     {
+      "r": [
+       "",
+       "minecraft:moss_block",
+       "",
+       "minecraft:moss_block",
+       "arachnophobia_nightmare:venom_heart",
+       "minecraft:moss_block",
+       "",
+       "arachnophobia_nightmare:royal_chitin",
+       ""
+      ],
+      "o": "arachnophobia_nightmare:leaf_heart",
+      "n": 1,
+      "l": "Травяное сердце"
+     }
+    ]
+   },
+   {
+    "h": "Термитник Королевы",
+    "x": [
+     {
+      "t": "Муравьиная степь. Тоннели ведут в кладовую, казарму и ясли; тронный зал в самом низу."
+     },
+     {
+      "m": "arachnophobia_nightmare:antqueen",
+      "t": "Зовёт рой. Убирай рабочих первыми."
+     },
+     {
+      "w": "arachnophobia_nightmare:formic_mace",
+      "t": "Булава Роя зовёт муравьёв на твою сторону."
+     }
+    ]
+   },
+   {
+    "h": "Молящаяся",
+    "x": [
+     {
+      "t": "Нефритовая роща. Вход под её клинками. Алтарь в брюхе, лестница в груди, зеркальный рыцарь в черепе."
+     },
+     {
+      "m": "arachnophobia_nightmare:mantisdragon",
+      "t": "Прыжок, огонь, два клинка. Стой сбоку."
+     }
+    ]
+   },
+   {
+    "h": "Проглоченные",
+    "x": [
+     {
+      "t": "Змеиные дюны. Дверь: пасть кобры. Дальше глотка, караван, яйца, железы, кожи, клад и сердце."
+     },
+     {
+      "m": "arachnophobia_nightmare:serpentmother",
+      "t": "Яд и рывок к себе. Не стой на прямой."
+     }
+    ]
+   },
+   {
+    "h": "Сад и Ложе",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:skyqueen",
+      "t": "Сад Крыльев. Пыльца, вихрь, крик с высоты."
+     },
+     {
+      "m": "arachnophobia_nightmare:scolomother",
+      "t": "Ложе Сколопендры. Бей по хвосту: голова в панцире."
+     }
+    ]
+   },
+   {
+    "h": "Находки",
+    "x": [
+     {
+      "t": "Полый пень, панцирь жука, мёртвая паучиха на спине, череп с четырьмя глазницами. Внутри часто лежит кокон с добычей."
+     },
+     {
+      "g": "В воронке песка кто-то ждёт."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "i": "arachnophobia_nightmare:fang",
+  "n": "Насекомые земель",
+  "c": 8022576,
+  "l": [
+   {
+    "h": "Пресная вода",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:waterstrider",
+      "t": "Водомерка. Стоит на воде."
+     },
+     {
+      "m": "arachnophobia_nightmare:divingbeetle",
+      "t": "Плавунец. Не трогай, и он не тронет."
+     },
+     {
+      "m": "arachnophobia_nightmare:waterscorpion",
+      "t": "Водяной скорпион. Ждёт на дне и тянет к себе."
+     }
+    ]
+   },
+   {
+    "h": "Море",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:seastrider",
+      "t": "Океанская водомерка. Гонится за лодкой."
+     },
+     {
+      "m": "arachnophobia_nightmare:mantisshrimp",
+      "t": "Рак-богомол. Один удар стоит десяти."
+     },
+     {
+      "m": "arachnophobia_nightmare:seaspider",
+      "t": "Морской паук. Холодное дно."
+     }
+    ]
+   },
+   {
+    "h": "Песок",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:karakurt",
+      "t": "Каракурт. Мал, но яд долгий: держи отвар."
+     },
+     {
+      "m": "arachnophobia_nightmare:sidewinder",
+      "t": "Гремучник. Гремит, прежде чем ударить."
+     },
+     {
+      "m": "arachnophobia_nightmare:antlion",
+      "t": "Муравьиный лев. Лежит, пока не подойдёшь."
+     }
+    ]
+   },
+   {
+    "h": "Небо пустыни и саванна",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:tarantulahawk",
+      "t": "Тарантуловый ястреб. Жало сковывает ноги."
+     },
+     {
+      "m": "arachnophobia_nightmare:termite",
+      "t": "Термит-солдат. Всегда отряд."
+     },
+     {
+      "m": "arachnophobia_nightmare:fogbeetle",
+      "t": "Туманница. Пьёт росу со спины."
+     }
+    ]
+   },
+   {
+    "h": "Снег и скалы",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:icecrawler",
+      "t": "Ледяной сверчок."
+     },
+     {
+      "m": "arachnophobia_nightmare:frostmoth",
+      "t": "Снежная сатурния. Под крыльями идёт снег."
+     },
+     {
+      "m": "arachnophobia_nightmare:giantweta",
+      "t": "Скальная уэта. Мирная, пока не ударишь."
+     }
+    ]
+   },
+   {
+    "h": "Лес и джунгли",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:longhorn",
+      "t": "Дровосек. Броня и жвалы."
+     },
+     {
+      "m": "arachnophobia_nightmare:woodwasp",
+      "t": "Рогохвост. Сверлит с лёту."
+     },
+     {
+      "m": "arachnophobia_nightmare:assassinbug",
+      "t": "Хищнец. Пьёт через хобот."
+     }
+    ]
+   },
+   {
+    "h": "Под землёй",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:whipspider",
+      "t": "Фрин. Клешни шире тебя."
+     },
+     {
+      "m": "arachnophobia_nightmare:sculkroach",
+      "t": "Скалк-таракан. Гасит свет в глазах."
+     },
+     {
+      "m": "arachnophobia_nightmare:cavecricket",
+      "t": "Пещерный кузнечик. Стрекочет, пока тихо."
+     }
+    ]
+   },
+   {
+    "h": "Огонь, споры, пустота",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:magmaroach",
+      "t": "Магмовый таракан."
+     },
+     {
+      "m": "arachnophobia_nightmare:sporeant",
+      "t": "Грибной муравей. Лопается спорами."
+     },
+     {
+      "m": "arachnophobia_nightmare:voidmoth",
+      "t": "Бабочка пустоты. Шагает сквозь Край."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "i": "arachnophobia_nightmare:hive_bench",
+  "n": "Улей и украшения",
+  "c": 9067038,
+  "l": [
+   {
+    "h": "Украшения",
+    "x": [
+     {
+      "t": "Клавиша B. Пять мест: амулет, плащ, пояс, кольцо, лапы. Три вещи одного рода дают его милость."
+     },
+     {
+      "w": "arachnophobia_nightmare:jewel_ant_ring",
+      "t": "Лежат в сундуках пяти царств."
+     }
+    ]
+   },
+   {
+    "h": "Верстак Роя",
+    "x": [
+     {
+      "t": "Оружие и доспехи царств собирают здесь."
+     },
+     {
+      "r": [
+       "arachnophobia_nightmare:royal_chitin",
+       "arachnophobia_nightmare:strong_silk",
+       "arachnophobia_nightmare:royal_chitin",
+       "arachnophobia_nightmare:chitin",
+       "minecraft:smithing_table",
+       "arachnophobia_nightmare:chitin",
+       "arachnophobia_nightmare:chitin",
+       "",
+       "arachnophobia_nightmare:chitin"
+      ],
+      "o": "arachnophobia_nightmare:hive_bench",
+      "n": 1,
+      "l": "Верстак Роя"
+     }
+    ]
+   },
+   {
+    "h": "Стол мутаций",
+    "x": [
+     {
+      "t": "Прививает вещи чужой ген. Каждая мутация отнимает десятую часть прочности, больше двух нельзя."
+     },
+     {
+      "r": [
+       "arachnophobia_nightmare:ichor",
+       "arachnophobia_nightmare:venom_heart",
+       "arachnophobia_nightmare:ichor",
+       "arachnophobia_nightmare:royal_chitin",
+       "minecraft:enchanting_table",
+       "arachnophobia_nightmare:royal_chitin",
+       "arachnophobia_nightmare:royal_chitin",
+       "arachnophobia_nightmare:royal_chitin",
+       "arachnophobia_nightmare:royal_chitin"
+      ],
+      "o": "arachnophobia_nightmare:gene_table",
+      "n": 1,
+      "l": "Стол мутаций"
+     }
+    ]
+   },
+   {
+    "h": "Экзоскелеты",
+    "x": [
+     {
+      "w": "arachnophobia_nightmare:exo_spider",
+      "t": "Паук: стены и потолок. Прыжок отцепляет."
+     },
+     {
+      "w": "arachnophobia_nightmare:exo_beetle",
+      "t": "Жук: шкала прыжка копит таран."
+     },
+     {
+      "w": "arachnophobia_nightmare:exo_dragonfly",
+      "t": "Стрекоза: полёт и рывок."
+     },
+     {
+      "w": "arachnophobia_nightmare:exo_mantis",
+      "t": "Богомол: два клинка перед собой."
+     }
+    ]
+   }
+  ]
  }
 ]

@@ -47,7 +47,7 @@ public class ShowcaseTest implements FabricClientGameTest {
 			context.waitTicks(5);
 		}
 		if (want("fx") || want("ware") || want("horde") || want("kinds") || want("blocky") || want("wings") || want("combat") || want("flesh") || want("props") || want("tourmobs") || want("tourgear") || want("halls") || want("guide") || want("duel") || want("models") || want("fight") || want("flora") || want("beasts") || want("arsenal") || want("rooms") || want("tiles") || want("riding") || want("marvels") || want("biofolk") || want("panels") || want("exo") || want("kingarms") || want("paths") || want("moves") || want("haunt") || want("climb")) try (TestSingleplayerContext game = context.worldBuilder().create()) { flat(context, game); }
-		if (want("world") || want("end") || want("gen") || want("wilds") || want("newland") || want("grass") || want("tourworld") || want("vast") || want("tourfix")) try (TestSingleplayerContext game = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(w -> w.setSeed("8812")).create()) { real(context, game); }
+		if (want("world") || want("end") || want("gen") || want("wilds") || want("newland") || want("grass") || want("tourworld") || want("vast") || want("lands") || want("tourfix")) try (TestSingleplayerContext game = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(w -> w.setSeed("8812")).create()) { real(context, game); }
 		System.out.println("[Arachnophobia] SHOWCASE FINISHED");
 	}
 
@@ -486,6 +486,23 @@ public class ShowcaseTest implements FabricClientGameTest {
 		context.runOnClient(c -> { Cinema.stop(); Cinema.tour = false; }); clear(server);
 	}
 
+	/** Ordinary biomes as they come out of the generator now: what stands in them, and a look at the nearest two. */
+	private static void lands(ClientGameTestContext context, TestServerContext server, TestSingleplayerContext game) {
+		context.runOnClient(c -> c.options.getViewDistance().setValue(9)); server.runCommand("gamemode spectator @a"); server.runCommand("time set 3000"); server.runCommand("gamerule doDaylightCycle false"); server.runCommand("gamerule doWeatherCycle false");
+		String[] all = {"forest", "desert", "jungle", "savanna", "swamp", "snowy_plains", "taiga", "badlands", "dark_forest", "plains", "warm_ocean", "windswept_hills"};
+		for (int i = 0; i < all.length; i++) {
+			if (!mine("lands", i, all.length)) continue; String n = all[i];
+			BlockPos at = server.computeOnServer(s -> { var f = s.getOverworld().locateBiome(b -> b.matchesKey(RegistryKey.of(net.minecraft.registry.RegistryKeys.BIOME, net.minecraft.util.Identifier.ofVanilla(n))), new BlockPos(0, 64, 0), 6400, 48, 64); return f == null ? null : f.getFirst(); });
+			if (at == null) { System.out.println("[Lands] " + n + " not found"); continue; }
+			dev.center.arachnophobia.world.Wonders.SEEN.clear(); server.runCommand("tp @a " + at.getX() + " 130 " + at.getZ() + " 0 40"); context.waitTicks(200); settle(context, game); context.waitTicks(100);
+			java.util.List<Object[]> got = new java.util.ArrayList<>(dev.center.arachnophobia.world.Wonders.SEEN); java.util.TreeMap<String, Integer> by = new java.util.TreeMap<>(); for (Object[] g : got) by.merge(g[0].toString(), 1, Integer::sum);
+			System.out.println("[Lands] " + n + " at " + at + ": " + got.size() + " " + by);
+			got.sort(java.util.Comparator.comparingDouble(g -> ((BlockPos) g[1]).getSquaredDistance(at))); java.util.Set<Object> kinds = new java.util.HashSet<>(); int shown = 0;
+			for (Object[] g : got) { if (shown == 3 || !kinds.add(g[0])) continue; shown++; BlockPos q = (BlockPos) g[1]; int up = g[0] == dev.center.arachnophobia.world.Marvel.Type.TREE ? 34 : 15; double deg = shown * 2.1; double x = q.getX() + Math.cos(deg) * 30, z = q.getZ() + Math.sin(deg) * 30; server.runCommand(String.format(Locale.ROOT, "tp @a %.1f %d %.1f", x, q.getY() + up, z)); context.waitTicks(50); settle(context, game);
+				camera(context, -1, eye(0, x, q.getY() + up, z, q.getX(), q.getY() + up * .4, q.getZ(), 72), eye(50, q.getX() + Math.cos(deg + .5) * 25, q.getY() + up * .8, q.getZ() + Math.sin(deg + .5) * 25, q.getX(), q.getY() + up * .4, q.getZ(), 72)); for (int k = 0; k < 50; k++) { context.waitTick(); frames(context, "l" + String.format("%02d", all.length) + "_" + n + shown, 2); } context.runOnClient(c -> { Cinema.stop(); Cinema.tour = false; }); }
+		}
+	}
+
 	/** The four great dungeons where the generator put them, flown through along their own plan. */
 	private static void vast(ClientGameTestContext context, TestServerContext server, TestSingleplayerContext game) {
 		context.runOnClient(c -> c.options.getViewDistance().setValue(9));
@@ -505,11 +522,11 @@ public class ShowcaseTest implements FabricClientGameTest {
 				case "cathedral" -> new double[][] {{0, 0, 8, 41, 0, 13, -10, 74}, {70, 0, 12, 22, 0, 16, -30, 74}, {130, 5, 17, 2, -2, 20, -30, 76}, {190, 0, 9, -22, 0, 5, -44, 72}, {230, 14, 17, 26, -4, 12, 0, 76}, {300, 14, 17.5, 4, -6, 14, -20, 76}};
 				case "well" -> new double[][] {{0, -11, 99, 4, 6, 84, 0, 78}, {70, -9, 86, 7, 3, 66, -3, 78}, {140, 6, 60, 9, -4, 40, -3, 78}, {200, 9, 46, 2, -3, 26, 2, 76}, {250, 6, 24, -8, -2, 6, 2, 76}, {300, 9, 9, 9, 0, 3, 0, 70}};
 				case "citadel" -> new double[][] {{0, 72, 44, 100, 0, 16, 10, 60}, {80, 10, 30, 92, 0, 18, 0, 60}, {130, 0, 8, 66, 0, 8, 20, 66}, {180, 0, 6, 34, 0, 9, 0, 68}, {230, 0, 6, 16, 0, 7, -19, 74}, {280, 0, 8, 4, 0, 6, -19, 74}};
-				case "anthill" -> new double[][] {{0, 74, 44, 84, 0, 18, 0, 60}, {60, 30, 20, 76, 0, 14, 0, 60}, {61, 0, 5, 34, 0, 7, 0, 74}, {130, 0, 6, 8, 6, 8, -14, 76}, {131, 4, -13, 12, 0, -17, -16, 76}, {200, -6, -14, 2, 0, -18, -16, 72}};
+				case "anthill" -> new double[][] {{0, 74, 44, 84, 0, 18, 0, 60}, {40, 30, 20, 76, 0, 14, 0, 60}, {41, 0, 5, 34, 0, 4, 12, 76}, {71, 0, 5, 18, 0, 3, 8, 76}, {72, -17, 5, 6, -28, 2, 1, 84}, {92, -18, 5, 3, -28, 2, 4, 84}, {93, 27, -7, 0, 15, -9, -8, 84}, {113, 25, -7, 1, 14, -9, -4, 84}, {114, 9, 18, 5, -6, 14, -6, 84}, {134, 6, 18, 6, -8, 14, -2, 84}, {135, 10, -14, 6, 0, -19, -16, 80}, {185, -8, -15, 4, 0, -19, -16, 76}};
 				case "garden" -> new double[][] {{0, 64, 40, 80, 0, 14, 0, 60}, {60, 20, 16, 72, 0, 12, 0, 60}, {61, 0, 9, 34, 0, 8, -10, 78}, {130, 10, 12, 10, -4, 9, -24, 78}, {131, 24, 19, 16, -10, 10, -14, 78}, {200, 6, 14, -8, 0, 9, -28, 72}};
-				case "pagoda" -> new double[][] {{0, 60, 46, 92, 0, 32, 0, 62}, {60, 0, 9, 62, 0, 26, 0, 76}, {61, 0, 5, -7, 0, 6, -36, 80}, {120, 3, 5, -24, 0, 6, -38, 76}, {121, 5, 18, 7, -3, 15, -2, 84}, {150, 3, 17, 8, 3, 16, -4, 84}, {151, 5, 31, 7, -2, 28, -1, 84}, {180, 0, 57, 11, 0, 55, -6, 84}, {230, -6, 57, 8, 8, 56, 2, 84}};
-				case "bed" -> new double[][] {{0, 44, 56, 64, 0, -8, 0, 60}, {60, 20, 26, 56, 0, -6, 0, 66}, {61, 2, 5, 48, 26, 0, 32, 76}, {130, 28, 4, 30, 26, -2, -6, 76}, {131, 2, -13, 14, 0, -19, 0, 78}, {200, -12, -13, 4, 2, -20, -2, 74}};
-				case "pit" -> new double[][] {{0, 46, 34, 82, 0, 8, 10, 62}, {50, 6, 9, 70, 0, 9, 40, 70}, {51, 0, 4, 44, 0, 4, 30, 78}, {80, 0, 4, 34, -4, 4, 20, 78}, {81, -19, 11, 7, -20, 8, -4, 84}, {82, 7, 3, -20, 14, 0, -17, 84}, {83, 14, -8, 18, 6, -10, 23, 84}, {84, -13, -18, 8, -16, -21, -4, 84}, {85, 13, -27, 1, 8, -30, -11, 84}, {86, 6, -32, 10, 0, -30, -6, 82}, {140, -8, -31, 6, 0, -33, -8, 80}};
+				case "pagoda" -> new double[][] {{0, 66, 48, 92, 0, 32, 0, 60}, {40, 14, 14, 66, 0, 30, 6, 80}, {41, 0, 5, -7, 0, 6, -36, 80}, {81, 3, 5, -24, 0, 6, -38, 76}, {82, 5, 18, 7, -3, 15, -2, 84}, {112, 3, 17, 8, 3, 16, -4, 84}, {113, 5, 31, 7, -2, 28, -1, 84}, {133, 4, 31, 8, -2, 28, -1, 84}, {134, 0, 57, 11, 0, 55, -6, 84}, {184, -6, 57, 8, 8, 56, 2, 84}};
+				case "bed" -> new double[][] {{0, 50, 50, 70, 0, -4, 4, 60}, {50, 22, 24, 78, 0, 6, 40, 62}, {51, 0, 6, 62, 0, 7, 46, 72}, {81, 0, 4, 52, 2, 6, 40, 78}, {82, 20, 3, 33, 34, 1, 14, 80}, {112, 27, 3, 27, 38, 0, 6, 80}, {113, 2, -13, 7, 0, -20, 0, 84}, {160, -7, -14, 3, 1, -20, -1, 84}};
+				case "pit" -> new double[][] {{0, 46, 34, 82, 0, 8, 10, 62}, {50, 6, 9, 70, 0, 9, 40, 70}, {51, 0, 4, 44, 0, 4, 30, 78}, {75, 0, 4, 34, -4, 4, 20, 78}, {76, -23.6, 10.3, 10.0, -24.5, 9.6, -4.4, 84}, {92, -23.6, 10.3, 10.0, -24.5, 9.6, -4.4, 80}, {93, 3.4, 4.3, -22.7, 15.0, 0.1, -16.4, 84}, {109, 3.4, 4.3, -22.7, 15.0, 0.1, -16.4, 80}, {110, 13.3, -6.2, 15.0, 2.6, -10.4, 19.1, 84}, {126, 13.3, -6.2, 15.0, 2.6, -10.4, 19.1, 80}, {127, -17.1, -16.1, 2.8, -15.1, -20.2, -6.9, 84}, {143, -17.1, -16.1, 2.8, -15.1, -20.2, -6.9, 80}, {144, 5.7, -25.9, -13.5, 11.5, -29.9, -7.8, 84}, {160, 5.7, -25.9, -13.5, 11.5, -29.9, -7.8, 80}, {161, 6, -32, 10, 0, -30, -6, 82}, {201, -8, -31, 6, 0, -33, -8, 80}};
 				default -> new double[][] {{0, 62, 34, 66, 0, 14, 0, 64}, {90, 20, 30, 78, 0, 14, -10, 64}, {150, 0, 7, 58, 0, 14, 0, 72}, {210, 0, 7, 12, 0, 13, -45, 74}, {260, 0, 6, -26, 0, 9, -60, 72}, {310, 0, 5, -50, 0, 6, -66, 78}};
 			};
 			java.util.function.Function<double[], double[]> turn = v -> { double x = v[0], z = v[2]; for (int k = 0; k < o[3]; k++) { double q = x; x = -z; z = q; } return new double[] {o[0] + .5 + x, o[1] + v[1], o[2] + .5 + z}; };
@@ -520,7 +537,7 @@ public class ShowcaseTest implements FabricClientGameTest {
 			server.runCommand("execute in " + dim + " run tp @a " + land[0] + " " + land[1] + " " + land[2]); context.waitTicks(160); settle(context, game); context.waitTicks(40);
 			if (shape.equals("cathedral") || shape.equals("well")) server.runCommand("effect give @a night_vision 9000 0 true");
 			server.runOnServer(s -> { for (Entity e : Lists.newArrayList(s.getWorld(key).iterateEntities())) if (e instanceof net.minecraft.entity.mob.MobEntity m) m.setAiDisabled(false); });
-			System.out.println("[Vast] camera");
+			System.out.println("[Vast] camera"); server.runOnServer(s -> { java.util.TreeMap<String, Integer> who = new java.util.TreeMap<>(); for (Entity e : s.getWorld(key).iterateEntities()) if (e instanceof net.minecraft.entity.mob.MobEntity && Math.abs(e.getX() - o[0]) < 50 && Math.abs(e.getZ() - o[2]) < 50) who.merge(e.getType().getUntranslatedName(), 1, Integer::sum); System.out.println("[Vast] " + shape + " lives: " + who); });
 			for (int from = 0; from < keys.length; ) { // two keys a tick apart are a cut
 				int to = from; while (to + 1 < keys.length && path[to + 1][0] - path[to][0] > 1) to++;
 				dev.center.arachnophobia.Net.Key[] part = new dev.center.arachnophobia.Net.Key[to - from + 1]; double t0_ = path[from][0];
@@ -784,7 +801,7 @@ public class ShowcaseTest implements FabricClientGameTest {
 			biome(context, server, game, Arachnophobia.CINDER_WILDS, WorldGen.biome("rot_thicket"), "f3"); pan(context, "w10_rot_thicket", 80, 60);
 		}
 		if (want("tourworld") || want("newland") || want("grass")) tourWorld(context, server, game);
-		if (want("vast")) vast(context, server, game);
+		if (want("vast")) vast(context, server, game); if (want("lands")) lands(context, server, game);
 		if (want("wilds")) {
 			context.runOnClient(c -> c.options.getViewDistance().setValue(8));
 			for (String b : new String[] {"smoulder_canopy", "ash_barrens", "rot_thicket", "shard_heath"}) biome(context, server, game, Arachnophobia.CINDER_WILDS, WorldGen.biome(b), "wilds_" + b);

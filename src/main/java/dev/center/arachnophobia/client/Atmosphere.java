@@ -61,14 +61,14 @@ public final class Atmosphere {
 				case "night_orchard" -> { tr = .095f; tg = .08f; tb = .19f; te = 96; }
 				case "rust_canyons" -> { tr = .245f; tg = .14f; tb = .095f; te = 164; }
 				case "spore_lowlands" -> { tr = .205f; tg = .14f; tb = .18f; te = 92; }
-				case "blade_sea" -> { tr = 0.6f; tg = 0.68f; tb = 0.46f; te = 150; }
-				case "anthill_steppe" -> { tr = 0.7f; tg = 0.56f; tb = 0.4f; te = 170; }
-				case "jade_grove" -> { tr = 0.48f; tg = 0.62f; tb = 0.54f; te = 124; }
-				case "scarlet_litter" -> { tr = 0.5f; tg = 0.33f; tb = 0.27f; te = 110; }
-				case "serpent_dunes" -> { tr = 0.76f; tg = 0.69f; tb = 0.5f; te = 180; }
-				case "pollen_meadow" -> { tr = 0.74f; tg = 0.64f; tb = 0.66f; te = 160; }
-				case "cap_forest" -> { tr = 0.4f; tg = 0.36f; tb = 0.42f; te = 96; }
-				case "amber_bog" -> { tr = 0.58f; tg = 0.49f; tb = 0.28f; te = 104; }
+				case "blade_sea" -> { tr = 0.6f; tg = 0.68f; tb = 0.46f; te = 232; }
+				case "anthill_steppe" -> { tr = 0.7f; tg = 0.56f; tb = 0.4f; te = 263; }
+				case "jade_grove" -> { tr = 0.48f; tg = 0.62f; tb = 0.54f; te = 192; }
+				case "scarlet_litter" -> { tr = 0.5f; tg = 0.33f; tb = 0.27f; te = 170; }
+				case "serpent_dunes" -> { tr = 0.76f; tg = 0.69f; tb = 0.5f; te = 279; }
+				case "pollen_meadow" -> { tr = 0.74f; tg = 0.64f; tb = 0.66f; te = 248; }
+				case "cap_forest" -> { tr = 0.4f; tg = 0.36f; tb = 0.42f; te = 148; }
+				case "amber_bog" -> { tr = 0.58f; tg = 0.49f; tb = 0.28f; te = 161; }
 				default -> { tr = .13f; tg = .095f; tb = .185f; te = 76; }
 			}
 		}
@@ -113,7 +113,7 @@ public final class Atmosphere {
 	public static Fog fog(Camera camera, Fog f) {
 		if (stage()) return new Fog(40, 230, FogShape.SPHERE, f.red(), f.green(), f.blue(), f.alpha()); // the dragon fight thickens the fog, the camera needs to see
 		if (skip(camera)) return f;
-		float e = f.end() + (Math.min(f.end(), end) - f.end()) * power, s = f.start() + (Math.min(f.start(), e * .06f) - f.start()) * power;
+		float e = f.end() + (Math.min(f.end(), end) - f.end()) * power, clear = MinecraftClient.getInstance().world != null && MinecraftClient.getInstance().world.getRegistryKey() == Arachnophobia.UNDERGROWTH ? .34f : .06f, s = f.start() + (Math.min(f.start(), e * clear) - f.start()) * power;
 		return new Fog(s, e, FogShape.SPHERE, f.red(), f.green(), f.blue(), f.alpha());
 	}
 

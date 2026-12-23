@@ -887,8 +887,12 @@ public final class Gait {
 	}
 
 	private double[] lifted(double u, Input in, double rear) {
-		double[][] p = along(u, in);
-		return mad(p[0], p[1], S * rear * Math.pow(clamp(1 - u / 1.9, 0, 1), 1.5));
+		double[][] p = along(u, in); double[] at = p[0];
+		if (kind.walking() < 13 && in.death < 0) { // a snake lies in curves, and creeps along them: the bends stay where they are on the ground
+			double[] d = sub(at, along(u + .12, in)[0]), up_ = p[1], side = {up_[1] * d[2] - up_[2] * d[1], up_[2] * d[0] - up_[0] * d[2], up_[0] * d[1] - up_[1] * d[0]}; double l = len(side);
+			if (l > 1e-6) at = mad(at, side, S * .21 / l * clamp((u - (kind.walking() > 0 ? 1.1 : .15)) / .7, 0, 1) * Math.sin((phase / 6 - u) * 3.6));
+		}
+		return mad(at, p[1], S * rear * Math.pow(clamp(1 - u / 1.9, 0, 1), 1.5));
 	}
 
 	String debug() { StringBuilder b = new StringBuilder(String.format("up %.2f %.2f %.2f pitch %.2f org %.2f lift %.2f |", up[0], up[1], up[2], pitch, origin[1], lift)); for (int i = 0; i < legs; i++) b.append(String.format(" %.2f,%.2f%s", foot[i][0][2] - origin[2], foot[i][0][1] - origin[1], from[i][0] != null ? "^" : normal[i][0] == null ? "!" : "")); for (int n = 0; n < 16; n++) b.append(String.format(" %.1f", lay[n] - lastY)); return b.toString(); }
