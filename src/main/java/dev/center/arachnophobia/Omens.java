@@ -58,7 +58,7 @@ public final class Omens {
 		for (ServerPlayerEntity p : w.getServer().getPlayerManager().getPlayerList()) { Net.send(p, new Net.Omen(o.ordinal())); if (p.getServerWorld() != w) continue; p.sendMessage(Text.translatable("omen.arachnophobia_nightmare." + id(o)).formatted(o == Omen.GREAT_MOLT ? Formatting.GOLD : Formatting.DARK_RED, Formatting.BOLD), true); p.sendMessage(Text.translatable("omen.arachnophobia_nightmare." + id(o) + ".hint").formatted(Formatting.GRAY, Formatting.ITALIC), false); w.playSound(null, p.getBlockPos(), Arachnophobia.sound(o == Omen.GREAT_MOLT ? "whisper" : "nova"), SoundCategory.AMBIENT, 1.4f, .6f); }
 	}
 	/** A nomad with two beetles of burden comes by and goes his way. */
-	static Folk caravan(ServerWorld w, ServerPlayerEntity p) {
+	public static Folk caravan(ServerWorld w, ServerPlayerEntity p) {
 		double a = w.random.nextDouble() * 6.283; BlockPos b = w.getTopPosition(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, BlockPos.ofFloored(p.getX() + Math.cos(a) * 26, 0, p.getZ() + Math.sin(a) * 26)); if (!w.getFluidState(b.down()).isEmpty()) return null;
 		if (!(Arachnophobia.CRITTERS.get(Critter.Species.NOMAD).create(w, SpawnReason.EVENT) instanceof Folk f)) return null; f.refreshPositionAndAngles(b.getX() + .5, b.getY(), b.getZ() + .5, 0, 0); f.addCommandTag("caravan"); w.spawnEntity(f);
 		for (int i = 0; i < 2; i++) { Critter c = Arachnophobia.CRITTERS.get(Critter.Species.LONGHORN).create(w, SpawnReason.EVENT); if (c == null) continue; c.refreshPositionAndAngles(b.getX() + .5 + i * 2 - 1, b.getY(), b.getZ() + 2.5, 0, 0); c.addCommandTag("caravan"); w.spawnEntity(c); c.attachLeash(f, true); }

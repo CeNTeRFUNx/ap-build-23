@@ -164,7 +164,9 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 		SPINNER(false, 24, 2, .28, .7f, 1.9f, t -> t.pitch(0)), CHITINSMITH(false, 34, 4, .26, .7f, 1.9f, t -> t.pitch(0).armor(4)), HERBALIST(false, 24, 2, .28, .7f, 1.9f, t -> t.pitch(0)), TRAPPER(false, 32, 6, .30, .7f, 1.9f, t -> t.pitch(0).wind(5)), ELDER(false, 40, 4, .22, .7f, 2.1f, t -> t.pitch(0)), SILKGUARD(false, 60, 9, .29, .8f, 2.0f, t -> t.pitch(0).armor(10).wind(7)), NOMAD(false, 30, 4, .30, .7f, 1.9f, t -> t.pitch(0)), SPOREHERMIT(false, 26, 3, .24, .7f, 1.9f, t -> t.pitch(0)),
 		// ======== dead chitin with a seat in it
 		EXO_SPIDER(false, 180, 9, .30, 2.4f, 2.4f, t -> t.pitch(0).armor(10).ride(.34, .95, 1.14).be(Habit.CLIMB, Habit.CALM)), EXO_BEETLE(false, 260, 12, .24, 2.3f, 2.5f, t -> t.pitch(0).armor(18).ride(.27, .3, 1.08).be(Habit.CALM)), EXO_DRAGONFLY(false, true, 120, 7, .30, 2.4f, 2.3f, t -> t.pitch(0).armor(6).ride(.95, 0, 1.02).be(Habit.CALM)),
-		EXO_SCORPION(false, 200, 14, .26, 2.6f, 2.4f, t -> t.pitch(0).armor(14).ride(.29, .4, .98).be(Habit.CALM)), EXO_MANTIS(false, 150, 16, .30, 2.0f, 3.2f, t -> t.pitch(0).armor(8).ride(.36, .5, 1.52).be(Habit.CALM));
+		EXO_SCORPION(false, 200, 14, .26, 2.6f, 2.4f, t -> t.pitch(0).armor(14).ride(.29, .4, .98).be(Habit.CALM)), EXO_MANTIS(false, 150, 16, .30, 2.0f, 3.2f, t -> t.pitch(0).armor(8).ride(.36, .5, 1.52).be(Habit.CALM)),
+		// ======== 1.1: the lords of the tomb and of the hive
+		PHARAOH(640, 16, .25, 2.6f, 3.6f, t -> t.like("chitinknight", .6).armor(12)), SWARMQUEEN(580, 14, .30, 2.4f, 3.2f, t -> t.like("skyqueen", 1.35).armor(4).touch(StatusEffects.POISON, 80, 0));
 
 		public final boolean hostile, flies, mini;
 		public final double health, damage, speed;

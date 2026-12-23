@@ -185,7 +185,9 @@ public final class SpiderBlocks {
 	/** Boss altar: the first awakening is free, later ones cost ichor. */
 	public static class Altar extends Block {
 		public static final Kind[] BOSSES = {Kind.BROODMOTHER, Kind.TWIN, Kind.ABYSS, Kind.BONEKING, Kind.HIVE, Kind.SKULLBACK, Kind.COLOSSUS, Kind.REAPER, Kind.THOUSAND, Kind.ANTQUEEN, Kind.MANTISDRAGON, Kind.SCOLOMOTHER, Kind.SERPENTMOTHER};
-		public static final IntProperty BOSS = IntProperty.of("boss", 0, 12);
+		public static final IntProperty BOSS = IntProperty.of("boss", 0, 14);
+		/** The numbers after the great kinds belong to lords built from boxes. */
+		public static net.minecraft.entity.EntityType<? extends net.minecraft.entity.mob.MobEntity> who(int i) { return i < BOSSES.length ? Arachnophobia.TYPES.get(BOSSES[i]) : Arachnophobia.CRITTERS.get(i == 13 ? Critter.Species.PHARAOH : Critter.Species.SWARMQUEEN); }
 		public static final BooleanProperty SPENT = BooleanProperty.of("spent");
 		private static final VoxelShape SHAPE = createCuboidShape(0, 0, 0, 16, 14, 16);
 		public Altar(Settings s) { super(s); setDefaultState(getStateManager().getDefaultState().with(BOSS, 0).with(SPENT, false)); }
@@ -195,7 +197,7 @@ public final class SpiderBlocks {
 		@Override
 		protected ActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
 			if (player.isCreative() && stack.isEmpty() && player.isSneaking()) { // builders choose whose altar it is
-				if (!world.isClient) { BlockState next = state.cycle(BOSS); world.setBlockState(pos, next); player.sendMessage(Arachnophobia.TYPES.get(BOSSES[next.get(BOSS)]).getName(), true); }
+				if (!world.isClient) { BlockState next = state.cycle(BOSS); world.setBlockState(pos, next); player.sendMessage(who(next.get(BOSS)).getName(), true); }
 				return ActionResult.SUCCESS;
 			}
 			if (state.get(SPENT)) {
@@ -209,15 +211,15 @@ public final class SpiderBlocks {
 		private static void summon(ServerWorld w, BlockPos pos, BlockState state, PlayerEntity player) {
 			w.setBlockState(pos, state.with(SPENT, true));
 			w.playSound(null, pos, Arachnophobia.sound("altar"), SoundCategory.BLOCKS, 2f, 1f);
-			Kind kind = BOSSES[state.get(BOSS)];
-			Vec3d d = Vec3d.ofCenter(pos).subtract(player.getPos()).multiply(1, 0, 1).normalize(), at = Vec3d.ofBottomCenter(pos).add(d.multiply(kind.width + 3));
-			SpiderMob boss = Arachnophobia.TYPES.get(kind).create(w, net.minecraft.entity.SpawnReason.TRIGGERED);
+			net.minecraft.entity.EntityType<? extends net.minecraft.entity.mob.MobEntity> type = who(state.get(BOSS));
+			Vec3d d = Vec3d.ofCenter(pos).subtract(player.getPos()).multiply(1, 0, 1).normalize(), at = Vec3d.ofBottomCenter(pos).add(d.multiply(type.getWidth() + 3));
+			net.minecraft.entity.mob.MobEntity boss = type.create(w, net.minecraft.entity.SpawnReason.TRIGGERED);
 			if (boss == null) return;
 			boss.refreshPositionAndAngles(at.x, at.y, at.z, (float) Math.toDegrees(Math.atan2(d.x, -d.z)), 0);
 			for (int i = 0; i < 12 && !w.isSpaceEmpty(boss); i++) { at = i < 4 ? at.add(0, .5, 0) : at.add(d.multiply(-1)); boss.setPosition(at); }
 			boss.bodyYaw = boss.headYaw = boss.getYaw();
 			w.spawnEntity(boss);
-			boss.awaken(w, true);
+			if (boss instanceof SpiderMob sm) sm.awaken(w, true);
 			boss.setTarget(player);
 			w.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME, pos.getX() + .5, pos.getY() + 1.1, pos.getZ() + .5, 60, .3, .6, .3, .05);
 		}

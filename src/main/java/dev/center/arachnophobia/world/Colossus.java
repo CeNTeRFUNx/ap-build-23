@@ -54,7 +54,7 @@ public class Colossus extends Structure {
 		if (y == 999) {
 			int lo = 999, hi = -999; long sum = 0;
 			for (int a = -2; a <= 2; a++) for (int b = -2; b <= 2; b++) { int h = c.chunkGenerator().getHeightInGround(x + a * 21, z + b * 21, Heightmap.Type.OCEAN_FLOOR_WG, c.world(), c.noiseConfig()); lo = Math.min(lo, h); hi = Math.max(hi, h); sum += h; }
-			if (lo < 58 || hi - lo > (shape.equals("hamlet") ? 9 : 26)) return Optional.empty();
+			if (lo < 58 || hi - lo > (shape.equals("hamlet") ? 9 : shape.equals("mastaba") || shape.equals("apiary") ? 12 : 26)) return Optional.empty();
 			at = (int) (sum / 25);
 		}
 		BlockPos o = new BlockPos(x, at, z);
@@ -140,6 +140,8 @@ public class Colossus extends Structure {
 					case "anthill" -> rank == 3 ? c.apply(Critter.Species.HERCULESBEETLE) : rank == 1 ? k.apply(Kind.STAGBEETLE) : rank == 2 ? k.apply(Kind.WORKER) : k.apply(i % 3 == 2 ? Kind.ANT : Kind.FIREANT);
 					case "garden" -> rank == 3 ? c.apply(Critter.Species.SKYQUEEN) : rank == 1 ? c.apply(Critter.Species.STAREWEAVER) : c.apply(i % 2 == 0 ? Critter.Species.RAZORWING : Critter.Species.SPOREWING);
 					case "pagoda" -> rank == 3 ? c.apply(Critter.Species.MIRRORKNIGHT) : k.apply(rank == 1 ? Kind.GHOSTMANTIS : i % 3 == 0 ? Kind.MANTIS : Kind.ORCHIDMANTIS);
+					case "mastaba" -> rank == 2 ? c.apply(Critter.Species.EMPTYARMOR) : k.apply(rank == 1 ? Kind.STAGBEETLE : Kind.SCARAB);
+					case "apiary" -> k.apply(rank == 1 ? Kind.HONEYGUARD : i % 3 == 0 ? Kind.HORNET : Kind.HONEYGUARD);
 					case "nautilus" -> rank == 3 ? c.apply(Critter.Species.VOIDHERALD) : rank == 1 ? c.apply(Critter.Species.CRYSTALMAN) : c.apply(i % 2 == 0 ? Critter.Species.VOIDMOTH : Critter.Species.ENDER_SPIDER);
 					case "chrysalis" -> rank == 3 ? c.apply(Critter.Species.MOTHQUEEN) : rank == 1 ? c.apply(Critter.Species.STAREWEAVER) : c.apply(i % 2 == 0 ? Critter.Species.VOIDMOTH : Critter.Species.SHADOW_SPIDER);
 					case "bed" -> rank == 3 ? c.apply(Critter.Species.ARTHROPLEURA) : rank == 1 ? c.apply(Critter.Species.RIBCRAWLER) : k.apply(i % 3 == 0 ? Kind.HOUSEPEDE : i % 3 == 1 ? Kind.TIGERPEDE : Kind.CENTIPEDE);

@@ -1983,6 +1983,37 @@
   ]
  },
  {
+  "i": "arachnophobia_nightmare:honey_lamp",
+  "n": "Tomb and Citadel",
+  "c": 11565598,
+  "l": [
+   {
+    "h": "House of the Sun",
+    "x": [
+     {
+      "t": "Desert, savanna, badlands. Behind the gate a court and a hall of columns, under the pyramid two stairs: up to the sun and down to the king."
+     },
+     {
+      "m": "arachnophobia_nightmare:pharaoh",
+      "t": "His beam sweeps: stand behind a column. Kill the scarabs at once."
+     }
+    ]
+   },
+   {
+    "h": "The Wax Citadel",
+    "x": [
+     {
+      "t": "Meadows and woods. Six towers on bridges. Two of them, left and right of the gate, have stairs to the brood hall."
+     },
+     {
+      "m": "arachnophobia_nightmare:swarmqueen",
+      "t": "She freezes before the sting. One step aside and she flies past."
+     }
+    ]
+   }
+  ]
+ },
+ {
   "i": "arachnophobia_nightmare:leaf_heart",
   "n": "Under the Grass",
   "c": 5929530,

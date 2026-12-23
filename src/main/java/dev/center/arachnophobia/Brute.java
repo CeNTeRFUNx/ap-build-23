@@ -54,6 +54,8 @@ public class Brute extends Critter {
 			case MIRRORKNIGHT -> List.of(new Move(Act.ARC, 13, 13, 28, 0, 6, 42, 1), new Move(Act.CLONE, 12, 12, 44, 0, 24, 420, 0), new Move(Act.GUARD, 8, 50, 60, 2, 12, 180, 0), new Move(Act.BEAM, 14, 44, 56, 3, 22, 170, .5f));
 			case ROTTREE -> List.of(new Move(Act.ARC, 13, 13, 28, 0, 7, 50, 1), new Move(Act.SLAM, 17, 17, 44, 0, 8, 110, 1.3f), new Move(Act.ROOTS, 17, 17, 50, 3, 24, 130, .8f), new Move(Act.SUMMON, 12, 12, 44, 0, 24, 480, 0));
 			case VOIDHERALD -> List.of(new Move(Act.VORTEX, 12, 52, 60, 3, 22, 190, 1.1f), new Move(Act.BEAM, 14, 44, 56, 3, 22, 150, .5f), new Move(Act.BLINK, 8, 8, 34, 0, 24, 130, 0), new Move(Act.ARC, 13, 13, 28, 0, 5.6, 46, 1));
+			case PHARAOH -> List.of(new Move(Act.ARC, 13, 13, 28, 0, 6.2, 42, 1), new Move(Act.SLAM, 17, 17, 38, 0, 8, 100, 1.3f), new Move(Act.SUMMON, 12, 12, 44, 0, 28, 480, 0), new Move(Act.SPIKES, 17, 33, 44, 3, 20, 120, .7f), new Move(Act.BEAM, 14, 44, 56, 4, 26, 150, .5f), new Move(Act.DUST, 14, 30, 44, 0, 13, 170, .4f));
+			case SWARMQUEEN -> List.of(new Move(Act.ARC, 13, 13, 28, 0, 5.6, 40, 1), new Move(Act.CHARGE, 14, 26, 34, 4, 20, 90, 1.4f), new Move(Act.SUMMON, 12, 12, 44, 0, 28, 400, 0), new Move(Act.SPIT, 16, 28, 36, 4, 24, 80, .5f), new Move(Act.SLAM, 17, 17, 38, 0, 7, 110, 1.2f));
 			case ORGANIST -> List.of(new Move(Act.ARC, 13, 13, 28, 0, 5.4, 46, 1), new Move(Act.HOURS, 12, 48, 60, 2, 24, 140, .9f), new Move(Act.BEAM, 14, 44, 56, 3, 24, 160, .5f), new Move(Act.SUMMON, 12, 12, 44, 0, 24, 500, 0));
 			default -> List.of(new Move(Act.ARC, 13, 13, 28, 0, 5.2, 46, 1), new Move(Act.CHARGE, 16, 46, 56, 5, 26, 130, 1.5f), new Move(Act.SLAM, 19, 19, 30, 0, 7, 100, 1), new Move(Act.BREATH, 16, 36, 46, 2, 11, 150, .35f));
 		};
@@ -254,7 +256,7 @@ public class Brute extends Critter {
 	}
 
 	/** Its own colour for everything it swings and throws. */
-	@Override int tone() { return switch (species) { case MIREQUEEN -> Fx.VENOM; case GRAVEWARDEN -> Fx.BONE; case CHITINKNIGHT, BUTCHER -> Fx.BLOOD; case PUPPETEER -> Fx.GOLD; case BRIDE -> Fx.WEB; case HEADSMAN -> Fx.SOUL; case CLOCKMAKER, ORGANIST -> Fx.GOLD; case MOTHQUEEN -> 0xF08AB0; case MAWKING, PROGENITOR -> Fx.BLOOD; case SKYQUEEN -> 0x7CE8D8; case ICEGIANT -> Fx.ICE; case HYDRA, ROTTREE -> Fx.VENOM; case MIRRORKNIGHT -> Fx.PRISM; case VOIDHERALD -> Fx.VOID; default -> Fx.CINDER; }; }
+	@Override int tone() { return switch (species) { case MIREQUEEN -> Fx.VENOM; case GRAVEWARDEN -> Fx.BONE; case CHITINKNIGHT, BUTCHER -> Fx.BLOOD; case PUPPETEER -> Fx.GOLD; case BRIDE -> Fx.WEB; case HEADSMAN -> Fx.SOUL; case CLOCKMAKER, ORGANIST -> Fx.GOLD; case MOTHQUEEN -> 0xF08AB0; case MAWKING, PROGENITOR -> Fx.BLOOD; case SKYQUEEN -> 0x7CE8D8; case ICEGIANT -> Fx.ICE; case HYDRA, ROTTREE -> Fx.VENOM; case MIRRORKNIGHT -> Fx.PRISM; case VOIDHERALD -> Fx.VOID; case PHARAOH -> Fx.GOLD; case SWARMQUEEN -> 0xF0B030; default -> Fx.CINDER; }; }
 	private static int dim(int c) { return (c >> 1 & 0x7F7F7F) + 0x101018 & 0xFFFFFF; }
 	private void dust(ServerWorld world, double x, double y, double z, int n) {
 		BlockState s = world.getBlockState(BlockPos.ofFloored(x, y - .3, z));
@@ -271,6 +273,7 @@ public class Brute extends Critter {
 	}
 
 	private void summon(ServerWorld world, LivingEntity t) {
+		if (species == Species.PHARAOH || species == Species.SWARMQUEEN) { retinue(world, t, Arachnophobia.TYPES.get(species == Species.PHARAOH ? Kind.SCARAB : Kind.HORNET)); return; }
 		Species what = switch (species) { case MIREQUEEN -> Species.MIRELURK; case GRAVEWARDEN -> Species.BONEHOUND; case PUPPETEER -> Species.MARIONETTE; case BRIDE -> Species.COCOONED; case BUTCHER -> Species.GHOUL; case MOTHQUEEN -> Species.MOSQUITO; case MAWKING -> new Species[] {Species.SPLITJAW, Species.TOOTHWORM, Species.ROTPIG}[random.nextInt(3)]; case PROGENITOR -> new Species[] {Species.SPLITJAW, Species.MAWCRAWLER, Species.GUTWALKER, Species.OCULAR}[random.nextInt(4)]; case SKYQUEEN -> new Species[] {Species.RAZORWING, Species.STAREWEAVER, Species.SPOREWING}[random.nextInt(3)]; case ROTTREE -> Species.THORNLING; case ORGANIST -> Species.CULTIST; default -> Species.EMBERLING; };
 		shake(world, .5f);
 		playSound(Arachnophobia.sound("nova"), 1.6f, 1.2f); Fx.at(world, Fx.Kind.RUNE, tone(), getPos(), 5, 24);
@@ -286,6 +289,17 @@ public class Brute extends Critter {
 			c.setTarget(t);
 			world.spawnEntity(c); Fx.at(world, Fx.Kind.PILLAR, tone(), c.getPos(), .7, 20);
 			dust(world, c.getX(), c.getY(), c.getZ(), 30);
+		}
+	}
+
+	/** Beetles out of the sand, hornets out of the comb. */
+	private void retinue(ServerWorld world, LivingEntity t, net.minecraft.entity.EntityType<SpiderMob> type) {
+		shake(world, .5f); playSound(Arachnophobia.sound("nova"), 1.6f, 1.2f); Fx.at(world, Fx.Kind.RUNE, tone(), getPos(), 5, 24);
+		for (int i = world.getEntitiesByType(type, getBoundingBox().expand(24), e -> true).size(), k = 0; i < (enraged ? 6 : 4) && k < 12; k++) {
+			double a = random.nextDouble() * 6.28; BlockPos b = ground(world, BlockPos.ofFloored(getX() + Math.cos(a) * 5, getY() + 2, getZ() + Math.sin(a) * 5)); if (b == null) continue;
+			SpiderMob c = type.create(world, SpawnReason.MOB_SUMMONED); if (c == null) return;
+			c.refreshPositionAndAngles(b.getX() + .5, b.getY(), b.getZ() + .5, random.nextFloat() * 360, 0); if (!world.isSpaceEmpty(c)) continue;
+			c.setTarget(t); world.spawnEntity(c); i++; Fx.at(world, Fx.Kind.PILLAR, tone(), c.getPos(), .7, 20); dust(world, c.getX(), c.getY(), c.getZ(), 30);
 		}
 	}
 
