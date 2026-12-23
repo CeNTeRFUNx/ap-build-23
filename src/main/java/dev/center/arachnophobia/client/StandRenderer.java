@@ -44,7 +44,7 @@ public class StandRenderer implements BlockEntityRenderer<Stands.Entity> {
 		switch (e.mode()) {
 			case RACK -> { ItemStack k = e.held.get(4); if (!k.isEmpty()) { m.translate(0, .72, 0); m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(90)); m.multiply(RotationAxis.POSITIVE_X.rotationDegrees(90)); m.scale(.8f, .8f, .8f); mc.getItemRenderer().renderItem(k, ModelTransformationMode.NONE, lit, overlay, m, v, e.getWorld(), 0); } }
 			case MANNEQUIN -> { Entity a = who(e); if (a != null) { m.translate(0, .125, 0); m.scale(.94f, .94f, .94f); m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180)); mc.getEntityRenderDispatcher().render(a, 0, 0, 0, 0, m, v, lit); } }
-			case DOME -> { Entity a = who(e); if (a != null) { float k = Math.min(.62f / Math.max(.4f, a.getWidth()), .6f / Math.max(.4f, a.getHeight())); m.translate(0, .2, 0); m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180 + (float) ((e.getWorld().getTime() + delta) * .4 % 360))); m.scale(k, k, k); var d = mc.getEntityRenderDispatcher(); d.setRenderShadows(false); d.render(a, 0, 0, 0, 0, m, v, lit); d.setRenderShadows(true); } }
+			case DOME -> { Entity a = who(e); if (a != null) { float k = Math.min(.62f / Math.max(.4f, a.getWidth()), .6f / Math.max(.4f, a.getHeight())); m.translate(0, .2, 0); if (a instanceof dev.center.arachnophobia.Critter c && c.species.flies) k *= .62f; m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180 + (float) ((e.getWorld().getTime() + delta) * .4 % 360))); m.scale(k, k, k); var d = mc.getEntityRenderDispatcher(); d.setRenderShadows(false); d.render(a, 0, 0, 0, 0, m, v, lit); d.setRenderShadows(true); } }
 		}
 		m.pop();
 	}

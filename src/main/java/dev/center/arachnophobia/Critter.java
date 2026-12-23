@@ -212,7 +212,7 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 		/** Born of the Rot: it carries it from the first breath. */
 		public boolean rot() { return ordinal() >= ROTCOW.ordinal() && ordinal() <= PROGENITOR.ordinal(); }
 		/** A frame to sit in, not a beast. */
-		public boolean exo() { return ordinal() >= EXO_SPIDER.ordinal(); }
+		public boolean exo() { return ordinal() >= EXO_SPIDER.ordinal() && ordinal() <= EXO_MANTIS.ordinal(); }
 		public String id() { return name().toLowerCase(Locale.ROOT); }
 	}
 
