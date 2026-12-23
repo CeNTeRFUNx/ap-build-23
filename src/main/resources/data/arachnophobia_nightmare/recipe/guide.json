@@ -1,0 +1,12 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "misc",
+ "ingredients": [
+  "minecraft:book",
+  "arachnophobia_nightmare:chitin"
+ ],
+ "result": {
+  "id": "arachnophobia_nightmare:guide",
+  "count": 1
+ }
+}

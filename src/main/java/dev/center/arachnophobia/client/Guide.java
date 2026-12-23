@@ -1,0 +1,164 @@
+package dev.center.arachnophobia.client;
+
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+
+import dev.center.arachnophobia.Arachnophobia;
+import dev.center.arachnophobia.Content;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.screen.ingame.InventoryScreen;
+import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.sound.PositionedSoundInstance;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.SpawnReason;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.registry.Registries;
+import net.minecraft.resource.Resource;
+import net.minecraft.sound.SoundEvents;
+import net.minecraft.text.OrderedText;
+import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
+import net.minecraft.util.Util;
+
+/** The Arachnologist's Handbook: chapters on ribbons, two leaves at a time; words, things, crafting grids, ink drawings and live specimens. */
+final class Guide extends Screen {
+	private static final int W = 384, H = 240, LEAF = 146, TOP = 24, BOTTOM = 198;
+	private static final Identifier BOOK = Arachnophobia.id("textures/gui/journal/book.png");
+	private static final float SMALL = .84f;
+	private static int chapterAt, leafAt; // where it was closed
+	private record Leaf(String title, JsonArray parts) { }
+	private record Chapter(ItemStack icon, String name, int color, List<Leaf> leaves) { }
+	private final List<Chapter> book = new ArrayList<>();
+	private final Map<String, LivingEntity> specimens = new HashMap<>();
+	private final Map<String, ItemStack> things = new HashMap<>();
+	private long turnAt;
+	private ItemStack hover = ItemStack.EMPTY;
+
+	Guide() { super(Text.translatable("item." + Arachnophobia.ID + ".guide")); }
+	@Override public boolean shouldPause() { return false; }
+
+	@Override
+	protected void init() {
+		if (!book.isEmpty()) return;
+		String lang = client.getLanguageManager().getLanguage();
+		Resource r = client.getResourceManager().getResource(Arachnophobia.id("guide/" + (lang.startsWith("ru") || lang.startsWith("uk") || lang.startsWith("be") || lang.startsWith("kk") ? "ru_ru" : "en_us") + ".json")).orElseThrow();
+		try (InputStreamReader in = new InputStreamReader(r.getInputStream(), StandardCharsets.UTF_8)) {
+			for (JsonElement e : JsonParser.parseReader(in).getAsJsonArray()) {
+				JsonObject o = e.getAsJsonObject(); List<Leaf> leaves = new ArrayList<>();
+				for (JsonElement l : o.getAsJsonArray("l")) leaves.add(new Leaf(l.getAsJsonObject().get("h").getAsString(), l.getAsJsonObject().getAsJsonArray("x")));
+				book.add(new Chapter(thing(o.get("i").getAsString()), o.get("n").getAsString(), 0xFF000000 | o.get("c").getAsInt(), leaves));
+			}
+		} catch (java.io.IOException x) { throw new java.io.UncheckedIOException(x); }
+		chapterAt = Math.min(chapterAt, book.size() - 1); leafAt = Math.min(leafAt, book.get(chapterAt).leaves.size() - 1) & ~1;
+	}
+	private ItemStack thing(String id) { return things.computeIfAbsent(id, k -> k.isEmpty() ? ItemStack.EMPTY : new ItemStack(Registries.ITEM.get(Identifier.of(k)))); }
+	static void open(int chapter, int leaf) { chapterAt = chapter; leafAt = leaf; MinecraftClient.getInstance().setScreen(new Guide()); }
+
+	private float scale() { return Math.min(1.35f, Math.min(width / (W + 60f), height / (H + 8f))); }
+	private void go(int chapter, int leaf) { if (chapter == chapterAt && leaf == leafAt) return; chapterAt = chapter; leafAt = leaf; turnAt = Util.getMeasuringTimeMs(); client.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.ITEM_BOOK_PAGE_TURN, .9f + (float) Math.random() * .2f)); }
+	private void turn(int d) {
+		if (d > 0) { if (leafAt + 2 < book.get(chapterAt).leaves.size()) go(chapterAt, leafAt + 2); else if (chapterAt + 1 < book.size()) go(chapterAt + 1, 0); }
+		else if (leafAt > 0) go(chapterAt, leafAt - 2); else if (chapterAt > 0) go(chapterAt - 1, book.get(chapterAt - 1).leaves.size() - 1 & ~1);
+	}
+	private int tabY(int i) { return 14 + i * Math.min(21, (H - 26) / Math.max(1, book.size())); }
+	@Override
+	public boolean mouseClicked(double mx, double my, int b) {
+		if (b != 0) return super.mouseClicked(mx, my, b);
+		float k = scale(); double x = (mx - (width - W * k) / 2) / k, y = (my - (height - H * k) / 2) / k;
+		if (x > W - 12) { for (int i = 0; i < book.size(); i++) if (y >= tabY(i) && y < tabY(i) + 19) { go(i, 0); return true; } return true; }
+		turn(x > W / 2.0 ? 1 : -1); return true;
+	}
+	@Override public boolean mouseScrolled(double x, double y, double h, double v) { turn(v < 0 ? 1 : -1); return true; }
+	@Override public boolean keyPressed(int k, int s, int m) { if (k == 262 || k == 68) { turn(1); return true; } if (k == 263 || k == 65) { turn(-1); return true; } if (client.options.inventoryKey.matchesKey(k, s)) { close(); return true; } return super.keyPressed(k, s, m); }
+
+	private static int ink(float a, int rgb) { return Math.max(5, Math.min(255, (int) (a * 255))) << 24 | rgb; }
+
+	@Override
+	public void render(DrawContext c, int mouseX, int mouseY, float delta) {
+		renderInGameBackground(c);
+		float k = scale(), t = Math.min(1, (Util.getMeasuringTimeMs() - turnAt) / 260f), a = t * t * (3 - 2 * t), ox = (width - W * k) / 2, oy = (height - H * k) / 2;
+		double mx = (mouseX - ox) / k, my = (mouseY - oy) / k; hover = ItemStack.EMPTY;
+		c.getMatrices().push(); c.getMatrices().translate(ox, oy, 0); c.getMatrices().scale(k, k, 1);
+		for (int i = 0; i < book.size(); i++) if (i != chapterAt) ribbon(c, i, mx, my);
+		c.drawTexture(RenderLayer::getGuiTextured, BOOK, 0, 0, 0, 0, W, H, W, H, -1);
+		ribbon(c, chapterAt, mx, my);
+		Chapter ch = book.get(chapterAt);
+		for (int i = 0; i < 2 && leafAt + i < ch.leaves.size(); i++) leaf(c, ch.leaves.get(leafAt + i), i == 0 ? 28 : 210, a, mx, my, ox, oy, k);
+		c.drawText(textRenderer, ch.name, 100 - textRenderer.getWidth(ch.name) / 2, 206, ink(.65f, 0x7A6450), false);
+		String n = leafAt / 2 + 1 + " / " + (ch.leaves.size() + 1) / 2; c.drawText(textRenderer, n, 283 - textRenderer.getWidth(n) / 2, 206, ink(.65f, 0x7A6450), false);
+		c.getMatrices().pop();
+		if (!hover.isEmpty()) c.drawItemTooltip(textRenderer, hover, mouseX, mouseY);
+	}
+
+	private void ribbon(DrawContext c, int i, double mx, double my) {
+		Chapter ch = book.get(i); boolean on = i == chapterAt; int y = tabY(i), x0 = W - 16, x1 = W + (on ? 12 : my >= y && my < y + 19 && mx > W - 12 ? 10 : 6), col = ch.color, dark = 0xFF000000 | (col >> 16 & 255) * 6 / 10 << 16 | (col >> 8 & 255) * 6 / 10 << 8 | (col & 255) * 6 / 10;
+		c.fill(x0, y, x1, y + 18, dark); c.fill(x0, y + 1, x1 - 1, y + 17, col); c.fill(x0, y + 2, x1 - 2, y + 3, 0x30FFFFFF);
+		c.getMatrices().push(); c.getMatrices().translate(x1 - 16, y + 2, 0); c.getMatrices().scale(.86f, .86f, .86f); c.drawItem(ch.icon, 0, 0); c.getMatrices().pop();
+		if (mx > W - 12 && mx < W + 14 && my >= y && my < y + 18) { int w = textRenderer.getWidth(ch.name); c.getMatrices().push(); c.getMatrices().translate(0, 0, 300); c.fill(W + 14, y + 3, W + 20 + w, y + 16, 0xE0140C0A); c.drawText(textRenderer, ch.name, W + 17, y + 6, 0xFFE8D8B8, false); c.getMatrices().pop(); }
+	}
+
+	private int words(DrawContext c, String s, int x, int y, int wide, int color) {
+		c.getMatrices().push(); c.getMatrices().translate(x, y, 0); c.getMatrices().scale(SMALL, SMALL, 1);
+		int row = 0; for (OrderedText r : textRenderer.wrapLines(Text.literal(s), (int) (wide / SMALL))) { c.drawText(textRenderer, r, 0, row, color, false); row += 9; }
+		c.getMatrices().pop();
+		return (int) Math.ceil(row * SMALL);
+	}
+	private void item(DrawContext c, ItemStack s, int x, int y, double mx, double my) { c.drawItem(s, x, y); if (mx >= x && mx < x + 16 && my >= y && my < y + 16) hover = s; }
+
+	/** Returns the height used, so the test can see what does not fit. */
+	private int leaf(DrawContext c, Leaf l, int x, float a, double mx, double my, float ox, float oy, float k) {
+		c.drawText(textRenderer, l.title, x + LEAF / 2 - textRenderer.getWidth(l.title) / 2, TOP - 2, ink(a, 0x5A1E18), false);
+		c.fill(x + 18, TOP + 9, x + LEAF - 18, TOP + 10, ink(a * .45f, 0x7A3428)); c.fill(x + LEAF / 2 - 2, TOP + 8, x + LEAF / 2 + 2, TOP + 11, ink(a * .7f, 0x7A3428));
+		int y = TOP + 16;
+		for (JsonElement e : l.parts) {
+			JsonObject o = e.getAsJsonObject(); String t = o.has("t") ? o.get("t").getAsString() : "";
+			if (o.has("p")) { c.drawTexture(RenderLayer::getGuiTextured, Arachnophobia.id("textures/gui/guide/" + o.get("p").getAsString() + ".png"), x - 1, y - 3, 0, 0, 148, 90, 148, 90, net.minecraft.util.math.ColorHelper.getWhite(a)); y += 91; }
+			else if (o.has("r")) { // a crafting grid scratched on the paper
+				words(c, o.get("l").getAsString(), x, y, LEAF, ink(a, 0x5A1E18)); y += 10;
+				JsonArray g = o.getAsJsonArray("r"); int gx = x + 14;
+				for (int i = 0; i < 9; i++) { int sx = gx + i % 3 * 18, sy = y + i / 3 * 18; c.fill(sx, sy, sx + 17, sy + 17, ink(a * .16f, 0x4A2A18)); c.drawBorder(sx, sy, 17, 17, ink(a * .45f, 0x5A3A26)); ItemStack s = thing(g.get(i).getAsString()); if (!s.isEmpty()) item(c, s, sx, sy, mx, my); }
+				int ax = gx + 60, ay = y + 26; c.fill(ax, ay, ax + 12, ay + 2, ink(a * .8f, 0x5A3A26)); for (int i = 0; i < 4; i++) c.fill(ax + 12 + i, ay - 3 + i, ax + 13 + i, ay + 5 - i, ink(a * .8f, 0x5A3A26));
+				ItemStack out = thing(o.get("o").getAsString()); int n = o.get("n").getAsInt(); c.fill(gx + 82, y + 15, gx + 106, y + 39, ink(a * .16f, 0x4A2A18)); c.drawBorder(gx + 82, y + 15, 24, 24, ink(a * .7f, 0x7A3428)); item(c, out, gx + 86, y + 19, mx, my);
+				if (n > 1) { c.getMatrices().push(); c.getMatrices().translate(0, 0, 200); c.drawText(textRenderer, "" + n, gx + 105 - textRenderer.getWidth("" + n), y + 30, 0xFFFFF4DC, true); c.getMatrices().pop(); }
+				y += 60;
+			} else if (o.has("w")) { item(c, thing(o.get("w").getAsString()), x, y, mx, my); int h = words(c, t, x + 21, y + 1, LEAF - 21, ink(a, 0x35261D)); y += Math.max(18, h) + 5; }
+			else if (o.has("s")) { Item[] set = Content.SETS.get(o.get("s").getAsString()); for (int i = 0; i < 4; i++) item(c, new ItemStack(set[i]), x + i * 19, y, mx, my); words(c, set[1].getName().getString(), x + 80, y + 4, LEAF - 80, ink(a, 0x5A1E18)); y += 19; y += words(c, t, x, y, LEAF, ink(a, 0x35261D)) + 7; }
+			else if (o.has("m")) {
+				String id = o.get("m").getAsString();
+				LivingEntity m = specimens.computeIfAbsent(id, q -> Registries.ENTITY_TYPE.get(Identifier.of(q)).create(client.world, SpawnReason.LOAD) instanceof LivingEntity v ? v : null);
+				int h = words(c, t, x + 62, y + 4, LEAF - 62, ink(a, 0x35261D));
+				c.fill(x, y, x + 56, y + 48, ink(a * .10f, 0x4A2A18)); c.drawBorder(x, y, 56, 48, ink(a * .40f, 0x5A3A26));
+				if (m != null && a > .5f) {
+					float big = m instanceof dev.center.arachnophobia.SpiderMob ? Math.max(m.getWidth() * 2.7f, m.getHeight() * 1.7f) : Math.max(m.getWidth() * (m instanceof dev.center.arachnophobia.Critter who && who.species.flies ? 2.3f : 1.55f), m.getHeight() * 1.15f), size = 44 / big, yaw = 145 + (float) Math.sin(Util.getMeasuringTimeMs() / 2600.0 + x) * 28;
+					m.setYaw(yaw); m.prevYaw = m.bodyYaw = m.prevBodyYaw = m.headYaw = m.prevHeadYaw = yaw; m.age = (int) (Util.getMeasuringTimeMs() / 50 % 100000);
+					float foot = y + 24 + m.getHeight() * size * .5f;
+					c.enableScissor(x + 1, y + 1, x + 55, y + 47);
+					InventoryScreen.drawEntity(c, x + 28, Math.min(foot, y + 44), size, new Vector3f(), new Quaternionf().rotationZ((float) Math.PI).rotateX(-.22f), null, m);
+					c.disableScissor();
+				}
+				y += Math.max(50, h + 6) + 4;
+			} else if (o.has("g")) { c.fill(x, y, x + LEAF, y + 1, ink(a * .35f, 0x7A3428)); y += 4; y += words(c, o.get("g").getAsString(), x, y, LEAF, ink(a, 0x8A2A20)) + 4; }
+			else y += words(c, t, x, y, LEAF, ink(a, 0x35261D)) + 5;
+		}
+		if (y > BOTTOM + 5 && Boolean.getBoolean("arachnophobia.showcase") && turnAt >= 0 && over.add(l.title)) System.out.println("[Guide] too long by " + (y - BOTTOM) + ": " + l.title);
+		return y;
+	}
+	private static final java.util.Set<String> over = new java.util.HashSet<>();
+	int chapters() { return book.size(); }
+	int leaves(int chapter) { return book.get(chapter).leaves.size(); }
+}

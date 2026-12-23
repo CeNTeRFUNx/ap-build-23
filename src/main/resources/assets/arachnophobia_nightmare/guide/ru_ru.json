@@ -1,0 +1,1904 @@
+[
+ {
+  "i": "arachnophobia_nightmare:guide",
+  "n": "Начало",
+  "c": 10107694,
+  "l": [
+   {
+    "h": "С чего начать",
+    "x": [
+     {
+      "t": "Паук боится не огня. Паук боится того, кто знает, где у него мягко. Эта книга о том, где мягко."
+     },
+     {
+      "w": "arachnophobia_nightmare:chitin",
+      "t": "Хитин падает почти со всех пауков. Из него первая броня и кирка."
+     },
+     {
+      "w": "arachnophobia_nightmare:strong_silk",
+      "t": "Прочный шёлк: нить пауков, коконы, гнёзда."
+     },
+     {
+      "w": "arachnophobia_nightmare:venom_gland",
+      "t": "Железы вдов и жалохвостов. Нужны для порталов."
+     },
+     {
+      "g": "Первая ночь: хитиновый комплект, факелы, отвар."
+     }
+    ]
+   },
+   {
+    "h": "Рассудок",
+    "x": [
+     {
+      "t": "Темнота и пауки рядом отнимают рассудок. Чем его меньше, тем чаще ты слышишь шаги, которых нет, и видишь то, что есть."
+     },
+     {
+      "t": "Свет возвращает его медленно, отвар сразу."
+     },
+     {
+      "r": [
+       "minecraft:bowl",
+       "minecraft:sugar",
+       "minecraft:brown_mushroom",
+       "minecraft:glow_berries",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ],
+      "o": "arachnophobia_nightmare:calming_tea",
+      "n": 1,
+      "l": "Успокаивающий отвар"
+     }
+    ]
+   },
+   {
+    "h": "Лечение",
+    "x": [
+     {
+      "t": "Бинт лечит 3 сердца и вытягивает яд. Перевязка занимает полторы секунды, под ударами не успеть."
+     },
+     {
+      "r": [
+       "arachnophobia_nightmare:strong_silk",
+       "arachnophobia_nightmare:strong_silk",
+       "minecraft:paper",
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ],
+      "o": "arachnophobia_nightmare:silk_bandage",
+      "n": 2,
+      "l": "Шёлковый бинт"
+     },
+     {
+      "w": "arachnophobia_nightmare:charm_soul_lantern",
+      "t": "Амулеты просто носят в инвентаре. Они лежат в запечатанных сундуках."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "i": "arachnophobia_nightmare:silk_compass",
+  "n": "Путь",
+  "c": 9071148,
+  "l": [
+   {
+    "h": "Восемь ступеней",
+    "x": [
+     {
+      "w": "arachnophobia_nightmare:chitin_chestplate",
+      "t": "1. Хитин: броня и инструмент из первых пауков."
+     },
+     {
+      "w": "arachnophobia_nightmare:silk_compass",
+      "t": "2. Компас: ведёт к ближайшему логову."
+     },
+     {
+      "w": "arachnophobia_nightmare:moonsilver_ingot",
+      "t": "3. Лунное серебро: лучшее, что режет пауков наверху."
+     },
+     {
+      "w": "arachnophobia_nightmare:lair_key",
+      "t": "4. Трон: убей лорда, забери ключ, открой печать."
+     }
+    ]
+   },
+   {
+    "h": "Дальше вниз",
+    "x": [
+     {
+      "w": "arachnophobia_nightmare:venom_heart",
+      "t": "5. Ядовитое сердце открывает Паутинный мир: арахнит, кровавик, веномит, призмит."
+     },
+     {
+      "w": "arachnophobia_nightmare:altar",
+      "t": "6. Алтари зовут боссов. С них королевский хитин."
+     },
+     {
+      "w": "arachnophobia_nightmare:ember_heart",
+      "t": "7. Угольное сердце открывает Тлеющие земли и синдерит."
+     },
+     {
+      "w": "arachnophobia_nightmare:mother_bone",
+      "t": "8. Край. Пустотная сталь. Мать Пустоты."
+     }
+    ]
+   },
+   {
+    "h": "Проходы",
+    "x": [
+     {
+      "t": "Рама стоит вертикально, внутри не меньше 2 на 3. Одно сердце на один проход."
+     },
+     {
+      "r": [
+       "minecraft:obsidian",
+       "arachnophobia_nightmare:strong_silk",
+       "minecraft:obsidian",
+       "arachnophobia_nightmare:strong_silk",
+       "arachnophobia_nightmare:chitin",
+       "arachnophobia_nightmare:strong_silk",
+       "minecraft:obsidian",
+       "arachnophobia_nightmare:strong_silk",
+       "minecraft:obsidian"
+      ],
+      "o": "arachnophobia_nightmare:web_frame",
+      "n": 4,
+      "l": "Паутинный камень портала, 4 шт."
+     },
+     {
+      "r": [
+       "arachnophobia_nightmare:venom_gland",
+       "arachnophobia_nightmare:chitin",
+       "arachnophobia_nightmare:venom_gland",
+       "arachnophobia_nightmare:chitin",
+       "minecraft:ender_pearl",
+       "arachnophobia_nightmare:chitin",
+       "arachnophobia_nightmare:venom_gland",
+       "arachnophobia_nightmare:chitin",
+       "arachnophobia_nightmare:venom_gland"
+      ],
+      "o": "arachnophobia_nightmare:venom_heart",
+      "n": 1,
+      "l": "Ядовитое сердце"
+     }
+    ]
+   },
+   {
+    "h": "Второе сердце",
+    "x": [
+     {
+      "t": "Та же рама. Но если вместо яда положить угли, она откроется в другую сторону."
+     },
+     {
+      "r": [
+       "",
+       "arachnophobia_nightmare:ember_glob",
+       "",
+       "arachnophobia_nightmare:ember_glob",
+       "arachnophobia_nightmare:venom_heart",
+       "arachnophobia_nightmare:ember_glob",
+       "",
+       "arachnophobia_nightmare:royal_chitin",
+       ""
+      ],
+      "o": "arachnophobia_nightmare:ember_heart",
+      "n": 1,
+      "l": "Угольное сердце"
+     },
+     {
+      "g": "Без королевского хитина не выйдет: сначала босс."
+     }
+    ]
+   },
+   {
+    "h": "Новые земли: паутина",
+    "x": [
+     {
+      "w": "arachnophobia_nightmare:blood_moss",
+      "t": "Кровавый сад. Багровые деревья, вампиры и хирурги."
+     },
+     {
+      "w": "arachnophobia_nightmare:rime_moss",
+      "t": "Замёрзшие нити. Мороз и ледяной великан."
+     },
+     {
+      "w": "arachnophobia_nightmare:honeycomb_wall",
+      "t": "Янтарные соты. Осы стаями, зато светло."
+     },
+     {
+      "w": "arachnophobia_nightmare:grave_moss",
+      "t": "Затонувшее кладбище. Не слушай орган."
+     }
+    ]
+   },
+   {
+    "h": "Новые земли: пепел",
+    "x": [
+     {
+      "w": "arachnophobia_nightmare:lunar_moss",
+      "t": "Лунная степь. Далеко видно, и тебя тоже."
+     },
+     {
+      "w": "arachnophobia_nightmare:noct_moss",
+      "t": "Ночной сад. Куклы шевелятся, когда отвернёшься."
+     },
+     {
+      "w": "arachnophobia_nightmare:rust_moss",
+      "t": "Ржавые каньоны. Крысиные короли."
+     },
+     {
+      "w": "arachnophobia_nightmare:spore_moss",
+      "t": "Споровые низины. Толстых не бей вблизи."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "i": "arachnophobia_nightmare:lair_key",
+  "n": "Данжи",
+  "c": 6113902,
+  "l": [
+   {
+    "h": "Катакомбы",
+    "x": [
+     {
+      "p": "catacombs"
+     },
+     {
+      "t": "Под землёй, в Незере, в Крае и в каждой земле Паутинного мира. Каждый третий зал большой: двухъярусная галерея, провал с мостами, цистерна, круглая библиотека, инкубатор, храм с её статуей, шахта с клетками, мавзолей, литейная."
+     },
+     {
+      "g": "Ищи шёлковым компасом."
+     }
+    ]
+   },
+   {
+    "h": "Собор Молчания",
+    "x": [
+     {
+      "p": "cathedral"
+     },
+     {
+      "t": "Паутинный мир. Неф в сто шагов, хоры наверху по винтовой лестнице, крипта под боковым нефом. В фонаре над перекрестьем висит кокон размером с дом."
+     }
+    ]
+   },
+   {
+    "h": "Колодец Матерей",
+    "x": [
+     {
+      "p": "well"
+     },
+     {
+      "t": "Паутинный мир. Шахта глубиной в сто блоков: тропа вдоль стены, пять мостов, пятнадцать келий. Две паутины поперёк смягчат падение. На дне остров и алтарь."
+     }
+    ]
+   },
+   {
+    "h": "Пепельная цитадель",
+    "x": [
+     {
+      "p": "citadel"
+     },
+     {
+      "t": "Тлеющие земли. Стена с боевым ходом, донжон в четыре этажа, казематы под дальними от ворот башнями. Алтарь на крыше."
+     }
+    ]
+   },
+   {
+    "h": "Кости Титана",
+    "x": [
+     {
+      "p": "titan"
+     },
+     {
+      "t": "Тлеющие земли. Дорога идёт под рёбрами к черепу, в черепе алтарь. Под седьмым позвонком лестница в оссуарий."
+     }
+    ]
+   },
+   {
+    "h": "Что можно трогать",
+    "x": [
+     {
+      "w": "arachnophobia_nightmare:sarcophagus",
+      "t": "Саркофаг и стоячий гроб открываются один раз. Внутри добыча. Иногда внутри кто-то ещё."
+     },
+     {
+      "w": "arachnophobia_nightmare:urn",
+      "t": "Урны и ящики бей: золото, нити, припасы."
+     },
+     {
+      "w": "arachnophobia_nightmare:bone_chandelier",
+      "t": "Обстановку можно забрать киркой и поставить у себя."
+     }
+    ]
+   },
+   {
+    "h": "Сундуки",
+    "x": [
+     {
+      "t": "У каждого логова свои. Первый раз открываешь: столб света. Иногда внутри уже живут."
+     },
+     {
+      "w": "arachnophobia_nightmare:royal_chest",
+      "t": "Королевский: тронные залы и сокровищницы."
+     },
+     {
+      "w": "arachnophobia_nightmare:coffin_chest",
+      "t": "Гробик: склепы."
+     },
+     {
+      "w": "arachnophobia_nightmare:cocoon_chest",
+      "t": "В коконе: гнёзда и пещеры пауков."
+     }
+    ]
+   },
+   {
+    "h": "Что убивает само",
+    "x": [
+     {
+      "w": "arachnophobia_nightmare:spike_floor",
+      "t": "Плита с дырками. Щелчок, и полсекунды на прыжок."
+     },
+     {
+      "w": "arachnophobia_nightmare:swinging_blade",
+      "t": "Маятник. Проходи сразу за лезвием."
+     },
+     {
+      "w": "arachnophobia_nightmare:crusher",
+      "t": "Давилка. Дрожит перед ударом."
+     },
+     {
+      "w": "arachnophobia_nightmare:floor_saw",
+      "t": "Пила ходит по прорези туда и обратно."
+     }
+    ]
+   },
+   {
+    "h": "И ещё",
+    "x": [
+     {
+      "w": "arachnophobia_nightmare:spitting_face",
+      "t": "Лик в стене. Глаза загорелись: уходи с линии."
+     },
+     {
+      "w": "arachnophobia_nightmare:flame_vent",
+      "t": "Решётка дымит, потом горит."
+     },
+     {
+      "w": "arachnophobia_nightmare:web_snare",
+      "t": "Сигнальная нить держит тебя и зовёт пауков."
+     },
+     {
+      "w": "arachnophobia_nightmare:crumbling_bricks",
+      "t": "Кладка с трещиной держит полсекунды."
+     }
+    ]
+   },
+   {
+    "h": "Собери сам",
+    "x": [
+     {
+      "t": "Любую ловушку можно унести киркой или сделать."
+     },
+     {
+      "r": [
+       "minecraft:stone_bricks",
+       "minecraft:clock",
+       "minecraft:stone_bricks",
+       "",
+       "minecraft:chain",
+       "",
+       "minecraft:iron_ingot",
+       "minecraft:iron_ingot",
+       "minecraft:iron_ingot"
+      ],
+      "o": "arachnophobia_nightmare:swinging_blade",
+      "n": 1,
+      "l": "Маятник"
+     },
+     {
+      "r": [
+       "",
+       "arachnophobia_nightmare:iron_spikes",
+       "",
+       "",
+       "minecraft:piston",
+       "",
+       "",
+       "minecraft:stone_bricks",
+       ""
+      ],
+      "o": "arachnophobia_nightmare:spike_floor",
+      "n": 1,
+      "l": "Плита с шипами"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "i": "arachnophobia_nightmare:egg_sac",
+  "n": "Гнёзда",
+  "c": 9403734,
+  "l": [
+   {
+    "h": "Как они вылупляются",
+    "x": [
+     {
+      "t": "Гнездо спит, пока ты дальше девяти блоков. Подойдёшь ближе, и кладка набухнет, засветится красным и через полторы секунды лопнет."
+     },
+     {
+      "t": "Три выводка, потом она пустеет. Через десять с лишним минут отрастает заново."
+     },
+     {
+      "w": "arachnophobia_nightmare:brood_nest",
+      "t": "Сломай её раньше: получишь шёлк, железу и опыт за каждый нерождённый выводок."
+     }
+    ]
+   },
+   {
+    "h": "Кадило",
+    "x": [
+     {
+      "t": "ПКМ по гнезду усыпляет его навсегда и отдаёт шёлк. ПКМ в воздух: пауки в десяти блоках засыпают на восемь секунд. Королевы не спят."
+     },
+     {
+      "r": [
+       "",
+       "minecraft:chain",
+       "",
+       "minecraft:iron_ingot",
+       "arachnophobia_nightmare:moon_bells",
+       "minecraft:iron_ingot",
+       "",
+       "minecraft:iron_ingot",
+       ""
+      ],
+      "o": "arachnophobia_nightmare:smoke_censer",
+      "n": 1,
+      "l": "Кадило"
+     }
+    ]
+   },
+   {
+    "h": "Логова в пещерах",
+    "x": [
+     {
+      "t": "Обычная пещера, которую она заняла: шёлк на стенах, коконы под потолком, гнездо посередине и сундук в коконе."
+     },
+     {
+      "w": "arachnophobia_nightmare:web_thick",
+      "t": "Плотная паутина почти не пускает. Режь мечом или ножницами."
+     },
+     {
+      "w": "arachnophobia_nightmare:ember_web",
+      "t": "Цветная паутина жжёт, травит или слабит."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "i": "arachnophobia_nightmare:moonsilver_ingot",
+  "n": "Металлы",
+  "c": 5204850,
+  "l": [
+   {
+    "h": "Наверху и в паутине",
+    "x": [
+     {
+      "w": "arachnophobia_nightmare:moonsilver_ingot",
+      "t": "Лунное серебро. Глубокий сланец. Железная кирка."
+     },
+     {
+      "w": "arachnophobia_nightmare:arachnite_ingot",
+      "t": "Арахнит. Глубоко внизу, а в Паутинном мире повсюду. Железная."
+     },
+     {
+      "w": "arachnophobia_nightmare:bloodstone",
+      "t": "Кровавик. Костяные поля. Железная."
+     },
+     {
+      "w": "arachnophobia_nightmare:venomite_ingot",
+      "t": "Веномит. Ядовитая топь. Железная."
+     }
+    ]
+   },
+   {
+    "h": "Там, где хуже",
+    "x": [
+     {
+      "w": "arachnophobia_nightmare:prismite",
+      "t": "Призмит. Кристальные глубины. Алмазная кирка."
+     },
+     {
+      "w": "arachnophobia_nightmare:cinderite_ingot",
+      "t": "Синдерит. Незер и Тлеющие земли. Алмазная."
+     },
+     {
+      "w": "arachnophobia_nightmare:voidsteel_ingot",
+      "t": "Пустотная сталь. Край. Алмазная."
+     },
+     {
+      "g": "Хитиновая кирка копает как железная."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "i": "arachnophobia_nightmare:royal_helmet",
+  "n": "Доспехи",
+  "c": 8011082,
+  "l": [
+   {
+    "h": "Первые",
+    "x": [
+     {
+      "s": "chitin",
+      "t": "Паутина и яд не держат."
+     },
+     {
+      "s": "silk",
+      "t": "Мягкое падение и спокойный разум."
+     },
+     {
+      "s": "bone",
+      "t": "Ярость, когда здоровья меньше половины."
+     }
+    ]
+   },
+   {
+    "h": "Из руды",
+    "x": [
+     {
+      "s": "moon",
+      "t": "+30% урона паукам, ночью бежишь быстрее, рассудок цел."
+     },
+     {
+      "s": "arachnite",
+      "t": "Паутина не держит, обидчик увязает."
+     },
+     {
+      "s": "blood",
+      "t": "15% урона возвращается здоровьем."
+     }
+    ]
+   },
+   {
+    "h": "Яд и свет",
+    "x": [
+     {
+      "s": "venom",
+      "t": "Яд не берёт, удары и обидчики отравлены."
+     },
+     {
+      "s": "prism",
+      "t": "Каждый пятый удар проходит сквозь тебя."
+     },
+     {
+      "s": "crystal",
+      "t": "Видишь во тьме, осколки ранят обидчика."
+     }
+    ]
+   },
+   {
+    "h": "Огонь и пустота",
+    "x": [
+     {
+      "s": "ember",
+      "t": "Огонь не страшен, обидчик загорается."
+     },
+     {
+      "s": "cinder",
+      "t": "Огонь лечит злость: в огне сила ii, обидчик горит."
+     },
+     {
+      "s": "void",
+      "t": "Не разбиваешься, бездна раз в минуту вернёт тебя."
+     }
+    ]
+   },
+   {
+    "h": "Находки",
+    "x": [
+     {
+      "s": "diver",
+      "t": "Дышишь, видишь и плаваешь под водой."
+     },
+     {
+      "s": "plague",
+      "t": "Болезни и яды не пристают, рассудок крепнет."
+     },
+     {
+      "s": "puppet",
+      "t": "Раз в 10 минут нити не дадут тебе умереть."
+     }
+    ]
+   },
+   {
+    "h": "Троны",
+    "x": [
+     {
+      "s": "wasp",
+      "t": "Скорость, высокий прыжок, крылья смягчают падение."
+     },
+     {
+      "s": "royal",
+      "t": "Паутина не держит, стены — как лестница."
+     },
+     {
+      "s": "mother",
+      "t": "Лишние руки сами бьют врагов рядом."
+     }
+    ]
+   },
+   {
+    "h": "Со зверей",
+    "x": [
+     {
+      "s": "wolf",
+      "t": "Скорость; рядом с твоим зверем вы оба сильнее."
+     },
+     {
+      "s": "gargoyle",
+      "t": "Присядь и станешь камнем; падение бьёт врагов, а не тебя."
+     }
+    ]
+   },
+   {
+    "h": "С хозяев",
+    "x": [
+     {
+      "s": "bride",
+      "t": "Раз в 14 с удар попадёт в пустую фату, а ты окажешься за спиной."
+     },
+     {
+      "s": "lich",
+      "t": "На обидчика падает уголь; опыт тратится на лечение."
+     },
+     {
+      "s": "headsman",
+      "t": "Удар казнит врага, у которого меньше четверти здоровья."
+     }
+    ]
+   },
+   {
+    "h": "Царства I",
+    "x": [
+     {
+      "s": "formic",
+      "t": "Сила десяти муравьёв, спешка; вещи сами ползут к тебе."
+     },
+     {
+      "s": "mantid",
+      "t": "Выжди 4 секунды, и удар бьёт в 2,5 раза сильнее."
+     },
+     {
+      "s": "scolo",
+      "t": "Лазаешь по стенам, яд твой, чем меньше жизни, тем быстрее бег."
+     }
+    ]
+   },
+   {
+    "h": "Царства II",
+    "x": [
+     {
+      "s": "serpentine",
+      "t": "Две головы сами плюют ядом; обидчик каменеет."
+     },
+     {
+      "s": "lunamoth",
+      "t": "Высокий прыжок и планирование; пыльца слепит обидчика."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "i": "arachnophobia_nightmare:altar",
+  "n": "Боссы",
+  "c": 7218224,
+  "l": [
+   {
+    "h": "Как их зовут",
+    "x": [
+     {
+      "t": "Алтарь стоит в сердце каждого данжа. Коснись его, и хозяин придёт. Пустой алтарь оживает от сгустка ихора."
+     },
+     {
+      "r": [
+       "arachnophobia_nightmare:ichor",
+       "arachnophobia_nightmare:royal_chitin",
+       "arachnophobia_nightmare:ichor",
+       "arachnophobia_nightmare:chitin_bricks",
+       "arachnophobia_nightmare:chitin_bricks",
+       "arachnophobia_nightmare:chitin_bricks",
+       "arachnophobia_nightmare:chitin_bricks",
+       "arachnophobia_nightmare:chitin_bricks",
+       "arachnophobia_nightmare:chitin_bricks"
+      ],
+      "o": "arachnophobia_nightmare:altar",
+      "n": 1,
+      "l": "Свой алтарь"
+     }
+    ]
+   },
+   {
+    "h": "Матка и Двуглавая",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:broodmother",
+      "t": "Собор, Колодец, катакомбы паутины. Бей, пока она рожает: стоит на месте."
+     },
+     {
+      "m": "arachnophobia_nightmare:twin",
+      "t": "Топь и коконная башня. Две головы, два яда: держись сбоку."
+     }
+    ]
+   },
+   {
+    "h": "Ткач Бездны и Костяной Царь",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:abyss",
+      "t": "Край и кристаллы. Подтягивает нитью и исчезает."
+     },
+     {
+      "m": "arachnophobia_nightmare:boneking",
+      "t": "Цитадель, Титан, Незер. Метки на полу: отойди, упадут кости."
+     }
+    ]
+   },
+   {
+    "h": "Мясник и Невеста",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:butcher",
+      "t": "Топь и Колодец. Крюк тянет к себе: уйди вбок, пока рука отведена."
+     },
+     {
+      "m": "arachnophobia_nightmare:bride",
+      "t": "Собор и паутина. Исчезает и бьёт в спину. Зовёт коконы."
+     }
+    ]
+   },
+   {
+    "h": "Палач и Лич",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:headsman",
+      "t": "Кости Титана. Бросает череп: горящий круг на полу, уходи из него."
+     },
+     {
+      "m": "arachnophobia_nightmare:ashlich",
+      "t": "Цитадель. Камни падают туда, где ты стоял секунду назад. Не стой."
+     }
+    ]
+   },
+   {
+    "h": "Часовщик и Органист",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:clockmaker",
+      "t": "Двенадцать знаков бьют по кругу: беги против стрелки."
+     },
+     {
+      "m": "arachnophobia_nightmare:organist",
+      "t": "Звук идёт спиралью. Луч ведёт из стороны в сторону, спрячься за колонну."
+     }
+    ]
+   },
+   {
+    "h": "Королева и Рыцарь",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:mothqueen",
+      "t": "Пыльца слепит всех рядом. Отойди, пока раскинуты крылья."
+     },
+     {
+      "m": "arachnophobia_nightmare:mirrorknight",
+      "t": "Отражения разбиваются с одного удара. Настоящий нет."
+     }
+    ]
+   },
+   {
+    "h": "Великан и Гидра",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:icegiant",
+      "t": "Три волны льда. Прыгай через каждую."
+     },
+     {
+      "m": "arachnophobia_nightmare:hydra",
+      "t": "Три головы плюют по очереди. Держись сзади."
+     }
+    ]
+   },
+   {
+    "h": "Древо и Вестник",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:rottree",
+      "t": "Корни держат там, где ты стоял. Не стой."
+     },
+     {
+      "m": "arachnophobia_nightmare:voidherald",
+      "t": "Дыра тянет к себе, потом лопается. Беги боком."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "i": "minecraft:spider_eye",
+  "n": "Пауки",
+  "c": 4151907,
+  "l": [
+   {
+    "h": "Дальние родичи",
+    "x": [
+     {
+      "t": "Простых пауков двое. Остальные двадцать научились жить там, где не живёт никто. Все лазают по стенам."
+     },
+     {
+      "m": "arachnophobia_nightmare:dust_spider",
+      "t": "Пыльный. С кулак, но их всегда пятеро."
+     },
+     {
+      "m": "arachnophobia_nightmare:titan_spider",
+      "t": "Титан. Бьёт по земле, всех подбрасывает."
+     }
+    ]
+   },
+   {
+    "h": "Огонь и пустота",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:nether_spider",
+      "t": "Адский. Поджигает."
+     },
+     {
+      "m": "arachnophobia_nightmare:lava_spider",
+      "t": "Лавовый. Медленный, оставляет пламя."
+     },
+     {
+      "m": "arachnophobia_nightmare:ender_spider",
+      "t": "Эндер. Шагает к тебе сквозь пустоту."
+     }
+    ]
+   },
+   {
+    "h": "Кровь и яд",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:blood_spider",
+      "t": "Кровавый. Лечится твоей кровью."
+     },
+     {
+      "m": "arachnophobia_nightmare:venom_spider",
+      "t": "Ядовитый. Плюётся издалека."
+     },
+     {
+      "m": "arachnophobia_nightmare:rad_spider",
+      "t": "Радиоактивный. Не подходи и не стой над трупом."
+     }
+    ]
+   },
+   {
+    "h": "Холод и гроза",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:frost_spider",
+      "t": "Ледяной. Вода под ним замерзает."
+     },
+     {
+      "m": "arachnophobia_nightmare:storm_spider",
+      "t": "Грозовой. Разряд бьёт и соседа."
+     },
+     {
+      "m": "arachnophobia_nightmare:ghost_spider",
+      "t": "Призрачный. Два удара из пяти мимо."
+     }
+    ]
+   },
+   {
+    "h": "Тень и земля",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:shadow_spider",
+      "t": "Теневой. Издалека не виден."
+     },
+     {
+      "m": "arachnophobia_nightmare:sand_spider",
+      "t": "Песчаный. Лежит камнем, пока не подойдёшь."
+     },
+     {
+      "m": "arachnophobia_nightmare:sculk_spider",
+      "t": "Скалковый. Бьёт звуком."
+     }
+    ]
+   },
+   {
+    "h": "Кости и камень",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:bone_spider",
+      "t": "Костяной. В броне, ходит стаей."
+     },
+     {
+      "m": "arachnophobia_nightmare:amethyst_spider",
+      "t": "Аметистовый. Колет того, кто бьёт."
+     },
+     {
+      "m": "arachnophobia_nightmare:silk_spider",
+      "t": "Шёлковый. Кидает паутину."
+     }
+    ]
+   },
+   {
+    "h": "Не враги",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:gilded_spider",
+      "t": "Золотой. Убегает и уносит золото. Догони."
+     },
+     {
+      "m": "arachnophobia_nightmare:moss_spider",
+      "t": "Моховой. Бурый гриб, и он твой."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "i": "minecraft:wither_skeleton_skull",
+  "n": "Кошмары",
+  "c": 5518140,
+  "l": [
+   {
+    "h": "Не отводи глаз",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:wendigo",
+      "t": "Вендиго. Стоит, пока ты смотришь. Моргнёшь, и он ближе."
+     },
+     {
+      "m": "arachnophobia_nightmare:scarecrow",
+      "t": "Чучело. Иногда просто чучело."
+     },
+     {
+      "m": "arachnophobia_nightmare:lurker",
+      "t": "Подкроватник. Виден только вблизи, ходит по потолку."
+     }
+    ]
+   },
+   {
+    "h": "Мёртвые",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:ghoul",
+      "t": "Упырь. Выбирается из саркофагов."
+     },
+     {
+      "m": "arachnophobia_nightmare:graveguard",
+      "t": "Могильный страж. Броня и щит, но медленный."
+     },
+     {
+      "m": "arachnophobia_nightmare:wraith",
+      "t": "Плакальщица. Удар часто проходит насквозь."
+     }
+    ]
+   },
+   {
+    "h": "Сверху",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:gargoyle",
+      "t": "Горгулья. Статуя, пока не подойдёшь."
+     },
+     {
+      "m": "arachnophobia_nightmare:watcher",
+      "t": "Око. Копит луч почти две секунды: спрячься."
+     },
+     {
+      "m": "arachnophobia_nightmare:bloodbat",
+      "t": "Кровосос. Мелкий и всегда не один."
+     }
+    ]
+   },
+   {
+    "h": "Снизу",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:plaguemonk",
+      "t": "Чумной лекарь. Кидает склянки под ноги."
+     },
+     {
+      "m": "arachnophobia_nightmare:slaggolem",
+      "t": "Шлаковый голем. Удар по земле задевает всех."
+     },
+     {
+      "m": "arachnophobia_nightmare:leech",
+      "t": "Болотная пиявка. Стаями, в топи."
+     }
+    ]
+   },
+   {
+    "h": "Рядом с людьми",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:faceless",
+      "t": "Безликий. Не показывается, пока ты не один."
+     },
+     {
+      "m": "arachnophobia_nightmare:surgeon",
+      "t": "Хирург. Лечится каждым разрезом."
+     },
+     {
+      "m": "arachnophobia_nightmare:blacknun",
+      "t": "Чёрная монахиня. Крик сковывает."
+     }
+    ]
+   },
+   {
+    "h": "Игрушки",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:dollgirl",
+      "t": "Кукла. Стоит, пока не подойдёшь на четыре шага."
+     },
+     {
+      "m": "arachnophobia_nightmare:jester",
+      "t": "Шут. Пропадает и смеётся сзади."
+     },
+     {
+      "m": "arachnophobia_nightmare:cursedbook",
+      "t": "Проклятая книга. Копит луч."
+     }
+    ]
+   },
+   {
+    "h": "На четвереньках",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:invert",
+      "t": "Перевёртыш. Ходит по стенам."
+     },
+     {
+      "m": "arachnophobia_nightmare:handbeast",
+      "t": "Рука. Держит."
+     },
+     {
+      "m": "arachnophobia_nightmare:headcrawler",
+      "t": "Голова на лапах. Их всегда несколько."
+     }
+    ]
+   },
+   {
+    "h": "Большие",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:twohead",
+      "t": "Двухголовый. Удар по земле."
+     },
+     {
+      "m": "arachnophobia_nightmare:crystalman",
+      "t": "Кристальный голем. Колет того, кто бьёт."
+     },
+     {
+      "m": "arachnophobia_nightmare:rootwalker",
+      "t": "Корневик. Дерево, пока не подойдёшь."
+     }
+    ]
+   },
+   {
+    "h": "Те, кто помогает",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:cultist",
+      "t": "Культист лечит своих. Бей его первым."
+     },
+     {
+      "m": "arachnophobia_nightmare:gravedigger",
+      "t": "Гробовщик поднимает мёртвых."
+     },
+     {
+      "m": "arachnophobia_nightmare:ratking",
+      "t": "Крысиный король зовёт стаю."
+     }
+    ]
+   },
+   {
+    "h": "С жаром и гноем",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:bloater",
+      "t": "Раздутый лопается. Отойди на четыре блока."
+     },
+     {
+      "m": "arachnophobia_nightmare:ashknight",
+      "t": "Пепельный рыцарь. Броня и огонь."
+     },
+     {
+      "m": "arachnophobia_nightmare:hellhound",
+      "t": "Адская гончая. Две пасти, вся стая."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "i": "arachnophobia_nightmare:beast_saddle",
+  "n": "Звери",
+  "c": 5005890,
+  "l": [
+   {
+    "h": "Приручение",
+    "x": [
+     {
+      "t": "Корми зверя его едой три-пять раз. Крадучись + ПКМ: ждать. Свисток созывает всех."
+     },
+     {
+      "r": [
+       "minecraft:leather",
+       "minecraft:leather",
+       "minecraft:leather",
+       "minecraft:leather",
+       "arachnophobia_nightmare:strong_silk",
+       "minecraft:leather",
+       "arachnophobia_nightmare:chitin",
+       "",
+       "arachnophobia_nightmare:chitin"
+      ],
+      "o": "arachnophobia_nightmare:beast_saddle",
+      "n": 1,
+      "l": "Звериное седло"
+     },
+     {
+      "r": [
+       "",
+       "minecraft:bone",
+       "",
+       "minecraft:bone",
+       "arachnophobia_nightmare:fang",
+       "",
+       "",
+       "",
+       ""
+      ],
+      "o": "arachnophobia_nightmare:bone_whistle",
+      "n": 1,
+      "l": "Костяной свисток"
+     }
+    ]
+   },
+   {
+    "h": "Верхом",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:moonstag",
+      "t": "Лунный олень. Лунные колокольцы. Прыгает выше всех."
+     },
+     {
+      "m": "arachnophobia_nightmare:thornboar",
+      "t": "Шипокабан. Толстошлемник."
+     },
+     {
+      "m": "arachnophobia_nightmare:spinebill",
+      "t": "Паукоед. Паучий глаз. Самый быстрый."
+     }
+    ]
+   },
+   {
+    "h": "Верхом, часть 2",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:embertort",
+      "t": "Вулканическая черепаха. Угольный цвет."
+     },
+     {
+      "m": "arachnophobia_nightmare:crystalback",
+      "t": "Хрустальный страж. Осколок аметиста."
+     },
+     {
+      "m": "arachnophobia_nightmare:sporeback",
+      "t": "Грибной барсук. Красный гриб."
+     }
+    ]
+   },
+   {
+    "h": "Верхом, часть 3",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:direwolf",
+      "t": "Лютоволк. Сырая баранина. Воет, и вся стая бьёт сильнее."
+     },
+     {
+      "m": "arachnophobia_nightmare:cragram",
+      "t": "Скальный баран. Пшеница. Прыжок выше дома."
+     },
+     {
+      "m": "arachnophobia_nightmare:bonesteed",
+      "t": "Костяной скакун. Костная мука. Самый быстрый по земле."
+     }
+    ]
+   },
+   {
+    "h": "Паук под седлом",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:steed_spider",
+      "t": "Паук-скакун. Сырая говядина. Держи «вперёд» у стены, и он пойдёт вверх."
+     },
+     {
+      "t": "Живёт у пещер шёлка, в Паутинном мире и под тлеющими кронами. На равнинах встречается, но редко."
+     }
+    ]
+   },
+   {
+    "h": "По воздуху",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:wyvern",
+      "t": "Сумеречная виверна. Оленина. Прыжок: дыхание огня."
+     },
+     {
+      "m": "arachnophobia_nightmare:dreadbat",
+      "t": "Гигантский нетопырь. Светящиеся ягоды. Прыжок: крик, враги видны и оглушены."
+     },
+     {
+      "m": "arachnophobia_nightmare:moonmoth",
+      "t": "Лунный мотылёк. Светящиеся ростки. Прыжок: пыльца лечит своих."
+     },
+     {
+      "g": "Летит туда, куда смотришь."
+     }
+    ]
+   },
+   {
+    "h": "Тихие соседи",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:woolback",
+      "t": "Шелкорун. Стриги ножницами: шёлк и шёлковые блоки."
+     },
+     {
+      "m": "arachnophobia_nightmare:mudling",
+      "t": "Грязнуля. Дай гриб, отдаст находку."
+     },
+     {
+      "m": "arachnophobia_nightmare:glimmerfox",
+      "t": "Мерцающая лиса. Сладкие ягоды."
+     }
+    ]
+   },
+   {
+    "h": "Верхом, часть 4",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:panther",
+      "t": "Теневая пантера. Сырая курятина. Прыгает на добычу."
+     },
+     {
+      "m": "arachnophobia_nightmare:mammoth",
+      "t": "Костебивень. Сноп сена. Топчет всех вокруг."
+     },
+     {
+      "m": "arachnophobia_nightmare:gecko",
+      "t": "Пещерный ящер. Паучий глаз. Ходит по стенам."
+     }
+    ]
+   },
+   {
+    "h": "По воздуху, часть 2",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:griffin",
+      "t": "Грифон. Крольчатина. Прыжок: порыв ветра."
+     },
+     {
+      "m": "arachnophobia_nightmare:emberdrake",
+      "t": "Угольный дракончик. Уголёк. Прыжок: огонь."
+     },
+     {
+      "m": "arachnophobia_nightmare:dragonfly",
+      "t": "Стрекоза. Слизь. Самая быстрая."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "i": "arachnophobia_nightmare:web_caster",
+  "n": "Снаряжение",
+  "c": 6969928,
+  "l": [
+   {
+    "h": "Нитью",
+    "x": [
+     {
+      "r": [
+       "arachnophobia_nightmare:strong_silk",
+       "arachnophobia_nightmare:fang",
+       "arachnophobia_nightmare:strong_silk",
+       "arachnophobia_nightmare:fang",
+       "minecraft:compass",
+       "arachnophobia_nightmare:fang",
+       "arachnophobia_nightmare:strong_silk",
+       "arachnophobia_nightmare:fang",
+       "arachnophobia_nightmare:strong_silk"
+      ],
+      "o": "arachnophobia_nightmare:silk_compass",
+      "n": 1,
+      "l": "Шёлковый компас"
+     },
+     {
+      "r": [
+       "arachnophobia_nightmare:fang",
+       "",
+       "arachnophobia_nightmare:fang",
+       "",
+       "minecraft:iron_ingot",
+       "",
+       "",
+       "arachnophobia_nightmare:strong_silk",
+       ""
+      ],
+      "o": "arachnophobia_nightmare:silk_grapple",
+      "n": 1,
+      "l": "Шёлковый крюк"
+     }
+    ]
+   },
+   {
+    "h": "Оружие охотника",
+    "x": [
+     {
+      "r": [
+       "arachnophobia_nightmare:strong_silk",
+       "",
+       "arachnophobia_nightmare:chitin",
+       "arachnophobia_nightmare:chitin",
+       "arachnophobia_nightmare:strong_silk",
+       "minecraft:iron_ingot",
+       "minecraft:stick",
+       "",
+       ""
+      ],
+      "o": "arachnophobia_nightmare:web_caster",
+      "n": 1,
+      "l": "Паутиномёт"
+     },
+     {
+      "r": [
+       "",
+       "arachnophobia_nightmare:fang",
+       "",
+       "",
+       "arachnophobia_nightmare:venom_gland",
+       "",
+       "",
+       "minecraft:stick",
+       ""
+      ],
+      "o": "arachnophobia_nightmare:fang_dagger",
+      "n": 1,
+      "l": "Кинжал-клык"
+     }
+    ]
+   },
+   {
+    "h": "Печати и контракты",
+    "x": [
+     {
+      "r": [
+       "minecraft:gold_ingot",
+       "arachnophobia_nightmare:ichor",
+       "",
+       "minecraft:gold_ingot",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ],
+      "o": "arachnophobia_nightmare:lair_key",
+      "n": 1,
+      "l": "Ключ логова"
+     },
+     {
+      "r": [
+       "",
+       "minecraft:paper",
+       "",
+       "",
+       "minecraft:ink_sac",
+       "",
+       "",
+       "arachnophobia_nightmare:strong_silk",
+       ""
+      ],
+      "o": "arachnophobia_nightmare:contract",
+      "n": 1,
+      "l": "Контракт охотника"
+     }
+    ]
+   },
+   {
+    "h": "Металлическое оружие",
+    "x": [
+     {
+      "t": "У каждого металла своё касание и свои четыре оружия. ПКМ: особый приём."
+     },
+     {
+      "r": [
+       "",
+       "arachnophobia_nightmare:moonsilver_ingot",
+       "arachnophobia_nightmare:moonsilver_ingot",
+       "arachnophobia_nightmare:moonsilver_ingot",
+       "arachnophobia_nightmare:crystal_shard",
+       "",
+       "minecraft:stick",
+       "",
+       ""
+      ],
+      "o": "arachnophobia_nightmare:moon_sabre",
+      "n": 1,
+      "l": "Лунная сабля"
+     },
+     {
+      "r": [
+       "arachnophobia_nightmare:bloodstone",
+       "arachnophobia_nightmare:bloodstone",
+       "",
+       "",
+       "",
+       "arachnophobia_nightmare:bloodstone",
+       "minecraft:bone",
+       "",
+       "arachnophobia_nightmare:ichor"
+      ],
+      "o": "arachnophobia_nightmare:blood_sickle",
+      "n": 1,
+      "l": "Кровопийца"
+     }
+    ]
+   },
+   {
+    "h": "Натянуть и отразить",
+    "x": [
+     {
+      "t": "Баллиста: держи ПКМ, три деления. Зеркало: подставь под самый удар, и он вернётся."
+     },
+     {
+      "r": [
+       "arachnophobia_nightmare:moonsilver_ingot",
+       "arachnophobia_nightmare:strong_silk",
+       "arachnophobia_nightmare:moonsilver_ingot",
+       "arachnophobia_nightmare:crystal_shard",
+       "minecraft:stick",
+       "arachnophobia_nightmare:crystal_shard",
+       "",
+       "minecraft:stick",
+       ""
+      ],
+      "o": "arachnophobia_nightmare:moon_ballista",
+      "n": 1,
+      "l": "Костяная баллиста"
+     },
+     {
+      "r": [
+       "",
+       "arachnophobia_nightmare:prismite",
+       "arachnophobia_nightmare:prismite",
+       "arachnophobia_nightmare:prismite",
+       "arachnophobia_nightmare:prismite",
+       "arachnophobia_nightmare:prismite",
+       "minecraft:diamond",
+       "arachnophobia_nightmare:crystal_shard",
+       ""
+      ],
+      "o": "arachnophobia_nightmare:prism_mirror",
+      "n": 1,
+      "l": "Зеркальный клинок"
+     }
+    ]
+   },
+   {
+    "h": "Железо и кулак",
+    "x": [
+     {
+      "t": "Пила режет, пока держишь, и греется. Пятый удар кулаками подряд подбрасывает."
+     },
+     {
+      "r": [
+       "arachnophobia_nightmare:butcher_steel",
+       "arachnophobia_nightmare:cinderite_ingot",
+       "arachnophobia_nightmare:cinderite_ingot",
+       "arachnophobia_nightmare:butcher_steel",
+       "arachnophobia_nightmare:ember_glob",
+       "arachnophobia_nightmare:cinderite_ingot",
+       "minecraft:blaze_rod",
+       "",
+       ""
+      ],
+      "o": "arachnophobia_nightmare:cinder_saw",
+      "n": 1,
+      "l": "Пила мясника"
+     },
+     {
+      "r": [
+       "arachnophobia_nightmare:bloodstone",
+       "arachnophobia_nightmare:bloodstone",
+       "arachnophobia_nightmare:bloodstone",
+       "arachnophobia_nightmare:ichor",
+       "",
+       "arachnophobia_nightmare:ichor",
+       "",
+       "",
+       ""
+      ],
+      "o": "arachnophobia_nightmare:blood_knuckles",
+      "n": 1,
+      "l": "Кулаки мясника"
+     }
+    ]
+   },
+   {
+    "h": "Счёт",
+    "x": [
+     {
+      "t": "Пять клыков в теле взрываются. Коса копит до восьми душ, ПКМ их выпускает."
+     },
+     {
+      "r": [
+       "arachnophobia_nightmare:venomite_ingot",
+       "arachnophobia_nightmare:venom_gland",
+       "arachnophobia_nightmare:venomite_ingot",
+       "",
+       "minecraft:stick",
+       "",
+       "",
+       "",
+       ""
+      ],
+      "o": "arachnophobia_nightmare:venom_fangs",
+      "n": 1,
+      "l": "Метательные клыки"
+     },
+     {
+      "r": [
+       "arachnophobia_nightmare:voidsteel_ingot",
+       "arachnophobia_nightmare:voidsteel_ingot",
+       "arachnophobia_nightmare:voidsteel_ingot",
+       "arachnophobia_nightmare:voidsteel_ingot",
+       "arachnophobia_nightmare:ichor",
+       "arachnophobia_nightmare:soul_dust",
+       "",
+       "minecraft:end_rod",
+       ""
+      ],
+      "o": "arachnophobia_nightmare:void_scythe",
+      "n": 1,
+      "l": "Коса жнеца душ"
+     }
+    ]
+   },
+   {
+    "h": "Стойка и нить",
+    "x": [
+     {
+      "t": "Глефа: дуга по всем или укол в одного. Кнут: по врагу хлещет, к стене тянет."
+     },
+     {
+      "r": [
+       "",
+       "",
+       "arachnophobia_nightmare:venomite_ingot",
+       "",
+       "minecraft:stick",
+       "",
+       "arachnophobia_nightmare:venomite_ingot",
+       "arachnophobia_nightmare:venom_gland",
+       ""
+      ],
+      "o": "arachnophobia_nightmare:venom_twinblade",
+      "n": 1,
+      "l": "Двуликая глефа"
+     },
+     {
+      "r": [
+       "arachnophobia_nightmare:arachnite_ingot",
+       "arachnophobia_nightmare:arachnite_ingot",
+       "arachnophobia_nightmare:fang",
+       "arachnophobia_nightmare:arachnite_ingot",
+       "",
+       "arachnophobia_nightmare:arachnite_ingot",
+       "arachnophobia_nightmare:strong_silk",
+       "",
+       ""
+      ],
+      "o": "arachnophobia_nightmare:web_whip",
+      "n": 1,
+      "l": "Хребет-кнут"
+     }
+    ]
+   },
+   {
+    "h": "Гарпун и яйца",
+    "x": [
+     {
+      "t": "Гарпун: бросок, ещё раз ПКМ, и цепная молния. Из яйца выходят твои паучата."
+     },
+     {
+      "r": [
+       "",
+       "",
+       "arachnophobia_nightmare:moonsilver_ingot",
+       "",
+       "arachnophobia_nightmare:crystal_shard",
+       "arachnophobia_nightmare:moonsilver_ingot",
+       "minecraft:stick",
+       "",
+       ""
+      ],
+      "o": "arachnophobia_nightmare:moon_harpoon",
+      "n": 1,
+      "l": "Грозовой гарпун"
+     },
+     {
+      "r": [
+       "arachnophobia_nightmare:arachnite_ingot",
+       "arachnophobia_nightmare:arachnite_ingot",
+       "arachnophobia_nightmare:arachnite_ingot",
+       "arachnophobia_nightmare:fang",
+       "arachnophobia_nightmare:strong_silk",
+       "arachnophobia_nightmare:fang",
+       "",
+       "arachnophobia_nightmare:strong_silk",
+       ""
+      ],
+      "o": "arachnophobia_nightmare:web_mortar",
+      "n": 1,
+      "l": "Яйцемёт"
+     }
+    ]
+   },
+   {
+    "h": "Тотем",
+    "x": [
+     {
+      "t": "Поставь и отойди. Пятнадцать секунд он бьёт врагов сам."
+     },
+     {
+      "r": [
+       "arachnophobia_nightmare:arachnite_ingot",
+       "arachnophobia_nightmare:fang",
+       "arachnophobia_nightmare:arachnite_ingot",
+       "arachnophobia_nightmare:arachnite_ingot",
+       "arachnophobia_nightmare:strong_silk",
+       "arachnophobia_nightmare:arachnite_ingot",
+       "",
+       "arachnophobia_nightmare:strong_silk",
+       ""
+      ],
+      "o": "arachnophobia_nightmare:web_totem",
+      "n": 1,
+      "l": "Тотем прядильщика"
+     }
+    ]
+   },
+   {
+    "h": "Мушкет и обрез",
+    "x": [
+     {
+      "t": "Мушкет: присядь и целься в голову. Обрез: два ствола; в прыжке отдача кидает тебя."
+     },
+     {
+      "r": [
+       "arachnophobia_nightmare:moonsilver_ingot",
+       "arachnophobia_nightmare:moonsilver_ingot",
+       "arachnophobia_nightmare:crystal_shard",
+       "minecraft:stick",
+       "minecraft:stick",
+       "",
+       "",
+       "",
+       ""
+      ],
+      "o": "arachnophobia_nightmare:moon_musket",
+      "n": 1,
+      "l": "Мушкет Луны"
+     },
+     {
+      "r": [
+       "arachnophobia_nightmare:bloodstone",
+       "arachnophobia_nightmare:bloodstone",
+       "",
+       "arachnophobia_nightmare:bloodstone",
+       "arachnophobia_nightmare:bloodstone",
+       "arachnophobia_nightmare:ichor",
+       "minecraft:bone",
+       "",
+       ""
+      ],
+      "o": "arachnophobia_nightmare:blood_shotgun",
+      "n": 1,
+      "l": "Костяной обрез"
+     }
+    ]
+   },
+   {
+    "h": "Очередь и рикошет",
+    "x": [
+     {
+      "t": "Гнездо стреляет, пока держишь. Луч винтовки отскакивает трижды и крепнет."
+     },
+     {
+      "r": [
+       "arachnophobia_nightmare:venomite_ingot",
+       "arachnophobia_nightmare:venom_gland",
+       "arachnophobia_nightmare:venomite_ingot",
+       "arachnophobia_nightmare:venomite_ingot",
+       "arachnophobia_nightmare:venomite_ingot",
+       "arachnophobia_nightmare:strong_silk",
+       "minecraft:stick",
+       "",
+       ""
+      ],
+      "o": "arachnophobia_nightmare:venom_repeater",
+      "n": 1,
+      "l": "Осиное гнездо"
+     },
+     {
+      "r": [
+       "arachnophobia_nightmare:prismite",
+       "arachnophobia_nightmare:prismite",
+       "arachnophobia_nightmare:prismite",
+       "minecraft:diamond",
+       "arachnophobia_nightmare:crystal_shard",
+       "",
+       "",
+       "",
+       ""
+      ],
+      "o": "arachnophobia_nightmare:prism_rifle",
+      "n": 1,
+      "l": "Рикошетная винтовка"
+     }
+    ]
+   },
+   {
+    "h": "Огонь из ствола",
+    "x": [
+     {
+      "t": "Глотка жжёт струёй, но греется. Уголь мушкетона прыгает и делится на три."
+     },
+     {
+      "r": [
+       "arachnophobia_nightmare:butcher_steel",
+       "arachnophobia_nightmare:cinderite_ingot",
+       "arachnophobia_nightmare:cinderite_ingot",
+       "arachnophobia_nightmare:ember_glob",
+       "arachnophobia_nightmare:cinderite_ingot",
+       "arachnophobia_nightmare:butcher_steel",
+       "minecraft:blaze_rod",
+       "",
+       ""
+      ],
+      "o": "arachnophobia_nightmare:cinder_dragon",
+      "n": 1,
+      "l": "Драконья глотка"
+     },
+     {
+      "r": [
+       "arachnophobia_nightmare:cinderite_ingot",
+       "arachnophobia_nightmare:cinderite_ingot",
+       "arachnophobia_nightmare:cinderite_ingot",
+       "arachnophobia_nightmare:butcher_steel",
+       "arachnophobia_nightmare:ember_glob",
+       "arachnophobia_nightmare:cinderite_ingot",
+       "minecraft:blaze_rod",
+       "",
+       ""
+      ],
+      "o": "arachnophobia_nightmare:cinder_bomber",
+      "n": 1,
+      "l": "Угольный мушкетон"
+     }
+    ]
+   },
+   {
+    "h": "Разлом и сеть",
+    "x": [
+     {
+      "t": "Пистолет: выстрел, ещё выстрел, и ты там. Сетемёт по камню тянет мост."
+     },
+     {
+      "r": [
+       "arachnophobia_nightmare:voidsteel_ingot",
+       "arachnophobia_nightmare:voidsteel_ingot",
+       "arachnophobia_nightmare:ichor",
+       "minecraft:end_rod",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ],
+      "o": "arachnophobia_nightmare:void_pistol",
+      "n": 1,
+      "l": "Пистолет разлома"
+     },
+     {
+      "r": [
+       "arachnophobia_nightmare:strong_silk",
+       "arachnophobia_nightmare:arachnite_ingot",
+       "arachnophobia_nightmare:strong_silk",
+       "arachnophobia_nightmare:arachnite_ingot",
+       "arachnophobia_nightmare:fang",
+       "arachnophobia_nightmare:arachnite_ingot",
+       "arachnophobia_nightmare:strong_silk",
+       "",
+       ""
+      ],
+      "o": "arachnophobia_nightmare:web_netgun",
+      "n": 1,
+      "l": "Сетемёт"
+     }
+    ]
+   },
+   {
+    "h": "Осколки и страницы",
+    "x": [
+     {
+      "t": "Осколочный клинок кружит вокруг тебя пять секунд. Страницы гримуара ждут на полу."
+     },
+     {
+      "r": [
+       "arachnophobia_nightmare:moonsilver_ingot",
+       "",
+       "arachnophobia_nightmare:moonsilver_ingot",
+       "",
+       "arachnophobia_nightmare:crystal_shard",
+       "",
+       "minecraft:stick",
+       "",
+       "arachnophobia_nightmare:moonsilver_ingot"
+      ],
+      "o": "arachnophobia_nightmare:moon_shards",
+      "n": 1,
+      "l": "Осколочный клинок"
+     },
+     {
+      "r": [
+       "arachnophobia_nightmare:arachnite_ingot",
+       "arachnophobia_nightmare:strong_silk",
+       "arachnophobia_nightmare:arachnite_ingot",
+       "arachnophobia_nightmare:strong_silk",
+       "arachnophobia_nightmare:fang",
+       "arachnophobia_nightmare:strong_silk",
+       "arachnophobia_nightmare:arachnite_ingot",
+       "arachnophobia_nightmare:strong_silk",
+       "arachnophobia_nightmare:arachnite_ingot"
+      ],
+      "o": "arachnophobia_nightmare:web_grimoire",
+      "n": 1,
+      "l": "Гримуар ткача"
+     }
+    ]
+   }
+  ]
+ }
+]

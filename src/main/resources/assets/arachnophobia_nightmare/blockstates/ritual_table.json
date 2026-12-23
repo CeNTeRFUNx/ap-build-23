@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "arachnophobia_nightmare:block/prop_ritual_table"}, "facing=east": {"model": "arachnophobia_nightmare:block/prop_ritual_table", "y": 90}, "facing=south": {"model": "arachnophobia_nightmare:block/prop_ritual_table", "y": 180}, "facing=west": {"model": "arachnophobia_nightmare:block/prop_ritual_table", "y": 270}}}

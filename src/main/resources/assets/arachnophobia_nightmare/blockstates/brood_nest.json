@@ -1,0 +1,28 @@
+{
+ "variants": {
+  "left=0,ripe=false": {
+   "model": "arachnophobia_nightmare:block/brood_nest_dry"
+  },
+  "left=0,ripe=true": {
+   "model": "arachnophobia_nightmare:block/brood_nest_dry"
+  },
+  "left=1,ripe=false": {
+   "model": "arachnophobia_nightmare:block/brood_nest"
+  },
+  "left=1,ripe=true": {
+   "model": "arachnophobia_nightmare:block/brood_nest_ripe"
+  },
+  "left=2,ripe=false": {
+   "model": "arachnophobia_nightmare:block/brood_nest"
+  },
+  "left=2,ripe=true": {
+   "model": "arachnophobia_nightmare:block/brood_nest_ripe"
+  },
+  "left=3,ripe=false": {
+   "model": "arachnophobia_nightmare:block/brood_nest"
+  },
+  "left=3,ripe=true": {
+   "model": "arachnophobia_nightmare:block/brood_nest_ripe"
+  }
+ }
+}

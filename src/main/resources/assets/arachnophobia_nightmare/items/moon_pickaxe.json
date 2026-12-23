@@ -1,0 +1,1 @@
+{"model":{"type":"minecraft:select","property":"minecraft:display_context","cases":[{"when":["gui","ground","fixed"],"model":{"type":"minecraft:model","model":"arachnophobia_nightmare:item/moon_pickaxe"}}],"fallback":{"type":"minecraft:model","model":"arachnophobia_nightmare:item/moon_pickaxe_hand"}}}

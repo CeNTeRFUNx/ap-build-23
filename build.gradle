@@ -1,0 +1,31 @@
+plugins { id 'net.fabricmc.fabric-loom-remap' version "${loom_version}" }
+base { archivesName = 'arachnophobia' }
+loom {
+	runs {
+		clientTest {
+			inherit client
+			name 'Client Test'
+			vmArg '-Dfabric.client.gametest'
+			vmArg '-Dfabric.client.gametest.disableNetworkSynchronizer=true'
+			vmArg "-Darachnophobia.test=${project.findProperty('scenes') ?: 'all'}"
+			runDir 'run-test'
+		}
+	}
+}
+repositories { exclusiveContent { forRepository { maven { url 'https://api.modrinth.com/maven' } }; filter { includeGroup 'maven.modrinth' } } }
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
+	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	modCompileOnly fabricApi.module('fabric-client-gametest-api-v1', project.fabric_api_version)
+	modLocalRuntime fabricApi.module('fabric-client-gametest-api-v1', project.fabric_api_version)
+	if (project.hasProperty('opt')) { // the optimisation mods of the pack, only for the test run
+		modLocalRuntime 'maven.modrinth:sodium:mc1.21.4-0.6.13-fabric'
+		for (m in ['lithium:mc1.21.4-0.15.3-fabric', 'iris:1.8.8+1.21.4-fabric', 'ferrite-core:7.1.3-fabric', 'modmenu:13.0.4']) modLocalRuntime("maven.modrinth:$m") { transitive = false }
+		modLocalRuntime files('tools/test-mods/centeropt-1.1.6+1.21.4.jar')
+	}
+}
+processResources { inputs.property 'version', project.version; filesMatching('fabric.mod.json') { expand 'version': inputs.properties.version } }
+tasks.withType(JavaCompile).configureEach { options.release = 21; options.encoding = 'UTF-8' }
+java { sourceCompatibility = JavaVersion.VERSION_21; targetCompatibility = JavaVersion.VERSION_21 }

@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "arachnophobia_nightmare:block/web_sheet"}, "facing=east": {"model": "arachnophobia_nightmare:block/web_sheet", "y": 90}, "facing=south": {"model": "arachnophobia_nightmare:block/web_sheet", "y": 180}, "facing=west": {"model": "arachnophobia_nightmare:block/web_sheet", "y": 270}}}

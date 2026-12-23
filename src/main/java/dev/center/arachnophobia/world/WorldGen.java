@@ -1,0 +1,213 @@
+package dev.center.arachnophobia.world;
+
+import java.util.function.Predicate;
+
+import dev.center.arachnophobia.Arachnophobia;
+import dev.center.arachnophobia.Critter;
+import dev.center.arachnophobia.Kind;
+import dev.center.arachnophobia.SpiderMob;
+import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
+import net.fabricmc.fabric.api.biome.v1.BiomeSelectionContext;
+import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
+import net.fabricmc.fabric.api.biome.v1.NetherBiomes;
+import net.fabricmc.fabric.api.biome.v1.TheEndBiomes;
+import net.minecraft.block.Blocks;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.SpawnGroup;
+import net.minecraft.entity.SpawnLocationTypes;
+import net.minecraft.entity.SpawnRestriction;
+import net.minecraft.entity.mob.HostileEntity;
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.Registry;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.tag.BiomeTags;
+import net.minecraft.registry.tag.FluidTags;
+import net.minecraft.structure.StructurePieceType;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.Heightmap;
+import net.minecraft.world.biome.Biome;
+import net.minecraft.world.biome.BiomeKeys;
+import net.minecraft.world.biome.source.util.MultiNoiseUtil;
+import net.minecraft.world.gen.feature.DefaultFeatureConfig;
+import net.minecraft.world.gen.feature.Feature;
+import net.minecraft.world.gen.structure.StructureType;
+
+public final class WorldGen {
+	private WorldGen() { }
+
+	public static RegistryKey<Biome> biome(String name) { return RegistryKey.of(RegistryKeys.BIOME, Arachnophobia.id(name)); }
+	public static final RegistryKey<Biome> WEBBED_FOREST = biome("webbed_forest"), SILK_CAVES = biome("silk_caves"), EMBER_NEST = biome("ember_nest"), CRYSTAL_WEB = biome("crystal_web");
+
+	public static StructureType<LairStructure> LAIR;
+	public static StructurePieceType LAIR_PIECE, LANDMARK_PIECE, COLOSSUS_PIECE;
+	public static StructureType<Landmark> LANDMARK;
+	public static StructureType<Colossus> COLOSSUS;
+
+	public static void register() {
+		LAIR = Registry.register(Registries.STRUCTURE_TYPE, Arachnophobia.id("lair"), () -> LairStructure.CODEC);
+		LAIR_PIECE = Registry.register(Registries.STRUCTURE_PIECE, Arachnophobia.id("lair"), LairPiece::new);
+		LANDMARK = Registry.register(Registries.STRUCTURE_TYPE, Arachnophobia.id("landmark"), () -> Landmark.CODEC);
+		LANDMARK_PIECE = Registry.register(Registries.STRUCTURE_PIECE, Arachnophobia.id("landmark"), Landmark.Piece::new);
+		COLOSSUS = Registry.register(Registries.STRUCTURE_TYPE, Arachnophobia.id("colossus"), () -> Colossus.CODEC);
+		COLOSSUS_PIECE = Registry.register(Registries.STRUCTURE_PIECE, Arachnophobia.id("colossus"), Colossus.Piece::new);
+		for (Giants.Type t : Giants.Type.values()) Registry.register(Registries.FEATURE, Arachnophobia.id("giant_" + t.name().toLowerCase(java.util.Locale.ROOT)), (Feature<DefaultFeatureConfig>) new Giants(t));
+		for (Decor.Type t : Decor.Type.values()) Registry.register(Registries.FEATURE, Arachnophobia.id(t.name().toLowerCase(java.util.Locale.ROOT)), (Feature<DefaultFeatureConfig>) new Decor(t));
+
+		for (Kind k : Kind.values()) {
+			EntityType<SpiderMob> type = Arachnophobia.TYPES.get(k);
+			if (k.habitat == Kind.Habitat.WATER) SpawnRestriction.register(type, SpawnLocationTypes.IN_WATER, Heightmap.Type.OCEAN_FLOOR_WG, (t, world, reason, pos, random) -> world.getDifficulty() != Difficulty.PEACEFUL && pos.getY() < 58 && world.getFluidState(pos).isIn(FluidTags.WATER));
+			else SpawnRestriction.register(type, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, HostileEntity::canSpawnInDark);
+		}
+
+		for (Critter.Species sp : Critter.Species.values()) SpawnRestriction.register(Arachnophobia.CRITTERS.get(sp), SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,
+				(t, world, reason, pos, random) -> !sp.hostile || world.getDifficulty() != Difficulty.PEACEFUL && (sp.mini ? world.getEntitiesByClass(dev.center.arachnophobia.Critter.class, new net.minecraft.util.math.Box(pos).expand(96, 48, 96), c -> c.species.mini).isEmpty() : world.getLightLevel(pos) < 9));
+
+		NetherBiomes.addNetherBiome(EMBER_NEST, MultiNoiseUtil.createNoiseHypercube(.35f, .35f, 0, 0, 0, 0, .1f));
+		TheEndBiomes.addHighlandsBiome(CRYSTAL_WEB, 2.5);
+
+		net.fabricmc.fabric.api.biome.v1.BiomeModifications.addFeature(BiomeSelectors.foundInOverworld(), net.minecraft.world.gen.GenerationStep.Feature.UNDERGROUND_DECORATION, RegistryKey.of(net.minecraft.registry.RegistryKeys.PLACED_FEATURE, Arachnophobia.id("den")));
+		net.fabricmc.fabric.api.biome.v1.BiomeModifications.addFeature(BiomeSelectors.foundInOverworld().or(BiomeSelectors.includeByKey(biome("web_hollows"), biome("venom_marsh"))), net.minecraft.world.gen.GenerationStep.Feature.UNDERGROUND_DECORATION, RegistryKey.of(net.minecraft.registry.RegistryKeys.PLACED_FEATURE, Arachnophobia.id("rot_heart")));
+		critter(BiomeSelectors.tag(BiomeTags.IS_FOREST), dev.center.arachnophobia.Critter.Species.THORNBOAR, 5, 1, 3); critter(BiomeSelectors.includeByKey(BiomeKeys.SWAMP, BiomeKeys.MANGROVE_SWAMP), dev.center.arachnophobia.Critter.Species.HOODSNAKE, 16, 1, 2);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.SWAMP, BiomeKeys.SAVANNA), dev.center.arachnophobia.Critter.Species.SPINEBILL, 6, 1, 2); critter(BiomeSelectors.tag(BiomeTags.IS_BEACH), dev.center.arachnophobia.Critter.Species.SKULLCRAB, 8, 1, 2);
+		critter(BiomeSelectors.foundInOverworld(), dev.center.arachnophobia.Critter.Species.GNAWER, 6, 2, 4); critter(BiomeSelectors.foundInTheNether(), dev.center.arachnophobia.Critter.Species.EMBERLING, 10, 1, 3); critter(BiomeSelectors.includeByKey(BiomeKeys.LUSH_CAVES), dev.center.arachnophobia.Critter.Species.GLOWSNAIL, 8, 1, 2);
+		critter(BiomeSelectors.tag(BiomeTags.IS_FOREST), dev.center.arachnophobia.Critter.Species.FACELESS, 1, 1, 1);
+		critter(BiomeSelectors.tag(BiomeTags.IS_FOREST), dev.center.arachnophobia.Critter.Species.OWLCAT, 3, 1, 2);
+		critter(BiomeSelectors.tag(BiomeTags.IS_FOREST), dev.center.arachnophobia.Critter.Species.TREELING, 3, 1, 2);
+		critter(BiomeSelectors.tag(BiomeTags.IS_FOREST), dev.center.arachnophobia.Critter.Species.TOOTHBEAST, 3, 1, 2);
+		critter(BiomeSelectors.foundInOverworld(), dev.center.arachnophobia.Critter.Species.HEADCRAWLER, 4, 1, 2);
+		critter(BiomeSelectors.foundInOverworld(), dev.center.arachnophobia.Critter.Species.LONGNECK, 2, 1, 1);
+		critter(BiomeSelectors.foundInOverworld(), dev.center.arachnophobia.Critter.Species.INVERT, 3, 1, 1);
+		critter(BiomeSelectors.foundInOverworld(), dev.center.arachnophobia.Critter.Species.CULTIST, 2, 2, 3);
+		critter(BiomeSelectors.foundInOverworld(), dev.center.arachnophobia.Critter.Species.RATKING, 1, 1, 1);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.JUNGLE, BiomeKeys.SPARSE_JUNGLE, BiomeKeys.BAMBOO_JUNGLE), dev.center.arachnophobia.Critter.Species.PANTHER, 4, 1, 1);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.JUNGLE, BiomeKeys.SPARSE_JUNGLE, BiomeKeys.BAMBOO_JUNGLE), dev.center.arachnophobia.Critter.Species.DRAGONFLY, 4, 1, 2);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.JUNGLE, BiomeKeys.SPARSE_JUNGLE, BiomeKeys.BAMBOO_JUNGLE), dev.center.arachnophobia.Critter.Species.GECKO, 4, 1, 2);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.JUNGLE, BiomeKeys.SPARSE_JUNGLE, BiomeKeys.BAMBOO_JUNGLE), dev.center.arachnophobia.Critter.Species.THORNLING, 10, 1, 3);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.SNOWY_PLAINS, BiomeKeys.ICE_SPIKES, BiomeKeys.SNOWY_TAIGA, BiomeKeys.FROZEN_PEAKS), dev.center.arachnophobia.Critter.Species.FROSTWIGHT, 22, 1, 2);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.SNOWY_PLAINS, BiomeKeys.ICE_SPIKES, BiomeKeys.SNOWY_TAIGA, BiomeKeys.FROZEN_PEAKS), dev.center.arachnophobia.Critter.Species.MAMMOTH, 2, 1, 1);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.WINDSWEPT_HILLS, BiomeKeys.STONY_PEAKS, BiomeKeys.JAGGED_PEAKS, BiomeKeys.MEADOW), dev.center.arachnophobia.Critter.Species.GRIFFIN, 2, 1, 1);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.WINDSWEPT_HILLS, BiomeKeys.STONY_PEAKS, BiomeKeys.JAGGED_PEAKS, BiomeKeys.MEADOW), dev.center.arachnophobia.Critter.Species.HARPY, 6, 1, 2);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.SWAMP, BiomeKeys.MANGROVE_SWAMP), dev.center.arachnophobia.Critter.Species.MOSQUITO, 10, 1, 3);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.SWAMP, BiomeKeys.MANGROVE_SWAMP), dev.center.arachnophobia.Critter.Species.BLOATER, 8, 1, 1);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.SWAMP, BiomeKeys.MANGROVE_SWAMP), dev.center.arachnophobia.Critter.Species.BOGBARA, 8, 1, 3);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.SWAMP, BiomeKeys.MANGROVE_SWAMP), dev.center.arachnophobia.Critter.Species.LANTERNTOAD, 8, 1, 3);
+		critter(BiomeSelectors.tag(BiomeTags.IS_BEACH), dev.center.arachnophobia.Critter.Species.SAILOR, 10, 1, 2);
+		critter(BiomeSelectors.tag(BiomeTags.IS_BEACH), dev.center.arachnophobia.Critter.Species.STONECRAB, 6, 1, 2);
+		critter(BiomeSelectors.foundInTheNether(), dev.center.arachnophobia.Critter.Species.HELLHOUND, 5, 1, 3);
+		critter(BiomeSelectors.foundInTheNether(), dev.center.arachnophobia.Critter.Species.SOOTCAT, 3, 1, 1);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.BASALT_DELTAS), dev.center.arachnophobia.Critter.Species.LAVASLUG, 24, 1, 2);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.BASALT_DELTAS), dev.center.arachnophobia.Critter.Species.ASHKNIGHT, 5, 1, 1);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.BASALT_DELTAS), dev.center.arachnophobia.Critter.Species.EMBERDRAKE, 3, 1, 1);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.END_HIGHLANDS), dev.center.arachnophobia.Critter.Species.VOIDWORM, 3, 1, 1);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.END_HIGHLANDS), dev.center.arachnophobia.Critter.Species.KITEEEL, 4, 1, 2);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.DRIPSTONE_CAVES), dev.center.arachnophobia.Critter.Species.HANDBEAST, 10, 1, 1);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.DRIPSTONE_CAVES), dev.center.arachnophobia.Critter.Species.CANDLEHEAD, 8, 1, 1);
+		critter(BiomeSelectors.tag(BiomeTags.IS_FOREST), dev.center.arachnophobia.Critter.Species.BLOOD_SPIDER, 7, 1, 1);
+		critter(BiomeSelectors.tag(BiomeTags.IS_FOREST), dev.center.arachnophobia.Critter.Species.MOSS_SPIDER, 5, 1, 2);
+		critter(BiomeSelectors.tag(BiomeTags.IS_FOREST), dev.center.arachnophobia.Critter.Species.WENDIGO, 1, 1, 1);
+		critter(BiomeSelectors.tag(BiomeTags.IS_FOREST), dev.center.arachnophobia.Critter.Species.QUILLHARE, 5, 2, 3);
+		critter(BiomeSelectors.tag(BiomeTags.IS_FOREST), dev.center.arachnophobia.Critter.Species.DIREWOLF, 2, 1, 3);
+		critter(BiomeSelectors.tag(BiomeTags.IS_FOREST), dev.center.arachnophobia.Critter.Species.BLOODBAT, 4, 1, 3);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.PLAINS, BiomeKeys.SUNFLOWER_PLAINS, BiomeKeys.MEADOW), dev.center.arachnophobia.Critter.Species.SCARECROW, 3, 1, 1);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.PLAINS, BiomeKeys.SUNFLOWER_PLAINS, BiomeKeys.MEADOW), dev.center.arachnophobia.Critter.Species.STEED_SPIDER, 1, 1, 1);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.PLAINS, BiomeKeys.SUNFLOWER_PLAINS, BiomeKeys.MEADOW), dev.center.arachnophobia.Critter.Species.MOONMOTH, 1, 1, 1);
+		critter(BiomeSelectors.foundInOverworld(), dev.center.arachnophobia.Critter.Species.DUST_SPIDER, 9, 3, 5);
+		critter(BiomeSelectors.foundInOverworld(), dev.center.arachnophobia.Critter.Species.SHADOW_SPIDER, 4, 1, 1);
+		critter(BiomeSelectors.foundInOverworld(), dev.center.arachnophobia.Critter.Species.GHOUL, 6, 1, 3);
+		critter(BiomeSelectors.foundInOverworld(), dev.center.arachnophobia.Critter.Species.GILDED_SPIDER, 1, 1, 1);
+		critter(BiomeSelectors.foundInOverworld(), dev.center.arachnophobia.Critter.Species.STORM_SPIDER, 2, 1, 1);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.DESERT, BiomeKeys.BADLANDS, BiomeKeys.ERODED_BADLANDS), dev.center.arachnophobia.Critter.Species.SAND_SPIDER, 28, 1, 2);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.DESERT, BiomeKeys.BADLANDS, BiomeKeys.ERODED_BADLANDS), dev.center.arachnophobia.Critter.Species.BONE_SPIDER, 10, 1, 2);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.SNOWY_PLAINS, BiomeKeys.ICE_SPIKES, BiomeKeys.SNOWY_TAIGA, BiomeKeys.GROVE, BiomeKeys.SNOWY_SLOPES, BiomeKeys.FROZEN_PEAKS), dev.center.arachnophobia.Critter.Species.FROST_SPIDER, 26, 1, 2);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.SNOWY_PLAINS, BiomeKeys.ICE_SPIKES, BiomeKeys.SNOWY_TAIGA, BiomeKeys.GROVE, BiomeKeys.SNOWY_SLOPES, BiomeKeys.FROZEN_PEAKS), dev.center.arachnophobia.Critter.Species.CRAGRAM, 4, 1, 2);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.SNOWY_PLAINS, BiomeKeys.ICE_SPIKES, BiomeKeys.SNOWY_TAIGA, BiomeKeys.GROVE, BiomeKeys.SNOWY_SLOPES, BiomeKeys.FROZEN_PEAKS), dev.center.arachnophobia.Critter.Species.DIREWOLF, 4, 2, 3);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.WINDSWEPT_HILLS, BiomeKeys.STONY_PEAKS, BiomeKeys.JAGGED_PEAKS), dev.center.arachnophobia.Critter.Species.CRAGRAM, 8, 1, 3);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.WINDSWEPT_HILLS, BiomeKeys.STONY_PEAKS, BiomeKeys.JAGGED_PEAKS), dev.center.arachnophobia.Critter.Species.GARGOYLE, 6, 1, 1);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.SWAMP, BiomeKeys.MANGROVE_SWAMP), dev.center.arachnophobia.Critter.Species.VENOM_SPIDER, 18, 1, 2);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.SWAMP, BiomeKeys.MANGROVE_SWAMP), dev.center.arachnophobia.Critter.Species.LEECH, 16, 1, 3);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.SWAMP, BiomeKeys.MANGROVE_SWAMP), dev.center.arachnophobia.Critter.Species.PLAGUEMONK, 6, 1, 1);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.SWAMP, BiomeKeys.MANGROVE_SWAMP), dev.center.arachnophobia.Critter.Species.MUDLING, 8, 1, 2);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.DEEP_DARK), dev.center.arachnophobia.Critter.Species.SCULK_SPIDER, 10, 1, 1);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.DRIPSTONE_CAVES), dev.center.arachnophobia.Critter.Species.AMETHYST_SPIDER, 18, 1, 2);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.DRIPSTONE_CAVES), dev.center.arachnophobia.Critter.Species.DREADBAT, 3, 1, 1);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.LUSH_CAVES), dev.center.arachnophobia.Critter.Species.GLIMMERFOX, 6, 1, 2);
+		critter(BiomeSelectors.foundInTheNether(), dev.center.arachnophobia.Critter.Species.NETHER_SPIDER, 9, 1, 2);
+		critter(BiomeSelectors.foundInTheNether(), dev.center.arachnophobia.Critter.Species.ASHCROW, 4, 1, 3);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.BASALT_DELTAS), dev.center.arachnophobia.Critter.Species.LAVA_SPIDER, 30, 1, 2);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.BASALT_DELTAS), dev.center.arachnophobia.Critter.Species.SLAGGOLEM, 5, 1, 1);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.SOUL_SAND_VALLEY), dev.center.arachnophobia.Critter.Species.GHOST_SPIDER, 10, 1, 2);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.SOUL_SAND_VALLEY), dev.center.arachnophobia.Critter.Species.BONESTEED, 10, 1, 2);
+		critter(BiomeSelectors.foundInTheEnd(), dev.center.arachnophobia.Critter.Species.ENDER_SPIDER, 2, 1, 2);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.END_HIGHLANDS), dev.center.arachnophobia.Critter.Species.WYVERN, 2, 1, 1);
+
+		// strangers in ordinary biomes, every species in its own
+		critter(BiomeSelectors.includeByKey(BiomeKeys.PLAINS, BiomeKeys.MEADOW, BiomeKeys.SUNFLOWER_PLAINS, BiomeKeys.FLOWER_FOREST), dev.center.arachnophobia.Critter.Species.MONARCH, 16, 2, 4);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.JUNGLE, BiomeKeys.BAMBOO_JUNGLE, BiomeKeys.SPARSE_JUNGLE, BiomeKeys.LUSH_CAVES), dev.center.arachnophobia.Critter.Species.MORPHO, 14, 2, 4);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.FOREST, BiomeKeys.BIRCH_FOREST, BiomeKeys.FLOWER_FOREST, BiomeKeys.MEADOW), dev.center.arachnophobia.Critter.Species.SWALLOWTAIL, 12, 1, 3);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.CHERRY_GROVE, BiomeKeys.MEADOW), dev.center.arachnophobia.Critter.Species.GLASSWING, 12, 2, 4);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.FLOWER_FOREST, BiomeKeys.SUNFLOWER_PLAINS, BiomeKeys.BIRCH_FOREST), dev.center.arachnophobia.Critter.Species.PEACOCKEYE, 12, 1, 3);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.DARK_FOREST, BiomeKeys.SWAMP), dev.center.arachnophobia.Critter.Species.DEATHHEAD, 12, 1, 2);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.PLAINS, BiomeKeys.FOREST, BiomeKeys.BIRCH_FOREST), dev.center.arachnophobia.Critter.Species.LEAFCRAWLER, 9, 1, 2);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.TAIGA, BiomeKeys.DARK_FOREST), dev.center.arachnophobia.Critter.Species.WOOLCRAWLER, 9, 1, 2);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.LUSH_CAVES, BiomeKeys.JUNGLE), dev.center.arachnophobia.Critter.Species.GLOWCRAWLER, 10, 1, 2);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.CHERRY_GROVE, BiomeKeys.FLOWER_FOREST), dev.center.arachnophobia.Critter.Species.PEARLCRAWLER, 10, 1, 2);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.SAVANNA, BiomeKeys.FOREST, BiomeKeys.WINDSWEPT_FOREST), dev.center.arachnophobia.Critter.Species.CICADA, 10, 1, 3);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.SAVANNA, BiomeKeys.PLAINS, BiomeKeys.DESERT), dev.center.arachnophobia.Critter.Species.LOCUST, 14, 3, 6);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.JUNGLE, BiomeKeys.BAMBOO_JUNGLE, BiomeKeys.FOREST), dev.center.arachnophobia.Critter.Species.STICKBUG, 8, 1, 1);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.SWAMP, BiomeKeys.MANGROVE_SWAMP), dev.center.arachnophobia.Critter.Species.WATERSTRIDER, 16, 2, 4);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.SAVANNA, BiomeKeys.DESERT, BiomeKeys.SAVANNA_PLATEAU), dev.center.arachnophobia.Critter.Species.DUNGBEETLE, 12, 1, 2);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.SWAMP, BiomeKeys.MANGROVE_SWAMP, BiomeKeys.DARK_FOREST, BiomeKeys.FOREST), dev.center.arachnophobia.Critter.Species.FIREFLY, 22, 3, 6);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.OLD_GROWTH_PINE_TAIGA, BiomeKeys.OLD_GROWTH_SPRUCE_TAIGA, BiomeKeys.JUNGLE), dev.center.arachnophobia.Critter.Species.HERCULESBEETLE, 5, 1, 1);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.MANGROVE_SWAMP, BiomeKeys.SWAMP), dev.center.arachnophobia.Critter.Species.MEGANEURA, 4, 1, 1);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.JUNGLE, BiomeKeys.OLD_GROWTH_PINE_TAIGA, BiomeKeys.LUSH_CAVES), dev.center.arachnophobia.Critter.Species.ARTHROPLEURA, 4, 1, 1);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.DRIPSTONE_CAVES, BiomeKeys.DARK_FOREST), dev.center.arachnophobia.Critter.Species.EARWIG, 14, 1, 3);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.TAIGA, BiomeKeys.DARK_FOREST, BiomeKeys.SWAMP), dev.center.arachnophobia.Critter.Species.BLOODTICK, 9, 1, 2);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.BEACH, BiomeKeys.STONY_SHORE, BiomeKeys.MANGROVE_SWAMP), dev.center.arachnophobia.Critter.Species.EURYPTERID, 10, 1, 1);
+		spawn(BiomeSelectors.tag(BiomeTags.IS_FOREST), Kind.SHELLSPIDER, 7, 1, 1);
+		spawn(BiomeSelectors.includeByKey(BiomeKeys.PLAINS, BiomeKeys.SUNFLOWER_PLAINS, BiomeKeys.MEADOW), Kind.WASPSPIDER, 10, 1, 2);
+		spawn(BiomeSelectors.tag(BiomeTags.IS_JUNGLE), Kind.GOLDORB, 14, 1, 2);
+		spawn(BiomeSelectors.includeByKey(BiomeKeys.FOREST, BiomeKeys.BIRCH_FOREST, BiomeKeys.LUSH_CAVES), Kind.LYNX, 11, 1, 1);
+		spawn(BiomeSelectors.includeByKey(BiomeKeys.FLOWER_FOREST, BiomeKeys.SUNFLOWER_PLAINS, BiomeKeys.MEADOW), Kind.FLOWERCRAB, 16, 1, 2);
+		spawn(BiomeSelectors.includeByKey(BiomeKeys.SAVANNA, BiomeKeys.SAVANNA_PLATEAU, BiomeKeys.WOODED_BADLANDS), Kind.REDRUMP, 12, 1, 1);
+		spawn(BiomeSelectors.includeByKey(BiomeKeys.SWAMP, BiomeKeys.MANGROVE_SWAMP, BiomeKeys.RIVER), Kind.PONDSPIDER, 16, 1, 2);
+		spawn(BiomeSelectors.includeByKey(BiomeKeys.TAIGA, BiomeKeys.PLAINS, BiomeKeys.DARK_FOREST, BiomeKeys.WINDSWEPT_HILLS), Kind.WOLFSPIDER, 11, 1, 2);
+		spawn(BiomeSelectors.includeByKey(BiomeKeys.CHERRY_GROVE, BiomeKeys.FLOWER_FOREST, BiomeKeys.JUNGLE), Kind.PEACOCK, 13, 1, 3);
+		spawn(BiomeSelectors.includeByKey(BiomeKeys.JUNGLE, BiomeKeys.BAMBOO_JUNGLE, BiomeKeys.DARK_FOREST), Kind.SERPENT, 9, 1, 1);
+		spawn(BiomeSelectors.includeByKey(BiomeKeys.DESERT, BiomeKeys.BADLANDS), Kind.VIPER, 16, 1, 1);
+		spawn(BiomeSelectors.includeByKey(BiomeKeys.SAVANNA, BiomeKeys.DESERT), Kind.COBRA, 10, 1, 1);
+		spawn(BiomeSelectors.tag(BiomeTags.IS_FOREST), Kind.MILLIPEDE, 12, 1, 2);
+		spawn(BiomeSelectors.includeByKey(BiomeKeys.BADLANDS, BiomeKeys.SAVANNA, BiomeKeys.DRIPSTONE_CAVES), Kind.TIGERPEDE, 9, 1, 1);
+		spawn(BiomeSelectors.includeByKey(BiomeKeys.DARK_FOREST, BiomeKeys.DRIPSTONE_CAVES), Kind.HOUSEPEDE, 9, 1, 1);
+		spawn(BiomeSelectors.includeByKey(BiomeKeys.PLAINS, BiomeKeys.FOREST, BiomeKeys.BIRCH_FOREST, BiomeKeys.MEADOW), Kind.WORKER, 22, 3, 6);
+		spawn(BiomeSelectors.includeByKey(BiomeKeys.DESERT, BiomeKeys.SAVANNA, BiomeKeys.BADLANDS), Kind.FIREANT, 20, 3, 5);
+		spawn(BiomeSelectors.includeByKey(BiomeKeys.CHERRY_GROVE, BiomeKeys.FLOWER_FOREST, BiomeKeys.JUNGLE), Kind.ORCHIDMANTIS, 10, 1, 1);
+		spawn(BiomeSelectors.includeByKey(BiomeKeys.DARK_FOREST, BiomeKeys.OLD_GROWTH_SPRUCE_TAIGA), Kind.GHOSTMANTIS, 9, 1, 1);
+		spawn(BiomeSelectors.includeByKey(BiomeKeys.PLAINS, BiomeKeys.MEADOW, BiomeKeys.FLOWER_FOREST, BiomeKeys.SUNFLOWER_PLAINS), Kind.LADYBIRD, 18, 1, 3);
+		spawn(BiomeSelectors.includeByKey(BiomeKeys.DESERT), Kind.SCARAB, 18, 1, 3);
+		spawn(BiomeSelectors.includeByKey(BiomeKeys.OLD_GROWTH_PINE_TAIGA, BiomeKeys.FOREST, BiomeKeys.DARK_FOREST), Kind.STAGBEETLE, 10, 1, 1);
+		spawn(BiomeSelectors.includeByKey(BiomeKeys.MEADOW, BiomeKeys.FLOWER_FOREST, BiomeKeys.CHERRY_GROVE, BiomeKeys.SUNFLOWER_PLAINS), Kind.BUMBLEBEE, 18, 2, 4);
+		spawn(BiomeSelectors.includeByKey(BiomeKeys.BIRCH_FOREST, BiomeKeys.FLOWER_FOREST), Kind.HONEYGUARD, 8, 2, 3);
+		spawn(BiomeSelectors.foundInOverworld(), Kind.SPIDERLING, 14, 2, 4); spawn(BiomeSelectors.foundInOverworld(), Kind.JUMPER, 9, 1, 1);
+		spawn(BiomeSelectors.tag(BiomeTags.IS_FOREST), Kind.TARANTULA, 10, 1, 1); spawn(BiomeSelectors.tag(BiomeTags.IS_FOREST), Kind.DUSKWING, 12, 1, 2);
+		spawn(BiomeSelectors.tag(BiomeTags.IS_TAIGA), Kind.STALKER, 10, 1, 1); spawn(BiomeSelectors.tag(BiomeTags.IS_JUNGLE), Kind.WEAVER, 16, 1, 1);
+		spawn(BiomeSelectors.includeByKey(BiomeKeys.DESERT, BiomeKeys.BADLANDS, BiomeKeys.ERODED_BADLANDS), Kind.STINGER, 22, 1, 1);
+		spawn(BiomeSelectors.includeByKey(BiomeKeys.DESERT, BiomeKeys.BADLANDS), Kind.EMPEROR, 2, 1, 1); spawn(BiomeSelectors.tag(BiomeTags.IS_SAVANNA), Kind.ANT, 26, 3, 5); spawn(BiomeSelectors.tag(BiomeTags.IS_FOREST), Kind.BEETLE, 7, 1, 1);
+		spawn(BiomeSelectors.tag(BiomeTags.IS_JUNGLE), Kind.MANTIS, 12, 1, 1); spawn(BiomeSelectors.tag(BiomeTags.IS_JUNGLE), Kind.CENTIPEDE, 14, 1, 1); spawn(BiomeSelectors.includeByKey(BiomeKeys.FLOWER_FOREST, BiomeKeys.MEADOW, BiomeKeys.SUNFLOWER_PLAINS), Kind.HORNET, 14, 2, 3);
+		spawn(BiomeSelectors.includeByKey(BiomeKeys.SWAMP, BiomeKeys.MANGROVE_SWAMP), Kind.PUSTULE, 18, 1, 2);
+		spawn(BiomeSelectors.includeByKey(BiomeKeys.PLAINS, BiomeKeys.SUNFLOWER_PLAINS, BiomeKeys.SAVANNA), Kind.HARVESTER, 9, 1, 1);
+		spawn(BiomeSelectors.tag(BiomeTags.IS_MOUNTAIN), Kind.BULWARK, 9, 1, 1);
+		spawn(BiomeSelectors.includeByKey(BiomeKeys.DRIPSTONE_CAVES, BiomeKeys.DEEP_DARK), Kind.ALBINO, 20, 1, 1); spawn(BiomeSelectors.includeByKey(BiomeKeys.LUSH_CAVES), Kind.LANTERN, 20, 1, 1);
+		spawn(BiomeSelectors.tag(BiomeTags.IS_OCEAN), Kind.DIVER, 6, 1, 2);
+		spawn(BiomeSelectors.foundInTheNether(), Kind.EMBER, 8, 1, 1); spawn(BiomeSelectors.includeByKey(BiomeKeys.END_HIGHLANDS, BiomeKeys.END_MIDLANDS), Kind.CRYSTAL, 6, 1, 1);
+	}
+
+	private static void critter(Predicate<BiomeSelectionContext> where, dev.center.arachnophobia.Critter.Species sp, int weight, int min, int max) {
+		BiomeModifications.addSpawn(where.and(c -> !c.getBiomeKey().getValue().getNamespace().equals(Arachnophobia.ID)), sp.hostile ? SpawnGroup.MONSTER : SpawnGroup.CREATURE, Arachnophobia.CRITTERS.get(sp), weight, min, max);
+	}
+
+	private static void spawn(Predicate<BiomeSelectionContext> where, Kind kind, int weight, int min, int max) {
+		Predicate<BiomeSelectionContext> notOurs = c -> !c.getBiomeKey().getValue().getNamespace().equals(Arachnophobia.ID) && c.getBiomeKey() != BiomeKeys.MUSHROOM_FIELDS;
+		BiomeModifications.addSpawn(where.and(notOurs), SpawnGroup.MONSTER, Arachnophobia.TYPES.get(kind), weight, min, max);
+	}
+}

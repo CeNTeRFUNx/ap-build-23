@@ -1,0 +1,1 @@
+{"type":"minecraft:simple_block","config":{"to_place":{"type":"minecraft:weighted_state_provider","entries":[{"data":{"Name":"arachnophobia_nightmare:grave_grass"},"weight":22},{"data":{"Name":"arachnophobia_nightmare:mourning_lily"},"weight":6},{"data":{"Name":"arachnophobia_nightmare:grave_fern"},"weight":9}]}}}

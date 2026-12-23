@@ -1,0 +1,166 @@
+package dev.center.arachnophobia.world;
+
+import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+
+import dev.center.arachnophobia.Arachnophobia;
+import dev.center.arachnophobia.Content;
+import dev.center.arachnophobia.Critter;
+import dev.center.arachnophobia.Kind;
+import dev.center.arachnophobia.SpiderMob;
+import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.SpawnReason;
+import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.state.property.Property;
+import net.minecraft.structure.StructureContext;
+import net.minecraft.structure.StructurePiece;
+import net.minecraft.util.BlockRotation;
+import net.minecraft.util.Identifier;
+import net.minecraft.util.math.BlockBox;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkPos;
+import net.minecraft.util.math.random.Random;
+import net.minecraft.world.Heightmap;
+import net.minecraft.world.StructureWorldAccess;
+import net.minecraft.world.gen.StructureAccessor;
+import net.minecraft.world.gen.chunk.ChunkGenerator;
+import net.minecraft.world.gen.structure.Structure;
+import net.minecraft.world.gen.structure.StructureType;
+
+/** Puts the great dungeons of Vast into the world, turned one of four ways. */
+public class Colossus extends Structure {
+	public static final MapCodec<Colossus> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(configCodecBuilder(i), Codec.STRING.fieldOf("shape").forGetter(s -> s.shape),
+			Codec.INT.optionalFieldOf("y", 999).forGetter(s -> s.y)).apply(i, Colossus::new));
+	private final String shape;
+	/** The floor, or 999: on the ground. */
+	private final int y;
+	public Colossus(Config config, String shape, int y) { super(config); this.shape = shape; this.y = y; }
+
+	@Override
+	protected Optional<StructurePosition> getStructurePosition(Context c) {
+		int x = c.chunkPos().getCenterX(), z = c.chunkPos().getCenterZ(), at = y;
+		if (y == 999) {
+			int lo = 999, hi = -999; long sum = 0;
+			for (int a = -2; a <= 2; a++) for (int b = -2; b <= 2; b++) { int h = c.chunkGenerator().getHeightInGround(x + a * 21, z + b * 21, Heightmap.Type.OCEAN_FLOOR_WG, c.world(), c.noiseConfig()); lo = Math.min(lo, h); hi = Math.max(hi, h); sum += h; }
+			if (lo < 58 || hi - lo > 26) return Optional.empty();
+			at = (int) (sum / 25);
+		}
+		BlockPos o = new BlockPos(x, at, z);
+		return Optional.of(new StructurePosition(o, p -> p.addPiece(new Piece(shape, o, c.random().nextLong(), c.random().nextInt(4)))));
+	}
+	@Override public StructureType<?> getType() { return WorldGen.COLOSSUS; }
+
+	private static final Map<String, BlockState> STATES = new ConcurrentHashMap<>();
+	/** "name[key=value,...]" of ours or minecraft:. */
+	public static BlockState state(String s) {
+		return STATES.computeIfAbsent(s, k -> {
+			int b = k.indexOf('['); String n = b < 0 ? k : k.substring(0, b);
+			if (n.equals("air")) return Blocks.CAVE_AIR.getDefaultState();
+			Identifier id = n.contains(":") ? Identifier.of(n) : Arachnophobia.id(n);
+			if (!Registries.BLOCK.containsId(id)) throw new IllegalStateException("No block " + id);
+			BlockState st = Registries.BLOCK.get(id).getDefaultState();
+			if (b > 0) for (String kv : k.substring(b + 1, k.length() - 1).split(",")) { int e = kv.indexOf('='); Property<?> p = st.getBlock().getStateManager().getProperty(kv.substring(0, e)); if (p == null) throw new IllegalStateException(k); st = with(st, p, kv.substring(e + 1)); }
+			return st;
+		});
+	}
+	private static <T extends Comparable<T>> BlockState with(BlockState s, Property<T> p, String v) { return s.with(p, p.parse(v).orElseThrow(() -> new IllegalStateException(s + " " + p + " " + v))); }
+	/** Places a block the way a chunk being born wants it. */
+	static void put(StructureWorldAccess w, BlockPos p, BlockState s) {
+		w.setBlockState(p, s, Block.NOTIFY_LISTENERS);
+		if (s.isOf(Content.BROOD_NEST)) w.scheduleBlockTick(p.toImmutable(), Content.BROOD_NEST, 40);
+		if (!s.getFluidState().isEmpty()) w.scheduleFluidTick(p.toImmutable(), s.getFluidState().getFluid(), 0);
+		Block b = s.getBlock();
+		if (b instanceof net.minecraft.block.PaneBlock || b instanceof net.minecraft.block.WallBlock || b instanceof net.minecraft.block.FenceBlock || b instanceof net.minecraft.block.StairsBlock) w.getChunk(p).markBlockForPostProcessing(p);
+	}
+
+	public static class Piece extends StructurePiece {
+		private final String shape;
+		private final long seed;
+		private final int cx, cy, cz, turn;
+		private final Vast vast;
+
+		private static BlockBox box(String s, BlockPos o, int turn) {
+			int[] b = Vast.box(s); BlockRotation r = BlockRotation.values()[turn];
+			return BlockBox.create(new BlockPos(-b[0], b[1], b[3]).rotate(r).add(o), new BlockPos(b[0], b[2], b[4]).rotate(r).add(o));
+		}
+		public Piece(String shape, BlockPos o, long seed, int turn) { super(WorldGen.COLOSSUS_PIECE, 0, box(shape, o, turn)); this.shape = shape; this.seed = seed; this.turn = turn; cx = o.getX(); cy = o.getY(); cz = o.getZ(); vast = new Vast(shape, seed); }
+		public Piece(StructureContext c, NbtCompound n) { super(WorldGen.COLOSSUS_PIECE, n); shape = n.getString("Shape"); seed = n.getLong("Seed"); cx = n.getInt("X"); cy = n.getInt("Y"); cz = n.getInt("Z"); turn = n.getInt("Turn") & 3; vast = new Vast(shape, seed); }
+		@Override protected void writeNbt(StructureContext c, NbtCompound n) { n.putString("Shape", shape); n.putLong("Seed", seed); n.putInt("X", cx); n.putInt("Y", cy); n.putInt("Z", cz); n.putInt("Turn", turn); }
+		/** x, y, z of the plan's middle and its turn. */
+		public int[] origin() { return new int[] {cx, cy, cz, turn}; }
+		private BlockPos spot(int x, int y, int z) { return new BlockPos(x, y, z).rotate(BlockRotation.values()[turn]).add(cx, cy, cz); }
+
+		@Override
+		public void generate(StructureWorldAccess w, StructureAccessor a, ChunkGenerator g, Random random, BlockBox chunk, ChunkPos cp, BlockPos pivot) {
+			BlockBox q = getBoundingBox(); BlockPos.Mutable p = new BlockPos.Mutable();
+			BlockRotation rot = BlockRotation.values()[turn];
+			int y0 = Math.max(q.getMinY(), w.getBottomY() + 1), y1 = Math.min(q.getMaxY(), w.getTopYInclusive() - 1);
+			for (int x = Math.max(q.getMinX(), chunk.getMinX()); x <= Math.min(q.getMaxX(), chunk.getMaxX()); x++) for (int z = Math.max(q.getMinZ(), chunk.getMinZ()); z <= Math.min(q.getMaxZ(), chunk.getMaxZ()); z++) {
+				int wx = x - cx, wz = z - cz; // back into the plan
+				int lx = switch (turn) { case 1 -> wz; case 2 -> -wx; case 3 -> -wz; default -> wx; }, lz = switch (turn) { case 1 -> -wx; case 2 -> -wz; case 3 -> wx; default -> wz; };
+				for (int y = y0; y <= y1; y++) {
+					String s = vast.at(lx, y - cy, lz);
+					if (s == null) continue;
+					p.set(x, y, z);
+					if (s.charAt(0) == '?') { BlockState old = w.getBlockState(p); if (!old.isAir() && old.getFluidState().isEmpty() && !old.isReplaceable()) continue; s = s.substring(1); }
+					put(w, p, s.equals("minecraft:cobweb") ? dev.center.arachnophobia.Ware.web(shape, Dress.hash(seed, x, y, z)) : state(s).rotate(rot));
+				}
+			}
+			// trees of the neighbours lean over the border: whatever they dropped into our rooms goes away
+			int m = 7;
+			for (int x = Math.max(q.getMinX(), chunk.getMinX() - m); x <= Math.min(q.getMaxX(), chunk.getMaxX() + m); x++) for (int z = Math.max(q.getMinZ(), chunk.getMinZ() - m); z <= Math.min(q.getMaxZ(), chunk.getMaxZ() + m); z++) {
+				if (x >= chunk.getMinX() && x <= chunk.getMaxX() && z >= chunk.getMinZ() && z <= chunk.getMaxZ()) continue;
+				int wx = x - cx, wz = z - cz, lx = switch (turn) { case 1 -> wz; case 2 -> -wx; case 3 -> -wz; default -> wx; }, lz = switch (turn) { case 1 -> -wx; case 2 -> -wz; case 3 -> wx; default -> wz; };
+				for (int y = y0; y <= y1; y++) {
+					p.set(x, y, z); BlockState old = w.getBlockState(p);
+					if (old.isAir() || old.hasBlockEntity()) continue;
+					if (Vast.AIR.equals(vast.at(lx, y - cy, lz))) w.setBlockState(p, Blocks.CAVE_AIR.getDefaultState(), Block.NOTIFY_LISTENERS);
+				}
+			}
+			for (Object[] c : Vast.chests(shape)) { BlockPos at = spot((int) c[0], (int) c[1], (int) c[2]); dev.center.arachnophobia.Ware.chest(w, chunk, Random.create(seed ^ at.asLong()), at, RegistryKey.of(RegistryKeys.LOOT_TABLE, Arachnophobia.id("chests/" + c[3])), shape); }
+			int n = 0; for (int[] f : Vast.folk(shape)) mob(w, chunk, who(f[3], n++), spot(f[0], f[1], f[2]));
+		}
+		private EntityType<?> who(int rank, int i) {
+			if (Realm.is(shape)) {
+				java.util.function.Function<Kind, EntityType<?>> k = Arachnophobia.TYPES::get; java.util.function.Function<Critter.Species, EntityType<?>> c = Arachnophobia.CRITTERS::get;
+				return switch (shape) {
+					case "anthill" -> rank == 3 ? c.apply(Critter.Species.HERCULESBEETLE) : rank == 1 ? k.apply(Kind.STAGBEETLE) : rank == 2 ? k.apply(Kind.WORKER) : k.apply(i % 3 == 2 ? Kind.ANT : Kind.FIREANT);
+					case "garden" -> rank == 3 ? c.apply(Critter.Species.SKYQUEEN) : rank == 1 ? c.apply(Critter.Species.STAREWEAVER) : c.apply(i % 2 == 0 ? Critter.Species.RAZORWING : Critter.Species.SPOREWING);
+					case "pagoda" -> rank == 3 ? c.apply(Critter.Species.MIRRORKNIGHT) : k.apply(rank == 1 ? Kind.GHOSTMANTIS : i % 3 == 0 ? Kind.MANTIS : Kind.ORCHIDMANTIS);
+					case "bed" -> rank == 3 ? c.apply(Critter.Species.ARTHROPLEURA) : rank == 1 ? c.apply(Critter.Species.RIBCRAWLER) : k.apply(i % 3 == 0 ? Kind.HOUSEPEDE : i % 3 == 1 ? Kind.TIGERPEDE : Kind.CENTIPEDE);
+					default -> rank == 3 ? c.apply(Critter.Species.HYDRA) : k.apply(rank == 1 ? Kind.SERPENT : i % 2 == 0 ? Kind.COBRA : Kind.VIPER);
+				};
+			}
+			boolean fire = shape.equals("citadel"), bone = shape.equals("titan"), well = shape.equals("well");
+			return switch (rank) {
+				case 1 -> fire ? Arachnophobia.TYPES.get(Kind.BELLYMAW) : bone ? Arachnophobia.TYPES.get(Kind.CENTIPEDE) : Arachnophobia.TYPES.get(i % 2 == 0 ? Kind.SPINE : Kind.BELLYMAW);
+				case 2 -> Arachnophobia.TYPES.get(Kind.SPIDERLING);
+				case 3 -> Arachnophobia.CRITTERS.get(fire ? Critter.Species.ASHLICH : bone ? Critter.Species.HEADSMAN : well ? Critter.Species.BUTCHER : Critter.Species.BRIDE);
+				default -> {
+					Critter.Species[] all = fire ? new Critter.Species[] {Critter.Species.EMBERLING, Critter.Species.GARGOYLE, Critter.Species.NETHER_SPIDER, Critter.Species.GRAVEGUARD, Critter.Species.LAVA_SPIDER, Critter.Species.SLAGGOLEM} : bone ? new Critter.Species[] {Critter.Species.BONEHOUND, Critter.Species.BONE_SPIDER, Critter.Species.GHOUL, Critter.Species.WRAITH}
+						: well ? new Critter.Species[] {Critter.Species.SILK_SPIDER, Critter.Species.LURKER, Critter.Species.VENOM_SPIDER, Critter.Species.COCOONED, Critter.Species.WATCHER} : new Critter.Species[] {Critter.Species.WEBPRIEST, Critter.Species.WRAITH, Critter.Species.GRAVEGUARD, Critter.Species.PLAGUEMONK, Critter.Species.BLOOD_SPIDER, Critter.Species.COCOONED};
+					yield Arachnophobia.CRITTERS.get(all[i % all.length]);
+				}
+			};
+		}
+		private void mob(StructureWorldAccess w, BlockBox chunk, EntityType<?> type, BlockPos at) {
+			if (!chunk.contains(at) || !(type.create(w.toServerWorld(), SpawnReason.STRUCTURE) instanceof MobEntity m)) return;
+			m.refreshPositionAndAngles(at.getX() + .5, at.getY(), at.getZ() + .5, (at.getX() * 31 + at.getZ() * 17) % 360, 0);
+			m.setPersistent();
+			if (!(m instanceof SpiderMob)) m.initialize(w, w.getLocalDifficulty(at), SpawnReason.STRUCTURE, null);
+			w.spawnEntityAndPassengers(m);
+		}
+	}
+}

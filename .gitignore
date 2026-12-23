@@ -1,0 +1,6 @@
+.gradle/
+build/
+run/
+run-test/
+javac.*.args
+tools/test-mods/

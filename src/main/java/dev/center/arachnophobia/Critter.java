@@ -1,0 +1,752 @@
+package dev.center.arachnophobia;
+
+import java.util.Locale;
+
+import java.util.List;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.LivingEntity;
+import dev.center.arachnophobia.Traits.Habit;
+import net.minecraft.entity.ai.goal.ActiveTargetGoal;
+import net.minecraft.entity.ai.goal.EscapeDangerGoal;
+import net.minecraft.entity.ai.goal.FleeEntityGoal;
+import net.minecraft.entity.ai.goal.LookAroundGoal;
+import net.minecraft.entity.ai.goal.LookAtEntityGoal;
+import net.minecraft.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.entity.ai.goal.PounceAtTargetGoal;
+import net.minecraft.entity.ai.goal.RevengeGoal;
+import net.minecraft.entity.ai.goal.SwimGoal;
+import net.minecraft.entity.ai.goal.TemptGoal;
+import net.minecraft.entity.ai.goal.WanderAroundFarGoal;
+import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.effect.StatusEffects;
+import net.minecraft.entity.mob.PathAwareEntity;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.minecraft.particle.ParticleTypes;
+import net.minecraft.registry.tag.DamageTypeTags;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.sound.SoundEvents;
+import net.minecraft.util.ActionResult;
+import net.minecraft.util.Hand;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
+
+/** The rest of the food chain: gentle and not so gentle locals of the spider biomes. */
+public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Host, Tamed, Instinct.Narrow, net.minecraft.entity.JumpingMount {
+	public enum Species {
+		SILKWORM(false, false, 12, 0, .17, 1.0f, .9f), MOONSTAG(false, false, 22, 0, .27, 1.1f, 1.7f), SPOREBACK(false, false, 34, 5, .20, 1.2f, 1.1f), EMBERTORT(false, false, 70, 8, .12, 2.0f, 1.7f), VOIDRAY(false, true, 34, 0, .16, 2.2f, .7f),
+		BONEHOUND(true, false, 26, 5, .33, .9f, 1.0f), MIRELURK(true, false, 40, 7, .24, 1.2f, .9f), SHRIEKER(true, true, 22, 5, .28, 1.0f, 1.8f),
+		GLOWSNAIL(false, false, 16, 0, .09, 1.1f, 1.2f), DRIFTER(false, true, 14, 0, .08, 1.2f, 1.6f), SKULLCRAB(false, false, 24, 4, .22, 1.2f, 1.1f), THORNBOAR(false, false, 32, 6, .25, 1.3f, 1.4f), SPINEBILL(false, false, 30, 7, .28, 1.0f, 2.4f), CRYSTALBACK(false, false, 80, 12, .17, 1.7f, 2.3f),
+		COCOONED(true, false, 28, 5, .23, .7f, 1.95f), MARIONETTE(true, false, 24, 6, .30, .7f, 2.2f), WEBPRIEST(true, false, 34, 4, .21, .8f, 2.4f), HOODSNAKE(true, false, 22, 5, .28, 1.0f, 1.1f), EMBERLING(true, false, 16, 4, .27, .8f, 1.0f), RIFTWALKER(true, false, 46, 9, .30, 1.2f, 3.1f), MIMIC(true, false, 40, 8, .30, 1.0f, 1.2f), GNAWER(true, false, 10, 3, .33, .7f, .7f),
+		MIREQUEEN(230, 10, .22, 2.7f, 2.3f), GRAVEWARDEN(270, 12, .24, 1.8f, 3.9f), CHITINKNIGHT(250, 13, .23, 1.3f, 3.1f), PUPPETEER(210, 9, .22, 1.2f, 3.5f), CINDERBULL(290, 13, .26, 2.4f, 2.7f),
+		// ---- the blocky spiders
+		DUST_SPIDER(true, 6, 2, .36, .6f, .4f, t -> t.size(.42).pitch(1.9).wind(4).be(Habit.CLIMB, Habit.PACK, Habit.POUNCE)),
+		ENDER_SPIDER(true, 34, 6, .33, 1.5f, 1.0f, t -> t.size(1.1).pitch(.75).be(Habit.CLIMB, Habit.BLINK).aura(6, () -> ParticleTypes.PORTAL)),
+		NETHER_SPIDER(true, 30, 6, .32, 1.6f, 1.0f, t -> t.size(1.15).pitch(.8).fireproof().burns(4).be(Habit.CLIMB, Habit.POUNCE).aura(14, () -> ParticleTypes.CRIMSON_SPORE)),
+		BLOOD_SPIDER(true, 28, 5, .34, 1.45f, .95f, t -> t.size(1.05).pitch(.9).touch(StatusEffects.WITHER, 60, 0).be(Habit.CLIMB, Habit.LEECH, Habit.POUNCE)),
+		VENOM_SPIDER(true, 20, 3, .32, 1.3f, .85f, t -> t.size(.95).pitch(1.2).touch(StatusEffects.POISON, 120, 1).be(Habit.CLIMB, Habit.SPIT)),
+		RAD_SPIDER(true, 36, 4, .27, 1.7f, 1.1f, t -> t.size(1.2).pitch(.7).touch(StatusEffects.HUNGER, 200, 2).be(Habit.CLIMB, Habit.RADIATE).aura(8, () -> ParticleTypes.ITEM_SLIME)),
+		LAVA_SPIDER(true, 52, 7, .23, 1.9f, 1.25f, t -> t.size(1.35).pitch(.55).armor(8).wind(9).fireproof().burns(6).be(Habit.CLIMB, Habit.TRAIL).aura(10, () -> ParticleTypes.LAVA)),
+		FROST_SPIDER(true, 30, 5, .30, 1.55f, 1.0f, t -> t.size(1.1).pitch(1.1).chills(160).touch(StatusEffects.SLOWNESS, 80, 1).be(Habit.CLIMB, Habit.FROST).aura(8, () -> ParticleTypes.SNOWFLAKE)),
+		SHADOW_SPIDER(true, 26, 7, .35, 1.6f, 1.0f, t -> t.size(1.15).pitch(.6).touch(StatusEffects.BLINDNESS, 50, 0).be(Habit.CLIMB, Habit.INVISIBLE, Habit.POUNCE)),
+		BONE_SPIDER(true, 32, 5, .30, 1.55f, 1.0f, t -> t.size(1.1).like("skullcrab", .8).armor(10).be(Habit.CLIMB, Habit.PACK)),
+		AMETHYST_SPIDER(true, 38, 5, .26, 1.6f, 1.05f, t -> t.size(1.15).like("crystalback", 1.5).armor(6).be(Habit.CLIMB, Habit.THORNS)),
+		GILDED_SPIDER(false, 24, 3, .40, 1.2f, .8f, t -> t.size(.85).pitch(1.4).armor(6).be(Habit.CLIMB, Habit.GREEDY, Habit.CALM).aura(9, () -> ParticleTypes.WAX_ON)),
+		MOSS_SPIDER(false, 46, 5, .22, 1.8f, 1.2f, t -> t.size(1.3).pitch(.65).eats(() -> Items.BROWN_MUSHROOM).touch(StatusEffects.POISON, 60, 0).be(Habit.CLIMB, Habit.CALM).aura(20, () -> ParticleTypes.SPORE_BLOSSOM_AIR)),
+		SAND_SPIDER(true, 24, 6, .33, 1.45f, .95f, t -> t.size(1.05).pitch(1.05).wind(5).near(5).be(Habit.CLIMB, Habit.DORMANT, Habit.POUNCE)),
+		STORM_SPIDER(true, 34, 5, .34, 1.6f, 1.05f, t -> t.size(1.15).pitch(1.3).be(Habit.CLIMB, Habit.SHOCK, Habit.POUNCE).aura(5, () -> ParticleTypes.ELECTRIC_SPARK)),
+		SILK_SPIDER(true, 26, 4, .28, 1.45f, .95f, t -> t.size(1.05).pitch(1.15).touch(StatusEffects.SLOWNESS, 60, 2).be(Habit.CLIMB, Habit.WEB)),
+		GHOST_SPIDER(true, 24, 5, .32, 1.55f, 1.0f, t -> t.size(1.1).pitch(.5).be(Habit.CLIMB, Habit.PHASE).aura(7, () -> ParticleTypes.SOUL)),
+		TITAN_SPIDER(true, 120, 11, .24, 3.4f, 2.4f, t -> t.size(2.7).pitch(.35).armor(6).wind(11).be(Habit.CLIMB, Habit.SLAM)),
+		SCULK_SPIDER(true, 44, 7, .28, 1.7f, 1.1f, t -> t.size(1.2).pitch(.45).touch(StatusEffects.DARKNESS, 120, 0).be(Habit.CLIMB, Habit.BEAM).aura(16, () -> ParticleTypes.SCULK_SOUL)),
+		STEED_SPIDER(false, 44, 6, .30, 1.9f, 1.4f, t -> t.size(1.55).pitch(.7).eats(() -> Items.BEEF).ride(.33, .95, 1.25).touch(StatusEffects.POISON, 60, 0).be(Habit.CLIMB, Habit.CALM)),
+		// ---- to ride
+		DIREWOLF(false, 40, 8, .31, 1.3f, 1.6f, t -> t.like("bonehound", .7).wind(6).eats(() -> Items.MUTTON).ride(.37, .75, 1.3).be(Habit.CALM, Habit.PACK, Habit.HOWL)),
+		CRAGRAM(false, 46, 8, .25, 1.4f, 1.8f, t -> t.like("thornboar", 1.1).eats(() -> Items.WHEAT).ride(.27, 1.35, 1.45).be(Habit.CALM)),
+		BONESTEED(false, 36, 5, .30, 1.4f, 2.2f, t -> t.like("moonstag", .55).eats(() -> Items.BONE_MEAL).ride(.40, .8, 1.5).be(Habit.CALM).aura(7, () -> ParticleTypes.SOUL_FIRE_FLAME)),
+		WYVERN(false, true, 70, 9, .22, 1.9f, 2.1f, t -> t.like("shrieker", .55).armor(6).eats(() -> Content.VENISON).ride(.72, 0, 1.2).be(Habit.CALM)),
+		DREADBAT(false, true, 46, 7, .22, 1.7f, 1.8f, t -> t.like("shrieker", .85).eats(() -> Items.GLOW_BERRIES).ride(.62, 0, .95).be(Habit.CALM)),
+		MOONMOTH(false, true, 34, 0, .16, 1.8f, 1.6f, t -> t.like("silkworm", .7).eats(() -> Content.GLOW_SPROUTS.asItem()).ride(.50, 0, .9).aura(6, () -> ParticleTypes.END_ROD)),
+		// ---- gentle
+		QUILLHARE(false, 10, 0, .30, .7f, .8f, t -> t.like("glowsnail", 1.8).eats(() -> Items.CARROT).be(Habit.SHY, Habit.THORNS)),
+		GLIMMERFOX(false, 18, 5, .32, .8f, 1.0f, t -> t.like("bonehound", 1.6).wind(5).eats(() -> Items.SWEET_BERRIES).be(Habit.CALM).aura(12, () -> ParticleTypes.GLOW)),
+		WOOLBACK(false, 26, 0, .20, 1.2f, 1.4f, t -> t.like("sporeback", 1.2)),
+		ASHCROW(false, true, 8, 3, .24, .6f, .7f, t -> t.like("shrieker", 1.9).wind(3).eats(() -> Items.WHEAT_SEEDS).aura(18, () -> ParticleTypes.ASH)),
+		MUDLING(false, 20, 0, .22, .8f, .9f, t -> t.like("mirelurk", 1.7).be(Habit.SHY)),
+		// ---- horrors
+		WENDIGO(true, 70, 12, .30, 1.0f, 3.0f, t -> t.like("riftwalker", .7).wind(9).touch(StatusEffects.DARKNESS, 80, 0).be(Habit.UNSEEN, Habit.LEECH)),
+		SCARECROW(true, 32, 7, .27, .8f, 2.2f, t -> t.like("marionette", .8).near(4).be(Habit.DORMANT, Habit.UNSEEN)),
+		GHOUL(true, 24, 5, .34, .8f, 1.5f, t -> t.like("mirelurk", .8).wind(6).touch(StatusEffects.HUNGER, 120, 1).be(Habit.PACK, Habit.POUNCE)),
+		LURKER(true, 28, 7, .36, 1.0f, 1.2f, t -> t.like("riftwalker", 1.3).wind(5).touch(StatusEffects.BLINDNESS, 40, 0).be(Habit.CLIMB, Habit.INVISIBLE, Habit.POUNCE)),
+		PLAGUEMONK(true, 36, 4, .22, .8f, 2.1f, t -> t.like("webpriest", .85).wind(13).be(Habit.VIAL)),
+		GARGOYLE(true, true, 44, 8, .24, 1.2f, 1.9f, t -> t.like("crystalback", 1.15).armor(12).near(7).be(Habit.DORMANT)),
+		GRAVEGUARD(true, 36, 7, .25, .8f, 2.2f, t -> t.like("cocooned", .75).armor(12).wind(9).be(Habit.PACK)),
+		WRAITH(true, true, 26, 6, .15, .9f, 2.2f, t -> t.like("webpriest", 1.45).wind(8).touch(StatusEffects.WEAKNESS, 100, 0).be(Habit.PHASE).aura(5, () -> ParticleTypes.SOUL)),
+		WATCHER(true, true, 32, 7, .13, 1.1f, 1.2f, t -> t.like("mirelurk", .55).wind(11).be(Habit.BEAM)),
+		SLAGGOLEM(true, 110, 14, .19, 1.8f, 2.6f, t -> t.like("crystalback", .7).armor(14).wind(12).fireproof().burns(3).be(Habit.SLAM).aura(6, () -> ParticleTypes.LARGE_SMOKE)),
+		LEECH(true, 8, 2, .26, .7f, .5f, t -> t.like("glowsnail", 1.3).wind(4).be(Habit.LEECH, Habit.PACK)),
+		BLOODBAT(true, true, 8, 3, .30, .6f, .6f, t -> t.like("shrieker", 2).wind(3).be(Habit.LEECH)),
+		// ---- lords
+		BUTCHER(300, 14, .23, 1.9f, 3.0f, t -> t.like("mirequeen", .8).armor(4)), BRIDE(230, 10, .25, 1.1f, 3.0f, t -> t.like("puppeteer", 1.35).aura(6, () -> ParticleTypes.WHITE_ASH)),
+		HEADSMAN(280, 14, .25, 1.5f, 3.2f, t -> t.like("chitinknight", .8).armor(14).aura(6, () -> ParticleTypes.SOUL_FIRE_FLAME)), ASHLICH(240, 11, .20, 1.2f, 3.2f, t -> t.like("puppeteer", .7).armor(6).fireproof().aura(4, () -> ParticleTypes.FLAME)),
+		// ======== third generation: to ride
+		PANTHER(false, 38, 9, .33, 1.3f, 1.4f, t -> t.like("bonehound", .6).wind(5).eats(() -> Items.CHICKEN).ride(.42, .85, 1.15).be(Habit.CALM, Habit.POUNCE)),
+		MAMMOTH(false, 120, 13, .19, 2.5f, 2.9f, t -> t.like("sporeback", .5).armor(8).wind(9).eats(() -> Items.HAY_BLOCK).ride(.24, .5, 2.6).be(Habit.CALM, Habit.SLAM)),
+		GECKO(false, 30, 5, .30, 1.5f, 1.0f, t -> t.like("hoodsnake", .8).eats(() -> Items.SPIDER_EYE).ride(.34, .8, .85).be(Habit.CALM, Habit.CLIMB)),
+		GRIFFIN(false, true, 60, 9, .22, 1.7f, 2.0f, t -> t.like("spinebill", .7).eats(() -> Items.RABBIT).ride(.78, 0, 1.25).be(Habit.CALM)),
+		EMBERDRAKE(false, true, 48, 8, .22, 1.5f, 1.7f, t -> t.like("cinderbull", 1.5).fireproof().burns(4).eats(() -> Content.EMBER_GLOB).ride(.66, 0, 1.05).be(Habit.CALM).aura(9, () -> ParticleTypes.FLAME)),
+		DRAGONFLY(false, true, 28, 4, .30, 1.7f, 1.2f, t -> t.like("wing", 1.1).eats(() -> Items.SLIME_BALL).ride(.88, 0, 1.0).be(Habit.CALM)),
+		// gentle
+		LANTERNTOAD(false, 14, 0, .24, .9f, .8f, t -> t.like("mirelurk", 1.8).eats(() -> Items.SPIDER_EYE).aura(20, () -> ParticleTypes.GLOW)), BLINDMOLE(false, 12, 0, .24, .8f, .7f, t -> t.like("gnawer", .8).eats(() -> Items.BEETROOT)),
+		OWLCAT(false, 16, 4, .30, .7f, 1.0f, t -> t.like("spinebill", 1.6).wind(5).eats(() -> Items.RABBIT).be(Habit.CALM)), BOGBARA(false, 22, 0, .20, 1.0f, 1.1f, t -> t.like("sporeback", 1.4).eats(() -> Items.MELON_SLICE)), TREELING(false, 18, 0, .22, .8f, 1.3f, t -> t.like("marionette", 1.5).be(Habit.SHY)),
+		SOOTCAT(false, 14, 3, .33, .6f, .7f, t -> t.like("gnawer", 1.3).wind(4).fireproof().burns(2).eats(() -> Items.COD).be(Habit.CALM)), STONECRAB(false, 26, 4, .20, 1.1f, .8f, t -> t.like("skullcrab", .9).armor(12).be(Habit.CALM)), KITEEEL(false, true, 14, 0, .18, .8f, .7f, t -> t.like("glowsnail", .8)), CANDLEBUG(false, 8, 0, .22, .6f, .6f, t -> t.like("skullcrab", 1.8).fireproof().aura(6, () -> ParticleTypes.SMALL_FLAME)),
+		// horrors
+		FACELESS(true, 56, 10, .32, .7f, 2.5f, t -> t.like("riftwalker", .6).wind(8).touch(StatusEffects.DARKNESS, 100, 0).be(Habit.UNSEEN, Habit.BLINK)), BLACKNUN(true, 40, 7, .26, .8f, 2.2f, t -> t.like("webpriest", 1.25).touch(StatusEffects.WEAKNESS, 100, 0).be(Habit.SCREAM, Habit.UNSEEN)),
+		SURGEON(true, 38, 9, .28, .8f, 2.2f, t -> t.like("cocooned", 1.2).wind(6).touch(StatusEffects.POISON, 60, 0).touch(StatusEffects.SLOWNESS, 40, 1).be(Habit.LEECH)), SAILOR(true, 34, 7, .24, .9f, 2.1f, t -> t.like("mirelurk", .7).wind(8).touch(StatusEffects.SLOWNESS, 50, 1).be(Habit.GRAB)),
+		BLOATER(true, 46, 6, .18, 1.3f, 2.0f, t -> t.like("mirequeen", 1.4).wind(9).touch(StatusEffects.POISON, 80, 0).be(Habit.EXPLODE, Habit.SPIT)), CULTIST(true, 28, 5, .26, .7f, 2.1f, t -> t.like("webpriest", 1).wind(7).be(Habit.CHANT, Habit.PACK)),
+		ASHKNIGHT(true, 64, 11, .24, 1.0f, 2.5f, t -> t.like("chitinknight", 1.2).armor(14).wind(10).fireproof().burns(5).aura(9, () -> ParticleTypes.FLAME)), DOLLGIRL(true, 18, 6, .33, .6f, 1.4f, t -> t.like("puppeteer", 1.8).wind(4).be(Habit.UNSEEN, Habit.DORMANT, Habit.PACK).near(4)),
+		JESTER(true, 36, 7, .34, .7f, 2.2f, t -> t.like("puppeteer", 1.5).wind(5).be(Habit.BLINK, Habit.POUNCE)), TWOHEAD(true, 90, 12, .24, 1.3f, 2.7f, t -> t.like("mirequeen", .9).wind(9).be(Habit.SLAM)), INVERT(true, 26, 6, .36, 1.2f, 1.1f, t -> t.like("cocooned", 1.35).wind(5).be(Habit.CLIMB, Habit.POUNCE)),
+		HANDBEAST(true, 22, 6, .34, 1.1f, 1.0f, t -> t.like("mirelurk", 1.1).wind(5).touch(StatusEffects.SLOWNESS, 40, 3).be(Habit.CLIMB, Habit.POUNCE)), HEADCRAWLER(true, 14, 5, .37, .8f, .9f, t -> t.like("marionette", 1.3).wind(4).be(Habit.CLIMB, Habit.POUNCE, Habit.PACK)), TOOTHBEAST(true, 20, 8, .35, .9f, .9f, t -> t.like("mirelurk", 1.4).wind(5).be(Habit.POUNCE, Habit.PACK, Habit.LEECH)),
+		LONGNECK(true, 40, 8, .27, .9f, 3.0f, t -> t.like("riftwalker", 1.1).wind(8).be(Habit.SCREAM, Habit.GRAB)), CANDLEHEAD(true, 30, 5, .25, .7f, 2.2f, t -> t.like("cocooned", .9).fireproof().burns(4).be(Habit.TRAIL).aura(4, () -> ParticleTypes.SMALL_FLAME)), EMPTYARMOR(true, 48, 9, .24, .9f, 2.2f, t -> t.like("chitinknight", 1.35).armor(16).wind(9).near(5).be(Habit.DORMANT)),
+		FROSTWIGHT(true, 34, 6, .25, .8f, 2.2f, t -> t.like("cocooned", .8).chills(180).touch(StatusEffects.SLOWNESS, 60, 1).be(Habit.FROST, Habit.PACK).aura(8, () -> ParticleTypes.SNOWFLAKE)), CRYSTALMAN(true, 100, 12, .19, 1.6f, 2.7f, t -> t.like("crystalback", .9).armor(14).wind(12).be(Habit.SLAM, Habit.THORNS)), GRAVEDIGGER(true, 50, 8, .25, .9f, 2.2f, t -> t.like("gravewarden", 1.3).wind(9).be(Habit.RAISE)),
+		RATKING(true, 54, 6, .31, 1.4f, 1.0f, t -> t.like("gnawer", .55).wind(5).touch(StatusEffects.HUNGER, 200, 1).touch(StatusEffects.POISON, 60, 0).be(Habit.RAISE, Habit.POUNCE)), HELLHOUND(true, 36, 8, .37, 1.0f, 1.3f, t -> t.like("bonehound", .75).wind(5).fireproof().burns(5).be(Habit.PACK, Habit.POUNCE).aura(7, () -> ParticleTypes.FLAME)),
+		MOSQUITO(true, true, 12, 4, .28, .9f, .9f, t -> t.like("wing", 1.6).wind(4).be(Habit.LEECH)), EYEBAT(true, true, 14, 5, .26, .8f, .8f, t -> t.like("shrieker", 1.5).wind(8).be(Habit.BEAM)), CURSEDBOOK(true, true, 20, 5, .18, .8f, .8f, t -> t.like("webpriest", 1.7).wind(8).be(Habit.BEAM).aura(6, () -> ParticleTypes.ENCHANT)),
+		ROOTWALKER(true, 80, 10, .20, 1.4f, 2.8f, t -> t.like("gravewarden", .9).armor(6).wind(10).touch(StatusEffects.SLOWNESS, 60, 3).near(5).be(Habit.DORMANT)), THORNLING(true, 16, 4, .28, .8f, .9f, t -> t.like("gnawer", 1.6).wind(4).be(Habit.THORNS, Habit.PACK, Habit.DORMANT)), LAVASLUG(true, 34, 6, .19, 1.0f, .8f, t -> t.like("glowsnail", .55).armor(8).fireproof().burns(5).be(Habit.TRAIL, Habit.SPIT)),
+		VOIDWORM(true, 60, 10, .12, 1.2f, 2.4f, t -> t.like("hoodsnake", .5).armor(6).wind(9).touch(StatusEffects.WITHER, 60, 1).be(Habit.BLINK, Habit.SPIT)), HARPY(true, true, 30, 7, .26, 1.0f, 1.9f, t -> t.like("shrieker", .75).wind(5).be(Habit.SCREAM)), MOONPRIEST(true, 32, 6, .24, .8f, 2.3f, t -> t.like("webpriest", .7).wind(10).be(Habit.CHANT, Habit.BEAM)),
+		// lords
+		CLOCKMAKER(290, 12, .23, 1.3f, 3.3f, t -> t.like("chitinknight", 1.15).armor(8)), MOTHQUEEN(250, 11, .27, 1.6f, 3.0f, t -> t.like("puppeteer", 1.6).aura(5, () -> ParticleTypes.WHITE_ASH)), ICEGIANT(380, 16, .20, 2.2f, 3.9f, t -> t.like("gravewarden", .65).armor(10).chills(160).aura(4, () -> ParticleTypes.SNOWFLAKE)), HYDRA(400, 14, .22, 2.6f, 2.9f, t -> t.like("mirequeen", .6).armor(6)),
+		MIRRORKNIGHT(300, 14, .27, 1.2f, 3.0f, t -> t.like("chitinknight", 1.4).armor(14)), ROTTREE(420, 15, .16, 2.2f, 4.0f, t -> t.like("gravewarden", .55).armor(10).aura(8, () -> ParticleTypes.SPORE_BLOSSOM_AIR)), VOIDHERALD(300, 13, .24, 1.4f, 3.4f, t -> t.like("puppeteer", .55).aura(3, () -> ParticleTypes.REVERSE_PORTAL)), ORGANIST(280, 12, .21, 1.8f, 3.3f, t -> t.like("puppeteer", .85)),
+		// ======== 1.0: wings and what became of them
+		MONARCH(false, true, 4, 0, .16, .5f, .5f, t -> t.size(.32).pitch(0)), MORPHO(false, true, 4, 0, .16, .5f, .5f, t -> t.size(.38).pitch(0)), SWALLOWTAIL(false, true, 4, 0, .17, .5f, .5f, t -> t.size(.36).pitch(0)), GLASSWING(false, true, 4, 0, .15, .5f, .5f, t -> t.size(.30).pitch(0)), PEACOCKEYE(false, true, 4, 0, .16, .5f, .5f, t -> t.size(.34).pitch(0)),
+		DEATHHEAD(false, true, 8, 0, .14, .7f, .6f, t -> t.size(.50).pitch(0)), EMBERWING(false, true, 6, 0, .16, .6f, .5f, t -> t.size(.40).pitch(0).fireproof().aura(9, () -> ParticleTypes.SMALL_FLAME)), PAPERWING(false, true, 4, 0, .13, .5f, .5f, t -> t.size(.34).pitch(0)),
+		RAZORWING(true, true, 26, 7, .32, 1.3f, 1.1f, t -> t.like("wing", .8).wind(5).armor(6)), RIBWING(true, true, 34, 8, .24, 1.5f, 1.2f, t -> t.like("shrieker", .6).wind(6).be(Habit.LEECH)), STAREWEAVER(true, true, 30, 6, .20, 1.5f, 1.2f, t -> t.like("webpriest", 1.1).wind(9).be(Habit.BEAM)), SPOREWING(true, true, 28, 5, .22, 1.4f, 1.1f, t -> t.like("wing", .6).wind(7).touch(StatusEffects.POISON, 100, 0).be(Habit.RADIATE).aura(4, () -> ParticleTypes.SPORE_BLOSSOM_AIR)),
+		LEAFCRAWLER(false, 8, 0, .10, .6f, .4f, t -> t.size(.62).pitch(0).eats(() -> Items.WHEAT)), WOOLCRAWLER(false, 10, 0, .11, .7f, .5f, t -> t.size(.7).pitch(0).eats(() -> Items.WHEAT).be(Habit.THORNS)), GLOWCRAWLER(false, 8, 0, .10, .6f, .5f, t -> t.size(.62).pitch(0).eats(() -> Items.GLOW_BERRIES)), SPIKECRAWLER(false, 12, 0, .11, .7f, .6f, t -> t.size(.7).pitch(0).fireproof().be(Habit.THORNS)), PEARLCRAWLER(false, 8, 0, .10, .6f, .5f, t -> t.size(.62).pitch(0).eats(() -> Items.WHEAT)),
+		CHRYSALING(false, 20, 0, 0, .6f, 1.2f, t -> t.pitch(0).armor(10)), MAWCRAWLER(true, 60, 9, .20, 1.5f, 1.2f, t -> t.like("gnawer", .5).wind(8).be(Habit.SPIT)),
+		CICADA(false, 6, 0, .16, .6f, .4f, t -> t.size(.7).like("cicada", 1).be(Habit.SHY)), LOCUST(false, 8, 0, .26, .7f, .6f, t -> t.size(.8).pitch(0).be(Habit.SHY)), STICKBUG(false, 10, 0, .10, .8f, .8f, t -> t.pitch(0)), WATERSTRIDER(false, 6, 0, .30, .8f, .4f, t -> t.size(.8).pitch(0).be(Habit.SHY)), DUNGBEETLE(false, 12, 0, .13, .7f, .7f, t -> t.size(.8).pitch(0).armor(6)),
+		EARWIG(true, 14, 4, .32, .8f, .4f, t -> t.size(.9).pitch(1.8).wind(5).be(Habit.CLIMB, Habit.PACK)), BLOODTICK(true, 16, 3, .26, .8f, .6f, t -> t.size(.85).pitch(1.7).wind(4).be(Habit.CLIMB, Habit.LEECH, Habit.POUNCE)), FIREFLY(false, true, 2, 0, .12, .3f, .3f, t -> t.size(.35).pitch(0).aura(26, () -> ParticleTypes.GLOW)),
+		MEGANEURA(false, true, 54, 7, .30, 2.2f, 1.5f, t -> t.like("wing", .7).wind(6).eats(() -> Items.RABBIT).ride(.92, 0, 1.35).be(Habit.CALM)), ARTHROPLEURA(false, 130, 10, .19, 2.0f, 1.1f, t -> t.like("crystalback", .8).armor(14).wind(9).eats(() -> Items.BROWN_MUSHROOM).ride(.26, .3, .85).be(Habit.CALM, Habit.CLIMB)),
+		HERCULESBEETLE(false, 90, 12, .22, 1.9f, 1.5f, t -> t.like("thornboar", .7).armor(16).wind(8).eats(() -> Items.MELON_SLICE).ride(.28, .7, 1.25).be(Habit.CALM, Habit.SLAM)), EURYPTERID(true, 56, 9, .26, 1.9f, .9f, t -> t.like("skullcrab", .6).armor(10).wind(8).touch(StatusEffects.POISON, 80, 0).be(Habit.GRAB)),
+		SKYQUEEN(620, 13, .26, 3.0f, 4.4f, t -> t.like("skyqueen", 1).aura(2, () -> ParticleTypes.END_ROD)),
+		// ======== the Rot: farm animals that got up again
+		ROTCOW(true, 34, 7, .24, 1.0f, 1.5f, t -> t.like("rotcow", 1).wind(8)), ROTPIG(true, 22, 5, .29, 1.0f, 1.0f, t -> t.like("rotpig", 1).wind(6).be(Habit.POUNCE)), ROTSHEEP(true, 24, 5, .26, 1.0f, 1.4f, t -> t.like("rotcow", 1.5).wind(7)), ROTWOLF(true, 26, 6, .36, .8f, 1.0f, t -> t.like("splitjaw", 1.2).wind(5).be(Habit.PACK, Habit.POUNCE)),
+		ROTHORSE(true, 44, 8, .34, 1.4f, 2.0f, t -> t.like("rotcow", .8).wind(7)), ROTHEN(true, 8, 3, .32, .6f, .9f, t -> t.like("gnawer", 1.8).wind(4).be(Habit.PACK, Habit.POUNCE)), ROTWALKER(true, 30, 6, .27, .7f, 2.0f, t -> t.like("rotwalker", 1).wind(8).be(Habit.PACK, Habit.CLIMB)), ROTVILLAGER(true, 28, 5, .28, .7f, 2.1f, t -> t.like("rotwalker", 1.2).wind(8).be(Habit.SCREAM)),
+		// flesh without an owner
+		SPLITJAW(true, 42, 9, .34, 1.2f, 1.3f, t -> t.like("splitjaw", 1).wind(6).be(Habit.PACK, Habit.POUNCE)), GUTWALKER(true, 60, 10, .24, 1.1f, 2.0f, t -> t.like("rotcow", .6).wind(9).touch(StatusEffects.HUNGER, 200, 1).be(Habit.GRAB)), OCULAR(true, true, 38, 7, .16, 1.3f, 1.4f, t -> t.like("mirelurk", .5).wind(11).be(Habit.BEAM)),
+		TOOTHWORM(true, 48, 9, .30, 1.3f, 1.0f, t -> t.like("gnawer", .45).wind(6).be(Habit.POUNCE, Habit.LEECH)), LUNGBAG(true, true, 34, 5, .14, 1.3f, 1.5f, t -> t.like("lungbag", 1).wind(10).be(Habit.SCREAM, Habit.RADIATE)), HEARTROOT(true, 40, 6, .28, 1.2f, 1.4f, t -> t.like("heartroot", 1).wind(7).be(Habit.CHANT, Habit.LEECH)),
+		RIBCRAWLER(true, 36, 8, .33, 1.4f, 1.1f, t -> t.like("skullcrab", .7).wind(6).armor(8).be(Habit.CLIMB, Habit.POUNCE)), FLESHPILLAR(true, 90, 11, .08, 1.5f, 2.4f, t -> t.like("rotcow", .45).wind(11).be(Habit.SPIT, Habit.SCREAM)), WOMBFLY(true, true, 30, 5, .24, 1.4f, 1.2f, t -> t.like("wing", .55).wind(7).be(Habit.SPIT)),
+		MAWKING(540, 15, .21, 3.0f, 3.6f, t -> t.like("mawking", 1).armor(4)),
+		// ======== dead chitin with a seat in it
+		EXO_SPIDER(false, 180, 9, .30, 2.4f, 2.4f, t -> t.pitch(0).armor(10).ride(.34, .95, 1.14).be(Habit.CLIMB, Habit.CALM)), EXO_BEETLE(false, 260, 12, .24, 2.3f, 2.5f, t -> t.pitch(0).armor(18).ride(.27, .3, 1.08).be(Habit.CALM)), EXO_DRAGONFLY(false, true, 120, 7, .30, 2.4f, 2.3f, t -> t.pitch(0).armor(6).ride(.95, 0, 1.02).be(Habit.CALM)),
+		EXO_SCORPION(false, 200, 14, .26, 2.6f, 2.4f, t -> t.pitch(0).armor(14).ride(.29, .4, .98).be(Habit.CALM)), EXO_MANTIS(false, 150, 16, .30, 2.0f, 3.2f, t -> t.pitch(0).armor(8).ride(.36, .5, 1.52).be(Habit.CALM));
+
+		public final boolean hostile, flies, mini;
+		public final double health, damage, speed;
+		public final float width, height;
+		Species(boolean hostile, boolean flies, double health, double damage, double speed, float width, float height) { this(hostile, flies, false, health, damage, speed, width, height); }
+		Species(double health, double damage, double speed, float width, float height) { this(true, false, true, health, damage, speed, width, height); }
+		Species(boolean hostile, boolean flies, boolean mini, double health, double damage, double speed, float width, float height) { this.hostile = hostile; this.flies = flies; this.mini = mini; this.health = health; this.damage = damage; this.speed = speed; this.width = width; this.height = height; }
+		private Traits traits;
+		Species(boolean hostile, double health, double damage, double speed, float width, float height, java.util.function.Consumer<Traits> t) { this(hostile, false, false, health, damage, speed, width, height); traits = Traits.of(t); }
+		Species(boolean hostile, boolean flies, double health, double damage, double speed, float width, float height, java.util.function.Consumer<Traits> t) { this(hostile, flies, false, health, damage, speed, width, height); traits = Traits.of(t); }
+		Species(double health, double damage, double speed, float width, float height, java.util.function.Consumer<Traits> t) { this(true, false, true, health, damage, speed, width, height); traits = Traits.of(t); }
+		/** null for the first generation, whose habits are written out below. */
+		public Traits traits() { return traits; }
+		public boolean is(Traits.Habit h) { return traits != null && traits.is(h); }
+		public float size() { return traits == null ? 1 : traits.size; }
+		/** Whose throat it borrows; null: the voice of an ordinary spider. */
+		public String voice() { return traits == null ? id() : traits.voice; }
+		public boolean arachnid() { return name().endsWith("_SPIDER"); }
+		public boolean fireproof() { if (traits != null) return traits.fireproof; return this == EMBERTORT || this == EMBERLING || this == CINDERBULL; }
+		public double armor() { if (traits != null) return traits.armor; return switch (this) { case EMBERTORT, CRYSTALBACK -> 12; case CHITINKNIGHT -> 14; case SKULLCRAB, CINDERBULL -> 9; case MIMIC, GRAVEWARDEN, MIREQUEEN -> 5; default -> 0; }; }
+		/** Ticks between the start of the swing and the blow, 0: the old way, at once. */
+		public int windup() { if (traits != null) return traits.windup; return switch (this) { case BONEHOUND, MIRELURK, SPOREBACK, SILKWORM, MOONSTAG, VOIDRAY, GLOWSNAIL, DRIFTER -> 0; case CRYSTALBACK -> 12; case RIFTWALKER, MARIONETTE -> 10; case GNAWER -> 5; case WEBPRIEST -> 14; default -> 8; }; }
+		/** What it takes from your hand, null: it cannot be tamed. */
+		public net.minecraft.item.Item food() {
+			if (traits != null) return traits.food == null ? null : traits.food.get();
+			return switch (this) {
+				case THORNBOAR -> Content.PLUMPHELM.asItem(); case MOONSTAG -> Content.MOON_BELLS.asItem(); case EMBERTORT -> Content.EMBER_BLOOM.asItem(); case VOIDRAY -> Items.CHORUS_FRUIT; case SPINEBILL -> Items.SPIDER_EYE; case CRYSTALBACK -> Items.AMETHYST_SHARD;
+				case BONEHOUND -> Items.BONE; case SPOREBACK -> Items.RED_MUSHROOM; case SKULLCRAB -> Content.FANG; case HOODSNAKE -> Content.VENOM_GLAND; case GLOWSNAIL -> Items.BROWN_MUSHROOM; case DRIFTER -> Content.PEARL_BUBBLE; default -> null;
+			};
+		}
+		public boolean mount() { if (traits != null) return traits.mount; return switch (this) { case THORNBOAR, MOONSTAG, EMBERTORT, VOIDRAY, SPINEBILL, CRYSTALBACK, SPOREBACK -> true; default -> false; }; }
+		float saddled() { if (traits != null) return traits.ride; return switch (this) { case THORNBOAR -> .30f; case MOONSTAG -> .34f; case EMBERTORT -> .20f; case SPINEBILL -> .36f; case CRYSTALBACK -> .24f; default -> .26f; }; }
+		float leap() { if (traits != null) return traits.leap; return switch (this) { case MOONSTAG -> 1.05f; case SPINEBILL -> .85f; case EMBERTORT, CRYSTALBACK -> .45f; default -> .62f; }; }
+		/** Born of the Rot: it carries it from the first breath. */
+		public boolean rot() { return ordinal() >= ROTCOW.ordinal() && ordinal() <= MAWKING.ordinal(); }
+		/** A frame to sit in, not a beast. */
+		public boolean exo() { return ordinal() >= EXO_SPIDER.ordinal(); }
+		public String id() { return name().toLowerCase(Locale.ROOT); }
+	}
+
+	public final Species species;
+	public int attackAge = -100;
+	/** Client: weight and nerves of the body, owned by the renderer. */
+	public Object clientAnim;
+	private Vec3d goal = Vec3d.ZERO;
+	private int cooldown, sheared, scream = 100, swing;
+	private LivingEntity prey;
+	protected static final net.minecraft.entity.data.TrackedData<Boolean> ASLEEP = net.minecraft.entity.data.DataTracker.registerData(Critter.class, net.minecraft.entity.data.TrackedDataHandlerRegistry.BOOLEAN);
+
+	public Critter(EntityType<? extends Critter> type, World world, Species species) {
+		super(type, world);
+		this.species = species;
+		this.experiencePoints = species.hostile ? 5 : 2;
+		if (species.flies) setNoGravity(true);
+		if (!world.isClient) goals();
+	}
+
+	@Override protected void initDataTracker(net.minecraft.entity.data.DataTracker.Builder builder) { super.initDataTracker(builder); builder.add(ASLEEP, false); builder.add(OWNER, java.util.Optional.empty()); builder.add(FLAGS, (byte) 0); builder.add(CLIMBS, false); builder.add(LOST, 0); }
+	private static final net.minecraft.entity.data.TrackedData<Integer> LOST = net.minecraft.entity.data.DataTracker.registerData(Critter.class, net.minecraft.entity.data.TrackedDataHandlerRegistry.INTEGER);
+	private static final float[] EIGHT = {40, 70, 106, 136};
+	private final float[] wounds = new float[8];
+	/** Client: what the renderer has already thrown away. */
+	public int lostSeen = -1; public boolean gone;
+	@Override public boolean sick() { return species != null && species.rot() || (dataTracker.get(FLAGS) & 8) != 0; }
+	@Override public void sicken() {
+		if (sick() || species.exo()) return;
+		flag(8, true); Plague.strengthen(this); setHealth(getMaxHealth()); crave();
+	}
+	private void crave() {
+		if (getWorld().isClient) return;
+		goalSelector.clear(g -> true); targetSelector.clear(g -> true);
+		if (!species.flies) { goalSelector.add(0, new SwimGoal(this)); goalSelector.add(3, new MeleeAttackGoal(this, 1.25, true)); goalSelector.add(6, new WanderAroundFarGoal(this, .8, .001f)); }
+		goalSelector.add(7, new net.minecraft.entity.ai.goal.LookAroundGoal(this));
+		targetSelector.add(1, new ActiveTargetGoal<>(this, PlayerEntity.class, true)); targetSelector.add(2, new ActiveTargetGoal<>(this, LivingEntity.class, 20, true, false, (e, w) -> !(e instanceof Plague.Host h && h.sick()) && !(e instanceof net.minecraft.entity.mob.Monster) && !(e instanceof PlayerEntity)));
+	}
+	@Override public int lost() { return dataTracker.get(LOST); }
+	@Override public void lose(int mask) { dataTracker.set(LOST, mask); }
+	@Override public float[] pairs() { return species != null && species.arachnid() ? EIGHT : null; }
+	@Override public int arms() { return 0; }
+	@Override public float[] wounds() { return wounds; }
+	@Override public int regrows() { return switch (species) { case MOSS_SPIDER, BLOOD_SPIDER, ENDER_SPIDER, GHOST_SPIDER -> 200; case TITAN_SPIDER, AMETHYST_SPIDER, FROST_SPIDER -> 280; default -> isTame() ? 400 : 0; }; }
+	private static final net.minecraft.entity.data.TrackedData<Boolean> CLIMBS = net.minecraft.entity.data.DataTracker.registerData(Critter.class, net.minecraft.entity.data.TrackedDataHandlerRegistry.BOOLEAN);
+	@Override public boolean isClimbing() { return species != null && species.is(Habit.CLIMB) ? horizontalCollision || dataTracker.get(CLIMBS) : super.isClimbing(); }
+	public boolean asleep() { return dataTracker.get(ASLEEP); }
+
+	@Override
+	public net.minecraft.entity.EntityData initialize(net.minecraft.world.ServerWorldAccess world, net.minecraft.world.LocalDifficulty difficulty, net.minecraft.entity.SpawnReason reason, net.minecraft.entity.EntityData data) {
+		if (species == Species.MIMIC || species.is(Habit.DORMANT)) { dataTracker.set(ASLEEP, true); setYaw(Math.round(getYaw() / 90) * 90); bodyYaw = headYaw = getYaw(); }
+		net.minecraft.entity.EntityData d = super.initialize(world, difficulty, reason, data);
+		boolean deep = world.toServerWorld().getRegistryKey() == Arachnophobia.WEB_WORLD || world.toServerWorld().getRegistryKey() == Arachnophobia.CINDER_WILDS || world.toServerWorld().getRegistryKey() == Arachnophobia.UNDERGROWTH;
+		if (!species.mini && species.width > .55f && reason == net.minecraft.entity.SpawnReason.NATURAL && random.nextInt(species.hostile ? deep ? 13 : 22 : 70) == 0) sicken();
+		return d;
+	}
+	@Override public void writeCustomDataToNbt(net.minecraft.nbt.NbtCompound nbt) { super.writeCustomDataToNbt(nbt); if (grown > 0) nbt.putInt("Grown", grown); if (adult != null) nbt.putString("Adult", adult.id()); nbt.putBoolean("Asleep", asleep()); if (lost() != 0) nbt.putInt("Lost", lost()); if (owner() != null) nbt.putUuid("Owner", owner()); nbt.putByte("Flags", dataTracker.get(FLAGS)); nbt.putInt("Leaves", leaves); nbt.putInt("Trust", trust); }
+	@Override public void readCustomDataFromNbt(net.minecraft.nbt.NbtCompound nbt) { super.readCustomDataFromNbt(nbt); grown = nbt.getInt("Grown"); if (nbt.contains("Adult")) for (Species q : Species.values()) if (q.id().equals(nbt.getString("Adult"))) adult = q; dataTracker.set(ASLEEP, nbt.getBoolean("Asleep")); if (nbt.contains("Lost") && pairs() != null) { lose(nbt.getInt("Lost")); Combat.limp(this, this); } dataTracker.set(FLAGS, nbt.getByte("Flags")); leaves = nbt.getInt("Leaves"); trust = nbt.getInt("Trust"); if (sick()) crave(); if (nbt.containsUuid("Owner")) { dataTracker.set(OWNER, java.util.Optional.of(nbt.getUuid("Owner"))); settle(); } }
+
+	// ---- tamed
+
+	private static final net.minecraft.entity.data.TrackedData<java.util.Optional<java.util.UUID>> OWNER = net.minecraft.entity.data.DataTracker.registerData(Critter.class, net.minecraft.entity.data.TrackedDataHandlerRegistry.OPTIONAL_UUID);
+	/** 1 waits, 2 saddled. */
+	private static final net.minecraft.entity.data.TrackedData<Byte> FLAGS = net.minecraft.entity.data.DataTracker.registerData(Critter.class, net.minecraft.entity.data.TrackedDataHandlerRegistry.BYTE);
+	private int leaves, trust;
+	private float charge;
+	private Vec3d lastPos = Vec3d.ZERO;
+	@Override public java.util.UUID owner() { return dataTracker.get(OWNER).orElse(null); }
+	public boolean isTame() { return owner() != null; }
+	@Override public boolean stays() { return (dataTracker.get(FLAGS) & 1) != 0; }
+	@Override public void stay(boolean on) { flag(1, on); if (on) { getNavigation().stop(); setTarget(null); } }
+	private int struck;
+	boolean strikeReady() { if (age - struck < 9) return false; struck = age; return true; }
+	/** The spider frame under a ceiling: it holds on by itself until the rider jumps. */
+	public boolean hangs() { return species == Species.EXO_SPIDER && getControllingPassenger() != null && !isOnGround() && letGo <= 0 && !getWorld().isSpaceEmpty(this, getBoundingBox().offset(0, .4, 0)); }
+	private int letGo; public float hang; public long hangAt;
+	public boolean saddled() { return species != null && species.exo() || (dataTracker.get(FLAGS) & 2) != 0; }
+	@Override protected net.minecraft.entity.ai.pathing.EntityNavigation createNavigation(net.minecraft.world.World world) { return new Instinct.Paths(this, world); }
+	// ---- egg, caterpillar, chrysalis, wings
+	/** Ticks lived in this skin; a caterpillar eats for half a day, a chrysalis hangs for a quarter. */
+	private int grown;
+	private Species adult;
+	public boolean larva() { return switch (species) { case LEAFCRAWLER, WOOLCRAWLER, GLOWCRAWLER, SPIKECRAWLER, PEARLCRAWLER, CHRYSALING -> true; default -> false; }; }
+	public void hurryUp(int ticks) { grown += ticks; if (getWorld() instanceof ServerWorld w) { w.spawnParticles(ParticleTypes.HAPPY_VILLAGER, getX(), getBodyY(1), getZ(), 6, .3, .2, .3, 0); grow(w, 0); } }
+	private void grow(ServerWorld world, int by) {
+		grown += by;
+		if (species == Species.CHRYSALING ? grown < 6000 : grown < 12000) return;
+		Species into = species == Species.CHRYSALING ? adult != null ? adult : new Species[] {Species.MONARCH, Species.MORPHO, Species.SWALLOWTAIL, Species.PEACOCKEYE}[random.nextInt(4)] : Species.CHRYSALING;
+		Critter next = (Critter) Arachnophobia.CRITTERS.get(into).create(world, net.minecraft.entity.SpawnReason.CONVERSION);
+		if (next == null) return;
+		if (into == Species.CHRYSALING) {
+			boolean wrong = (world.getRegistryKey() == Arachnophobia.WEB_WORLD || world.getRegistryKey() == Arachnophobia.CINDER_WILDS) && random.nextInt(3) == 0;
+			next.adult = wrong ? new Species[] {Species.RAZORWING, Species.RIBWING, Species.STAREWEAVER, Species.SPOREWING}[random.nextInt(4)] : switch (species) { case LEAFCRAWLER -> random.nextBoolean() ? Species.SWALLOWTAIL : Species.MONARCH; case WOOLCRAWLER -> Species.DEATHHEAD; case GLOWCRAWLER -> Species.MORPHO; case SPIKECRAWLER -> Species.EMBERWING; default -> random.nextBoolean() ? Species.PAPERWING : random.nextBoolean() ? Species.GLASSWING : Species.PEACOCKEYE; };
+		}
+		next.refreshPositionAndAngles(getX(), getY() + (species == Species.CHRYSALING ? .6 : 0), getZ(), getYaw(), 0);
+		if (isPersistent() || hasCustomName() || isTame()) next.setPersistent();
+		next.setCustomName(getCustomName());
+		world.spawnEntity(next);
+		world.spawnParticles(species == Species.CHRYSALING ? ParticleTypes.END_ROD : ParticleTypes.WHITE_ASH, getX(), getBodyY(.6), getZ(), 24, .3, .4, .3, .04);
+		playSound(Arachnophobia.sound("egg_hatch"), 1, 1.3f); discard();
+	}
+	// ---- bent double under a low beam
+	private int narrow;
+	@Override public boolean isTight() { return (dataTracker.get(FLAGS) & 4) != 0; }
+	@Override public void relax() { narrow = 0; }
+	@Override public void keepNarrow() { if (isTight()) narrow = Math.max(narrow, 36); }
+	@Override public boolean narrow() { if (species.mini || species.flies || isTight() || hasPassengers() || species.width <= .95f && species.height <= 1.95f) return false; flag(4, true); narrow = 50; getNavigation().stop(); return true; }
+	private void tickNarrow() { if (!isTight() || --narrow > 0) return; if (getWorld().isSpaceEmpty(this, getType().getDimensions().getBoxAt(getPos().add(0, .02, 0)))) flag(4, false); else narrow = 12; }
+	@Override
+	public net.minecraft.entity.EntityDimensions getBaseDimensions(net.minecraft.entity.EntityPose pose) {
+		net.minecraft.entity.EntityDimensions d = super.getBaseDimensions(pose);
+		return species == null || !isTight() ? d : net.minecraft.entity.EntityDimensions.changing(Math.min(.9f, species.width), Math.min(species.height, species.height < 1.3f ? .95f : 1.9f));
+	}
+	@Override public void onTrackedDataSet(net.minecraft.entity.data.TrackedData<?> data) { super.onTrackedDataSet(data); if (FLAGS.equals(data)) calculateDimensions(); }
+	private void flag(int bit, boolean on) { byte b = dataTracker.get(FLAGS); dataTracker.set(FLAGS, (byte) (on ? b | bit : b & ~bit)); }
+
+	public void tame(PlayerEntity p) { dataTracker.set(OWNER, java.util.Optional.of(p.getUuid())); settle(); }
+	/** Summoned help goes back where it came from. */
+	public void leaveAfter(int ticks) { leaves = ticks; }
+	private void settle() {
+		setPersistent();
+		if (getWorld().isClient) return;
+		goalSelector.clear(g -> true); targetSelector.clear(g -> true); setTarget(null);
+		var step = getAttributeInstance(net.minecraft.entity.attribute.EntityAttributes.STEP_HEIGHT); if (step != null) step.setBaseValue(1.1);
+		if (!species.flies) { goalSelector.add(0, new SwimGoal(this)); goalSelector.add(5, new Follow(this, species.speed > .25 ? 1.1 : 1.5)); goalSelector.add(6, new WanderAroundFarGoal(this, .7, .001f)); }
+		goalSelector.add(1, new Wait(this));
+		if (getAttributeValue(net.minecraft.entity.attribute.EntityAttributes.ATTACK_DAMAGE) > 0) { if (!species.flies) goalSelector.add(3, new MeleeAttackGoal(this, 1.25, true)); targetSelector.add(1, new Guard(this)); }
+		goalSelector.add(7, new LookAtEntityGoal(this, PlayerEntity.class, 8f)); goalSelector.add(8, new LookAroundGoal(this));
+	}
+	@Override public boolean canTarget(LivingEntity t) { return (!isTame() || !t.getUuid().equals(owner())) && super.canTarget(t); }
+
+	/** Food tames and heals, a saddle makes a mount of it, an empty hand rides it, sneaking tells it to wait. */
+	private ActionResult hand(PlayerEntity player, Hand hand, ItemStack s) {
+		if (species.exo()) return Exo.touch(this, player, hand);
+		if (species.food() == null) return null;
+		boolean mine = player.getUuid().equals(owner());
+		if (s.isOf(species.food()) && (!isTame() || mine && getHealth() < getMaxHealth())) {
+			if (getWorld() instanceof ServerWorld w) {
+				s.decrementUnlessCreative(1, player); playSound(SoundEvents.ENTITY_GENERIC_EAT.value(), 1, 1);
+				if (mine) { heal(8); w.spawnParticles(ParticleTypes.HEART, getX(), getBodyY(1), getZ(), 3, .4, .2, .4, 0); }
+				else if (++trust >= 3 + random.nextInt(3) || player.isCreative()) { tame(player); w.spawnParticles(ParticleTypes.HEART, getX(), getBodyY(1), getZ(), 9, .5, .3, .5, 0); playSound(SoundEvents.ENTITY_PLAYER_LEVELUP, .5f, 1.4f); player.sendMessage(net.minecraft.text.Text.translatable(species.mount() ? "message.arachnophobia_nightmare.tamed_mount" : "message.arachnophobia_nightmare.tamed", getName()), true); }
+				else { setTarget(null); w.spawnParticles(ParticleTypes.SMOKE, getX(), getBodyY(1), getZ(), 6, .3, .2, .3, 0); }
+			}
+			return ActionResult.SUCCESS;
+		}
+		if (!mine || hand != Hand.MAIN_HAND) return null;
+		if (s.isOf(Materials.SADDLE) && species.mount() && !saddled()) { if (!getWorld().isClient) { flag(2, true); s.decrementUnlessCreative(1, player); playSound(SoundEvents.ENTITY_HORSE_SADDLE, 1, 1); } return ActionResult.SUCCESS; }
+		if (player.isSneaking()) { if (!getWorld().isClient) { stay(!stays()); player.sendMessage(net.minecraft.text.Text.translatable(stays() ? "message.arachnophobia_nightmare.waits" : "message.arachnophobia_nightmare.follows", getName()), true); } return ActionResult.SUCCESS; }
+		if (s.isEmpty() && saddled() && !hasPassengers()) { if (!getWorld().isClient) { stay(false); setTarget(null); player.setYaw(getYaw()); player.startRiding(this); } return ActionResult.SUCCESS; }
+		return null;
+	}
+
+	@Override public LivingEntity getControllingPassenger() { return saddled() && getFirstPassenger() instanceof PlayerEntity p ? p : super.getControllingPassenger(); }
+	@Override protected Vec3d getPassengerAttachmentPos(Entity passenger, net.minecraft.entity.EntityDimensions d, float scale) { double h = species.traits() != null && species.traits().seat > 0 ? species.traits().seat : switch (species) { case MOONSTAG -> 1.15; case SPINEBILL -> 1.35; case VOIDRAY -> .55; case CRYSTALBACK -> 1.75; case EMBERTORT -> 1.45; case THORNBOAR -> 1.2; default -> d.height() * .9; }; return new Vec3d(0, h, species == Species.MOONSTAG ? -.15 : 0).rotateY(-getYaw() * net.minecraft.util.math.MathHelper.RADIANS_PER_DEGREE); }
+	@Override
+	protected void tickControlled(PlayerEntity rider, Vec3d input) {
+		super.tickControlled(rider, input);
+		setRotation(rider.getYaw(), rider.getPitch() * .5f);
+		prevYaw = bodyYaw = headYaw = getYaw();
+		if (species.exo() && isLogicalSideForUpdatingMovement()) {
+			if (letGo > 0) letGo--;
+			if (charge > 0) { Vec3d look = rider.getRotationVec(1), flat = Arsenal.flat(rider); switch (species) { case EXO_BEETLE, EXO_MANTIS -> { setVelocity(flat.multiply((species == Species.EXO_BEETLE ? 1.9 : 2.3) * charge).add(0, .22, 0)); charge = 0; } case EXO_DRAGONFLY -> { setVelocity(look.multiply(2.7 * charge)); charge = 0; } case EXO_SPIDER -> { if (hangs()) { letGo = 14; charge = 0; } } default -> charge = 0; } velocityDirty = true; }
+			if (hangs()) { Vec3d v = getVelocity(); setVelocity(v.x, .09, v.z); fallDistance = 0; }
+		}
+		if (species.flies || !isLogicalSideForUpdatingMovement()) return;
+		if (charge > 0 && isOnGround()) {
+			Vec3d v = getVelocity(); setVelocity(v.x, species.leap() * charge + getJumpBoostVelocityModifier(), v.z); velocityDirty = true;
+			if (input.z > 0) { double q = Math.toRadians(getYaw()); setVelocity(getVelocity().add(-.4 * Math.sin(q) * charge, 0, .4 * Math.cos(q) * charge)); }
+		}
+		if (species.is(Habit.CLIMB) && horizontalCollision && rider.forwardSpeed > 0) { Vec3d v = getVelocity(); setVelocity(v.x, .24, v.z); fallDistance = 0; }
+		charge = 0;
+	}
+	@Override protected Vec3d getControlledMovementInput(PlayerEntity rider, Vec3d input) { float f = rider.forwardSpeed; return new Vec3d(rider.sidewaysSpeed * .5f, 0, f <= 0 ? f * .3f : f); }
+	@Override protected float getSaddledSpeed(PlayerEntity rider) { return species.saddled(); }
+	@Override public void setJumpStrength(int strength) { charge = strength >= 90 ? 1 : .4f + .4f * Math.max(0, strength) / 90f; }
+	@Override public boolean canJump() { return saddled() && (!species.flies || species == Species.WYVERN || species == Species.DREADBAT || species == Species.MOONMOTH || species == Species.GRIFFIN || species == Species.EMBERDRAKE || species == Species.DRAGONFLY || species == Species.EXO_DRAGONFLY || species == Species.MEGANEURA); }
+	/** On the ground the bar is a leap; in the air it is what the beast has in its throat. */
+	@Override
+	public void startJumping(int height) {
+		if (species.exo()) { if (getWorld() instanceof ServerWorld w && getControllingPassenger() instanceof PlayerEntity p && cooldown <= 0) { cooldown = species == Species.EXO_SPIDER ? 8 : 50; Exo.power(w, this, p, height); } return; }
+		if (!species.flies) { playSound(SoundEvents.ENTITY_HORSE_JUMP, .4f, 1); return; }
+		if (!(getWorld() instanceof ServerWorld w) || !(getControllingPassenger() instanceof PlayerEntity p) || cooldown > 0) return;
+		cooldown = 60; Vec3d look = p.getRotationVec(1), from = getEyePos(); w.sendEntityStatus(this, (byte) 100);
+		switch (species) {
+			case GRIFFIN, DRAGONFLY -> { // a gust: forward, and whoever is near is thrown
+				playSound(SoundEvents.ENTITY_BREEZE_SHOOT, 1.6f, species == Species.GRIFFIN ? .8f : 1.4f); Fx.at(w, Fx.Kind.CONE, Fx.WEB, from, look.negate(), 5, 12); Fx.at(w, Fx.Kind.RING, Fx.WEB, getPos(), 6, 12); setVelocity(look.multiply(species == Species.GRIFFIN ? 1.9 : 2.6)); velocityModified = true;
+				for (LivingEntity e : w.getEntitiesByClass(LivingEntity.class, getBoundingBox().expand(5), Arsenal.foe(p))) { e.damage(w, getDamageSources().mobAttack(this), 6); Vec3d d = e.getPos().subtract(getPos()).normalize(); e.addVelocity(d.x, .6, d.z); e.velocityModified = true; }
+			}
+			case WYVERN, EMBERDRAKE -> { // dusk fire
+				playSound(SoundEvents.ENTITY_BLAZE_SHOOT, 1.6f, .5f);
+				Fx.at(w, Fx.Kind.CONE, Fx.SOUL, from, look, 13, 18); Fx.at(w, Fx.Kind.CONE, Fx.CINDER, from, look, 9, 14);
+				for (LivingEntity e : w.getEntitiesByClass(LivingEntity.class, getBoundingBox().expand(14), Arsenal.foe(p))) { Vec3d d = e.getBoundingBox().getCenter().subtract(from); if (d.length() < 14 && d.normalize().dotProduct(look) > .86) { e.damage(w, getDamageSources().mobAttack(this), 12); e.setOnFireFor(6); } }
+			}
+			case DREADBAT -> { // a scream that shows and stuns
+				playSound(Arachnophobia.sound("h_scream"), 1.4f, .8f); Fx.at(w, Fx.Kind.SHELL, Fx.BLOOD, from, 5, 14); Fx.at(w, Fx.Kind.RING, Fx.BLOOD, getPos(), 14, 18);
+				for (LivingEntity e : w.getEntitiesByClass(LivingEntity.class, getBoundingBox().expand(18), Arsenal.foe(p))) { e.addStatusEffect(new StatusEffectInstance(StatusEffects.GLOWING, 160, 0), this); e.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 70, 3), this); e.damage(w, getDamageSources().mobAttack(this), 4); }
+			}
+			default -> { // silver dust
+				playSound(Arachnophobia.sound("pw_moon"), 1.4f, 1.2f); Fx.at(w, Fx.Kind.BURST, Fx.MOON, getPos(), 5, 24); Fx.at(w, Fx.Kind.RUNE, Fx.MOON, getPos().add(0, -.4, 0), 5, 40);
+				for (LivingEntity e : w.getEntitiesByClass(LivingEntity.class, getBoundingBox().expand(9), e -> e instanceof PlayerEntity || e instanceof Critter c && c.isTame())) { e.heal(5); e.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 100, 1), this); if (e instanceof net.minecraft.server.network.ServerPlayerEntity q) Fear.add(q, .15f); }
+			}
+		}
+	}
+	@Override public void stopJumping() { }
+
+	@Override protected void initGoals() { }
+
+	protected void goals() {
+		if (!species.flies) {
+			goalSelector.add(0, new SwimGoal(this));
+			goalSelector.add(6, new WanderAroundFarGoal(this, .8, .002f));
+		}
+		goalSelector.add(7, new LookAtEntityGoal(this, PlayerEntity.class, 8f));
+		goalSelector.add(8, new LookAroundGoal(this));
+		if (species.traits() != null) { habits(); return; }
+		switch (species) {
+			case SILKWORM -> { goalSelector.add(1, new EscapeDangerGoal(this, 1.7)); goalSelector.add(3, new TemptGoal(this, 1.1, s -> s.isIn(net.minecraft.registry.tag.ItemTags.LEAVES), false)); }
+			case MOONSTAG -> { goalSelector.add(1, new EscapeDangerGoal(this, 1.6)); goalSelector.add(2, new FleeEntityGoal<>(this, PlayerEntity.class, 9f, 1.1, 1.5, e -> !e.isSneaking())); goalSelector.add(2, new FleeEntityGoal<>(this, SpiderMob.class, 12f, 1.2, 1.6)); }
+			case SPOREBACK, EMBERTORT -> { goalSelector.add(2, new MeleeAttackGoal(this, 1.2, false)); targetSelector.add(1, new RevengeGoal(this)); }
+			case BONEHOUND -> { goalSelector.add(2, new PounceAtTargetGoal(this, .4f)); goalSelector.add(3, pack(1.0)); hunt(); }
+			case MIRELURK -> { goalSelector.add(2, new PounceAtTargetGoal(this, .55f)); goalSelector.add(3, pack(1.1)); hunt(); }
+			case SHRIEKER -> hunt();
+			case GLOWSNAIL -> goalSelector.add(3, new TemptGoal(this, 1.2, s -> s.isOf(Items.BROWN_MUSHROOM) || s.isOf(Items.RED_MUSHROOM), false));
+			case SKULLCRAB, CRYSTALBACK -> { goalSelector.add(2, new MeleeAttackGoal(this, 1.2, false)); targetSelector.add(1, new RevengeGoal(this)); }
+			case THORNBOAR -> { goalSelector.add(2, new MeleeAttackGoal(this, 1.5, false)); targetSelector.add(1, new RevengeGoal(this).setGroupRevenge()); targetSelector.add(2, new ActiveTargetGoal<>(this, PlayerEntity.class, 10, true, false, (e, w) -> squaredDistanceTo(e) < 20 && !e.isSneaking())); }
+			case SPINEBILL -> { // eats spiders, tolerates people
+				goalSelector.add(2, new MeleeAttackGoal(this, 1.35, true)); targetSelector.add(1, new RevengeGoal(this));
+				targetSelector.add(2, new ActiveTargetGoal<>(this, SpiderMob.class, 10, true, false, (e, w) -> e instanceof SpiderMob s && s.kind.width < 1.4f && !s.kind.boss));
+				targetSelector.add(3, new ActiveTargetGoal<>(this, net.minecraft.entity.mob.SpiderEntity.class, true));
+			}
+			case COCOONED, MARIONETTE, GNAWER -> { goalSelector.add(3, pack(1.0)); hunt(); }
+			case HOODSNAKE, EMBERLING, RIFTWALKER, MIMIC -> { goalSelector.add(2, new PounceAtTargetGoal(this, .42f)); goalSelector.add(3, pack(1.1)); hunt(); }
+			case WEBPRIEST -> { goalSelector.add(2, new FleeEntityGoal<>(this, PlayerEntity.class, 6f, 1.1, 1.3)); hunt(); }
+			default -> { }
+		}
+	}
+
+	private void habits() {
+		Traits t = species.traits();
+		if (t.is(Habit.SHY) || t.is(Habit.GREEDY)) { goalSelector.add(1, new EscapeDangerGoal(this, 1.6)); goalSelector.add(2, new FleeEntityGoal<>(this, PlayerEntity.class, 8f, 1.2, 1.6, e -> !e.isSneaking())); }
+		if (species.flies) { if (species.hostile || sick()) hunt(); return; }
+		if (species.damage <= 0) { goalSelector.add(1, new EscapeDangerGoal(this, 1.5)); if (t.food != null) goalSelector.add(3, new TemptGoal(this, 1.1, s -> s.isOf(t.food.get()), false)); return; }
+		if (t.is(Habit.POUNCE)) goalSelector.add(2, new PounceAtTargetGoal(this, .42f));
+		if (t.is(Habit.CALM)) {
+			if (t.is(Habit.GREEDY)) return;
+			goalSelector.add(3, new MeleeAttackGoal(this, 1.3, true)); targetSelector.add(1, t.is(Habit.PACK) ? new RevengeGoal(this).setGroupRevenge() : new RevengeGoal(this));
+			return;
+		}
+		if (t.is(Habit.VIAL)) goalSelector.add(2, new FleeEntityGoal<>(this, PlayerEntity.class, 5f, 1.1, 1.3));
+		goalSelector.add(3, pack(species.is(Habit.PACK) ? 1.05 : 1.15)); hunt();
+	}
+
+	private net.minecraft.entity.ai.goal.Goal pack(double speed) { return new Instinct.Hunt(this, speed) { @Override protected boolean busy() { return swing > 0; } }; }
+	protected void hunt() {
+		targetSelector.add(1, new RevengeGoal(this).setGroupRevenge());
+		targetSelector.add(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true));
+	}
+
+	@Override
+	protected void mobTick(ServerWorld world) {
+		super.mobTick(world);
+		if (age % 20 == 0 && larva()) grow(world, 20);
+		if (pairs() != null) Combat.heal(this, world, this);
+		if (Combat.stunned(this)) { swing = 0; getNavigation().stop(); setVelocity(getVelocity().multiply(.5, species.flies ? .5 : 1, .5)); return; }
+		if (leaves > 0 && --leaves == 0) { world.spawnParticles(ParticleTypes.POOF, getX(), getBodyY(.5), getZ(), 16, .3, .3, .3, .03); discard(); return; }
+		if (species.exo() && !hasPassengers()) { getNavigation().stop(); setTarget(null); if (species.flies && !isOnGround()) setVelocity(getVelocity().multiply(.8).add(0, -.05, 0)); return; }
+		if (saddled()) { if (age % 4 == 0) trample(world, (float) Math.max(3, species.damage)); }
+		if (isTame() && age % 100 == 0 && getHealth() < getMaxHealth()) heal(1);
+		if (getFirstPassenger() instanceof PlayerEntity rider) { if (species.fireproof() && age % 20 == 0) rider.addStatusEffect(new StatusEffectInstance(StatusEffects.FIRE_RESISTANCE, 60, 0, true, false)); if (cooldown > 0) cooldown--; return; }
+		tickNarrow();
+		if (cooldown > 0) cooldown--;
+		if (sheared > 0) sheared--;
+		if (species.traits() != null) live(world, species.traits());
+		if (species.flies && !asleep()) fly(world);
+		if (swing > 0 && --swing == 0 && prey != null && prey.isAlive()) land(world, prey);
+		switch (species) {
+			case MIMIC -> { if (asleep()) { getNavigation().stop(); setTarget(null); PlayerEntity p = world.getClosestPlayer(this, 2.6); if (p != null && !p.isCreative() && !p.isSpectator()) wake(world, p); } }
+			case MARIONETTE -> { // only moves while nobody looks
+				LivingEntity t = getTarget();
+				if (t instanceof PlayerEntity p && watchedBy(p)) { getNavigation().stop(); setVelocity(0, Math.min(0, getVelocity().y), 0); swing = 0; }
+			}
+			case WEBPRIEST -> {
+				LivingEntity t = getTarget();
+				if (t != null) {
+					getLookControl().lookAt(t, 30f, 30f);
+					double d = squaredDistanceTo(t);
+					if (d > 160 || !canSee(t)) { if (age % 10 == 0) { net.minecraft.entity.ai.pathing.Path p = getNavigation().findPathTo(t, 0); if (p != null && p.reachesTarget()) keepNarrow(); else narrow(); if (p != null) getNavigation().startMovingAlong(p, 1); } } else if (d < 220 && cooldown == 0 && canSee(t)) { cooldown = 70; swing = species.windup(); prey = t; world.sendEntityStatus(this, (byte) 100); playSound(Arachnophobia.sound(species.id() + "_idle"), 1.2f, .85f); }
+				}
+			}
+			case RIFTWALKER -> { LivingEntity t = getTarget(); if (t != null && cooldown == 0 && squaredDistanceTo(t) > 36 && random.nextInt(30) == 0) blink(world, t); }
+			case EMBERLING -> { if (age % 12 == 0) world.spawnParticles(ParticleTypes.FLAME, getX(), getY() + 1, getZ(), 1, .2, .1, .2, .01); if (isTouchingWaterOrRain()) damage(world, getDamageSources().drown(), 1); }
+			case DRIFTER, GLOWSNAIL -> { if (age % 16 == 0) world.spawnParticles(ParticleTypes.GLOW, getX(), getY() + getHeight() * .8, getZ(), 1, .4, .3, .4, 0); }
+			default -> { }
+		}
+		if (species == Species.EMBERTORT && age % 24 == 0) world.spawnParticles(ParticleTypes.SMALL_FLAME, getX(), getY() + 1.2, getZ(), 2, .4, .1, .4, .005);
+		if (species == Species.MOONSTAG && age % 10 == 0) world.spawnParticles(ParticleTypes.GLOW, getX(), getY() + 1.9, getZ(), 1, .3, .3, .3, 0);
+	}
+
+	/** Everything the second generation does besides walking and biting. */
+	private void live(ServerWorld world, Traits t) {
+		if (t.is(Habit.CLIMB)) { dataTracker.set(CLIMBS, horizontalCollision); fallDistance = 0; }
+		if (t.aura != null && !asleep() && !isInvisible() && age % t.auraEvery == 0) world.spawnParticles(t.aura.get(), getX(), getBodyY(.65), getZ(), 1, getWidth() * .35, getHeight() * .25, getWidth() * .35, .01);
+		if (asleep()) {
+			getNavigation().stop(); setTarget(null); setVelocity(0, species.flies && !isOnGround() ? -.3 : getVelocity().y, 0);
+			PlayerEntity p = world.getClosestPlayer(this, t.near); if (p != null && !p.isCreative() && !p.isSpectator() && canSee(p)) wake(world, p);
+			return;
+		}
+		LivingEntity foe = getTarget();
+		if (t.is(Habit.INVISIBLE)) setInvisible(foe != null ? squaredDistanceTo(foe) > 42 && hurtTime == 0 : world.getClosestPlayer(this, 7) == null);
+		if (t.is(Habit.TRAIL) && isOnGround() && age % 9 == 0 && foe != null && world.getGameRules().getBoolean(net.minecraft.world.GameRules.DO_MOB_GRIEFING)) { BlockPos b = getBlockPos(); if (world.getBlockState(b).isAir() && !world.getBlockState(b.down()).isBurnable() && BlockPos.stream(b.add(-1, 0, -1), b.add(1, 2, 1)).noneMatch(q -> world.getBlockState(q).isBurnable()) && net.minecraft.block.AbstractFireBlock.canPlaceAt(world, b, net.minecraft.util.math.Direction.UP)) world.setBlockState(b, net.minecraft.block.AbstractFireBlock.getState(world, b)); }
+		if (t.is(Habit.FROST) && age % 10 == 0) for (BlockPos b : BlockPos.iterate(getBlockPos().add(-1, -1, -1), getBlockPos().add(1, -1, 1))) if (world.getBlockState(b).isOf(net.minecraft.block.Blocks.WATER) && world.getFluidState(b).isStill() && world.isAir(b.up())) world.setBlockState(b, net.minecraft.block.Blocks.FROSTED_ICE.getDefaultState());
+		if (t.is(Habit.RADIATE) && age % 20 == 0) {
+			world.spawnParticles(ParticleTypes.ITEM_SLIME, getX(), getBodyY(.5), getZ(), 10, 2.2, .4, 2.2, 0);
+			for (PlayerEntity p : world.getPlayers(p -> p.squaredDistanceTo(this) < 14 && !p.isCreative() && !p.isSpectator())) { p.addStatusEffect(new StatusEffectInstance(StatusEffects.WITHER, 50, 0), this); p.addStatusEffect(new StatusEffectInstance(StatusEffects.NAUSEA, 90, 0), this); }
+		}
+		if (foe == null || !foe.isAlive()) return;
+		if (t.is(Habit.UNSEEN) && foe instanceof PlayerEntity p && distanceTo(p) > 2.4 && watchedBy(p)) { getNavigation().stop(); setVelocity(0, Math.min(0, getVelocity().y), 0); swing = 0; return; }
+		double d = squaredDistanceTo(foe);
+		if (t.is(Habit.CLIMB) && getNavigation().isIdle() && d > 3 && age % 5 == 0) getMoveControl().moveTo(foe.getX(), foe.getY(), foe.getZ(), 1.1); // straight at it, walls are floor
+		if (cooldown > 0) return;
+		if (t.is(Habit.BLINK) && d > 30 && random.nextInt(24) == 0) blink(world, foe);
+		if (t.is(Habit.HOWL) && isTame() && random.nextInt(40) == 0) { cooldown = 500; playSound(Arachnophobia.sound("bonehound_idle"), 2.4f, .5f); for (Critter c : world.getEntitiesByClass(Critter.class, getBoundingBox().expand(16), c -> c.isTame() && c.owner().equals(owner()))) c.addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, 200, 0)); if (Tamed.master(this) != null) Tamed.master(this).addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, 200, 0)); }
+		if (t.is(Habit.SCREAM) && d < 90 && random.nextInt(30) == 0) {
+			cooldown = 200; world.sendEntityStatus(this, (byte) 100); playSound(Arachnophobia.sound("h_scream"), 1.3f, t.pitch); Fx.at(world, Fx.Kind.SHELL, tone(), getEyePos(), 5, 14); Fx.at(world, Fx.Kind.RING, tone(), getPos(), 9, 16);
+			for (LivingEntity e : world.getEntitiesByClass(LivingEntity.class, getBoundingBox().expand(9), this::prey)) { e.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 50, 3), this); e.addStatusEffect(new StatusEffectInstance(StatusEffects.DARKNESS, 90, 0), this); if (e instanceof net.minecraft.server.network.ServerPlayerEntity q) Fear.add(q, -.10f); }
+			return;
+		}
+		if (t.is(Habit.CHANT) && random.nextInt(30) == 0) {
+			List<Critter> hurt = world.getEntitiesByClass(Critter.class, getBoundingBox().expand(12), c -> c != this && c.species.hostile && !c.species.mini && c.getHealth() < c.getMaxHealth());
+			if (!hurt.isEmpty()) { cooldown = 110; world.sendEntityStatus(this, (byte) 100); Fx.at(world, Fx.Kind.RUNE, tone(), getPos(), 2, 30); for (Critter c : hurt) { c.heal(8); c.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 80, 0)); Fx.at(world, Fx.Kind.THREAD, tone(), getEyePos(), Fx.middle(c), .10, 14); } playSound(Arachnophobia.sound("h_whisper"), 1.4f, 1); return; }
+		}
+		if (t.is(Habit.RAISE) && random.nextInt(50) == 0) {
+			Species what = species == Species.RATKING ? Species.GNAWER : Species.GHOUL; cooldown = 260;
+			if (world.getEntitiesByClass(Critter.class, getBoundingBox().expand(16), c -> c.species == what).size() < 4) for (int i = 0; i < 2; i++) { Critter c = Arachnophobia.CRITTERS.get(what).create(world, net.minecraft.entity.SpawnReason.MOB_SUMMONED); if (c == null) continue; double a = random.nextDouble() * 6.28; c.refreshPositionAndAngles(getX() + Math.cos(a) * 2, getY(), getZ() + Math.sin(a) * 2, 0, 0); if (!world.isSpaceEmpty(c)) continue; c.setTarget(foe); world.spawnEntity(c); Fx.at(world, Fx.Kind.PILLAR, tone(), c.getPos(), .6, 20); }
+			world.sendEntityStatus(this, (byte) 100); return;
+		}
+		if (t.is(Habit.GRAB) && d > 12 && d < 120 && canSee(foe) && random.nextInt(24) == 0) { cooldown = 120; world.sendEntityStatus(this, (byte) 100); Fx.at(world, Fx.Kind.THREAD, tone(), getEyePos(), Fx.middle(foe), .14, 12); playSound(SoundEvents.ENTITY_FROG_TONGUE, 1.4f, .7f); Vec3d v = getPos().subtract(foe.getPos()); foe.addVelocity(v.x * .15, .25, v.z * .15); foe.velocityModified = true; foe.damage(world, getDamageSources().mobAttack(this), (float) species.damage * .5f); return; }
+		if (d < 9 || d > 260 || !canSee(foe) || swing > 0) return;
+		if (t.is(Habit.SPIT) || t.is(Habit.WEB)) { cooldown = 70 + random.nextInt(40); world.sendEntityStatus(this, (byte) 100); throwAt(world, foe, t.is(Habit.WEB) ? WebShot.Type.WEB : WebShot.Type.VENOM); }
+		else if (t.is(Habit.VIAL)) { cooldown = 75; swing = t.windup; far = true; prey = foe; world.sendEntityStatus(this, (byte) 100); getNavigation().stop(); }
+		else if (t.is(Habit.BEAM)) { cooldown = 95; Fx.at(world, Fx.Kind.BURST, species.arachnid() ? 0x39D6E0 : 0xE8323A, getEyePos(), 1, 12); swing = Math.max(11, t.windup); far = true; prey = foe; world.sendEntityStatus(this, (byte) 100); playSound(SoundEvents.ENTITY_WARDEN_SONIC_CHARGE, .7f, 1.6f); }
+	}
+	private boolean prey(LivingEntity e) { return e != this && e.isAlive() && !(e instanceof SpiderMob) && !(e instanceof Critter c && c.species.hostile) && !(e instanceof PlayerEntity p && (p.isCreative() || p.isSpectator())); }
+	/** The swing under way ends in a throw, not in a bite. */
+	private boolean far;
+	private void throwAt(ServerWorld world, LivingEntity t, WebShot.Type type) {
+		WebShot s = new WebShot(world, this, type); Vec3d d = t.getEyePos().add(0, -.3, 0).subtract(getEyePos());
+		s.setPosition(getEyePos()); s.damage = (float) species.damage * .7f; s.setVelocity(d.x, d.y + d.horizontalLength() * .11, d.z, 1.3f, 3); world.spawnEntity(s); playSound(Arachnophobia.sound("web_shoot"), .9f, 1.1f);
+	}
+	private void release(ServerWorld world, LivingEntity t) {
+		far = false;
+		if (species.is(Habit.VIAL)) { // a green glass that breaks into a cloud where you stood
+			net.minecraft.entity.AreaEffectCloudEntity c = new net.minecraft.entity.AreaEffectCloudEntity(world, t.getX(), t.getY(), t.getZ()); boolean sick = random.nextBoolean();
+			c.setOwner(this); c.setRadius(2.6f); c.setDuration(110); c.setWaitTime(14); c.setRadiusGrowth(-.012f); c.addEffect(new StatusEffectInstance(sick ? StatusEffects.POISON : StatusEffects.WEAKNESS, 90, sick ? 1 : 0)); c.addEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 60, 1));
+			world.spawnEntity(c); world.playSound(null, t.getBlockPos(), SoundEvents.ENTITY_SPLASH_POTION_BREAK, net.minecraft.sound.SoundCategory.HOSTILE, 1, .8f); return;
+		}
+		Vec3d a = getEyePos(), b = t.getBoundingBox().getCenter(); if (!canSee(t) || a.distanceTo(b) > 18) return;
+		Fx.at(world, Fx.Kind.BEAM, species.arachnid() ? 0x39D6E0 : 0xE8323A, a, b, .20, 12);
+		playSound(SoundEvents.ENTITY_WARDEN_SONIC_BOOM, .6f, 1.7f);
+		if (t.damage(world, getDamageSources().indirectMagic(this, this), (float) species.damage)) { for (Traits.Touch q : species.traits().touch) t.addStatusEffect(new StatusEffectInstance(q.what(), q.ticks(), q.level()), this); Vec3d d = b.subtract(a).normalize(); t.addVelocity(d.x * .5, .25, d.z * .5); t.velocityModified = true; }
+	}
+
+	/** The colour its blows leave in the air. */
+	int tone() {
+		String n = species.name();
+		if (n.startsWith("ENDER") || n.startsWith("AMETHYST") || n.equals("RIFTWALKER")) return Fx.VOID; if (n.startsWith("NETHER") || n.startsWith("LAVA") || n.startsWith("EMBER") || n.startsWith("SLAG") || n.startsWith("ASHKN") || n.startsWith("CANDLEH") || n.startsWith("HELL") || n.startsWith("SOOT")) return Fx.CINDER; if (n.startsWith("VENOM") || n.startsWith("RAD") || n.startsWith("MOSS") || n.startsWith("PLAGUE") || n.startsWith("MIRE") || n.startsWith("HOOD") || n.startsWith("BLOATER") || n.startsWith("ROOT") || n.startsWith("THORNL") || n.startsWith("GECKO")) return Fx.VENOM; if (n.startsWith("CRYSTALM") || n.startsWith("VOIDW") || n.startsWith("PANTHER") || n.startsWith("FACELESS")) return Fx.VOID;
+		if (n.startsWith("FROST")) return Fx.ICE; if (n.startsWith("STORM")) return Fx.STORM; if (n.startsWith("EMPTY") || n.startsWith("MOONP") || n.startsWith("SAILOR")) return Fx.SOUL; if (n.startsWith("GHOST") || n.startsWith("SCULK") || n.equals("WRAITH") || n.startsWith("BONESTEED")) return Fx.SOUL; if (n.startsWith("SHADOW") || n.equals("LURKER")) return Fx.SHADOW; if (n.startsWith("GILDED")) return Fx.GOLD; if (n.startsWith("SILK") || n.startsWith("WEB")) return Fx.WEB; if (n.startsWith("BONE") || n.startsWith("GRAVE")) return Fx.BONE;
+		return Fx.BLOOD;
+	}
+	private void wake(ServerWorld world, PlayerEntity by) {
+		if (species != Species.MIMIC) {
+			dataTracker.set(ASLEEP, false); if (species.flies) { setNoGravity(true); setVelocity(0, .5, 0); }
+			world.sendEntityStatus(this, (byte) 100); playSound(getAmbientSound(), 1.8f, .7f); setTarget(by);
+			world.spawnParticles(ParticleTypes.CLOUD, getX(), getBodyY(.4), getZ(), 14, getWidth() * .4, .3, getWidth() * .4, .03);
+			return;
+		}
+		dataTracker.set(ASLEEP, false);
+		world.sendEntityStatus(this, (byte) 100);
+		playSound(SoundEvents.BLOCK_CHEST_OPEN, 1, .5f);
+		playSound(Arachnophobia.sound("mimic_idle"), 1.6f, .8f);
+		setTarget(by); prey = by; swing = 7;
+	}
+
+	private boolean watchedBy(PlayerEntity p) {
+		Vec3d look = p.getRotationVec(1), to = getEyePos().subtract(p.getEyePos());
+		return look.dotProduct(to.normalize()) > .80 && p.canSee(this);
+	}
+
+	private void blink(ServerWorld world, LivingEntity t) {
+		cooldown = 90;
+		Vec3d behind = t.getPos().subtract(t.getRotationVec(1).multiply(1, 0, 1).normalize().multiply(2.6));
+		world.spawnParticles(ParticleTypes.REVERSE_PORTAL, getX(), getY() + 1.5, getZ(), 50, .4, 1, .4, .1);
+		if (teleport(behind.x, t.getY(), behind.z, false)) { playSound(Arachnophobia.sound("void_blink"), 1, 1); world.spawnParticles(ParticleTypes.REVERSE_PORTAL, getX(), getY() + 1.5, getZ(), 50, .4, 1, .4, .1); }
+	}
+
+	private void trample(ServerWorld w, float damage) { double moved = getPos().subtract(lastPos).horizontalLength() / 4; lastPos = getPos(); if (species == Species.THORNBOAR || species == Species.CRYSTALBACK || species == Species.EMBERTORT) Tamed.trample(w, this, moved * (species == Species.THORNBOAR ? 1.2 : 2.2), damage); }
+
+	/** The blow itself, after the wind-up. */
+	private void land(ServerWorld world, LivingEntity t) {
+		if (species == Species.WEBPRIEST) {
+			for (int i = -1; i <= 1; i++) {
+				WebShot s = new WebShot(world, this, i == 0 ? WebShot.Type.VENOM : WebShot.Type.WEB);
+				Vec3d d = t.getEyePos().add(0, -.2, 0).subtract(getEyePos());
+				s.setPosition(getEyePos()); s.damage = (float) species.damage; s.setVelocity(d.x, d.y + d.horizontalLength() * .11, d.z, 1.35f, 1.5f);
+				s.setVelocity(s.getVelocity().rotateY(i * .16f));
+				world.spawnEntity(s);
+			}
+			return;
+		}
+		if (far) { release(world, t); return; }
+		if (species.is(Habit.SLAM)) { playSound(Arachnophobia.sound("slam"), 1.4f, 1); for (LivingEntity e : world.getEntitiesByClass(LivingEntity.class, getBoundingBox().expand(2.6, 1, 2.6), e -> e != this && e.isOnGround() && !(e instanceof Critter c && c.species.hostile) && !(e instanceof SpiderMob))) { strike(world, e); e.addVelocity(0, .45, 0); e.velocityModified = true; } Fx.at(world, Fx.Kind.RING, tone(), getPos(), 4.2, 12); Fx.at(world, Fx.Kind.CRACK, tone(), getPos(), 3, 60); return; }
+		double reach = getWidth() + t.getWidth() + (species == Species.RIFTWALKER || species == Species.CRYSTALBACK ? 2.2 : 1.2);
+		if (squaredDistanceTo(t) > reach * reach) return;
+		strike(world, t);
+	}
+
+	private void fly(ServerWorld world) {
+		LivingEntity target = getTarget();
+		double speed = species.speed * .55;
+		if (target != null && species.hostile) {
+			speed = species.speed;
+			getLookControl().lookAt(target, 30f, 30f);
+			goal = species.is(Habit.BEAM) ? target.getPos().add(getPos().subtract(target.getPos()).multiply(1, 0, 1).normalize().multiply(9)).add(0, 4, 0) : cooldown > 10 ? target.getPos().add(getPos().subtract(target.getPos()).normalize().multiply(5)).add(0, 3, 0) : target.getEyePos().add(0, -.4, 0);
+			if (!species.is(Habit.BEAM) && squaredDistanceTo(target) < 3.2 + species.width * species.width && cooldown == 0) { tryAttack(world, target); cooldown = 34; }
+			if (species == Species.SHRIEKER && --scream <= 0 && squaredDistanceTo(target) < 144) { scream = 190; playSound(Arachnophobia.sound("h_scream"), 1f, 1.1f); target.addStatusEffect(new StatusEffectInstance(StatusEffects.NAUSEA, 90, 0), this); }
+		} else if (isTame() && Tamed.master(this) != null) {
+			PlayerEntity m = Tamed.master(this); double far = squaredDistanceTo(m);
+			if (stays()) { setVelocity(getVelocity().multiply(.8)); return; }
+			if (far > 1600) requestTeleport(m.getX(), m.getY() + 3, m.getZ());
+			goal = far > 30 ? m.getPos().add(0, 2.6, 0) : age % 60 == 0 ? m.getPos().add(random.nextGaussian() * 4, 2.6, random.nextGaussian() * 4) : goal; if (far > 100) speed *= 2.2;
+		} else if (goal == Vec3d.ZERO || squaredDistanceTo(goal) < 3 || horizontalCollision || random.nextInt(160) == 0) {
+			goal = getPos().add(random.nextGaussian() * 12, random.nextGaussian() * 3, random.nextGaussian() * 12);
+			if (world.getBlockState(BlockPos.ofFloored(goal)).isOpaque()) goal = getPos().add(0, 2, 0);
+			int below = 0;
+			while (below < 14 && world.isAir(getBlockPos().down(below + 1))) below++;
+			if (below >= 14) goal = goal.add(0, -5, 0); else if (below < 3) goal = goal.add(0, 3, 0);
+		}
+		Vec3d d = goal.subtract(getPos());
+		if (d.lengthSquared() < .2) return;
+		Vec3d v = getVelocity(), want = d.normalize().multiply(speed);
+		setVelocity(v.add(want.subtract(v).multiply(.10)));
+		setYaw(net.minecraft.util.math.MathHelper.stepUnwrappedAngleTowards(getYaw(), (float) Math.toDegrees(Math.atan2(-d.x, d.z)), 9));
+		bodyYaw = getYaw();
+	}
+
+	@Override
+	public void travel(Vec3d input) {
+		if (!species.flies) {
+			super.travel(input);
+			if (species == Species.EMBERTORT && saddled() && isInLava() && getControllingPassenger() != null) { Vec3d v = getVelocity(); double q = Math.toRadians(getYaw()); setVelocity(v.x * .6 - Math.sin(q) * input.z * .16, Math.min(.12, v.y + .06), v.z * .6 + Math.cos(q) * input.z * .16); } // it swims in fire as others do in water
+			return;
+		}
+		if (getControllingPassenger() instanceof PlayerEntity rider) { // up and down with the eyes
+			Vec3d look = rider.getRotationVec(1), side = new Vec3d(Math.cos(Math.toRadians(getYaw())), 0, Math.sin(Math.toRadians(getYaw())));
+			Vec3d want = look.multiply(input.z > 0 ? species.traits() != null ? species.traits().ride : .62 : input.z < 0 ? -.15 : 0).add(side.multiply(Math.signum(input.x) * .2));
+			setVelocity(getVelocity().lerp(want, .12)); move(net.minecraft.entity.MovementType.SELF, getVelocity()); updateLimbs(false); fallDistance = 0; rider.fallDistance = 0;
+			return;
+		}
+		move(net.minecraft.entity.MovementType.SELF, getVelocity());
+		setVelocity(getVelocity().multiply(.95));
+		updateLimbs(false);
+	}
+
+	@Override
+	public boolean tryAttack(ServerWorld world, Entity target) {
+		if (species.windup() == 0 || !(target instanceof LivingEntity e)) { world.sendEntityStatus(this, (byte) 100); return strike(world, target); }
+		if (swing > 0) return false;
+		world.sendEntityStatus(this, (byte) 100);
+		swing = species.windup(); prey = e;
+		return true;
+	}
+
+	private boolean strike(ServerWorld world, Entity target) {
+		boolean hit = super.tryAttack(world, target);
+		if (hit) Fx.at(world, species.arachnid() || species.width < .8 ? Fx.Kind.SPLASH : Fx.Kind.CLAWS, tone(), Fx.middle(target), Fx.middle(target).subtract(getPos()).normalize(), .6 + getWidth() * .5, 9);
+		if (hit && target instanceof LivingEntity e && species.traits() != null) {
+			Traits t = species.traits();
+			for (Traits.Touch q : t.touch) e.addStatusEffect(new StatusEffectInstance(q.what(), q.ticks(), q.level()), this);
+			if (t.fire > 0) e.setOnFireFor(t.fire); if (t.freeze > 0) e.setFrozenTicks(Math.min(400, e.getFrozenTicks() + t.freeze));
+			if (t.is(Habit.LEECH)) { heal((float) species.damage); world.spawnParticles(ParticleTypes.DAMAGE_INDICATOR, e.getX(), e.getBodyY(.6), e.getZ(), 5, .2, .2, .2, .05); }
+			if (t.is(Habit.SHOCK)) { Fx.at(world, Fx.Kind.BOLT, Fx.STORM, Fx.middle(this), Fx.middle(e), .10, 9); playSound(SoundEvents.ENTITY_LIGHTNING_BOLT_IMPACT, .5f, 1.8f); for (LivingEntity n : world.getEntitiesByClass(LivingEntity.class, e.getBoundingBox().expand(4), n -> n != e && n != this && !(n instanceof Critter c && c.species.hostile))) { n.damage(world, getDamageSources().indirectMagic(this, this), 3); Fx.at(world, Fx.Kind.BOLT, Fx.STORM, Fx.middle(e), Fx.middle(n), .08, 9); } }
+		}
+		if (hit && target instanceof LivingEntity e) switch (species) {
+			case MIRELURK, HOODSNAKE -> e.addStatusEffect(new StatusEffectInstance(StatusEffects.POISON, 80, 0), this);
+			case EMBERTORT, EMBERLING -> e.setOnFireFor(4);
+			case SPOREBACK -> e.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 100, 0), this);
+			case COCOONED -> e.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 60, 1), this);
+			case GNAWER -> { if (random.nextInt(4) == 0) e.addStatusEffect(new StatusEffectInstance(StatusEffects.HUNGER, 160, 0), this); }
+			case CRYSTALBACK -> { e.addVelocity(0, .55, 0); e.velocityModified = true; playSound(Arachnophobia.sound("slam"), .8f, 1.4f); }
+			case RIFTWALKER -> e.addStatusEffect(new StatusEffectInstance(StatusEffects.DARKNESS, 80, 0), this);
+			default -> { }
+		}
+		return hit;
+	}
+
+	@Override
+	public void onDeath(DamageSource source) {
+		super.onDeath(source);
+		if (species.is(Habit.EXPLODE) && getWorld() instanceof ServerWorld w) { Fx.at(w, Fx.Kind.BURST, tone(), Fx.middle(this), 4, 16); Fx.at(w, Fx.Kind.SPLASH, tone(), Fx.middle(this), 2.6, 22); Fx.at(w, Fx.Kind.SMOKE, 0x4E6A2C, getPos().add(0, .5, 0), 3, 50); playSound(SoundEvents.ENTITY_GENERIC_EXPLODE.value(), 1, 1.2f); for (LivingEntity e : w.getEntitiesByClass(LivingEntity.class, getBoundingBox().expand(3.2), this::prey)) { e.damage(w, getDamageSources().mobAttack(this), 10); e.addStatusEffect(new StatusEffectInstance(StatusEffects.POISON, 120, 1)); } }
+		if (species.is(Habit.RADIATE) && getWorld() instanceof ServerWorld w) { net.minecraft.entity.AreaEffectCloudEntity c = new net.minecraft.entity.AreaEffectCloudEntity(w, getX(), getY(), getZ()); c.setRadius(3); c.setDuration(160); c.setRadiusGrowth(-.01f); c.addEffect(new StatusEffectInstance(StatusEffects.WITHER, 80, 1)); w.spawnEntity(c); }
+		if (species == Species.COCOONED && getWorld() instanceof ServerWorld w) for (int i = 0; i < 2; i++) Fear.spawn(w, Kind.SPIDERLING, getX(), getY() + .6, getZ(), source.getAttacker() instanceof net.minecraft.server.network.ServerPlayerEntity p ? p : null);
+	}
+
+	/** Client side: which clip plays and since when. */
+	public int clip;
+	@Override public void handleStatus(byte status) { if (status == 60) return; if (status >= 100 && status < 110) { attackAge = age; clip = status - 100; } else super.handleStatus(status); }
+
+	@Override
+	public boolean damage(ServerWorld world, DamageSource source, float amount) {
+		if (species.fireproof() && source.isIn(DamageTypeTags.IS_FIRE)) return false;
+		if (asleep() && source.getAttacker() instanceof PlayerEntity p) wake(world, p);
+		if (species.is(Habit.PHASE) && random.nextInt(5) < 2 && !source.isIn(DamageTypeTags.BYPASSES_INVULNERABILITY)) { world.spawnParticles(ParticleTypes.SOUL, getX(), getBodyY(.5), getZ(), 10, .4, .4, .4, .03); playSound(Arachnophobia.sound("void_blink"), .5f, 1.6f); return false; }
+		if (species.is(Habit.THORNS) && source.getSource() instanceof LivingEntity e && !e.getUuid().equals(owner())) e.damage(world, getDamageSources().thorns(this), 3);
+		if (species == Species.THORNBOAR && source.getSource() instanceof LivingEntity e) e.damage(world, getDamageSources().thorns(this), 2);
+		if (species == Species.DRIFTER && source.getSource() instanceof LivingEntity e) e.addStatusEffect(new StatusEffectInstance(StatusEffects.LEVITATION, 40, 1), this);
+		if (species == Species.EMBERTORT && source.getAttacker() instanceof LivingEntity e && !e.getUuid().equals(owner()) && e.distanceTo(this) < 4 && random.nextInt(3) == 0) e.setOnFireFor(2);
+		return super.damage(world, source, Combat.strike(this, world, source, amount, this, species.mini));
+	}
+
+	/** Shear the silkworm, milk the sporeback. */
+	@Override
+	protected ActionResult interactMob(PlayerEntity player, Hand hand) {
+		ItemStack s = player.getStackInHand(hand);
+		if (larva() && species.food() != null && s.isOf(species.food())) { if (!getWorld().isClient) { s.decrementUnlessCreative(1, player); setPersistent(); playSound(SoundEvents.ENTITY_GENERIC_EAT.value(), .7f, 1.8f); hurryUp(1800); } return ActionResult.SUCCESS; } // a fed caterpillar hurries
+		ActionResult tamed = hand(player, hand, s);
+		if (tamed != null) return tamed;
+		if (species == Species.SILKWORM && s.isOf(Items.SHEARS) && sheared == 0) {
+			if (getWorld() instanceof ServerWorld w) {
+				sheared = 20 * 60 * 4;
+				dropStack(w, new ItemStack(Content.STRONG_SILK, 1 + random.nextInt(3)), .5f);
+				playSound(SoundEvents.ENTITY_SHEEP_SHEAR, 1, 1);
+				s.damage(1, player, hand == Hand.MAIN_HAND ? net.minecraft.entity.EquipmentSlot.MAINHAND : net.minecraft.entity.EquipmentSlot.OFFHAND);
+			}
+			return ActionResult.SUCCESS;
+		}
+		if (species == Species.WOOLBACK && s.isOf(Items.SHEARS) && sheared == 0) {
+			if (getWorld() instanceof ServerWorld w) { sheared = 20 * 60 * 5; dropStack(w, new ItemStack(Content.SILK_BLOCK, 1 + random.nextInt(2)), .8f); dropStack(w, new ItemStack(Content.STRONG_SILK, 2 + random.nextInt(3)), .8f); playSound(SoundEvents.ENTITY_SHEEP_SHEAR, 1, 1); s.damage(1, player, LivingEntity.getSlotForHand(hand)); }
+			return ActionResult.SUCCESS;
+		}
+		if (species == Species.MUDLING && (s.isOf(Items.RED_MUSHROOM) || s.isOf(Items.BROWN_MUSHROOM)) && sheared == 0) { // it pays for a meal with whatever it has found
+			if (getWorld() instanceof ServerWorld w) {
+				sheared = 20 * 60 * 4; s.decrementUnlessCreative(1, player); playSound(SoundEvents.ENTITY_GENERIC_EAT.value(), 1, 1.4f); w.spawnParticles(ParticleTypes.HEART, getX(), getBodyY(1), getZ(), 3, .3, .2, .3, 0);
+				Item[] gift = {Items.CLAY_BALL, Items.EMERALD, Items.GOLD_NUGGET, Content.PEARL_BUBBLE, Content.ICHOR, Content.VENOM_GLAND, Items.AMETHYST_SHARD, Content.PLUMPHELM.asItem()}; dropStack(w, new ItemStack(gift[random.nextInt(gift.length)], 1 + random.nextInt(2)), .6f);
+			}
+			return ActionResult.SUCCESS;
+		}
+		if (species == Species.SPOREBACK && s.isOf(Items.BOWL) && sheared == 0) {
+			if (!getWorld().isClient) { sheared = 20 * 60 * 3; s.decrementUnlessCreative(1, player); player.giveOrDropStack(new ItemStack(Content.CALMING_TEA)); playSound(SoundEvents.ENTITY_MOOSHROOM_MILK, 1, 1); }
+			return ActionResult.SUCCESS;
+		}
+		return super.interactMob(player, hand);
+	}
+
+	@Override protected boolean isDisallowedInPeaceful() { return species.hostile && !species.exo() && !isTame(); }
+	@Override public boolean canImmediatelyDespawn(double d) { return species.hostile && !isTame() && !species.mini; }
+	@Override public boolean isPushable() { return !species.mini && super.isPushable(); }
+	@Override public float getPathfindingFavor(BlockPos pos, WorldView world) { return 0; }
+	@Override public boolean handleFallDamage(float distance, float multiplier, DamageSource source) { return !species.flies && species != Species.CRAGRAM && !species.is(Habit.CLIMB) && species != Species.MIRELURK && super.handleFallDamage(distance, multiplier, source); }
+
+	/** Each of them has a throat of its own; only the size of the individual shifts it a little. */
+	@Override protected SoundEvent getAmbientSound() { return species == Species.MIMIC && getTarget() == null || asleep() ? null : mute() ? null : species.voice() == null ? SoundEvents.ENTITY_SPIDER_AMBIENT : Arachnophobia.sound(species.voice() + "_idle"); }
+	@Override protected SoundEvent getHurtSound(DamageSource source) { return mute() ? SoundEvents.ENTITY_SILVERFISH_HURT : species.voice() == null ? SoundEvents.ENTITY_SPIDER_HURT : Arachnophobia.sound(species.voice() + "_hurt"); }
+	@Override protected SoundEvent getDeathSound() { return mute() ? SoundEvents.ENTITY_SILVERFISH_DEATH : species.voice() == null ? SoundEvents.ENTITY_SPIDER_DEATH : Arachnophobia.sound(species.voice() + "_death"); }
+	@Override public int getMinAmbientSoundDelay() { return species.mini ? 130 : species.hostile ? 180 : 320; }
+	@Override protected float getSoundVolume() { return species.mini ? 2.2f : .9f; }
+	private boolean mute() { return species.traits() != null && species.traits().pitch == 0; }
+	@Override public float getSoundPitch() { if (mute()) return 1.7f; return (species.traits() == null ? 1 : species.traits().pitch) * (.94f + ((getId() * 37) % 13) * .008f + random.nextFloat() * .06f); }
+}

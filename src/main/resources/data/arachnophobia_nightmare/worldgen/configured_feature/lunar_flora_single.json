@@ -1,0 +1,1 @@
+{"type":"minecraft:simple_block","config":{"to_place":{"type":"minecraft:weighted_state_provider","entries":[{"data":{"Name":"arachnophobia_nightmare:lunar_grass"},"weight":24},{"data":{"Name":"arachnophobia_nightmare:moon_daisy"},"weight":6},{"data":{"Name":"arachnophobia_nightmare:lunar_sprout"},"weight":7}]}}}

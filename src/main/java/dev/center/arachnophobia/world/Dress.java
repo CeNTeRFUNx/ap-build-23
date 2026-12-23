@@ -1,0 +1,108 @@
+package dev.center.arachnophobia.world;
+
+/**
+ * Furnishes a finished shell. Looks at an empty place and its neighbours and decides, always the same way, what stands along the wall,
+ * hangs from the ceiling or on the wall there. Nothing it puts may close a passage: a thing on the floor needs a whole wall behind it and
+ * two free steps in front. No Minecraft in here, like in {@link Vast}.
+ */
+public final class Dress {
+	private Dress() { }
+	public interface Plan { String at(int x, int y, int z); }
+	/** Along the walls, on the walls, under the ceiling, in the middle of large floors. */
+	private record Set(String[] floor, String[] wall, String[] hang, String[] open) { }
+	private static String[] l(String s) { return s.isEmpty() ? new String[0] : s.split(" "); }
+	private static Set s(String floor, String wall, String hang, String open) { return new Set(l(floor), l(wall), l(hang), l(open)); }
+	private static final java.util.Map<String, Set> SETS = java.util.Map.ofEntries(
+		java.util.Map.entry("church", s("weeping_statue bone_candelabra knight_statue weeping_statue standing_coffin bone_candelabra", "bone_sconce tapestry", "bone_chandelier soul_censer", "")),
+		java.util.Map.entry("crypt", s("sarcophagus standing_coffin urn skull_pile tall_urn sarcophagus bone_candelabra", "bone_sconce shackles", "soul_censer hanged_bones", "sarcophagus")),
+		java.util.Map.entry("web", s("egg_clutch web_idol skull_pile urn egg_clutch standing_coffin", "bone_sconce shackles", "web_lantern hanging_cage hanged_bones", "egg_clutch")),
+		java.util.Map.entry("fort", s("brazier weapon_rack gargoyle_statue iron_maiden knight_statue old_crate torture_rack brazier", "bone_sconce crossed_blades tapestry beast_trophy", "bone_chandelier hanging_cage meat_hooks", "brazier stocks")),
+		java.util.Map.entry("bones", s("skull_pile brazier crystal_cluster_big urn egg_clutch skull_pile", "bone_sconce shackles", "hanged_bones web_lantern", "skull_pile brazier")),
+		java.util.Map.entry("jail", s("iron_maiden stocks torture_rack skull_pile", "shackles bone_sconce", "hanging_cage hanged_bones", "stocks")),
+		java.util.Map.entry("forge", s("weapon_rack brazier old_crate", "crossed_blades bone_sconce", "meat_hooks hanging_cage", "brazier")),
+		java.util.Map.entry("vault", s("knight_statue tall_urn urn gargoyle_statue", "bone_sconce crossed_blades", "bone_chandelier", "")),
+		java.util.Map.entry("altar", s("web_idol bone_candelabra weeping_statue", "tapestry bone_sconce", "soul_censer", "bone_candelabra")),
+		java.util.Map.entry("larder", s("old_crate urn old_crate ritual_table", "shackles bone_sconce", "meat_hooks hanged_bones", "")),
+		java.util.Map.entry("lab", s("alchemy_set ritual_table tall_urn book_pile", "bone_sconce beast_trophy", "soul_censer web_lantern", "ritual_table")),
+		java.util.Map.entry("books", s("book_pile dusty_mirror bone_candelabra weeping_statue", "bone_sconce tapestry", "bone_chandelier", "book_pile")),
+		java.util.Map.entry("camp", s("weapon_rack old_crate brazier", "crossed_blades beast_trophy bone_sconce", "web_lantern", "old_crate")),
+		java.util.Map.entry("mine", s("old_crate crystal_cluster_big skull_pile", "shackles bone_sconce", "web_lantern", "crystal_cluster_big")),
+		java.util.Map.entry("garden", s("weeping_statue tall_urn grave_cross", "bone_sconce", "web_lantern", "grave_cross")),
+		java.util.Map.entry("hive", s("egg_clutch urn old_crate egg_clutch tall_urn", "bone_sconce shackles", "web_lantern", "egg_clutch")),
+		java.util.Map.entry("moth", s("weeping_statue tall_urn bone_candelabra urn", "tapestry bone_sconce", "soul_censer web_lantern", "weeping_statue")),
+		java.util.Map.entry("dojo", s("weapon_rack knight_statue tall_urn brazier weapon_rack", "crossed_blades tapestry bone_sconce", "soul_censer", "weapon_rack")),
+		java.util.Map.entry("scar", s("skull_pile brazier egg_clutch skull_pile", "shackles bone_sconce", "hanged_bones", "skull_pile")),
+		java.util.Map.entry("snake", s("tall_urn urn web_idol brazier sarcophagus", "bone_sconce tapestry", "soul_censer", "tall_urn")),
+		java.util.Map.entry("arena", s("gargoyle_statue brazier skull_pile stocks", "shackles tapestry bone_sconce", "", "")));
+	private static final java.util.Set<String> LONG = java.util.Set.of("sarcophagus", "torture_rack");
+
+	static double hash(long s, int x, int y, int z) { long h = s ^ x * 0x9E3779B97F4A7C15L ^ y * 0xC2B2AE3D27D4EB4FL ^ z * 0x165667B19E3779F9L; h ^= h >>> 32; h *= 0xD6E8FEB86659FD93L; h ^= h >>> 32; h *= 0xD6E8FEB86659FD93L; h ^= h >>> 32; return (h >>> 11) * 0x1.0p-53; }
+	private static final String[] THIN = {"air", "candle", "lantern", "chain", "fence", "slab", "stairs", "water", "lava", "cobweb", "vines", "pot", "campfire", "plant", "cocoon", "egg_sac", "skeleton_skull", "wither_skel", "pane", "brick_wall", "silkstone_wall", "ladder", "torch", "carpet", "lily", "grass", "fern", "tulip", "orchid", "bells", "rose", "nest", "altar", "bars", "black_silk", "crimson_silk", "barrel", "crystal", "rail", "flower", "moss_", "bloom", "sprouts"};
+	/** A whole block one can lean a statue on. */
+	public static boolean full(String s) {
+		if (s == null || s.charAt(0) == '?' || s.equals("x")) return false;
+		for (String t : THIN) if (s.contains(t)) return s.contains("lamp") && !s.contains("lantern");
+		return true;
+	}
+	private static boolean open(String s) { return s != null && s.equals("air"); }
+	private static final int[][] SIDES = {{0, -1}, {0, 1}, {-1, 0}, {1, 0}};
+	private static String name(int dx, int dz) { return dz < 0 ? "north" : dz > 0 ? "south" : dx < 0 ? "west" : "east"; }
+
+	/** Called where the plan says "air". */
+	public static String at(Plan p, int x, int y, int z, String zone, long seed) {
+		Set set = SETS.get(zone);
+		String under = p.at(x, y - 1, z);
+		if (full(under)) return floor(p, x, y, z, set, seed);
+		// on the wall, three above the floor; tapestries once more higher up
+		for (int[] d : SIDES) {
+			if (!full(p.at(x + d[0], y, z + d[1])) || !full(p.at(x + d[0], y - 1, z + d[1]))) continue;
+			if (!open(p.at(x - d[0], y, z - d[1])) || !open(p.at(x - 2 * d[0], y, z - 2 * d[1])) || !open(p.at(x - d[1], y, z - d[0])) || !open(p.at(x + d[1], y, z + d[0]))) return null;
+			int t = Math.abs(d[0] != 0 ? z : x), k = 1; while (k < 10 && open(p.at(x, y - k, z))) k++;
+			if (k < 10 && !full(p.at(x, y - k, z))) return null;
+			String f = "[facing=" + name(-d[0], -d[1]) + "]";
+			if (k == 3 && t % 6 == 2) return "bone_sconce" + f;
+			if (k == 3 && t % 6 == 5 && set.wall.length > 0) { String w = set.wall[(int) (hash(seed, x / 3, y, z / 3) * set.wall.length)]; return w.equals("bone_sconce") ? null : w + f; }
+			if (k == 8 && t % 10 == 0) for (String w : set.wall) if (w.equals("tapestry") || w.equals("crossed_blades")) return w + f;
+			return null;
+		}
+		return hang(p, x, y, z, set, seed);
+	}
+
+	private static String floor(Plan p, int x, int y, int z, Set set, long seed) {
+		if (!open(p.at(x, y + 1, z)) || !open(p.at(x, y + 2, z))) return null;
+		for (int[] d : SIDES) {
+			int bx = d[0], bz = d[1], lx = d[1], lz = d[0];
+			if (!full(p.at(x + bx, y, z + bz)) || !full(p.at(x + bx, y + 1, z + bz))) continue;
+			for (int k = 1; k <= 2; k++) if (!open(p.at(x - bx * k, y, z - bz * k)) || !open(p.at(x - bx * k, y + 1, z - bz * k)) || !full(p.at(x - bx * k, y - 1, z - bz * k))) return null;
+			boolean corner = false, tight = false;
+			for (int q = -1; q <= 1; q += 2) { // no doorway right beside it
+				String side = p.at(x + lx * q, y, z + lz * q);
+				if (full(side)) { corner = true; continue; }
+				if (!open(side) || !full(p.at(x + lx * q, y - 1, z + lz * q)) || !full(p.at(x + bx + lx * q, y, z + bz + lz * q)) || !full(p.at(x + bx + lx * q, y + 1, z + bz + lz * q))) return null;
+				tight |= !open(p.at(x + lx * q * 2, y, z + lz * q * 2));
+			}
+			int t = Math.abs(bx != 0 ? z : x);
+			if (set.floor.length == 0 || !corner && t % 4 != 0 || corner && hash(seed, x, y, z) > .75) return null;
+			String w = set.floor[(int) (hash(seed, x / 2, y, z / 2) * set.floor.length)];
+			if (LONG.contains(w)) return corner || tight ? "urn[facing=north]" : w + "[facing=" + name(lx, lz) + "]";
+			return w + "[facing=" + name(-bx, -bz) + "]";
+		}
+		if (set.open.length == 0 || Math.floorMod(Math.abs(x), 7) != 5 || Math.floorMod(Math.abs(z), 7) != 5) return null;
+		for (int i = -2; i <= 2; i++) for (int j = -2; j <= 2; j++) if ((i != 0 || j != 0) && (!open(p.at(x + i, y, z + j)) || !open(p.at(x + i, y + 1, z + j)) || !full(p.at(x + i, y - 1, z + j)))) return null;
+		return set.open[(int) (hash(seed, x, y, z) * set.open.length)] + "[facing=" + name(x > 0 ? -1 : 1, 0) + "]";
+	}
+
+	private static String hang(Plan p, int x, int y, int z, Set set, long seed) {
+		if (set.hang.length == 0 || Math.floorMod(Math.abs(x), 6) != 3 || Math.floorMod(Math.abs(z) + (Math.abs(x) / 6) * 3, 6) != 3 || hash(seed, x, 77, z) > .62) return null;
+		int up = 1; while (up <= 9 && open(p.at(x, y + up, z))) up++;
+		if (up > 9 || !full(p.at(x, y + up, z))) return null;
+		int top = y + up - 1, room = 1; while (room < 26 && open(p.at(x, top - room, z))) room++; // how much air there is under this ceiling
+		if (room < 5) return null;
+		int len = room < 7 ? 1 : Math.min(9, 1 + (int) ((room - 5) * (.35 + .4 * hash(seed, x, 78, z))));
+		if (up > len) return null;
+		if (up < len) return "minecraft:chain";
+		for (int[] d : SIDES) if (!open(p.at(x + d[0], y, z + d[1]))) return "minecraft:chain";
+		String w = set.hang[(int) (hash(seed, x, 79, z) * set.hang.length)];
+		return w + "[facing=" + (hash(seed, x, 80, z) < .5 ? "north" : "east") + "]";
+	}
+}

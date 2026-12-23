@@ -1,0 +1,57 @@
+package dev.center.arachnophobia.client;
+
+import com.mojang.blaze3d.systems.RenderSystem;
+import dev.center.arachnophobia.Arachnophobia;
+import net.fabricmc.fabric.api.client.rendering.v1.DimensionRenderingRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
+import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+import net.minecraft.client.gl.ShaderProgramKeys;
+import net.minecraft.client.render.BufferBuilder;
+import net.minecraft.client.render.BufferRenderer;
+import net.minecraft.client.render.DimensionEffects;
+import net.minecraft.client.render.Tessellator;
+import net.minecraft.client.render.VertexFormat;
+import net.minecraft.client.render.VertexFormats;
+import net.minecraft.util.Identifier;
+import net.minecraft.util.math.Vec3d;
+
+/** A sky of banked embers over the Smouldering Wilds: two painted domes turning against each other, no shader, next to nothing for the video card. */
+final class EmberSky {
+	private EmberSky() { }
+	private static final Identifier SKY = Arachnophobia.id("textures/environment/ember_sky.png"), SMOKE = Arachnophobia.id("textures/environment/ember_smoke.png"), GRASS = Arachnophobia.id("textures/environment/grass_sky.png"), MOTES = Arachnophobia.id("textures/environment/grass_motes.png");
+
+	static void register() {
+		for (String far : new String[] {"cinder_wilds", "undergrowth"}) DimensionRenderingRegistry.registerDimensionEffects(Arachnophobia.id(far), new DimensionEffects(Float.NaN, true, DimensionEffects.SkyType.NONE, false, false) {
+			@Override public Vec3d adjustFogColor(Vec3d color, float sunHeight) { return color; }
+			@Override public boolean useThickFog(int x, int z) { return false; }
+		});
+		WorldRenderEvents.BEFORE_ENTITIES.register(x -> { if (x.world().getRegistryKey() == Arachnophobia.CINDER_WILDS) draw(x, SKY, SMOKE); else if (x.world().getRegistryKey() == Arachnophobia.UNDERGROWTH) draw(x, GRASS, MOTES); }); // after the solid ground: what the hills cover is never painted
+	}
+
+	private static void draw(WorldRenderContext x, Identifier far, Identifier near) {
+		double t = Cinema.now();
+		float reach = x.gameRenderer().getViewDistance() * 1.7f;
+		RenderSystem.enableBlend(); RenderSystem.defaultBlendFunc(); RenderSystem.depthMask(false); RenderSystem.enableDepthTest(); RenderSystem.disableCull();
+		RenderSystem.setShader(ShaderProgramKeys.POSITION_TEX_COLOR);
+		float breath = .90f + .10f * (float) Math.sin(t * .021) * (float) Math.sin(t * .008);
+		dome(far, far == GRASS ? .004 * Math.sin(t * .012) : t * .000006, breath, reach); dome(near, -t * .000030, 1, reach * .98f);
+		RenderSystem.enableCull(); RenderSystem.depthMask(true); RenderSystem.disableBlend();
+	}
+
+	private static void dome(Identifier tex, double turn, float bright, float r) {
+		RenderSystem.setShaderTexture(0, tex);
+		BufferBuilder b = Tessellator.getInstance().begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE_COLOR);
+		int n = 32, m = 16, c = (int) (255 * bright), color = 0xFF000000 | c << 16 | c << 8 | c;
+		double spin = turn * 2 * Math.PI;
+		for (int j = 0; j < m; j++) for (int i = 0; i < n; i++) for (int k = 0; k < 4; k++) {
+			int a = i + (k == 1 || k == 2 ? 1 : 0), e = j + (k > 1 ? 1 : 0);
+			double u = a / (double) n, v = e / (double) m, el = Math.toRadians(90 - v * 115), az = u * 2 * Math.PI + spin;
+			b.vertex((float) (Math.cos(el) * Math.cos(az) * r), (float) (Math.sin(el) * r), (float) (Math.cos(el) * Math.sin(az) * r)).texture((float) u, (float) v).color(color);
+		}
+		for (int i = 0; i < n; i++) for (int k = 0; k < 4; k++) { // what lies under the horizon
+			int a = i + (k == 1 || k == 2 ? 1 : 0); double u = a / (double) n, el = Math.toRadians(k > 1 ? -90 : -25), az = u * 2 * Math.PI + spin;
+			b.vertex((float) (Math.cos(el) * Math.cos(az) * r), (float) (Math.sin(el) * r), (float) (Math.cos(el) * Math.sin(az) * r)).texture((float) u, .998f).color(color);
+		}
+		BufferRenderer.drawWithGlobalProgram(b.end());
+	}
+}

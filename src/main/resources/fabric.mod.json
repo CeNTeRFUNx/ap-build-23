@@ -1,0 +1,50 @@
+{
+ "schemaVersion": 1,
+ "id": "arachnophobia_nightmare",
+ "version": "${version}",
+ "name": "Arachnophobia",
+ "description": "Хоррор-мод про пауков: реалистичные модели, живая походка, боссы.",
+ "authors": [
+  "CeNTeR"
+ ],
+ "license": [
+  "All-Rights-Reserved",
+  "CC-BY-SA-4.0",
+  "CC-BY-4.0"
+ ],
+ "environment": "*",
+ "entrypoints": {
+  "main": [
+   "dev.center.arachnophobia.Arachnophobia"
+  ],
+  "client": [
+   "dev.center.arachnophobia.client.ArachnophobiaClient"
+  ],
+  "fabric-client-gametest": [
+   "dev.center.arachnophobia.client.ShowcaseTest"
+  ]
+ },
+ "depends": {
+  "fabricloader": ">=0.16.9",
+  "minecraft": "~1.21.4",
+  "java": ">=21",
+  "fabric-api": "*"
+ },
+ "suggests": {
+  "sodium": "*",
+  "modmenu": "*",
+  "centeropt": "*"
+ },
+ "mixins": [
+  "arachnophobia.mixins.json",
+  {
+   "config": "arachnophobia.client.mixins.json",
+   "environment": "client"
+  }
+ ],
+ "icon": "assets/arachnophobia_nightmare/icon.png",
+ "contributors": [
+  "XSSheep & Pixel Perfection CE contributors (block art base, CC BY-SA 4.0)",
+  "Malcolm Riley (Unused Textures, CC BY 4.0)"
+ ]
+}

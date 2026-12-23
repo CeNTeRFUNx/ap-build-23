@@ -1,0 +1,121 @@
+package dev.center.arachnophobia.client;
+
+import dev.center.arachnophobia.Arachnophobia;
+import dev.center.arachnophobia.Kind;
+import dev.center.arachnophobia.SpiderMob;
+import net.minecraft.block.enums.CameraSubmersionType;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.network.ClientPlayerEntity;
+import net.minecraft.client.render.Camera;
+import net.minecraft.client.render.Fog;
+import net.minecraft.client.render.FogShape;
+import net.minecraft.particle.ParticleTypes;
+import net.minecraft.util.Identifier;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.random.Random;
+import org.joml.Vector4f;
+
+/** Fog, drifting ash and what the dark sounds like. Values glide, so crossing a border is never a cut. */
+public final class Atmosphere {
+	private Atmosphere() { }
+
+	private static float r, g, b, end = 512, power;
+	static float sanity = 1, threat;
+	private static float shownSanity = 1;
+	private static java.util.List<SpiderMob> giants = java.util.List.of();
+
+	private static java.lang.reflect.Method inUse;
+	private static Object iris;
+	private static boolean pack, asked;
+	/** A shader pack lights everything itself, so our own highlights step back. */
+	static boolean shaders() {
+		if (!asked) { asked = true; try { Class<?> api = Class.forName("net.irisshaders.iris.api.v0.IrisApi"); iris = api.getMethod("getInstance").invoke(null); inUse = api.getMethod("isShaderPackInUse"); } catch (ReflectiveOperationException | LinkageError e) { inUse = null; } }
+		return pack;
+	}
+
+	static void tick(MinecraftClient client) {
+		if (inUse != null && client.world != null && client.world.getTime() % 20 == 0) try { pack = (boolean) inUse.invoke(iris); } catch (ReflectiveOperationException e) { inUse = null; }
+		ClientPlayerEntity p = client.player;
+		if (p == null || client.world == null) { power = 0; giants = java.util.List.of(); return; }
+		Identifier biome = client.world.getBiome(p.getBlockPos()).getKey().map(k -> k.getValue()).orElse(null);
+		float tr = r, tg = g, tb = b, te = 512, tp = 0;
+		if (biome != null && biome.getNamespace().equals(Arachnophobia.ID)) {
+			tp = 1;
+			switch (biome.getPath()) {
+				case "webbed_forest" -> { boolean day = client.world.getSkyAngleRadians(1f) < 1.6f || client.world.getSkyAngleRadians(1f) > 4.7f; tr = day ? .27f : .07f; tg = day ? .27f : .07f; tb = day ? .28f : .09f; te = day ? 64 : 42; }
+				case "silk_caves" -> { tr = .10f; tg = .10f; tb = .11f; te = 46; }
+				case "ember_nest" -> { tr = .27f; tg = .115f; tb = .07f; te = 88; }
+				case "crystal_web" -> { tr = .14f; tg = .095f; tb = .20f; te = 120; }
+				case "web_hollows" -> { tr = .11f; tg = .10f; tb = .12f; te = 58; }
+				case "bone_fields" -> { tr = .20f; tg = .175f; tb = .145f; te = 84; }
+				case "venom_marsh" -> { tr = .095f; tg = .135f; tb = .10f; te = 60; }
+				case "smoulder_canopy" -> { tr = .20f; tg = .085f; tb = .06f; te = 118; }
+				case "ash_barrens" -> { tr = .30f; tg = .125f; tb = .065f; te = 170; }
+				case "rot_thicket" -> { tr = .15f; tg = .11f; tb = .055f; te = 92; }
+				case "shard_heath" -> { tr = .19f; tg = .085f; tb = .12f; te = 150; }
+				case "blood_garden" -> { tr = .165f; tg = .06f; tb = .085f; te = 72; }
+				case "frozen_silk" -> { tr = .19f; tg = .25f; tb = .31f; te = 88; }
+				case "amber_combs" -> { tr = .22f; tg = .155f; tb = .06f; te = 78; }
+				case "sunken_graves" -> { tr = .085f; tg = .15f; tb = .165f; te = 58; }
+				case "moon_steppe" -> { tr = .18f; tg = .20f; tb = .27f; te = 176; }
+				case "night_orchard" -> { tr = .095f; tg = .08f; tb = .19f; te = 96; }
+				case "rust_canyons" -> { tr = .245f; tg = .14f; tb = .095f; te = 164; }
+				case "spore_lowlands" -> { tr = .205f; tg = .14f; tb = .18f; te = 92; }
+				case "blade_sea" -> { tr = 0.6f; tg = 0.68f; tb = 0.46f; te = 150; }
+				case "anthill_steppe" -> { tr = 0.7f; tg = 0.56f; tb = 0.4f; te = 170; }
+				case "jade_grove" -> { tr = 0.48f; tg = 0.62f; tb = 0.54f; te = 124; }
+				case "scarlet_litter" -> { tr = 0.5f; tg = 0.33f; tb = 0.27f; te = 110; }
+				case "serpent_dunes" -> { tr = 0.76f; tg = 0.69f; tb = 0.5f; te = 180; }
+				case "pollen_meadow" -> { tr = 0.74f; tg = 0.64f; tb = 0.66f; te = 160; }
+				case "cap_forest" -> { tr = 0.4f; tg = 0.36f; tb = 0.42f; te = 96; }
+				case "amber_bog" -> { tr = 0.58f; tg = 0.49f; tb = 0.28f; te = 104; }
+				default -> { tr = .13f; tg = .095f; tb = .185f; te = 76; }
+			}
+		}
+		if (p.age % 10 == 0) giants = client.world.getEntitiesByClass(SpiderMob.class, p.getBoundingBox().expand(72), e -> e.kind.tier == Kind.Tier.COLOSSAL && !e.isDormant());
+		for (SpiderMob s : giants) {
+			if (s.isRemoved()) continue;
+			tp = Math.max(tp, .8f); if (s.kind != Kind.VOIDMOTHER) te = Math.min(te, 96);
+			switch (s.kind) { case LEVIATHAN -> { tr = .02f; tg = .10f; tb = .13f; } case VOIDMOTHER -> { tr = .075f; tg = .03f; tb = .12f; } default -> { tr = .09f; tg = .11f; tb = .13f; } }
+		}
+		if (sanity < .5f) { float k = (.5f - sanity) * 2; tp = Math.max(tp, k * .7f); te = Math.min(te, 90 - k * 58); if (biome == null || !biome.getNamespace().equals(Arachnophobia.ID)) { tr *= 1 - k * .8f; tg *= 1 - k * .8f; tb *= 1 - k * .8f; } }
+		float k = .035f;
+		if (power < .02f) { r = tr; g = tg; b = tb; }
+		r += (tr - r) * k; g += (tg - g) * k; b += (tb - b) * k; end += (te - end) * k; power += (tp - power) * k;
+		shownSanity += (sanity - shownSanity) * .05f;
+
+		if (power > .3f && !client.isPaused()) {
+			Random n = client.world.random;
+			if (client.world.getRegistryKey() == Arachnophobia.CINDER_WILDS) for (int i = 0; i < 2; i++) { // sparks go up
+				double x = p.getX() + n.nextGaussian() * 14, y = p.getY() + n.nextGaussian() * 4 + 1, z = p.getZ() + n.nextGaussian() * 14;
+				if (client.world.getBlockState(BlockPos.ofFloored(x, y, z)).isAir()) client.world.addParticle(ParticleTypes.SMALL_FLAME, x, y, z, (n.nextDouble() - .5) * .02, .02 + n.nextDouble() * .03, (n.nextDouble() - .5) * .02);
+			}
+			for (int i = 0; i < 5; i++) {
+				double x = p.getX() + n.nextGaussian() * 11, y = p.getY() + n.nextGaussian() * 5 + 2, z = p.getZ() + n.nextGaussian() * 11;
+				if (client.world.getBlockState(BlockPos.ofFloored(x, y, z)).isAir()) client.world.addParticle(biome != null && (biome.getPath().equals("ember_nest") || client.world.getRegistryKey() == Arachnophobia.CINDER_WILDS) ? ParticleTypes.ASH : biome != null && biome.getPath().equals("venom_marsh") ? ParticleTypes.SPORE_BLOSSOM_AIR : ParticleTypes.WHITE_ASH, x, y, z, 0, 0, 0);
+			}
+		}
+	}
+
+	private static boolean stage() { MinecraftClient c = MinecraftClient.getInstance(); return Cinema.active() && c.world != null && c.world.getRegistryKey() == net.minecraft.world.World.END; }
+
+	private static boolean skip(Camera camera) { return !Config.I.fog || Cinema.active() && !Cinema.tour || power < .02f || camera.getSubmersionType() != CameraSubmersionType.NONE; }
+
+	public static Vector4f color(Camera camera, Vector4f c) {
+		if (stage()) return new Vector4f(.13f, .06f, .20f, c.w);
+		if (skip(camera)) return c;
+		float k = power * .92f;
+		net.minecraft.client.network.ClientPlayerEntity me = MinecraftClient.getInstance().player; // a little lighter for those who see in the dark, never neon
+		if (me != null && me.hasStatusEffect(net.minecraft.entity.effect.StatusEffects.NIGHT_VISION)) { return new Vector4f(c.x + (Math.min(1, r * 1.5f) - c.x) * k, c.y + (Math.min(1, g * 1.5f) - c.y) * k, c.z + (Math.min(1, b * 1.5f) - c.z) * k, c.w); }
+		return new Vector4f(c.x + (r - c.x) * k, c.y + (g - c.y) * k, c.z + (b - c.z) * k, c.w);
+	}
+
+	public static Fog fog(Camera camera, Fog f) {
+		if (stage()) return new Fog(40, 230, FogShape.SPHERE, f.red(), f.green(), f.blue(), f.alpha()); // the dragon fight thickens the fog, the camera needs to see
+		if (skip(camera)) return f;
+		float e = f.end() + (Math.min(f.end(), end) - f.end()) * power, s = f.start() + (Math.min(f.start(), e * .06f) - f.start()) * power;
+		return new Fog(s, e, FogShape.SPHERE, f.red(), f.green(), f.blue(), f.alpha());
+	}
+
+	static float fear() { return Math.max(0, 1 - shownSanity); }
+}

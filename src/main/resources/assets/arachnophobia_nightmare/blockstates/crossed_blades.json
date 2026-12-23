@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "arachnophobia_nightmare:block/prop_crossed_blades"}, "facing=east": {"model": "arachnophobia_nightmare:block/prop_crossed_blades", "y": 90}, "facing=south": {"model": "arachnophobia_nightmare:block/prop_crossed_blades", "y": 180}, "facing=west": {"model": "arachnophobia_nightmare:block/prop_crossed_blades", "y": 270}}}

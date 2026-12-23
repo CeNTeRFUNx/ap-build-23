@@ -1,0 +1,1 @@
+{"type": "minecraft:crafting_shaped", "category": "misc", "pattern": ["BG", "GB"], "key": {"B": "minecraft:stone_bricks", "G": "minecraft:gravel"}, "result": {"id": "arachnophobia_nightmare:crumbling_bricks", "count": 4}}

@@ -1,0 +1,1 @@
+{"display":{"icon":{"id":"arachnophobia_nightmare:ichor"},"title":{"translate":"advancement.arachnophobia_nightmare.mini"},"description":{"translate":"advancement.arachnophobia_nightmare.mini.desc"},"frame":"task"},"criteria":{"a":{"trigger":"minecraft:player_killed_entity","conditions":{"entity":{"type":"#arachnophobia_nightmare:mini"}}}},"parent":"arachnophobia_nightmare:root"}

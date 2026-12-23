@@ -1,0 +1,1 @@
+{"type": "minecraft:crafting_shaped", "category": "misc", "pattern": ["S S", " T ", "S S"], "key": {"S": "minecraft:string", "T": "minecraft:tripwire_hook"}, "result": {"id": "arachnophobia_nightmare:web_snare", "count": 4}}

@@ -1,0 +1,1 @@
+{"type": "minecraft:crafting_shaped", "category": "misc", "pattern": [" D ", "SGS", " D "], "key": {"D": "minecraft:redstone", "S": "arachnophobia_nightmare:soul_dust", "G": "minecraft:gunpowder"}, "result": {"id": "arachnophobia_nightmare:doom_rune", "count": 4}}

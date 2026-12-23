@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "arachnophobia_nightmare:block/prop_iron_maiden"}, "facing=east": {"model": "arachnophobia_nightmare:block/prop_iron_maiden", "y": 90}, "facing=south": {"model": "arachnophobia_nightmare:block/prop_iron_maiden", "y": 180}, "facing=west": {"model": "arachnophobia_nightmare:block/prop_iron_maiden", "y": 270}}}

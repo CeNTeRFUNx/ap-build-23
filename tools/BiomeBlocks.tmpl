@@ -1,0 +1,77 @@
+package dev.center.arachnophobia;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+import net.fabricmc.fabric.api.registry.StrippableBlockRegistry;
+import net.minecraft.block.AbstractBlock;
+import net.minecraft.block.Block;
+import net.minecraft.block.LeavesBlock;
+import net.minecraft.block.MapColor;
+import net.minecraft.block.PillarBlock;
+import net.minecraft.block.SlabBlock;
+import net.minecraft.block.StairsBlock;
+import net.minecraft.block.WallBlock;
+import net.minecraft.item.Item;
+import net.minecraft.sound.BlockSoundGroup;
+
+/** Building sets of the biomes. The table comes from tools/biomes.py together with their textures and data. */
+public final class BiomeBlocks {
+	private BiomeBlocks() { }
+
+	/** Name, kind, block it is made of (or tree it grows into), light, hardness, map colour. */
+	private static final String[][] TABLE = {
+/*ROWS*/
+	};
+
+	public static final Map<String, Block> ALL = new LinkedHashMap<>();
+	/** Drawn with holes on the client. */
+	public static final List<Block> CUTOUT = new ArrayList<>(), LEAVES = new ArrayList<>();
+	static final List<Item> ITEMS = new ArrayList<>();
+
+	public static Block get(String name) { return ALL.get(name); }
+
+	private static MapColor color(String name) {
+		return switch (name) {
+			case "BLACK" -> MapColor.BLACK; case "ORANGE" -> MapColor.ORANGE; case "GRAY" -> MapColor.GRAY; case "PURPLE" -> MapColor.PURPLE; case "CYAN" -> MapColor.CYAN; case "PINK" -> MapColor.PINK;
+			case "PALE_YELLOW" -> MapColor.PALE_YELLOW; case "DARK_RED" -> MapColor.DARK_RED; case "RED" -> MapColor.RED; case "GREEN" -> MapColor.TERRACOTTA_GREEN; case "BROWN" -> MapColor.BROWN; case "LIME" -> MapColor.LIME;
+			case "WHITE_GRAY" -> MapColor.WHITE_GRAY; case "TERRACOTTA_BLUE" -> MapColor.TERRACOTTA_BLUE; default -> MapColor.TERRACOTTA_BLACK;
+		};
+	}
+
+	static void register() {
+		for (String[] r : TABLE) {
+			String name = r[0], kind = r[1];
+			int light = Integer.parseInt(r[3]);
+			float hard = Float.parseFloat(r[4]);
+			MapColor c = color(r[5]);
+			boolean wood = name.contains("wood");
+			AbstractBlock.Settings s = wood ? Content.wood(c) : Content.stone(c, hard);
+			if (light > 0) s = s.luminance(q -> light);
+			Block base = ALL.get(r[2]) != null ? ALL.get(r[2]) : switch (r[2]) { case "bonewood_planks" -> Content.BONEWOOD_PLANKS; case "gloamwood_planks" -> Content.GLOAMWOOD_PLANKS; default -> null; };
+			Block b = switch (kind) {
+				case "pillar", "log" -> Content.block(name, PillarBlock::new, s);
+				case "stairs" -> Content.block(name, q -> new StairsBlock(base.getDefaultState(), q), s);
+				case "slab" -> Content.block(name, SlabBlock::new, s);
+				case "wall" -> Content.block(name, WallBlock::new, s.solid());
+				case "leaves" -> Content.block(name, LeavesBlock::new, Content.leaves(c));
+				case "sapling" -> Content.block(name, q -> new SpiderBlocks.Sapling(Content.grower(r[2]), q), Content.sapling(c));
+				case "plant" -> Content.block(name, q -> new SpiderBlocks.Flora(q, 12, 13), name.endsWith("grass") ? Content.plant(c, light).replaceable() : Content.plant(c, light));
+				case "sand" -> Content.block(name, Block::new, AbstractBlock.Settings.create().mapColor(c).strength(hard).sounds(name.contains("mud") ? BlockSoundGroup.MUD : name.contains("gravel") ? BlockSoundGroup.GRAVEL : BlockSoundGroup.SAND));
+				case "ground" -> Content.block(name, Block::new, AbstractBlock.Settings.create().mapColor(c).strength(hard).sounds(BlockSoundGroup.MOSS_BLOCK));
+				case "soft" -> Content.block(name, Block::new, AbstractBlock.Settings.create().mapColor(c).strength(hard).sounds(name.contains("silk") ? BlockSoundGroup.WOOL : BlockSoundGroup.WART_BLOCK).luminance(q -> light));
+				case "slime" -> Content.block(name, net.minecraft.block.SlimeBlock::new, AbstractBlock.Settings.create().mapColor(c).strength(hard).slipperiness(.8f).sounds(BlockSoundGroup.SLIME).luminance(q -> light));
+				case "crystal" -> Content.block(name, Block::new, AbstractBlock.Settings.create().mapColor(c).strength(hard).sounds(BlockSoundGroup.AMETHYST_BLOCK).luminance(q -> light));
+				case "lamp" -> Content.block(name, Block::new, name.equals("hot_cinder") ? s.allowsSpawning((q, w, p, t) -> t.isFireImmune()).emissiveLighting((q, w, p) -> true) : s.sounds(BlockSoundGroup.SHROOMLIGHT));
+				default -> Content.block(name, Block::new, s);
+			};
+			ALL.put(name, b);
+			ITEMS.add(b.asItem());
+			if (kind.equals("plant") || kind.equals("sapling")) CUTOUT.add(b);
+			if (kind.equals("leaves")) LEAVES.add(b);
+			if (name.startsWith("stripped_")) StrippableBlockRegistry.register(ALL.get(name.substring(9)), b);
+		}
+	}
+}

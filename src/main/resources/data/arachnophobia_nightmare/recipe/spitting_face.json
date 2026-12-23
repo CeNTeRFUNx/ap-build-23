@@ -1,0 +1,1 @@
+{"type": "minecraft:crafting_shaped", "category": "misc", "pattern": ["SSS", "VDV", "SSS"], "key": {"S": "minecraft:stone_bricks", "V": "arachnophobia_nightmare:venom_gland", "D": "minecraft:dispenser"}, "result": {"id": "arachnophobia_nightmare:spitting_face", "count": 1}}

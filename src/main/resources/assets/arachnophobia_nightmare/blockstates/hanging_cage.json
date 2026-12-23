@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "arachnophobia_nightmare:block/prop_hanging_cage"}, "facing=east": {"model": "arachnophobia_nightmare:block/prop_hanging_cage", "y": 90}, "facing=south": {"model": "arachnophobia_nightmare:block/prop_hanging_cage", "y": 180}, "facing=west": {"model": "arachnophobia_nightmare:block/prop_hanging_cage", "y": 270}}}

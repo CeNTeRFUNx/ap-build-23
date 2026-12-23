@@ -1,0 +1,1 @@
+{"type": "minecraft:crafting_shaped", "category": "misc", "pattern": ["B B", "BBB"], "key": {"B": "minecraft:bone"}, "result": {"id": "arachnophobia_nightmare:bone_spikes", "count": 4}}

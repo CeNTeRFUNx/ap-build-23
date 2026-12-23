@@ -1,0 +1,1 @@
+{"type":"minecraft:simple_block","config":{"to_place":{"type":"minecraft:weighted_state_provider","entries":[{"data":{"Name":"arachnophobia_nightmare:blood_grass"},"weight":22},{"data":{"Name":"arachnophobia_nightmare:blood_rose"},"weight":6},{"data":{"Name":"arachnophobia_nightmare:vein_coral"},"weight":6},{"data":{"Name":"arachnophobia_nightmare:widow_rose"},"weight":3}]}}}

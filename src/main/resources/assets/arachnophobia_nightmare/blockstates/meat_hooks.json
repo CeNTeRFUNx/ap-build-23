@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "arachnophobia_nightmare:block/prop_meat_hooks"}, "facing=east": {"model": "arachnophobia_nightmare:block/prop_meat_hooks", "y": 90}, "facing=south": {"model": "arachnophobia_nightmare:block/prop_meat_hooks", "y": 180}, "facing=west": {"model": "arachnophobia_nightmare:block/prop_meat_hooks", "y": 270}}}

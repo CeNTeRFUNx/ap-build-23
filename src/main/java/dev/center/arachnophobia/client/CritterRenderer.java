@@ -1,0 +1,401 @@
+package dev.center.arachnophobia.client;
+
+import java.io.IOException;
+import java.io.Reader;
+import java.util.HashMap;
+import java.util.Map;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+
+import dev.center.arachnophobia.Arachnophobia;
+import dev.center.arachnophobia.Critter;
+import net.minecraft.client.model.ModelData;
+import net.minecraft.client.model.ModelPart;
+import net.minecraft.client.model.ModelPartBuilder;
+import net.minecraft.client.model.ModelPartData;
+import net.minecraft.client.model.ModelTransform;
+import net.minecraft.client.model.TexturedModelData;
+import net.minecraft.client.render.OverlayTexture;
+import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.entity.EntityRendererFactory;
+import net.minecraft.client.render.entity.MobEntityRenderer;
+import net.minecraft.client.render.entity.feature.FeatureRenderer;
+import net.minecraft.client.render.entity.feature.FeatureRendererContext;
+import net.minecraft.client.render.entity.model.EntityModel;
+import net.minecraft.client.render.entity.state.LivingEntityRenderState;
+import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.util.Identifier;
+import net.minecraft.util.math.MathHelper;
+
+/** Box mobs. Geometry comes from assets/.../fauna/*.json, animation from the names of the parts. */
+public class CritterRenderer extends MobEntityRenderer<Critter, CritterRenderer.State, CritterRenderer.Model> {
+	public static class State extends LivingEntityRenderState { float attack, since; int clip; boolean angry, asleep, saddled, sick; float hang; int lost, drop, light; boolean shatter, gone; net.minecraft.util.math.Vec3d at; Critter.Species species; Motion m; float death; }
+
+	private final Identifier texture;
+
+	public CritterRenderer(EntityRendererFactory.Context context, Critter.Species species) {
+		super(context, load(context, species), species.width * .5f);
+		texture = Arachnophobia.id("textures/entity/fauna/" + species.id() + ".png");
+		Identifier glow = Arachnophobia.id("textures/entity/fauna/" + species.id() + "_glow.png");
+		addFeature(new Glow(this, glow)); addFeature(new Remains(this)); addFeature(new Sick(this));
+		if (species.mount()) addFeature(new Saddle(this));
+	}
+
+	private static Model load(EntityRendererFactory.Context context, Critter.Species species) {
+		Identifier file = Arachnophobia.id("fauna/" + species.id() + ".json");
+		try (Reader in = context.getResourceManager().openAsReader(file)) {
+			JsonObject o = JsonParser.parseReader(in).getAsJsonObject();
+			ModelData data = new ModelData();
+			Map<String, ModelPartData> made = new HashMap<>();
+			Map<String, String> parent = new java.util.LinkedHashMap<>();
+			made.put("", data.getRoot());
+			for (JsonElement e : o.getAsJsonArray("parts")) {
+				JsonObject p = e.getAsJsonObject();
+				ModelPartBuilder b = ModelPartBuilder.create();
+				for (JsonElement q : p.getAsJsonArray("boxes")) {
+					JsonArray uv = q.getAsJsonObject().getAsJsonArray("uv"), c = q.getAsJsonObject().getAsJsonArray("box");
+					b.uv(uv.get(0).getAsInt(), uv.get(1).getAsInt()).cuboid(f(c, 0), f(c, 1), f(c, 2), f(c, 3), f(c, 4), f(c, 5));
+				}
+				JsonArray t = p.getAsJsonArray("pivot"), r = p.getAsJsonArray("rot");
+				String name = p.get("name").getAsString(), up = p.get("parent").getAsString();
+				made.put(name, made.get(up).addChild(name, b, ModelTransform.of(f(t, 0), f(t, 1), f(t, 2), f(r, 0), f(r, 1), f(r, 2))));
+				parent.put(name, up);
+			}
+			Map<String, ModelPart> parts = new HashMap<>();
+			parts.put("", TexturedModelData.of(data, o.get("tw").getAsInt(), o.get("th").getAsInt()).createModel());
+			parent.forEach((name, up) -> parts.put(name, parts.get(up).getChild(name)));
+			return new Model(parts, o);
+		} catch (IOException e) { throw new IllegalStateException("Cannot read " + file, e); }
+	}
+	private static float f(JsonArray a, int i) { return a.get(i).getAsFloat(); }
+
+	/** Bends under a beam. */
+	@Override
+	protected void scale(State s, MatrixStack matrices) {
+		if (s.species != null && s.species.size() != 1) { float z = s.species.size(); matrices.scale(z, z, z); }
+		if (s.m == null || s.m.bent < .01) return;
+		float b = (float) s.m.bent, h = Math.min(1, (s.species.height < 1.3f ? .95f : 1.9f) / s.species.height), w = Math.min(1, 1.15f * .9f / s.species.width);
+		matrices.scale(1 - b * (1 - Math.max(.62f, w)), 1 - b * (1 - h), 1);
+	}
+
+	@Override protected float getShadowRadius(State s) { return s.gone ? 0 : super.getShadowRadius(s); }
+	@Override public State createRenderState() { return new State(); }
+	@Override public Identifier getTexture(State state) { return texture; }
+	/** Under a ceiling the frame walks with its belly up. */
+	@Override protected void setupTransforms(State s, MatrixStack m, float yaw, float base) { super.setupTransforms(s, m, yaw, base); if (s.hang > .002f) { m.translate(0, s.height * .5f, 0); m.multiply(net.minecraft.util.math.RotationAxis.POSITIVE_Z.rotationDegrees(180 * MathHelper.clamp(s.hang, 0, 1))); m.translate(0, -s.height * .5f, 0); } }
+
+	@Override
+	public void updateRenderState(Critter e, State s, float delta) {
+		super.updateRenderState(e, s, delta);
+		s.species = e.species; s.angry = e.isAttacking();
+		float a = (e.age + delta - e.attackAge) / 9f;
+		s.attack = a >= 0 && a < 1 ? MathHelper.sin(a * MathHelper.PI) : 0;
+		s.since = e.age + delta - e.attackAge; s.clip = e.clip; s.asleep = e.asleep();
+		s.saddled = e.saddled() && !e.species.exo(); if (e.species == Critter.Species.EXO_SPIDER) { long now = System.nanoTime(); float dt = Math.min(.1f, (now - e.hangAt) / 1e9f); e.hangAt = now; e.hang += ((e.hangs() ? 1 : 0) - e.hang) * Math.min(1, dt * 7); s.hang = e.hang; } else s.hang = 0; s.death = e.deathTime > 0 ? e.deathTime + delta : 0;
+		if (e.species.mini && s.death > 0) { s.deathTime = 0; s.hurt = s.death < 8; } // mini bosses go down on their knees instead of tipping over, see Model.fall
+		int lost = e.lost(); s.drop = e.lostSeen < 0 || !e.isAlive() ? 0 : lost & ~e.lostSeen; e.lostSeen = lost; s.lost = lost & ~s.drop; s.at = e.getLerpedPos(delta);
+		s.sick = e.sick() && !e.species.rot(); s.shatter = false; s.gone = false;
+		if (e.deathTime == 0) e.gone = false;
+		if (Config.I.gibs && !e.gone && e.deathTime >= (e.species.mini ? 26 : 9) && e.getWorld() instanceof net.minecraft.client.world.ClientWorld) { e.gone = true; s.shatter = true; remains(e); }
+		else if (e.gone) { s.invisible = true; s.invisibleToPlayer = true; s.gone = true; }
+		if (!(e.clientAnim instanceof Motion)) e.clientAnim = new Motion(e.getId());
+		s.m = (Motion) e.clientAnim; s.m.follow(e, delta, s.squaredDistanceToCamera < 40 * 40);
+	}
+
+	static void growth(int i, MatrixStack m, VertexConsumerProvider v, int light, int over) { Sick.GROWTH[i % 3].render(m, v.getBuffer(RenderLayer.getEntityCutoutNoCull(Sick.STALK)), light, over); }
+	static Gibs.Way way(Critter.Species s) {
+		return switch (s) {
+			case WRAITH, GHOST_SPIDER, SHADOW_SPIDER, FACELESS, VOIDWORM, VOIDHERALD, RIFTWALKER, CURSEDBOOK, VOIDRAY, BLACKNUN, ENDER_SPIDER -> Gibs.Way.DISSOLVE;
+			case CRYSTALBACK, CRYSTALMAN, AMETHYST_SPIDER, FROST_SPIDER, FROSTWIGHT, ICEGIANT, GARGOYLE, SLAGGOLEM, MIRRORKNIGHT, STONECRAB, DOLLGIRL, GLASSWING -> Gibs.Way.SHATTER;
+			case OCULAR, LUNGBAG, HEARTROOT, WOMBFLY, FLESHPILLAR, MAWKING, BLOATER, EMBERLING, LAVA_SPIDER, CINDERBULL, RAD_SPIDER, VENOM_SPIDER, SPOREWING, EYEBAT, MAWCRAWLER, BLOODTICK, DUST_SPIDER, CANDLEBUG -> Gibs.Way.BURST;
+			case BONEHOUND, BONESTEED, BONE_SPIDER, GRAVEGUARD, EMPTYARMOR, HEADSMAN, GRAVEWARDEN, CHITINKNIGHT, SKULLCRAB, RIBWING, RIBCRAWLER, SCARECROW, MARIONETTE, CLOCKMAKER, ASHKNIGHT -> Gibs.Way.COLLAPSE;
+			default -> Gibs.Way.FALL;
+		};
+	}
+	/** Does this part hang on a leg that is not there any more? */
+	static boolean cut(String path, int lost) { if (lost == 0) return false; int k = path.indexOf("leg"); return k >= 0 && k + 3 < path.length() && Character.isDigit(path.charAt(k + 3)) && (lost >> ((path.charAt(k + 3) - '0') / 2 * 2 + ((path.charAt(k + 3) - '0') % 2 == 0 ? 1 : 0)) & 1) != 0; }
+	private static void remains(Critter e) {
+		Gibs.Way w = way(e.species);
+		net.minecraft.sound.SoundEvent s = switch (w) { case SHATTER -> net.minecraft.sound.SoundEvents.BLOCK_AMETHYST_CLUSTER_BREAK; case DISSOLVE -> net.minecraft.sound.SoundEvents.PARTICLE_SOUL_ESCAPE.value(); case COLLAPSE -> net.minecraft.sound.SoundEvents.ENTITY_SKELETON_DEATH; default -> e.species.health < 9 ? null : Arachnophobia.sound("splat"); };
+		if (s != null) e.getWorld().playSound(e.getX(), e.getY(), e.getZ(), s, e.getSoundCategory(), .9f, .8f + e.getRandom().nextFloat() * .3f, false);
+	}
+	/** Runs right after the body is drawn, with the very same matrices: takes the figure apart as it stands. */
+	private final class Remains extends FeatureRenderer<State, Model> {
+		Remains(FeatureRendererContext<State, Model> c) { super(c); }
+		@Override public void render(MatrixStack m, VertexConsumerProvider v, int light, State s, float a, float b) {
+			if (s.at == null) return;
+			if (s.drop != 0) for (int i = 0; i < 8; i++) if ((s.drop >> i & 1) != 0) { Model q = getContextModel(); ModelPart leg = q.parts.get("leg" + ((i >> 1) * 2 + ((i & 1) == 1 ? 0 : 1))); if (leg != null) { leg.visible = true; Gibs.boxes(q.getRootPart(), m, texture, s.at.add(0, s.height * .5, 0), Gibs.Way.FALL, 1.4, light, "leg" + ((i >> 1) * 2 + ((i & 1) == 1 ? 0 : 1)), 0); leg.visible = false; } }
+			if (s.shatter) Gibs.boxes(getContextModel().getRootPart(), m, texture, s.at.add(0, s.height * .15, 0), way(s.species), Math.max(.6, Math.sqrt(s.width) * 1.1), light, null, s.lost);
+		}
+	}
+	/** The rot that grows on the infected: a second skin of threads and stalks out of the head and the back. */
+	private static final class Sick extends FeatureRenderer<State, Model> {
+		private static final Identifier SKIN = Arachnophobia.id("textures/entity/fauna/sick_skin.png"), STALK = Arachnophobia.id("textures/entity/fauna/sick_stalk.png");
+		private static final ModelPart[] GROWTH = {stalk(6, 0), stalk(9, 1), stalk(4, 2)};
+		private static ModelPart stalk(int h, int kind) {
+			ModelData d = new ModelData(); ModelPartData r = d.getRoot().addChild("a", ModelPartBuilder.create().uv(0, 0).cuboid(-.5f, -h, -.5f, 1, h, 1), ModelTransform.NONE);
+			r.addChild("b", ModelPartBuilder.create().uv(8, 0).cuboid(kind == 1 ? -1 : -1.5f, -h * .5f - 1, kind == 1 ? -1 : -1.5f, kind == 1 ? 2 : 3, kind == 1 ? h * .5f : 2, kind == 1 ? 2 : 3), ModelTransform.of(0, -h, 0, kind * .25f, 0, .3f - kind * .2f));
+			return TexturedModelData.of(d, 32, 16).createModel();
+		}
+		Sick(FeatureRendererContext<State, Model> c) { super(c); }
+		@Override public void render(MatrixStack m, VertexConsumerProvider v, int light, State s, float a, float b) {
+			if (!s.sick || s.invisible || s.shatter) return;
+			Model q = getContextModel(); net.minecraft.client.render.VertexConsumer skin = v.getBuffer(RenderLayer.getEntityCutoutNoCull(SKIN));
+			int over = net.minecraft.client.render.entity.LivingEntityRenderer.getOverlay(s, 0);
+			q.getRootPart().forEachCuboid(m, (e, path, i, c) -> { if (!cut(path, s.lost) && c.maxX - c.minX > .4f && c.maxY - c.minY > .4f && c.maxZ - c.minZ > .4f) c.renderCuboid(e, skin, light, over, -1); });
+			net.minecraft.client.render.VertexConsumer st = v.getBuffer(RenderLayer.getEntityCutoutNoCull(STALK));
+			int n = 0;
+			for (String on : new String[] {"head", "body", "tail", "seg1", "seg3", "armL"}) {
+				java.util.List<ModelPart> way = q.chain(on); if (way == null) continue;
+				m.push(); for (ModelPart p : way) p.rotate(m);
+				ModelPart.Cuboid c = q.roof.get(on);
+				if (c != null) for (int k = 0; k < (on.equals("head") ? 2 : 3); k++) {
+					float u = ((n * 37 + k * 53) % 17) / 16f, w = ((n * 71 + k * 29) % 13) / 12f; m.push();
+					m.translate((c.minX + (c.maxX - c.minX) * (.15f + .7f * u)) / 16, (c.minY + .2f) / 16, (c.minZ + (c.maxZ - c.minZ) * (.15f + .7f * w)) / 16);
+					m.multiply(net.minecraft.util.math.RotationAxis.POSITIVE_Z.rotation((u - .5f) * 1.1f + .06f * MathHelper.sin(s.age * .11f + k + n))); m.multiply(net.minecraft.util.math.RotationAxis.POSITIVE_X.rotation((w - .5f) * .9f));
+					float z = Math.max(.35f, Math.min(1.8f, (c.maxX - c.minX) / 8)) * (.7f + .5f * w); m.scale(z, z, z); GROWTH[(k + n) % 3].render(m, st, light, over); m.pop();
+				}
+				m.pop(); if (++n >= 3) break;
+			}
+		}
+	}
+
+	/** Weight and nerves: what no key frame knows, because it depends on where the body has just been. */
+	static final class Motion {
+		private final java.util.Random rnd;
+		private double t = Double.NaN, x, y, z, yaw, vx, vy, vz;
+		double lean, roll, drag, dragV, lift, liftV, squash, squashV, flinch, side = 1, air, slopeP, slopeR, sink, slopePV, slopeRV, carry, carryV, carryTo, pitchTo, rollTo, bent, glance, glanceTo, graze, grazeTo, chew, pace, next = 2;
+		private int hurt; private double felt;
+		Motion(int seed) { rnd = new java.util.Random(seed); }
+
+		private static double[] glide(double x, double v, double to, double w, double dt) { double e = Math.exp(-w * dt), d = x - to, k = (v + w * d) * dt; return new double[] {to + (d + k) * e, (v - w * k) * e}; }
+		private static double ease(double a, double b, double k) { return a + (b - a) * Math.min(1, k); }
+		void follow(Critter e, float delta, boolean near) {
+			double now = (e.age + delta) / 20.0, dt = now - t;
+			net.minecraft.util.math.Vec3d p = e.getLerpedPos(delta);
+			double w = Math.toRadians(MathHelper.lerpAngleDegrees(delta, e.prevBodyYaw, e.bodyYaw));
+			if (!(dt >= 0 && dt < .5) || p.squaredDistanceTo(x, y, z) > 9) { t = now; x = p.x; y = p.y; z = p.z; yaw = w; vx = vy = vz = 0; carry = carryTo = p.y; carryV = 0; return; }
+			if (dt < 1e-4) return;
+			double k = Math.min(1, dt * 12), ox = vx, oz = vz;
+			vx += ((p.x - x) / dt - vx) * k; vy += ((p.y - y) / dt - vy) * k; vz += ((p.z - z) / dt - vz) * k;
+			double fx = -Math.sin(w), fz = Math.cos(w), speed = Math.hypot(vx, vz), acc = ((vx - ox) * fx + (vz - oz) * fz) / dt, turn = Math.IEEEremainder(w - yaw, 2 * Math.PI) / dt, q = Math.min(dt, .03), size = e.species.height;
+			boolean fly = e.species.flies || e.isTouchingWater(), up = !e.isOnGround() && !fly && Math.abs(vy) > 1.2;
+			bent = ease(bent, e.isTight() ? 1 : 0, dt * 7);
+			lean = ease(lean, Math.max(-.22, Math.min(.22, acc * .018)) + (fly ? Math.min(.35, speed * .05) : 0), dt * 7);
+			roll = ease(roll, Math.max(-.26, Math.min(.26, turn * Math.min(2.5, speed) * (fly ? .06 : .03))), dt * 6);
+			dragV += (-drag * 70 - dragV * 7 - Math.max(-7, Math.min(7, turn)) * 8) * q; drag = Math.max(-.8, Math.min(.8, drag + dragV * q));
+			liftV += (-lift * 80 - liftV * 8 + Math.max(-9, Math.min(9, vy)) * 7) * q; lift = Math.max(-.9, Math.min(.9, lift + liftV * q));
+			double was = air; air = ease(air, up ? 1 : 0, dt * (up ? 10 : 16));
+			if (was > .5 && !up) squashV += Math.min(9, 3 + Math.abs(vy) * .7) * 5;
+			squashV += (-squash * 190 - squashV * 17) * q; squash = Math.max(-1.5, Math.min(5, squash + squashV * q));
+			if (e.hurtTime > hurt) { flinch = 1; side = rnd.nextBoolean() ? 1 : -1; dragV += side * 9; squashV += 26; } hurt = e.hurtTime; flinch *= Math.exp(-dt * 8);
+			pace = ease(pace, Math.min(1, speed / 2.5), dt * 6);
+			boolean calm = speed < .12 && !e.isAttacking() && !e.hasPassengers() && e.isAlive();
+			if ((next -= dt) < 0) {
+				next = 1.2 + rnd.nextDouble() * 3.5; glanceTo = rnd.nextInt(3) == 0 ? 0 : (rnd.nextDouble() - .5) * 1.5; grazeTo = 0;
+				if (calm && !e.species.hostile && rnd.nextInt(3) == 0) { grazeTo = 1; glanceTo = 0; next = 3 + rnd.nextDouble() * 3; }
+			}
+			if (!calm) { glanceTo = 0; grazeTo = 0; }
+			glance = ease(glance, glanceTo, dt * 5); graze = ease(graze, grazeTo, dt * 3.2); chew += dt * 11;
+			if (near && !fly && e.isOnGround()) { if ((felt += dt) > .03) { ground(e, p, fx, fz, speed); felt = 0; } } else { pitchTo = rollTo = 0; carryTo = p.y; }
+			if (Math.abs(carry - p.y) > 1.6 || fly || up) { carry += (p.y - carry) * Math.min(1, dt * 18); carryV = 0; } // in the air the body simply follows
+			else { double[] g = glide(carry, carryV, carryTo, 13, dt); carry = g[0]; carryV = g[1]; }
+			double[] g = glide(slopeP, slopePV, pitchTo, 10, dt); slopeP = g[0]; slopePV = g[1]; g = glide(slopeR, slopeRV, rollTo, 10, dt); slopeR = g[0]; slopeRV = g[1];
+			sink = p.y - carry;
+			t = now; x = p.x; y = p.y; z = p.z; yaw = w;
+		}
+		private static double height(Critter e, double x, double y, double z) {
+			net.minecraft.util.hit.BlockHitResult h = e.getWorld().raycast(new net.minecraft.world.RaycastContext(new net.minecraft.util.math.Vec3d(x, y + 1.05, z), new net.minecraft.util.math.Vec3d(x, y - 1.05, z), net.minecraft.world.RaycastContext.ShapeType.COLLIDER, net.minecraft.world.RaycastContext.FluidHandling.NONE, net.minecraft.block.ShapeContext.absent()));
+			return h.getType() == net.minecraft.util.hit.HitResult.Type.MISS ? -1 : h.isInsideBlock() ? 1 : h.getPos().y - y;
+		}
+		/** Lies along stairs and slopes instead of floating over them. */
+		private void ground(Critter e, net.minecraft.util.math.Vec3d p, double fx, double fz, double speed) {
+			double l = Math.max(.35, e.species.width * .55), s = e.species.width * .34, f = height(e, p.x + fx * l, p.y, p.z + fz * l), b = height(e, p.x - fx * l, p.y, p.z - fz * l), a = height(e, p.x + fz * s, p.y, p.z - fx * s), r = height(e, p.x - fz * s, p.y, p.z + fx * s);
+			boolean two = e.species.height > e.species.width * 1.5; double k = two ? .25 : .85;
+			if (speed < .25) { f = Math.min(f, 0); a = Math.min(a, 0); r = Math.min(r, 0); b = Math.min(b, 0); } // standing next to a step is not climbing it
+			pitchTo = (-Math.max(-.62, Math.min(.62, Math.atan2(f - b, l * 2))) * k); rollTo = (Math.max(-.4, Math.min(.4, Math.atan2(r - a, s * 2))) * k * .8);
+			carryTo = p.y + Math.max(-.55, Math.min(.6, (f + b) * .5));
+		}
+	}
+
+	public static class Model extends EntityModel<State> {
+		private final Map<ModelPart, Float> soft = new HashMap<>(); // hangs behind the body
+		private final java.util.List<ModelPart> front = new java.util.ArrayList<>(), hind = new java.util.ArrayList<>(), shins = new java.util.ArrayList<>();
+		float seat, wide = 10, seatZ;
+		final Map<String, ModelPart> parts;
+		/** The first box of a part: where something can grow on it. */
+		final Map<String, ModelPart.Cuboid> roof = new HashMap<>();
+		private final Map<String, java.util.List<ModelPart>> chains = new HashMap<>();
+		/** From the root down to the part, null: there is no such part. */
+		java.util.List<ModelPart> chain(String n) { return chains.get(n); }
+		/** One sinusoid on one axis of one part: 0-2 pitch yaw roll, 3-5 x y z. */
+		private record Wave(ModelPart part, int axis, float amp, float freq, float phase) {
+			void add(float t, float k) {
+				float v = MathHelper.sin(t * freq + phase) * amp * k;
+				switch (axis) { case 0 -> part.pitch += v; case 1 -> part.yaw += v; case 2 -> part.roll += v; case 3 -> part.pivotX += v; case 4 -> part.pivotY += v; default -> part.pivotZ += v; }
+			}
+		}
+		/** Key frames: tick, pitch, yaw, roll [, x, y, z [, stretch]]. */
+		private record Track(ModelPart part, float[][] keys) {
+			void add(float t) {
+				int i = 0;
+				while (i < keys.length - 1 && keys[i + 1][0] <= t) i++;
+				if (i >= keys.length - 1) return;
+				float[] a = keys[i], b = keys[i + 1];
+				float u = (t - a[0]) / (b[0] - a[0]);
+				u = b[0] - a[0] < 5.5f ? 1 - (1 - u) * (1 - u) : u * u * (3 - 2 * u); // blows snap, the rest eases
+				part.pitch += a[1] + (b[1] - a[1]) * u; part.yaw += a[2] + (b[2] - a[2]) * u; part.roll += a[3] + (b[3] - a[3]) * u;
+				if (a.length > 6) { part.pivotX += a[4] + (b[4] - a[4]) * u; part.pivotY += a[5] + (b[5] - a[5]) * u; part.pivotZ += a[6] + (b[6] - a[6]) * u; }
+				if (a.length > 7) part.zScale = a[7] + (b[7] - a[7]) * u;
+			}
+		}
+		private final java.util.List<Wave> idle = new java.util.ArrayList<>(), walk = new java.util.ArrayList<>();
+		private final java.util.List<java.util.List<Track>> clips = new java.util.ArrayList<>();
+		private final boolean data;
+
+		Model(Map<String, ModelPart> parts, JsonObject o) {
+			super(parts.get(""));
+			this.parts = parts;
+			for (Map.Entry<String, ModelPart> e : parts.entrySet()) {
+				String n = e.getKey();
+				float w = n.startsWith("tail") ? n.length() > 4 ? .8f : 1 : n.startsWith("ear") ? .7f : n.equals("cape") ? .8f : n.equals("rags") ? .7f : n.equals("robe") ? .3f : n.startsWith("ant") || n.startsWith("stalk") ? .6f : n.startsWith("ten") || n.startsWith("tez") ? .55f : n.startsWith("str") || n.equals("crest") || n.equals("rig") ? .5f : 0;
+				if (w > 0) soft.put(e.getValue(), w);
+				if (n.startsWith("shin")) shins.add(e.getValue());
+			}
+			Map<String, String> up = new HashMap<>(); for (JsonElement e : o.getAsJsonArray("parts")) up.put(e.getAsJsonObject().get("name").getAsString(), e.getAsJsonObject().get("parent").getAsString());
+			for (String n : up.keySet()) { java.util.LinkedList<ModelPart> way = new java.util.LinkedList<>(); for (String q = n; q != null && !q.isEmpty(); q = up.get(q)) way.addFirst(parts.get(q)); way.addFirst(parts.get("")); chains.put(n, way); parts.get(n).forEachCuboid(new MatrixStack(), (e, path, i, c) -> { if (path.isEmpty() && i == 0) roof.put(n, c); }); }
+			int legs = 0; while (parts.containsKey("leg" + legs)) legs++;
+			for (int i = 0; i < legs; i++) (legs > 2 ? i < legs / 2 ? front : hind : i == 0 ? front : hind).add(parts.get("leg" + i));
+			for (JsonElement e : o.getAsJsonArray("parts")) { JsonObject p = e.getAsJsonObject(); if (!p.get("name").getAsString().equals("body")) continue; seat = 99; for (JsonElement q : p.getAsJsonArray("boxes")) { JsonArray c = q.getAsJsonObject().getAsJsonArray("box"); if (f(c, 2) < 3 && f(c, 2) + f(c, 5) > -1 && f(c, 1) < seat) { seat = f(c, 1); wide = f(c, 3); } } }
+			data = o.has("idle");
+			if (!data) return;
+			waves(o.getAsJsonArray("idle"), idle); waves(o.getAsJsonArray("walk"), walk);
+			for (Map.Entry<String, JsonElement> clip : o.getAsJsonObject("clips").entrySet()) {
+				java.util.List<Track> tracks = new java.util.ArrayList<>();
+				for (Map.Entry<String, JsonElement> e : clip.getValue().getAsJsonObject().entrySet()) {
+					JsonArray rows = e.getValue().getAsJsonArray();
+					float[][] keys = new float[rows.size()][];
+					for (int i = 0; i < keys.length; i++) { JsonArray r = rows.get(i).getAsJsonArray(); keys[i] = new float[r.size()]; for (int j = 0; j < r.size(); j++) keys[i][j] = f(r, j) * (j > 0 && j < 4 ? MathHelper.RADIANS_PER_DEGREE : 1); }
+					tracks.add(new Track(part(e.getKey()), keys));
+				}
+				clips.add(tracks);
+			}
+		}
+		private ModelPart part(String name) { ModelPart p = parts.get(name); if (p == null) throw new IllegalStateException("No model part " + name); return p; }
+		private void waves(JsonArray in, java.util.List<Wave> out) { for (JsonElement e : in) { JsonArray a = e.getAsJsonArray(); int axis = a.get(1).getAsInt(); out.add(new Wave(part(a.get(0).getAsString()), axis, f(a, 2) * (axis < 3 ? MathHelper.RADIANS_PER_DEGREE : 1), f(a, 3), f(a, 4))); } }
+
+		private void animate(State s) {
+			for (java.util.List<Track> c : clips) for (Track t : c) t.part.zScale = 1;
+			if (s.species == Critter.Species.MIMIC) {
+				for (Map.Entry<String, ModelPart> e : parts.entrySet()) if (!e.getKey().isEmpty() && !e.getKey().equals("body") && !e.getKey().equals("lid")) e.getValue().visible = !s.asleep;
+				if (s.asleep) { parts.get("lid").pitch = 0; parts.get("body").pivotY += 6; return; }
+			}
+			else if (s.asleep) return; // a statue
+			float step = s.limbFrequency * .6662f / Math.max(.6f, s.species.size()), amp = Math.min(1, s.limbAmplitudeMultiplier);
+			for (Wave w : idle) w.add(s.age, 1);
+			if (amp > .01f) for (Wave w : walk) w.add(step, amp);
+			int clip = s.species.mini ? s.clip - 1 : 0;
+			if (s.since >= 0 && clip >= 0 && clip < clips.size()) for (Track t : clips.get(clip)) t.add(s.since);
+			ModelPart head = parts.get("head"), neck = parts.get("neck");
+			if (head != null && s.species != Critter.Species.HOODSNAKE) { head.yaw += s.yawDegrees * MathHelper.RADIANS_PER_DEGREE * (neck == null ? .8f : .5f); head.pitch += s.pitch * MathHelper.RADIANS_PER_DEGREE * .6f; }
+			if (neck != null) neck.yaw += s.yawDegrees * MathHelper.RADIANS_PER_DEGREE * .35f;
+		}
+
+		private static void tilt(ModelPart root, double pitch, double roll) { // around the ground under the feet, not around the shoulders
+			root.pitch += (float) pitch; root.roll += (float) roll;
+			double c = 24 * Math.cos(pitch);
+			root.pivotX += (float) (c * Math.sin(roll)); root.pivotY += (float) (24 - c * Math.cos(roll)); root.pivotZ -= (float) (24 * Math.sin(pitch));
+		}
+
+		private void body(State s) {
+			Motion m = s.m;
+			if (m == null || s.asleep) return;
+			ModelPart root = getRootPart(), head = parts.get("head"), neck = parts.get("neck"), jaw = parts.get("jaw"), body = parts.get("body");
+			if (s.death > 0) { fall(s, root, head, neck); return; }
+			tilt(root, m.slopeP + m.lean, m.slopeR + m.roll + m.flinch * m.side * .10);
+			root.pivotY += (float) (m.sink * 16);
+			if (body != null) { body.pivotY += (float) m.squash * Math.min(1.4f, s.species.height * .6f); body.pitch -= (float) (m.flinch * .10); }
+			for (Map.Entry<ModelPart, Float> e : soft.entrySet()) { ModelPart p = e.getKey(); float w = e.getValue(); p.yaw += (float) m.drag * w; p.pitch += (float) (m.lift * .7 + m.pace * .16) * w; }
+			if (head != null) { head.yaw += (float) (m.glance * .7); head.roll += (float) (m.flinch * m.side * .30 + m.glance * .08); head.pitch += (float) (-m.flinch * .35 + (neck == null ? .55 : .35) * m.graze + m.squash * .03); }
+			if (neck != null) { neck.yaw += (float) (m.glance * .35); neck.pitch += (float) (.85 * m.graze); }
+			if (jaw != null) jaw.pitch += (float) (m.flinch * .45 + m.graze * (.14 + .14 * Math.sin(m.chew)));
+			if (m.air > .02) { float a = (float) m.air, v = (float) Math.max(-1, Math.min(1, m.vy * .16)); for (ModelPart p : front) p.pitch += a * (-.55f - .25f * v); for (ModelPart p : hind) p.pitch += a * (.50f + .35f * v); for (ModelPart p : shins) p.pitch += a * .45f; }
+		}
+
+		/** Knees, then the face. The small ones simply let go. */
+		private void fall(State s, ModelPart root, ModelPart head, ModelPart neck) {
+			float t = s.death, limp = Math.min(1, t / 14);
+			if (!s.species.mini) {
+				for (ModelPart p : front) p.pitch += limp * -.5f; for (ModelPart p : hind) p.pitch += limp * .55f; for (ModelPart p : shins) p.pitch += limp * .5f;
+				if (head != null) { head.pitch += limp * .4f; head.roll += limp * .35f; } return;
+			}
+			float kneel = Math.min(1, t / 16); kneel = kneel * kneel * (3 - 2 * kneel);
+			float drop = Math.max(0, Math.min(1, (t - 20) / 13)), hit = drop * drop, bounce = t > 33 ? (float) (Math.exp(-(t - 33) * .28) * Math.sin((t - 33) * .8) * .10) : 0;
+			boolean four = front.size() + hind.size() > 2 || s.species == Critter.Species.MIREQUEEN;
+			for (ModelPart p : front) p.pitch += kneel * (four ? -1.15f : -.85f); for (ModelPart p : hind) p.pitch += kneel * (four ? 1.0f : -.65f); for (ModelPart p : shins) p.pitch += kneel * 1.75f;
+			root.pivotY += kneel * (four ? 7 : 11) * (1 - hit * .5f);
+			if (head != null) { head.pitch += kneel * .7f - hit * .5f; head.roll += hit * .3f; } if (neck != null) neck.pitch += kneel * .5f;
+			for (String n : new String[] {"armL", "armR", "a0L", "a0R", "a1L", "a1R", "a2L", "a2R"}) { ModelPart p = parts.get(n); if (p != null) { p.pitch += kneel * .35f - hit * 1.5f; p.roll += (n.endsWith("L") ? -1 : 1) * hit * .5f; } }
+			if (four) tilt(root, 0, (hit * 1.25f - bounce)); else tilt(root, hit * 1.45f - bounce, 0);
+		}
+
+		@Override
+		public void setAngles(State s) {
+			super.setAngles(s);
+			if (s.species != null && s.species.arachnid()) for (int i = 0; i < 8; i++) { ModelPart p = parts.get("leg" + ((i >> 1) * 2 + ((i & 1) == 1 ? 0 : 1))); if (p != null) p.visible = (s.lost >> i & 1) == 0; }
+			if (data) { animate(s); body(s); return; }
+			float walk = s.limbFrequency * .6662f, amp = Math.min(1, s.limbAmplitudeMultiplier), t = s.age;
+			boolean slow = s.species == Critter.Species.EMBERTORT;
+			parts.forEach((name, p) -> {
+				if (name.startsWith("leg")) { int i = name.charAt(3) - '0'; p.pitch += MathHelper.cos(walk * (slow ? .7f : 1) + (i == 0 || i == 3 ? 0 : MathHelper.PI)) * (slow ? .6f : 1.1f) * amp; }
+				else if (name.equals("head")) { p.yaw += s.yawDegrees * MathHelper.RADIANS_PER_DEGREE * .8f; p.pitch += s.pitch * MathHelper.RADIANS_PER_DEGREE * .8f - s.attack * .35f; }
+				else if (name.equals("jaw")) p.pitch += (s.angry ? .22f : .03f) + .04f * MathHelper.sin(t * .15f) + s.attack * .6f;
+				else if (name.startsWith("tail")) { p.yaw += MathHelper.sin(t * .12f + (name.length() > 4 ? -.8f : 0)) * .22f + MathHelper.cos(walk) * .25f * amp; }
+				else if (name.startsWith("ear")) p.roll += MathHelper.sin(t * .07f + (name.endsWith("L") ? 0 : 1.5f)) * .06f;
+				else if (name.startsWith("ant") && s.species == Critter.Species.SILKWORM) p.pitch += MathHelper.sin(t * .11f + (name.endsWith("L") ? 0 : 1)) * .15f;
+				else if (name.startsWith("wing") || name.startsWith("tip")) {
+					int side = name.endsWith("L") ? 1 : -1; boolean ray = s.species == Critter.Species.VOIDRAY;
+					float beat = MathHelper.sin(t * (ray ? .13f : 1.1f) - (name.startsWith("tip") ? .9f : 0)) * (ray ? .38f : .75f);
+					if (ray) p.roll -= side * beat; else { p.roll -= side * beat * .5f; p.yaw += side * (beat * .45f - .25f); }
+				}
+				else if (name.startsWith("seg") || name.equals("body") && s.species == Critter.Species.SILKWORM) { int k = name.equals("body") ? 0 : name.charAt(3) - '0'; p.pivotY += -Math.max(0, MathHelper.sin(walk * 1.5f - k * 1.2f)) * 2.6f * amp; }
+			});
+			body(s);
+			if (s.species == Critter.Species.VOIDRAY || s.species == Critter.Species.SHRIEKER) getRootPart().pivotY += MathHelper.sin(t * .1f) * 1.2f;
+		}
+	}
+
+	/** A seat of leather on whatever back there is. */
+	private static class Saddle extends FeatureRenderer<State, Model> {
+		private static final Identifier TEX = Arachnophobia.id("textures/entity/fauna/saddle.png");
+		private final ModelPart part;
+		Saddle(FeatureRendererContext<State, Model> context) {
+			super(context);
+			ModelData d = new ModelData();
+			d.getRoot().addChild("s", ModelPartBuilder.create().uv(0, 0).cuboid(-5.5f, -.6f, -7, 11, 1, 14).uv(0, 15).cuboid(-3.5f, -2.4f, -5, 7, 2, 9).uv(32, 15).cuboid(-2.5f, -5, -6, 5, 3, 2).uv(32, 20).cuboid(-3.5f, -5.4f, 3.4f, 7, 4, 2)
+					.uv(0, 26).cuboid(5, 0, -4, 1, 7, 7).uv(16, 26).cuboid(-6, 0, -4, 1, 7, 7).uv(32, 26).cuboid(5.4f, 7, -1.5f, 1, 3, 3).uv(40, 26).cuboid(-6.4f, 7, -1.5f, 1, 3, 3), ModelTransform.NONE);
+			part = TexturedModelData.of(d, 64, 48).createModel().getChild("s");
+		}
+		@Override
+		public void render(MatrixStack matrices, VertexConsumerProvider consumers, int light, State s, float yaw, float pitch) {
+			if (!s.saddled || s.invisible) return;
+			Model m = getContextModel(); ModelPart body = m.parts.get("body"), hump = s.species.arachnid() ? m.parts.get("tail") : null;
+			if (body == null) return;
+			matrices.push(); m.getRootPart().rotate(matrices); body.rotate(matrices);
+			if (hump != null) { hump.rotate(matrices); matrices.translate(0, -4.4f / 16, 3 / 16f); matrices.scale(.72f, .72f, .72f); part.render(matrices, consumers.getBuffer(RenderLayer.getEntityCutoutNoCull(TEX)), light, OverlayTexture.DEFAULT_UV); matrices.pop(); return; }
+			matrices.translate(0, (m.seat - .2f) / 16, .04f); float k = Math.max(.8f, m.wide / 11.2f); matrices.scale(k, Math.min(1.15f, k), Math.min(1.1f, k));
+			part.render(matrices, consumers.getBuffer(RenderLayer.getEntityCutoutNoCull(TEX)), light, OverlayTexture.DEFAULT_UV);
+			matrices.pop();
+		}
+	}
+
+	private static class Glow extends FeatureRenderer<State, Model> {
+		private final RenderLayer layer;
+		Glow(FeatureRendererContext<State, Model> context, Identifier texture) { super(context); layer = RenderLayer.getEyes(texture); }
+		@Override public void render(MatrixStack matrices, VertexConsumerProvider consumers, int light, State state, float yaw, float pitch) { if (!state.invisible && state.deathTime == 0) getContextModel().render(matrices, consumers.getBuffer(layer), 15728640, OverlayTexture.DEFAULT_UV); }
+	}
+}

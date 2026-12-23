@@ -1,0 +1,18 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  " E ",
+  "EVE",
+  " R "
+ ],
+ "key": {
+  "E": "arachnophobia_nightmare:ember_glob",
+  "V": "arachnophobia_nightmare:venom_heart",
+  "R": "arachnophobia_nightmare:royal_chitin"
+ },
+ "result": {
+  "id": "arachnophobia_nightmare:ember_heart",
+  "count": 1
+ }
+}

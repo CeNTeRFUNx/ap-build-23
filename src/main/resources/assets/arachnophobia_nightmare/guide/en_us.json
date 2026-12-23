@@ -1,0 +1,1904 @@
+[
+ {
+  "i": "arachnophobia_nightmare:guide",
+  "n": "Beginnings",
+  "c": 10107694,
+  "l": [
+   {
+    "h": "Where to begin",
+    "x": [
+     {
+      "t": "A spider does not fear fire. It fears whoever knows where it is soft. This book is about where it is soft."
+     },
+     {
+      "w": "arachnophobia_nightmare:chitin",
+      "t": "Almost every spider drops chitin: your first armour and pickaxe."
+     },
+     {
+      "w": "arachnophobia_nightmare:strong_silk",
+      "t": "Strong silk: from spiders, cocoons and nests."
+     },
+     {
+      "w": "arachnophobia_nightmare:venom_gland",
+      "t": "Glands of widows and stingers. Portals need them."
+     },
+     {
+      "g": "First night: a chitin suit, torches, tea."
+     }
+    ]
+   },
+   {
+    "h": "Sanity",
+    "x": [
+     {
+      "t": "Darkness and nearby spiders drain your sanity. The less you have, the more often you hear steps that are not there and see things that are."
+     },
+     {
+      "t": "Light brings it back slowly, tea at once."
+     },
+     {
+      "r": [
+       "minecraft:bowl",
+       "minecraft:sugar",
+       "minecraft:brown_mushroom",
+       "minecraft:glow_berries",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ],
+      "o": "arachnophobia_nightmare:calming_tea",
+      "n": 1,
+      "l": "Calming Tea"
+     }
+    ]
+   },
+   {
+    "h": "Healing",
+    "x": [
+     {
+      "t": "A bandage heals 3 hearts and draws out poison. It takes a second and a half: not while you are being bitten."
+     },
+     {
+      "r": [
+       "arachnophobia_nightmare:strong_silk",
+       "arachnophobia_nightmare:strong_silk",
+       "minecraft:paper",
+       "",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ],
+      "o": "arachnophobia_nightmare:silk_bandage",
+      "n": 2,
+      "l": "Silk Bandage"
+     },
+     {
+      "w": "arachnophobia_nightmare:charm_soul_lantern",
+      "t": "Charms work from the inventory. They lie in sealed chests."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "i": "arachnophobia_nightmare:silk_compass",
+  "n": "The Path",
+  "c": 9071148,
+  "l": [
+   {
+    "h": "Eight steps",
+    "x": [
+     {
+      "w": "arachnophobia_nightmare:chitin_chestplate",
+      "t": "1. Chitin: armour and tools from the first spiders."
+     },
+     {
+      "w": "arachnophobia_nightmare:silk_compass",
+      "t": "2. The compass leads to the nearest lair."
+     },
+     {
+      "w": "arachnophobia_nightmare:moonsilver_ingot",
+      "t": "3. Moonsilver: the best spider-cutter on the surface."
+     },
+     {
+      "w": "arachnophobia_nightmare:lair_key",
+      "t": "4. The throne: kill the lord, take the key, break the seal."
+     }
+    ]
+   },
+   {
+    "h": "Further down",
+    "x": [
+     {
+      "w": "arachnophobia_nightmare:venom_heart",
+      "t": "5. A venom heart opens the web world: arachnite, bloodstone, venomite, prismite."
+     },
+     {
+      "w": "arachnophobia_nightmare:altar",
+      "t": "6. Altars call the bosses. They drop royal chitin."
+     },
+     {
+      "w": "arachnophobia_nightmare:ember_heart",
+      "t": "7. An ember heart opens the Smouldering Wilds and cinderite."
+     },
+     {
+      "w": "arachnophobia_nightmare:mother_bone",
+      "t": "8. The End. Voidsteel. The Mother of the Void."
+     }
+    ]
+   },
+   {
+    "h": "Passages",
+    "x": [
+     {
+      "t": "The frame stands upright, at least 2 by 3 inside. One heart, one passage."
+     },
+     {
+      "r": [
+       "minecraft:obsidian",
+       "arachnophobia_nightmare:strong_silk",
+       "minecraft:obsidian",
+       "arachnophobia_nightmare:strong_silk",
+       "arachnophobia_nightmare:chitin",
+       "arachnophobia_nightmare:strong_silk",
+       "minecraft:obsidian",
+       "arachnophobia_nightmare:strong_silk",
+       "minecraft:obsidian"
+      ],
+      "o": "arachnophobia_nightmare:web_frame",
+      "n": 4,
+      "l": "Web Frame, 4"
+     },
+     {
+      "r": [
+       "arachnophobia_nightmare:venom_gland",
+       "arachnophobia_nightmare:chitin",
+       "arachnophobia_nightmare:venom_gland",
+       "arachnophobia_nightmare:chitin",
+       "minecraft:ender_pearl",
+       "arachnophobia_nightmare:chitin",
+       "arachnophobia_nightmare:venom_gland",
+       "arachnophobia_nightmare:chitin",
+       "arachnophobia_nightmare:venom_gland"
+      ],
+      "o": "arachnophobia_nightmare:venom_heart",
+      "n": 1,
+      "l": "Venom Heart"
+     }
+    ]
+   },
+   {
+    "h": "The second heart",
+    "x": [
+     {
+      "t": "The same frame. With embers instead of venom it opens the other way."
+     },
+     {
+      "r": [
+       "",
+       "arachnophobia_nightmare:ember_glob",
+       "",
+       "arachnophobia_nightmare:ember_glob",
+       "arachnophobia_nightmare:venom_heart",
+       "arachnophobia_nightmare:ember_glob",
+       "",
+       "arachnophobia_nightmare:royal_chitin",
+       ""
+      ],
+      "o": "arachnophobia_nightmare:ember_heart",
+      "n": 1,
+      "l": "Ember Heart"
+     },
+     {
+      "g": "It needs royal chitin: a boss comes first."
+     }
+    ]
+   },
+   {
+    "h": "New lands: the web",
+    "x": [
+     {
+      "w": "arachnophobia_nightmare:blood_moss",
+      "t": "Blood Garden. Red trees, bloodsuckers and surgeons."
+     },
+     {
+      "w": "arachnophobia_nightmare:rime_moss",
+      "t": "Frozen Silk. Frost and the Ice Giant."
+     },
+     {
+      "w": "arachnophobia_nightmare:honeycomb_wall",
+      "t": "Amber Combs. Wasps in swarms, but there is light."
+     },
+     {
+      "w": "arachnophobia_nightmare:grave_moss",
+      "t": "Sunken Graves. Do not listen to the organ."
+     }
+    ]
+   },
+   {
+    "h": "New lands: the ash",
+    "x": [
+     {
+      "w": "arachnophobia_nightmare:lunar_moss",
+      "t": "Moon Steppe. One sees far, and is seen."
+     },
+     {
+      "w": "arachnophobia_nightmare:noct_moss",
+      "t": "Night Orchard. The dolls move when you look away."
+     },
+     {
+      "w": "arachnophobia_nightmare:rust_moss",
+      "t": "Rust Canyons. Rat kings."
+     },
+     {
+      "w": "arachnophobia_nightmare:spore_moss",
+      "t": "Spore Lowlands. Do not burst the fat ones up close."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "i": "arachnophobia_nightmare:lair_key",
+  "n": "Dungeons",
+  "c": 6113902,
+  "l": [
+   {
+    "h": "The Catacombs",
+    "x": [
+     {
+      "p": "catacombs"
+     },
+     {
+      "t": "Below ground, in the Nether, in the End and in every land of the web world. Every third room is a great one: a gallery, a chasm with bridges, a cistern, a round library, a hatchery."
+     },
+     {
+      "g": "A silk compass finds them."
+     }
+    ]
+   },
+   {
+    "h": "Cathedral of Silence",
+    "x": [
+     {
+      "p": "cathedral"
+     },
+     {
+      "t": "The web world. A nave a hundred steps long, galleries up a winding stair, a crypt below the aisle. A cocoon the size of a house hangs over the crossing."
+     }
+    ]
+   },
+   {
+    "h": "Well of Mothers",
+    "x": [
+     {
+      "p": "well"
+     },
+     {
+      "t": "The web world. A shaft a hundred blocks deep: a path along the wall, five bridges, fifteen cells. Two webs across it will break a fall. An island and an altar at the bottom."
+     }
+    ]
+   },
+   {
+    "h": "Citadel of Ash",
+    "x": [
+     {
+      "p": "citadel"
+     },
+     {
+      "t": "The Smouldering Wilds. A wall you can walk, a keep of four floors, cells below the turrets farthest from the gate. The altar is on the roof."
+     }
+    ]
+   },
+   {
+    "h": "Bones of the Titan",
+    "x": [
+     {
+      "p": "titan"
+     },
+     {
+      "t": "The Smouldering Wilds. The road runs below the ribs into the skull, where the altar is. A stair under the seventh vertebra leads to the ossuary."
+     }
+    ]
+   },
+   {
+    "h": "What you may touch",
+    "x": [
+     {
+      "w": "arachnophobia_nightmare:sarcophagus",
+      "t": "A sarcophagus or a standing coffin opens once. There is loot inside. Sometimes somebody else too."
+     },
+     {
+      "w": "arachnophobia_nightmare:urn",
+      "t": "Break urns and crates: gold, thread, supplies."
+     },
+     {
+      "w": "arachnophobia_nightmare:bone_chandelier",
+      "t": "Take the furniture with a pickaxe and keep it at home."
+     }
+    ]
+   },
+   {
+    "h": "Chests",
+    "x": [
+     {
+      "t": "Every lair has its own. The first opening throws up a light. Sometimes somebody already lives inside."
+     },
+     {
+      "w": "arachnophobia_nightmare:royal_chest",
+      "t": "Royal: throne rooms and treasuries."
+     },
+     {
+      "w": "arachnophobia_nightmare:coffin_chest",
+      "t": "Small coffin: crypts."
+     },
+     {
+      "w": "arachnophobia_nightmare:cocoon_chest",
+      "t": "Cocooned: nests and spider dens."
+     }
+    ]
+   },
+   {
+    "h": "What kills on its own",
+    "x": [
+     {
+      "w": "arachnophobia_nightmare:spike_floor",
+      "t": "A tile with holes. A click, then half a second to jump."
+     },
+     {
+      "w": "arachnophobia_nightmare:swinging_blade",
+      "t": "A pendulum. Walk right behind the blade."
+     },
+     {
+      "w": "arachnophobia_nightmare:crusher",
+      "t": "A crusher. It trembles before it falls."
+     },
+     {
+      "w": "arachnophobia_nightmare:floor_saw",
+      "t": "The saw runs along its slit and back."
+     }
+    ]
+   },
+   {
+    "h": "And more",
+    "x": [
+     {
+      "w": "arachnophobia_nightmare:spitting_face",
+      "t": "A face in the wall. Its eyes light up: leave the line."
+     },
+     {
+      "w": "arachnophobia_nightmare:flame_vent",
+      "t": "The grate smokes, then burns."
+     },
+     {
+      "w": "arachnophobia_nightmare:web_snare",
+      "t": "The alarm thread holds you and calls the spiders."
+     },
+     {
+      "w": "arachnophobia_nightmare:crumbling_bricks",
+      "t": "Cracked brick holds for half a second."
+     }
+    ]
+   },
+   {
+    "h": "Build your own",
+    "x": [
+     {
+      "t": "Any trap can be mined or made."
+     },
+     {
+      "r": [
+       "minecraft:stone_bricks",
+       "minecraft:clock",
+       "minecraft:stone_bricks",
+       "",
+       "minecraft:chain",
+       "",
+       "minecraft:iron_ingot",
+       "minecraft:iron_ingot",
+       "minecraft:iron_ingot"
+      ],
+      "o": "arachnophobia_nightmare:swinging_blade",
+      "n": 1,
+      "l": "Swinging Blade"
+     },
+     {
+      "r": [
+       "",
+       "arachnophobia_nightmare:iron_spikes",
+       "",
+       "",
+       "minecraft:piston",
+       "",
+       "",
+       "minecraft:stone_bricks",
+       ""
+      ],
+      "o": "arachnophobia_nightmare:spike_floor",
+      "n": 1,
+      "l": "Spike Tile"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "i": "arachnophobia_nightmare:egg_sac",
+  "n": "Nests",
+  "c": 9403734,
+  "l": [
+   {
+    "h": "How they hatch",
+    "x": [
+     {
+      "t": "A nest sleeps while you are more than nine blocks away. Come closer and it swells, glows red and bursts a second and a half later."
+     },
+     {
+      "t": "Three broods and it is empty. Ten minutes or more later it grows back."
+     },
+     {
+      "w": "arachnophobia_nightmare:brood_nest",
+      "t": "Break it first: silk, a gland and experience for every brood unborn."
+     }
+    ]
+   },
+   {
+    "h": "The Censer",
+    "x": [
+     {
+      "t": "Use it on a nest to put it out for good and take the silk. Use it in the air and spiders within ten blocks sleep for eight seconds. Queens do not."
+     },
+     {
+      "r": [
+       "",
+       "minecraft:chain",
+       "",
+       "minecraft:iron_ingot",
+       "arachnophobia_nightmare:moon_bells",
+       "minecraft:iron_ingot",
+       "",
+       "minecraft:iron_ingot",
+       ""
+      ],
+      "o": "arachnophobia_nightmare:smoke_censer",
+      "n": 1,
+      "l": "Smoke Censer"
+     }
+    ]
+   },
+   {
+    "h": "Dens in caves",
+    "x": [
+     {
+      "t": "An ordinary cave she has moved into: silk on the walls, cocoons above, a nest in the middle and a cocooned chest."
+     },
+     {
+      "w": "arachnophobia_nightmare:web_thick",
+      "t": "Thick web hardly lets you through. Cut it with a sword or shears."
+     },
+     {
+      "w": "arachnophobia_nightmare:ember_web",
+      "t": "Coloured web burns, poisons or weakens."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "i": "arachnophobia_nightmare:moonsilver_ingot",
+  "n": "Metals",
+  "c": 5204850,
+  "l": [
+   {
+    "h": "Above and in the web",
+    "x": [
+     {
+      "w": "arachnophobia_nightmare:moonsilver_ingot",
+      "t": "Moonsilver. Deepslate. Iron pickaxe."
+     },
+     {
+      "w": "arachnophobia_nightmare:arachnite_ingot",
+      "t": "Arachnite. Deep below; everywhere in the web world. Iron."
+     },
+     {
+      "w": "arachnophobia_nightmare:bloodstone",
+      "t": "Bloodstone. Bone Fields. Iron."
+     },
+     {
+      "w": "arachnophobia_nightmare:venomite_ingot",
+      "t": "Venomite. Venom Marsh. Iron."
+     }
+    ]
+   },
+   {
+    "h": "Where it is worse",
+    "x": [
+     {
+      "w": "arachnophobia_nightmare:prismite",
+      "t": "Prismite. Crystal Depths. Diamond pickaxe."
+     },
+     {
+      "w": "arachnophobia_nightmare:cinderite_ingot",
+      "t": "Cinderite. The Nether and the Wilds. Diamond."
+     },
+     {
+      "w": "arachnophobia_nightmare:voidsteel_ingot",
+      "t": "Voidsteel. The End. Diamond."
+     },
+     {
+      "g": "A chitin pickaxe digs like an iron one."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "i": "arachnophobia_nightmare:royal_helmet",
+  "n": "Armour",
+  "c": 8011082,
+  "l": [
+   {
+    "h": "The first",
+    "x": [
+     {
+      "s": "chitin",
+      "t": "Webs and venom do not hold you."
+     },
+     {
+      "s": "silk",
+      "t": "Soft landings and a calm mind."
+     },
+     {
+      "s": "bone",
+      "t": "Rage below half health."
+     }
+    ]
+   },
+   {
+    "h": "From ore",
+    "x": [
+     {
+      "s": "moon",
+      "t": "+30% damage to arachnids, faster at night, a calm mind."
+     },
+     {
+      "s": "arachnite",
+      "t": "Webs do not hold you, attackers get stuck."
+     },
+     {
+      "s": "blood",
+      "t": "15% of damage dealt heals you."
+     }
+    ]
+   },
+   {
+    "h": "Venom and light",
+    "x": [
+     {
+      "s": "venom",
+      "t": "Immune to poison; hits and attackers are poisoned."
+     },
+     {
+      "s": "prism",
+      "t": "Every fifth blow passes through you."
+     },
+     {
+      "s": "crystal",
+      "t": "See in the dark, shards hurt attackers."
+     }
+    ]
+   },
+   {
+    "h": "Fire and void",
+    "x": [
+     {
+      "s": "ember",
+      "t": "Fire is harmless, attackers burn."
+     },
+     {
+      "s": "cinder",
+      "t": "Fireproof; strength ii while burning, attackers burn."
+     },
+     {
+      "s": "void",
+      "t": "No fall damage; the void gives you back once a minute."
+     }
+    ]
+   },
+   {
+    "h": "Finds",
+    "x": [
+     {
+      "s": "diver",
+      "t": "Breathe, see and swim under water."
+     },
+     {
+      "s": "plague",
+      "t": "No poison, wither or darkness; sanity returns."
+     },
+     {
+      "s": "puppet",
+      "t": "The strings save you from death once in 10 minutes."
+     }
+    ]
+   },
+   {
+    "h": "Thrones",
+    "x": [
+     {
+      "s": "wasp",
+      "t": "Speed, high jumps, wings soften the fall."
+     },
+     {
+      "s": "royal",
+      "t": "Webs do not hold you, walls are ladders."
+     },
+     {
+      "s": "mother",
+      "t": "Spare arms strike nearby enemies on their own."
+     }
+    ]
+   },
+   {
+    "h": "From beasts",
+    "x": [
+     {
+      "s": "wolf",
+      "t": "Speed; you and your beast make each other stronger."
+     },
+     {
+      "s": "gargoyle",
+      "t": "Sneak to turn to stone; a fall hurts foes, not you."
+     }
+    ]
+   },
+   {
+    "h": "From the lords",
+    "x": [
+     {
+      "s": "bride",
+      "t": "Every 14 s a blow hits an empty veil and you stand behind."
+     },
+     {
+      "s": "lich",
+      "t": "An ember falls on attackers; experience heals you."
+     },
+     {
+      "s": "headsman",
+      "t": "A blow executes foes below a quarter of health."
+     }
+    ]
+   },
+   {
+    "h": "Kingdoms I",
+    "x": [
+     {
+      "s": "formic",
+      "t": "The strength of ten ants and haste; items crawl to you."
+     },
+     {
+      "s": "mantid",
+      "t": "Wait 4 seconds and the blow lands 2.5 times harder."
+     },
+     {
+      "s": "scolo",
+      "t": "Climb walls, venom is yours, the less health the faster you run."
+     }
+    ]
+   },
+   {
+    "h": "Kingdoms II",
+    "x": [
+     {
+      "s": "serpentine",
+      "t": "Two heads spit venom on their own; attackers turn to stone."
+     },
+     {
+      "s": "lunamoth",
+      "t": "High jumps and gliding; dust blinds attackers."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "i": "arachnophobia_nightmare:altar",
+  "n": "Bosses",
+  "c": 7218224,
+  "l": [
+   {
+    "h": "How to call them",
+    "x": [
+     {
+      "t": "An altar stands in the heart of every dungeon. Touch it and its master comes. Ichor wakes a spent one."
+     },
+     {
+      "r": [
+       "arachnophobia_nightmare:ichor",
+       "arachnophobia_nightmare:royal_chitin",
+       "arachnophobia_nightmare:ichor",
+       "arachnophobia_nightmare:chitin_bricks",
+       "arachnophobia_nightmare:chitin_bricks",
+       "arachnophobia_nightmare:chitin_bricks",
+       "arachnophobia_nightmare:chitin_bricks",
+       "arachnophobia_nightmare:chitin_bricks",
+       "arachnophobia_nightmare:chitin_bricks"
+      ],
+      "o": "arachnophobia_nightmare:altar",
+      "n": 1,
+      "l": "An altar of your own"
+     }
+    ]
+   },
+   {
+    "h": "Broodmother and Twin",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:broodmother",
+      "t": "Cathedral, Well, web catacombs. Hit her while she broods: she stands still."
+     },
+     {
+      "m": "arachnophobia_nightmare:twin",
+      "t": "Marsh and cocoon tower. Two heads, two venoms: keep to her side."
+     }
+    ]
+   },
+   {
+    "h": "Abyss and Bone King",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:abyss",
+      "t": "The End and the crystals. Reels you in, then vanishes."
+     },
+     {
+      "m": "arachnophobia_nightmare:boneking",
+      "t": "Citadel, Titan, Nether. Marks on the floor: step off, bones will fall."
+     }
+    ]
+   },
+   {
+    "h": "Butcher and Bride",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:butcher",
+      "t": "Marsh and Well. The hook pulls you in: sidestep while the arm is back."
+     },
+     {
+      "m": "arachnophobia_nightmare:bride",
+      "t": "Cathedral and web. Vanishes and strikes from behind. Calls the cocooned."
+     }
+    ]
+   },
+   {
+    "h": "Headsman and Lich",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:headsman",
+      "t": "Bones of the Titan. Throws a skull: leave the burning ring on the floor."
+     },
+     {
+      "m": "arachnophobia_nightmare:ashlich",
+      "t": "Citadel. Stones fall where you stood a second ago. Do not stand."
+     }
+    ]
+   },
+   {
+    "h": "Clockmaker and Organist",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:clockmaker",
+      "t": "Twelve signs strike round the dial: run against the hand."
+     },
+     {
+      "m": "arachnophobia_nightmare:organist",
+      "t": "The sound runs in a spiral. The beam sweeps: hide behind a pillar."
+     }
+    ]
+   },
+   {
+    "h": "Queen and Knight",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:mothqueen",
+      "t": "Her dust blinds all around. Step back while the wings are spread."
+     },
+     {
+      "m": "arachnophobia_nightmare:mirrorknight",
+      "t": "Reflections break at a single blow. The real one does not."
+     }
+    ]
+   },
+   {
+    "h": "Giant and Hydra",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:icegiant",
+      "t": "Three waves of ice. Jump over each."
+     },
+     {
+      "m": "arachnophobia_nightmare:hydra",
+      "t": "Three heads spit in turn. Stay behind."
+     }
+    ]
+   },
+   {
+    "h": "Oak and Herald",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:rottree",
+      "t": "Roots hold where you stood. Do not stand."
+     },
+     {
+      "m": "arachnophobia_nightmare:voidherald",
+      "t": "The hole pulls, then bursts. Run sideways."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "i": "minecraft:spider_eye",
+  "n": "Spiders",
+  "c": 4151907,
+  "l": [
+   {
+    "h": "Distant kin",
+    "x": [
+     {
+      "t": "There are two common spiders. The other twenty learnt to live where nothing does. All of them climb."
+     },
+     {
+      "m": "arachnophobia_nightmare:dust_spider",
+      "t": "Dust. The size of a fist, but always five."
+     },
+     {
+      "m": "arachnophobia_nightmare:titan_spider",
+      "t": "Titan. Strikes the ground and throws everyone up."
+     }
+    ]
+   },
+   {
+    "h": "Fire and void",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:nether_spider",
+      "t": "Nether. Sets you on fire."
+     },
+     {
+      "m": "arachnophobia_nightmare:lava_spider",
+      "t": "Lava. Slow, leaves flames behind."
+     },
+     {
+      "m": "arachnophobia_nightmare:ender_spider",
+      "t": "Ender. Steps to you through the void."
+     }
+    ]
+   },
+   {
+    "h": "Blood and venom",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:blood_spider",
+      "t": "Blood. Heals on yours."
+     },
+     {
+      "m": "arachnophobia_nightmare:venom_spider",
+      "t": "Venom. Spits from afar."
+     },
+     {
+      "m": "arachnophobia_nightmare:rad_spider",
+      "t": "Radioactive. Keep away, and off its corpse."
+     }
+    ]
+   },
+   {
+    "h": "Cold and storm",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:frost_spider",
+      "t": "Frost. Water freezes under it."
+     },
+     {
+      "m": "arachnophobia_nightmare:storm_spider",
+      "t": "Storm. The spark jumps to whoever is next."
+     },
+     {
+      "m": "arachnophobia_nightmare:ghost_spider",
+      "t": "Ghost. Two blows of five go through."
+     }
+    ]
+   },
+   {
+    "h": "Shadow and earth",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:shadow_spider",
+      "t": "Shadow. Unseen from afar."
+     },
+     {
+      "m": "arachnophobia_nightmare:sand_spider",
+      "t": "Sand. Lies like a stone until you come near."
+     },
+     {
+      "m": "arachnophobia_nightmare:sculk_spider",
+      "t": "Sculk. Strikes with sound."
+     }
+    ]
+   },
+   {
+    "h": "Bone and stone",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:bone_spider",
+      "t": "Bone. Armoured, hunts in packs."
+     },
+     {
+      "m": "arachnophobia_nightmare:amethyst_spider",
+      "t": "Amethyst. Pricks whoever hits it."
+     },
+     {
+      "m": "arachnophobia_nightmare:silk_spider",
+      "t": "Silk. Throws web."
+     }
+    ]
+   },
+   {
+    "h": "No enemies",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:gilded_spider",
+      "t": "Gilded. Runs off with its gold. Catch it."
+     },
+     {
+      "m": "arachnophobia_nightmare:moss_spider",
+      "t": "Moss. A brown mushroom and it is yours."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "i": "minecraft:wither_skeleton_skull",
+  "n": "Horrors",
+  "c": 5518140,
+  "l": [
+   {
+    "h": "Do not look away",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:wendigo",
+      "t": "Wendigo. Stands while you look. Blink and it is closer."
+     },
+     {
+      "m": "arachnophobia_nightmare:scarecrow",
+      "t": "Scarecrow. Sometimes just a scarecrow."
+     },
+     {
+      "m": "arachnophobia_nightmare:lurker",
+      "t": "Underbed Lurker. Seen only up close."
+     }
+    ]
+   },
+   {
+    "h": "The dead",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:ghoul",
+      "t": "Ghoul. Climbs out of sarcophagi."
+     },
+     {
+      "m": "arachnophobia_nightmare:graveguard",
+      "t": "Grave Guard. Armour and shield, but slow."
+     },
+     {
+      "m": "arachnophobia_nightmare:wraith",
+      "t": "Mourner. Blows often pass through."
+     }
+    ]
+   },
+   {
+    "h": "From above",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:gargoyle",
+      "t": "Gargoyle. A statue until you come close."
+     },
+     {
+      "m": "arachnophobia_nightmare:watcher",
+      "t": "Watcher. Gathers its beam: hide."
+     },
+     {
+      "m": "arachnophobia_nightmare:bloodbat",
+      "t": "Bloodsucker. Small, never alone."
+     }
+    ]
+   },
+   {
+    "h": "From below",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:plaguemonk",
+      "t": "Plague Physician. Throws vials at your feet."
+     },
+     {
+      "m": "arachnophobia_nightmare:slaggolem",
+      "t": "Slag Golem. Its slam hits everyone around."
+     },
+     {
+      "m": "arachnophobia_nightmare:leech",
+      "t": "Mire Leech. In swarms, in the marsh."
+     }
+    ]
+   },
+   {
+    "h": "Close to people",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:faceless",
+      "t": "The Faceless. Never shows until you are alone."
+     },
+     {
+      "m": "arachnophobia_nightmare:surgeon",
+      "t": "The Surgeon. Every cut heals him."
+     },
+     {
+      "m": "arachnophobia_nightmare:blacknun",
+      "t": "The Black Nun. Her scream freezes."
+     }
+    ]
+   },
+   {
+    "h": "Toys",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:dollgirl",
+      "t": "Porcelain Doll. Still until you are four steps away."
+     },
+     {
+      "m": "arachnophobia_nightmare:jester",
+      "t": "The Jester. Vanishes and laughs behind you."
+     },
+     {
+      "m": "arachnophobia_nightmare:cursedbook",
+      "t": "Cursed Tome. Gathers a beam."
+     }
+    ]
+   },
+   {
+    "h": "On all fours",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:invert",
+      "t": "The Inverted. Walks on walls."
+     },
+     {
+      "m": "arachnophobia_nightmare:handbeast",
+      "t": "The Hand. It holds on."
+     },
+     {
+      "m": "arachnophobia_nightmare:headcrawler",
+      "t": "Skitterhead. Never just one."
+     }
+    ]
+   },
+   {
+    "h": "The big ones",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:twohead",
+      "t": "The Two-Headed. A slam."
+     },
+     {
+      "m": "arachnophobia_nightmare:crystalman",
+      "t": "Crystal Golem. Pricks whoever hits."
+     },
+     {
+      "m": "arachnophobia_nightmare:rootwalker",
+      "t": "Rootwalker. A tree until you come near."
+     }
+    ]
+   },
+   {
+    "h": "Those who help",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:cultist",
+      "t": "The Cultist heals the rest. Kill him first."
+     },
+     {
+      "m": "arachnophobia_nightmare:gravedigger",
+      "t": "The Undertaker raises the dead."
+     },
+     {
+      "m": "arachnophobia_nightmare:ratking",
+      "t": "The Rat King calls the pack."
+     }
+    ]
+   },
+   {
+    "h": "Heat and rot",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:bloater",
+      "t": "The Bloater bursts. Stay four blocks away."
+     },
+     {
+      "m": "arachnophobia_nightmare:ashknight",
+      "t": "Ash Knight. Armour and fire."
+     },
+     {
+      "m": "arachnophobia_nightmare:hellhound",
+      "t": "Hellhound. Two maws, a whole pack."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "i": "arachnophobia_nightmare:beast_saddle",
+  "n": "Beasts",
+  "c": 5005890,
+  "l": [
+   {
+    "h": "Taming",
+    "x": [
+     {
+      "t": "Feed a beast its food three to five times. Sneak + use: wait. The whistle calls them all."
+     },
+     {
+      "r": [
+       "minecraft:leather",
+       "minecraft:leather",
+       "minecraft:leather",
+       "minecraft:leather",
+       "arachnophobia_nightmare:strong_silk",
+       "minecraft:leather",
+       "arachnophobia_nightmare:chitin",
+       "",
+       "arachnophobia_nightmare:chitin"
+      ],
+      "o": "arachnophobia_nightmare:beast_saddle",
+      "n": 1,
+      "l": "Beast Saddle"
+     },
+     {
+      "r": [
+       "",
+       "minecraft:bone",
+       "",
+       "minecraft:bone",
+       "arachnophobia_nightmare:fang",
+       "",
+       "",
+       "",
+       ""
+      ],
+      "o": "arachnophobia_nightmare:bone_whistle",
+      "n": 1,
+      "l": "Bone Whistle"
+     }
+    ]
+   },
+   {
+    "h": "Riding",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:moonstag",
+      "t": "Moon Stag. Moon bells. The highest jump."
+     },
+     {
+      "m": "arachnophobia_nightmare:thornboar",
+      "t": "Thornboar. Plumphelm."
+     },
+     {
+      "m": "arachnophobia_nightmare:spinebill",
+      "t": "Spinebill. Spider eyes. The fastest."
+     }
+    ]
+   },
+   {
+    "h": "Riding, part 2",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:embertort",
+      "t": "Embertort. Ember bloom."
+     },
+     {
+      "m": "arachnophobia_nightmare:crystalback",
+      "t": "Crystalback. Amethyst shards."
+     },
+     {
+      "m": "arachnophobia_nightmare:sporeback",
+      "t": "Sporeback. Red mushrooms."
+     }
+    ]
+   },
+   {
+    "h": "Riding, part 3",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:direwolf",
+      "t": "Direwolf. Raw mutton. Its howl makes the pack hit harder."
+     },
+     {
+      "m": "arachnophobia_nightmare:cragram",
+      "t": "Cragram. Wheat. Jumps higher than a house."
+     },
+     {
+      "m": "arachnophobia_nightmare:bonesteed",
+      "t": "Bone Steed. Bone meal. The fastest on land."
+     }
+    ]
+   },
+   {
+    "h": "A saddled spider",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:steed_spider",
+      "t": "Steed Spider. Raw beef. Hold forward at a wall and it climbs."
+     },
+     {
+      "t": "Lives by the silk caves, in the web world and under the smouldering canopy. Rarely on plains."
+     }
+    ]
+   },
+   {
+    "h": "By air",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:wyvern",
+      "t": "Dusk Wyvern. Venison. Jump key: a breath of fire."
+     },
+     {
+      "m": "arachnophobia_nightmare:dreadbat",
+      "t": "Dread Bat. Glow berries. Jump key: a scream that shows and stuns foes."
+     },
+     {
+      "m": "arachnophobia_nightmare:moonmoth",
+      "t": "Moon Moth. Glow sprouts. Jump key: dust that heals friends."
+     },
+     {
+      "g": "It flies where you look."
+     }
+    ]
+   },
+   {
+    "h": "Quiet neighbours",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:woolback",
+      "t": "Silkback. Shear it for silk and silk blocks."
+     },
+     {
+      "m": "arachnophobia_nightmare:mudling",
+      "t": "Mudling. Give it a mushroom, it gives you a find."
+     },
+     {
+      "m": "arachnophobia_nightmare:glimmerfox",
+      "t": "Glimmer Fox. Sweet berries."
+     }
+    ]
+   },
+   {
+    "h": "Riding, part 4",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:panther",
+      "t": "Shade Panther. Raw chicken. Pounces."
+     },
+     {
+      "m": "arachnophobia_nightmare:mammoth",
+      "t": "Bone Mammoth. A hay bale. Tramples everyone."
+     },
+     {
+      "m": "arachnophobia_nightmare:gecko",
+      "t": "Cave Gecko. Spider eyes. Walks up walls."
+     }
+    ]
+   },
+   {
+    "h": "By air, part 2",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:griffin",
+      "t": "Griffin. Rabbit. Jump key: a gust."
+     },
+     {
+      "m": "arachnophobia_nightmare:emberdrake",
+      "t": "Ember Drake. An ember glob. Jump key: fire."
+     },
+     {
+      "m": "arachnophobia_nightmare:dragonfly",
+      "t": "Giant Dragonfly. Slime. The fastest."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "i": "arachnophobia_nightmare:web_caster",
+  "n": "Tools",
+  "c": 6969928,
+  "l": [
+   {
+    "h": "With thread",
+    "x": [
+     {
+      "r": [
+       "arachnophobia_nightmare:strong_silk",
+       "arachnophobia_nightmare:fang",
+       "arachnophobia_nightmare:strong_silk",
+       "arachnophobia_nightmare:fang",
+       "minecraft:compass",
+       "arachnophobia_nightmare:fang",
+       "arachnophobia_nightmare:strong_silk",
+       "arachnophobia_nightmare:fang",
+       "arachnophobia_nightmare:strong_silk"
+      ],
+      "o": "arachnophobia_nightmare:silk_compass",
+      "n": 1,
+      "l": "Silk Compass"
+     },
+     {
+      "r": [
+       "arachnophobia_nightmare:fang",
+       "",
+       "arachnophobia_nightmare:fang",
+       "",
+       "minecraft:iron_ingot",
+       "",
+       "",
+       "arachnophobia_nightmare:strong_silk",
+       ""
+      ],
+      "o": "arachnophobia_nightmare:silk_grapple",
+      "n": 1,
+      "l": "Silk Grapple"
+     }
+    ]
+   },
+   {
+    "h": "Hunter's arms",
+    "x": [
+     {
+      "r": [
+       "arachnophobia_nightmare:strong_silk",
+       "",
+       "arachnophobia_nightmare:chitin",
+       "arachnophobia_nightmare:chitin",
+       "arachnophobia_nightmare:strong_silk",
+       "minecraft:iron_ingot",
+       "minecraft:stick",
+       "",
+       ""
+      ],
+      "o": "arachnophobia_nightmare:web_caster",
+      "n": 1,
+      "l": "Web Caster"
+     },
+     {
+      "r": [
+       "",
+       "arachnophobia_nightmare:fang",
+       "",
+       "",
+       "arachnophobia_nightmare:venom_gland",
+       "",
+       "",
+       "minecraft:stick",
+       ""
+      ],
+      "o": "arachnophobia_nightmare:fang_dagger",
+      "n": 1,
+      "l": "Fang Dagger"
+     }
+    ]
+   },
+   {
+    "h": "Seals and contracts",
+    "x": [
+     {
+      "r": [
+       "minecraft:gold_ingot",
+       "arachnophobia_nightmare:ichor",
+       "",
+       "minecraft:gold_ingot",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ],
+      "o": "arachnophobia_nightmare:lair_key",
+      "n": 1,
+      "l": "Lair Key"
+     },
+     {
+      "r": [
+       "",
+       "minecraft:paper",
+       "",
+       "",
+       "minecraft:ink_sac",
+       "",
+       "",
+       "arachnophobia_nightmare:strong_silk",
+       ""
+      ],
+      "o": "arachnophobia_nightmare:contract",
+      "n": 1,
+      "l": "Hunter's Contract"
+     }
+    ]
+   },
+   {
+    "h": "Weapons of metal",
+    "x": [
+     {
+      "t": "Every metal has its own touch and four weapons of its own. Use: a special move."
+     },
+     {
+      "r": [
+       "",
+       "arachnophobia_nightmare:moonsilver_ingot",
+       "arachnophobia_nightmare:moonsilver_ingot",
+       "arachnophobia_nightmare:moonsilver_ingot",
+       "arachnophobia_nightmare:crystal_shard",
+       "",
+       "minecraft:stick",
+       "",
+       ""
+      ],
+      "o": "arachnophobia_nightmare:moon_sabre",
+      "n": 1,
+      "l": "Moon Sabre"
+     },
+     {
+      "r": [
+       "arachnophobia_nightmare:bloodstone",
+       "arachnophobia_nightmare:bloodstone",
+       "",
+       "",
+       "",
+       "arachnophobia_nightmare:bloodstone",
+       "minecraft:bone",
+       "",
+       "arachnophobia_nightmare:ichor"
+      ],
+      "o": "arachnophobia_nightmare:blood_sickle",
+      "n": 1,
+      "l": "Blood Sickle"
+     }
+    ]
+   },
+   {
+    "h": "Draw and parry",
+    "x": [
+     {
+      "t": "Ballista: hold use, three notches. Mirror: raise it right under a blow and the blow goes back."
+     },
+     {
+      "r": [
+       "arachnophobia_nightmare:moonsilver_ingot",
+       "arachnophobia_nightmare:strong_silk",
+       "arachnophobia_nightmare:moonsilver_ingot",
+       "arachnophobia_nightmare:crystal_shard",
+       "minecraft:stick",
+       "arachnophobia_nightmare:crystal_shard",
+       "",
+       "minecraft:stick",
+       ""
+      ],
+      "o": "arachnophobia_nightmare:moon_ballista",
+      "n": 1,
+      "l": "Bone Ballista"
+     },
+     {
+      "r": [
+       "",
+       "arachnophobia_nightmare:prismite",
+       "arachnophobia_nightmare:prismite",
+       "arachnophobia_nightmare:prismite",
+       "arachnophobia_nightmare:prismite",
+       "arachnophobia_nightmare:prismite",
+       "minecraft:diamond",
+       "arachnophobia_nightmare:crystal_shard",
+       ""
+      ],
+      "o": "arachnophobia_nightmare:prism_mirror",
+      "n": 1,
+      "l": "Mirror Blade"
+     }
+    ]
+   },
+   {
+    "h": "Iron and fist",
+    "x": [
+     {
+      "t": "The saw cuts while held, and heats up. The fifth fist blow in a row launches."
+     },
+     {
+      "r": [
+       "arachnophobia_nightmare:butcher_steel",
+       "arachnophobia_nightmare:cinderite_ingot",
+       "arachnophobia_nightmare:cinderite_ingot",
+       "arachnophobia_nightmare:butcher_steel",
+       "arachnophobia_nightmare:ember_glob",
+       "arachnophobia_nightmare:cinderite_ingot",
+       "minecraft:blaze_rod",
+       "",
+       ""
+      ],
+      "o": "arachnophobia_nightmare:cinder_saw",
+      "n": 1,
+      "l": "Butcher Saw"
+     },
+     {
+      "r": [
+       "arachnophobia_nightmare:bloodstone",
+       "arachnophobia_nightmare:bloodstone",
+       "arachnophobia_nightmare:bloodstone",
+       "arachnophobia_nightmare:ichor",
+       "",
+       "arachnophobia_nightmare:ichor",
+       "",
+       "",
+       ""
+      ],
+      "o": "arachnophobia_nightmare:blood_knuckles",
+      "n": 1,
+      "l": "Butcher Knuckles"
+     }
+    ]
+   },
+   {
+    "h": "Counting",
+    "x": [
+     {
+      "t": "Five fangs in a body burst. The scythe stores eight souls; use lets them go."
+     },
+     {
+      "r": [
+       "arachnophobia_nightmare:venomite_ingot",
+       "arachnophobia_nightmare:venom_gland",
+       "arachnophobia_nightmare:venomite_ingot",
+       "",
+       "minecraft:stick",
+       "",
+       "",
+       "",
+       ""
+      ],
+      "o": "arachnophobia_nightmare:venom_fangs",
+      "n": 1,
+      "l": "Throwing Fangs"
+     },
+     {
+      "r": [
+       "arachnophobia_nightmare:voidsteel_ingot",
+       "arachnophobia_nightmare:voidsteel_ingot",
+       "arachnophobia_nightmare:voidsteel_ingot",
+       "arachnophobia_nightmare:voidsteel_ingot",
+       "arachnophobia_nightmare:ichor",
+       "arachnophobia_nightmare:soul_dust",
+       "",
+       "minecraft:end_rod",
+       ""
+      ],
+      "o": "arachnophobia_nightmare:void_scythe",
+      "n": 1,
+      "l": "Soul Reaper Scythe"
+     }
+    ]
+   },
+   {
+    "h": "Stance and thread",
+    "x": [
+     {
+      "t": "Glaive: a sweep for all or a thrust for one. Whip: lashes a foe, pulls you to a wall."
+     },
+     {
+      "r": [
+       "",
+       "",
+       "arachnophobia_nightmare:venomite_ingot",
+       "",
+       "minecraft:stick",
+       "",
+       "arachnophobia_nightmare:venomite_ingot",
+       "arachnophobia_nightmare:venom_gland",
+       ""
+      ],
+      "o": "arachnophobia_nightmare:venom_twinblade",
+      "n": 1,
+      "l": "Two-Faced Glaive"
+     },
+     {
+      "r": [
+       "arachnophobia_nightmare:arachnite_ingot",
+       "arachnophobia_nightmare:arachnite_ingot",
+       "arachnophobia_nightmare:fang",
+       "arachnophobia_nightmare:arachnite_ingot",
+       "",
+       "arachnophobia_nightmare:arachnite_ingot",
+       "arachnophobia_nightmare:strong_silk",
+       "",
+       ""
+      ],
+      "o": "arachnophobia_nightmare:web_whip",
+      "n": 1,
+      "l": "Spine Whip"
+     }
+    ]
+   },
+   {
+    "h": "Harpoon and eggs",
+    "x": [
+     {
+      "t": "Harpoon: throw, use again for chain lightning. The egg holds spiderlings of your own."
+     },
+     {
+      "r": [
+       "",
+       "",
+       "arachnophobia_nightmare:moonsilver_ingot",
+       "",
+       "arachnophobia_nightmare:crystal_shard",
+       "arachnophobia_nightmare:moonsilver_ingot",
+       "minecraft:stick",
+       "",
+       ""
+      ],
+      "o": "arachnophobia_nightmare:moon_harpoon",
+      "n": 1,
+      "l": "Storm Harpoon"
+     },
+     {
+      "r": [
+       "arachnophobia_nightmare:arachnite_ingot",
+       "arachnophobia_nightmare:arachnite_ingot",
+       "arachnophobia_nightmare:arachnite_ingot",
+       "arachnophobia_nightmare:fang",
+       "arachnophobia_nightmare:strong_silk",
+       "arachnophobia_nightmare:fang",
+       "",
+       "arachnophobia_nightmare:strong_silk",
+       ""
+      ],
+      "o": "arachnophobia_nightmare:web_mortar",
+      "n": 1,
+      "l": "Egg Mortar"
+     }
+    ]
+   },
+   {
+    "h": "The totem",
+    "x": [
+     {
+      "t": "Plant it and step away. For fifteen seconds it strikes foes on its own."
+     },
+     {
+      "r": [
+       "arachnophobia_nightmare:arachnite_ingot",
+       "arachnophobia_nightmare:fang",
+       "arachnophobia_nightmare:arachnite_ingot",
+       "arachnophobia_nightmare:arachnite_ingot",
+       "arachnophobia_nightmare:strong_silk",
+       "arachnophobia_nightmare:arachnite_ingot",
+       "",
+       "arachnophobia_nightmare:strong_silk",
+       ""
+      ],
+      "o": "arachnophobia_nightmare:web_totem",
+      "n": 1,
+      "l": "Spinner Totem"
+     }
+    ]
+   },
+   {
+    "h": "Musket and sawn-off",
+    "x": [
+     {
+      "t": "Musket: crouch and aim for the head. Sawn-off: two barrels; in the air it throws you."
+     },
+     {
+      "r": [
+       "arachnophobia_nightmare:moonsilver_ingot",
+       "arachnophobia_nightmare:moonsilver_ingot",
+       "arachnophobia_nightmare:crystal_shard",
+       "minecraft:stick",
+       "minecraft:stick",
+       "",
+       "",
+       "",
+       ""
+      ],
+      "o": "arachnophobia_nightmare:moon_musket",
+      "n": 1,
+      "l": "Moon Musket"
+     },
+     {
+      "r": [
+       "arachnophobia_nightmare:bloodstone",
+       "arachnophobia_nightmare:bloodstone",
+       "",
+       "arachnophobia_nightmare:bloodstone",
+       "arachnophobia_nightmare:bloodstone",
+       "arachnophobia_nightmare:ichor",
+       "minecraft:bone",
+       "",
+       ""
+      ],
+      "o": "arachnophobia_nightmare:blood_shotgun",
+      "n": 1,
+      "l": "Bone Sawn-off"
+     }
+    ]
+   },
+   {
+    "h": "Burst and ricochet",
+    "x": [
+     {
+      "t": "The nest fires while held. The rifle ray turns three times and grows stronger."
+     },
+     {
+      "r": [
+       "arachnophobia_nightmare:venomite_ingot",
+       "arachnophobia_nightmare:venom_gland",
+       "arachnophobia_nightmare:venomite_ingot",
+       "arachnophobia_nightmare:venomite_ingot",
+       "arachnophobia_nightmare:venomite_ingot",
+       "arachnophobia_nightmare:strong_silk",
+       "minecraft:stick",
+       "",
+       ""
+      ],
+      "o": "arachnophobia_nightmare:venom_repeater",
+      "n": 1,
+      "l": "Wasp Nest"
+     },
+     {
+      "r": [
+       "arachnophobia_nightmare:prismite",
+       "arachnophobia_nightmare:prismite",
+       "arachnophobia_nightmare:prismite",
+       "minecraft:diamond",
+       "arachnophobia_nightmare:crystal_shard",
+       "",
+       "",
+       "",
+       ""
+      ],
+      "o": "arachnophobia_nightmare:prism_rifle",
+      "n": 1,
+      "l": "Ricochet Rifle"
+     }
+    ]
+   },
+   {
+    "h": "Fire from a barrel",
+    "x": [
+     {
+      "t": "The throat burns in a jet but heats up. The coal jumps and splits in three."
+     },
+     {
+      "r": [
+       "arachnophobia_nightmare:butcher_steel",
+       "arachnophobia_nightmare:cinderite_ingot",
+       "arachnophobia_nightmare:cinderite_ingot",
+       "arachnophobia_nightmare:ember_glob",
+       "arachnophobia_nightmare:cinderite_ingot",
+       "arachnophobia_nightmare:butcher_steel",
+       "minecraft:blaze_rod",
+       "",
+       ""
+      ],
+      "o": "arachnophobia_nightmare:cinder_dragon",
+      "n": 1,
+      "l": "Dragon Throat"
+     },
+     {
+      "r": [
+       "arachnophobia_nightmare:cinderite_ingot",
+       "arachnophobia_nightmare:cinderite_ingot",
+       "arachnophobia_nightmare:cinderite_ingot",
+       "arachnophobia_nightmare:butcher_steel",
+       "arachnophobia_nightmare:ember_glob",
+       "arachnophobia_nightmare:cinderite_ingot",
+       "minecraft:blaze_rod",
+       "",
+       ""
+      ],
+      "o": "arachnophobia_nightmare:cinder_bomber",
+      "n": 1,
+      "l": "Coal Blunderbuss"
+     }
+    ]
+   },
+   {
+    "h": "Rift and net",
+    "x": [
+     {
+      "t": "Pistol: shoot, shoot again and you are there. The net gun spins a bridge at stone."
+     },
+     {
+      "r": [
+       "arachnophobia_nightmare:voidsteel_ingot",
+       "arachnophobia_nightmare:voidsteel_ingot",
+       "arachnophobia_nightmare:ichor",
+       "minecraft:end_rod",
+       "",
+       "",
+       "",
+       "",
+       ""
+      ],
+      "o": "arachnophobia_nightmare:void_pistol",
+      "n": 1,
+      "l": "Rift Pistol"
+     },
+     {
+      "r": [
+       "arachnophobia_nightmare:strong_silk",
+       "arachnophobia_nightmare:arachnite_ingot",
+       "arachnophobia_nightmare:strong_silk",
+       "arachnophobia_nightmare:arachnite_ingot",
+       "arachnophobia_nightmare:fang",
+       "arachnophobia_nightmare:arachnite_ingot",
+       "arachnophobia_nightmare:strong_silk",
+       "",
+       ""
+      ],
+      "o": "arachnophobia_nightmare:web_netgun",
+      "n": 1,
+      "l": "Net Gun"
+     }
+    ]
+   },
+   {
+    "h": "Shards and pages",
+    "x": [
+     {
+      "t": "The shardblade circles you for five seconds. Pages of the grimoire wait on the floor."
+     },
+     {
+      "r": [
+       "arachnophobia_nightmare:moonsilver_ingot",
+       "",
+       "arachnophobia_nightmare:moonsilver_ingot",
+       "",
+       "arachnophobia_nightmare:crystal_shard",
+       "",
+       "minecraft:stick",
+       "",
+       "arachnophobia_nightmare:moonsilver_ingot"
+      ],
+      "o": "arachnophobia_nightmare:moon_shards",
+      "n": 1,
+      "l": "Shardblade"
+     },
+     {
+      "r": [
+       "arachnophobia_nightmare:arachnite_ingot",
+       "arachnophobia_nightmare:strong_silk",
+       "arachnophobia_nightmare:arachnite_ingot",
+       "arachnophobia_nightmare:strong_silk",
+       "arachnophobia_nightmare:fang",
+       "arachnophobia_nightmare:strong_silk",
+       "arachnophobia_nightmare:arachnite_ingot",
+       "arachnophobia_nightmare:strong_silk",
+       "arachnophobia_nightmare:arachnite_ingot"
+      ],
+      "o": "arachnophobia_nightmare:web_grimoire",
+      "n": 1,
+      "l": "Weaver Grimoire"
+     }
+    ]
+   }
+  ]
+ }
+]

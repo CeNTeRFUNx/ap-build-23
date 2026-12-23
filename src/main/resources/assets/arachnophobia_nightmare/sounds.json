@@ -1,0 +1,1663 @@
+{
+ "altar": {
+  "sounds": [
+   "arachnophobia_nightmare:altar"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.altar"
+ },
+ "amb_bone": {
+  "sounds": [
+   {
+    "name": "arachnophobia_nightmare:amb_bone",
+    "stream": true
+   }
+  ]
+ },
+ "amb_crystal": {
+  "sounds": [
+   {
+    "name": "arachnophobia_nightmare:amb_crystal",
+    "stream": true
+   }
+  ]
+ },
+ "amb_ember": {
+  "sounds": [
+   {
+    "name": "arachnophobia_nightmare:amb_ember",
+    "stream": true
+   }
+  ]
+ },
+ "amb_forest": {
+  "sounds": [
+   {
+    "name": "arachnophobia_nightmare:amb_forest",
+    "stream": true
+   }
+  ]
+ },
+ "amb_hollow": {
+  "sounds": [
+   {
+    "name": "arachnophobia_nightmare:amb_hollow",
+    "stream": true
+   }
+  ]
+ },
+ "amb_lair": {
+  "sounds": [
+   {
+    "name": "arachnophobia_nightmare:amb_lair",
+    "stream": true
+   }
+  ]
+ },
+ "amb_mire": {
+  "sounds": [
+   {
+    "name": "arachnophobia_nightmare:amb_mire",
+    "stream": true
+   }
+  ]
+ },
+ "amb_silk": {
+  "sounds": [
+   {
+    "name": "arachnophobia_nightmare:amb_silk",
+    "stream": true
+   }
+  ]
+ },
+ "bite": {
+  "sounds": [
+   "arachnophobia_nightmare:bite1",
+   "arachnophobia_nightmare:bite2",
+   "arachnophobia_nightmare:bite3"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.bite"
+ },
+ "bonehound_death": {
+  "sounds": [
+   "arachnophobia_nightmare:bonehound_death"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.bonehound_death"
+ },
+ "bonehound_hurt": {
+  "sounds": [
+   "arachnophobia_nightmare:bonehound_hurt1",
+   "arachnophobia_nightmare:bonehound_hurt2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.bonehound_hurt"
+ },
+ "bonehound_idle": {
+  "sounds": [
+   "arachnophobia_nightmare:bonehound_idle1",
+   "arachnophobia_nightmare:bonehound_idle2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.bonehound_idle"
+ },
+ "boss_death": {
+  "sounds": [
+   {
+    "name": "arachnophobia_nightmare:boss_death1",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "arachnophobia_nightmare:boss_death2",
+    "attenuation_distance": 64
+   }
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.boss_death"
+ },
+ "boss_hurt": {
+  "sounds": [
+   {
+    "name": "arachnophobia_nightmare:boss_hurt1",
+    "attenuation_distance": 40
+   },
+   {
+    "name": "arachnophobia_nightmare:boss_hurt2",
+    "attenuation_distance": 40
+   },
+   {
+    "name": "arachnophobia_nightmare:boss_hurt3",
+    "attenuation_distance": 40
+   }
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.boss_hurt"
+ },
+ "boss_idle": {
+  "sounds": [
+   {
+    "name": "arachnophobia_nightmare:boss_idle1",
+    "attenuation_distance": 40
+   },
+   {
+    "name": "arachnophobia_nightmare:boss_idle2",
+    "attenuation_distance": 40
+   },
+   {
+    "name": "arachnophobia_nightmare:boss_idle3",
+    "attenuation_distance": 40
+   }
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.boss_idle"
+ },
+ "burst": {
+  "sounds": [
+   "arachnophobia_nightmare:burst1",
+   "arachnophobia_nightmare:burst2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.burst"
+ },
+ "charge": {
+  "sounds": [
+   {
+    "name": "arachnophobia_nightmare:charge1",
+    "attenuation_distance": 40
+   },
+   {
+    "name": "arachnophobia_nightmare:charge2",
+    "attenuation_distance": 40
+   }
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.charge"
+ },
+ "chitinknight_death": {
+  "sounds": [
+   "arachnophobia_nightmare:chitinknight_death"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.chitinknight_death"
+ },
+ "chitinknight_hurt": {
+  "sounds": [
+   "arachnophobia_nightmare:chitinknight_hurt1",
+   "arachnophobia_nightmare:chitinknight_hurt2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.chitinknight_hurt"
+ },
+ "chitinknight_idle": {
+  "sounds": [
+   "arachnophobia_nightmare:chitinknight_idle1",
+   "arachnophobia_nightmare:chitinknight_idle2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.chitinknight_idle"
+ },
+ "cicada_death": {
+  "sounds": [
+   "arachnophobia_nightmare:cicada_death"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.cicada_death"
+ },
+ "cicada_hurt": {
+  "sounds": [
+   "arachnophobia_nightmare:cicada_hurt1",
+   "arachnophobia_nightmare:cicada_hurt2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.cicada_hurt"
+ },
+ "cicada_idle": {
+  "sounds": [
+   "arachnophobia_nightmare:cicada_idle1",
+   "arachnophobia_nightmare:cicada_idle2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.cicada_idle"
+ },
+ "cinderbull_death": {
+  "sounds": [
+   "arachnophobia_nightmare:cinderbull_death"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.cinderbull_death"
+ },
+ "cinderbull_hurt": {
+  "sounds": [
+   "arachnophobia_nightmare:cinderbull_hurt1",
+   "arachnophobia_nightmare:cinderbull_hurt2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.cinderbull_hurt"
+ },
+ "cinderbull_idle": {
+  "sounds": [
+   "arachnophobia_nightmare:cinderbull_idle1",
+   "arachnophobia_nightmare:cinderbull_idle2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.cinderbull_idle"
+ },
+ "cocooned_death": {
+  "sounds": [
+   "arachnophobia_nightmare:cocooned_death"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.cocooned_death"
+ },
+ "cocooned_hurt": {
+  "sounds": [
+   "arachnophobia_nightmare:cocooned_hurt1",
+   "arachnophobia_nightmare:cocooned_hurt2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.cocooned_hurt"
+ },
+ "cocooned_idle": {
+  "sounds": [
+   "arachnophobia_nightmare:cocooned_idle1",
+   "arachnophobia_nightmare:cocooned_idle2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.cocooned_idle"
+ },
+ "crystalback_death": {
+  "sounds": [
+   "arachnophobia_nightmare:crystalback_death"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.crystalback_death"
+ },
+ "crystalback_hurt": {
+  "sounds": [
+   "arachnophobia_nightmare:crystalback_hurt1",
+   "arachnophobia_nightmare:crystalback_hurt2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.crystalback_hurt"
+ },
+ "crystalback_idle": {
+  "sounds": [
+   "arachnophobia_nightmare:crystalback_idle1",
+   "arachnophobia_nightmare:crystalback_idle2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.crystalback_idle"
+ },
+ "drifter_death": {
+  "sounds": [
+   "arachnophobia_nightmare:drifter_death"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.drifter_death"
+ },
+ "drifter_hurt": {
+  "sounds": [
+   "arachnophobia_nightmare:drifter_hurt1",
+   "arachnophobia_nightmare:drifter_hurt2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.drifter_hurt"
+ },
+ "drifter_idle": {
+  "sounds": [
+   "arachnophobia_nightmare:drifter_idle1",
+   "arachnophobia_nightmare:drifter_idle2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.drifter_idle"
+ },
+ "egg_hatch": {
+  "sounds": [
+   "arachnophobia_nightmare:egg_hatch1",
+   "arachnophobia_nightmare:egg_hatch2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.egg_hatch"
+ },
+ "emberling_death": {
+  "sounds": [
+   "arachnophobia_nightmare:emberling_death"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.emberling_death"
+ },
+ "emberling_hurt": {
+  "sounds": [
+   "arachnophobia_nightmare:emberling_hurt1",
+   "arachnophobia_nightmare:emberling_hurt2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.emberling_hurt"
+ },
+ "emberling_idle": {
+  "sounds": [
+   "arachnophobia_nightmare:emberling_idle1",
+   "arachnophobia_nightmare:emberling_idle2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.emberling_idle"
+ },
+ "embertort_death": {
+  "sounds": [
+   "arachnophobia_nightmare:embertort_death"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.embertort_death"
+ },
+ "embertort_hurt": {
+  "sounds": [
+   "arachnophobia_nightmare:embertort_hurt1",
+   "arachnophobia_nightmare:embertort_hurt2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.embertort_hurt"
+ },
+ "embertort_idle": {
+  "sounds": [
+   "arachnophobia_nightmare:embertort_idle1",
+   "arachnophobia_nightmare:embertort_idle2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.embertort_idle"
+ },
+ "glowsnail_death": {
+  "sounds": [
+   "arachnophobia_nightmare:glowsnail_death"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.glowsnail_death"
+ },
+ "glowsnail_hurt": {
+  "sounds": [
+   "arachnophobia_nightmare:glowsnail_hurt1",
+   "arachnophobia_nightmare:glowsnail_hurt2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.glowsnail_hurt"
+ },
+ "glowsnail_idle": {
+  "sounds": [
+   "arachnophobia_nightmare:glowsnail_idle1",
+   "arachnophobia_nightmare:glowsnail_idle2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.glowsnail_idle"
+ },
+ "gnawer_death": {
+  "sounds": [
+   "arachnophobia_nightmare:gnawer_death"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.gnawer_death"
+ },
+ "gnawer_hurt": {
+  "sounds": [
+   "arachnophobia_nightmare:gnawer_hurt1",
+   "arachnophobia_nightmare:gnawer_hurt2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.gnawer_hurt"
+ },
+ "gnawer_idle": {
+  "sounds": [
+   "arachnophobia_nightmare:gnawer_idle1",
+   "arachnophobia_nightmare:gnawer_idle2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.gnawer_idle"
+ },
+ "gravewarden_death": {
+  "sounds": [
+   "arachnophobia_nightmare:gravewarden_death"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.gravewarden_death"
+ },
+ "gravewarden_hurt": {
+  "sounds": [
+   "arachnophobia_nightmare:gravewarden_hurt1",
+   "arachnophobia_nightmare:gravewarden_hurt2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.gravewarden_hurt"
+ },
+ "gravewarden_idle": {
+  "sounds": [
+   "arachnophobia_nightmare:gravewarden_idle1",
+   "arachnophobia_nightmare:gravewarden_idle2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.gravewarden_idle"
+ },
+ "h_breath": {
+  "sounds": [
+   {
+    "name": "arachnophobia_nightmare:h_breath1",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "arachnophobia_nightmare:h_breath2",
+    "attenuation_distance": 32
+   }
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.h_breath"
+ },
+ "h_creak": {
+  "sounds": [
+   {
+    "name": "arachnophobia_nightmare:h_creak1",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "arachnophobia_nightmare:h_creak2",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "arachnophobia_nightmare:h_creak3",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "arachnophobia_nightmare:h_creak4",
+    "attenuation_distance": 32
+   }
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.h_creak"
+ },
+ "h_cry": {
+  "sounds": [
+   {
+    "name": "arachnophobia_nightmare:h_cry1",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "arachnophobia_nightmare:h_cry2",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "arachnophobia_nightmare:h_cry3",
+    "attenuation_distance": 32
+   }
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.h_cry"
+ },
+ "h_drip": {
+  "sounds": [
+   {
+    "name": "arachnophobia_nightmare:h_drip1",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "arachnophobia_nightmare:h_drip2",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "arachnophobia_nightmare:h_drip3",
+    "attenuation_distance": 32
+   }
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.h_drip"
+ },
+ "h_knock": {
+  "sounds": [
+   {
+    "name": "arachnophobia_nightmare:h_knock1",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "arachnophobia_nightmare:h_knock2",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "arachnophobia_nightmare:h_knock3",
+    "attenuation_distance": 32
+   }
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.h_knock"
+ },
+ "h_laugh": {
+  "sounds": [
+   {
+    "name": "arachnophobia_nightmare:h_laugh1",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "arachnophobia_nightmare:h_laugh2",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "arachnophobia_nightmare:h_laugh3",
+    "attenuation_distance": 32
+   }
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.h_laugh"
+ },
+ "h_moan": {
+  "sounds": [
+   {
+    "name": "arachnophobia_nightmare:h_moan1",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "arachnophobia_nightmare:h_moan2",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "arachnophobia_nightmare:h_moan3",
+    "attenuation_distance": 32
+   }
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.h_moan"
+ },
+ "h_run": {
+  "sounds": [
+   {
+    "name": "arachnophobia_nightmare:h_run1",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "arachnophobia_nightmare:h_run2",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "arachnophobia_nightmare:h_run3",
+    "attenuation_distance": 32
+   }
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.h_run"
+ },
+ "h_scratch": {
+  "sounds": [
+   {
+    "name": "arachnophobia_nightmare:h_scratch1",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "arachnophobia_nightmare:h_scratch2",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "arachnophobia_nightmare:h_scratch3",
+    "attenuation_distance": 32
+   }
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.h_scratch"
+ },
+ "h_scream": {
+  "sounds": [
+   {
+    "name": "arachnophobia_nightmare:h_scream1",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "arachnophobia_nightmare:h_scream2",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "arachnophobia_nightmare:h_scream3",
+    "attenuation_distance": 32
+   }
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.h_scream"
+ },
+ "h_whisper": {
+  "sounds": [
+   {
+    "name": "arachnophobia_nightmare:h_whisper1",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "arachnophobia_nightmare:h_whisper2",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "arachnophobia_nightmare:h_whisper3",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "arachnophobia_nightmare:h_whisper4",
+    "attenuation_distance": 32
+   }
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.h_whisper"
+ },
+ "haunt_attack": {
+  "sounds": [
+   {
+    "name": "arachnophobia_nightmare:haunt_attack1",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "arachnophobia_nightmare:haunt_attack2",
+    "attenuation_distance": 32
+   }
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.haunt_attack"
+ },
+ "haunt_death": {
+  "sounds": [
+   {
+    "name": "arachnophobia_nightmare:haunt_death1",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "arachnophobia_nightmare:haunt_death2",
+    "attenuation_distance": 32
+   }
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.haunt_death"
+ },
+ "haunt_hurt": {
+  "sounds": [
+   {
+    "name": "arachnophobia_nightmare:haunt_hurt1",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "arachnophobia_nightmare:haunt_hurt2",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "arachnophobia_nightmare:haunt_hurt3",
+    "attenuation_distance": 32
+   }
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.haunt_hurt"
+ },
+ "haunt_idle": {
+  "sounds": [
+   {
+    "name": "arachnophobia_nightmare:haunt_idle1",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "arachnophobia_nightmare:haunt_idle2",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "arachnophobia_nightmare:haunt_idle3",
+    "attenuation_distance": 32
+   },
+   {
+    "name": "arachnophobia_nightmare:haunt_idle4",
+    "attenuation_distance": 32
+   }
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.haunt_idle"
+ },
+ "heart": {
+  "sounds": [
+   "arachnophobia_nightmare:heart"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.heart"
+ },
+ "heartroot_death": {
+  "sounds": [
+   "arachnophobia_nightmare:heartroot_death"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.heartroot_death"
+ },
+ "heartroot_hurt": {
+  "sounds": [
+   "arachnophobia_nightmare:heartroot_hurt1",
+   "arachnophobia_nightmare:heartroot_hurt2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.heartroot_hurt"
+ },
+ "heartroot_idle": {
+  "sounds": [
+   "arachnophobia_nightmare:heartroot_idle1",
+   "arachnophobia_nightmare:heartroot_idle2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.heartroot_idle"
+ },
+ "hoodsnake_death": {
+  "sounds": [
+   "arachnophobia_nightmare:hoodsnake_death"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.hoodsnake_death"
+ },
+ "hoodsnake_hurt": {
+  "sounds": [
+   "arachnophobia_nightmare:hoodsnake_hurt1",
+   "arachnophobia_nightmare:hoodsnake_hurt2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.hoodsnake_hurt"
+ },
+ "hoodsnake_idle": {
+  "sounds": [
+   "arachnophobia_nightmare:hoodsnake_idle1",
+   "arachnophobia_nightmare:hoodsnake_idle2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.hoodsnake_idle"
+ },
+ "large_attack": {
+  "sounds": [
+   "arachnophobia_nightmare:large_attack1",
+   "arachnophobia_nightmare:large_attack2",
+   "arachnophobia_nightmare:large_attack3"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.large_attack"
+ },
+ "large_death": {
+  "sounds": [
+   "arachnophobia_nightmare:large_death1",
+   "arachnophobia_nightmare:large_death2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.large_death"
+ },
+ "large_hurt": {
+  "sounds": [
+   "arachnophobia_nightmare:large_hurt1",
+   "arachnophobia_nightmare:large_hurt2",
+   "arachnophobia_nightmare:large_hurt3"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.large_hurt"
+ },
+ "large_idle": {
+  "sounds": [
+   "arachnophobia_nightmare:large_idle1",
+   "arachnophobia_nightmare:large_idle2",
+   "arachnophobia_nightmare:large_idle3",
+   "arachnophobia_nightmare:large_idle4"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.large_idle"
+ },
+ "long_death": {
+  "sounds": [
+   "arachnophobia_nightmare:long_death"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.long_death"
+ },
+ "long_hurt": {
+  "sounds": [
+   "arachnophobia_nightmare:long_hurt1",
+   "arachnophobia_nightmare:long_hurt2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.long_hurt"
+ },
+ "long_idle": {
+  "sounds": [
+   "arachnophobia_nightmare:long_idle1",
+   "arachnophobia_nightmare:long_idle2",
+   "arachnophobia_nightmare:long_idle3"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.long_idle"
+ },
+ "lullaby": {
+  "sounds": [
+   {
+    "name": "arachnophobia_nightmare:lullaby",
+    "stream": true
+   }
+  ]
+ },
+ "lungbag_death": {
+  "sounds": [
+   "arachnophobia_nightmare:lungbag_death"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.lungbag_death"
+ },
+ "lungbag_hurt": {
+  "sounds": [
+   "arachnophobia_nightmare:lungbag_hurt1",
+   "arachnophobia_nightmare:lungbag_hurt2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.lungbag_hurt"
+ },
+ "lungbag_idle": {
+  "sounds": [
+   "arachnophobia_nightmare:lungbag_idle1",
+   "arachnophobia_nightmare:lungbag_idle2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.lungbag_idle"
+ },
+ "marionette_death": {
+  "sounds": [
+   "arachnophobia_nightmare:marionette_death"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.marionette_death"
+ },
+ "marionette_hurt": {
+  "sounds": [
+   "arachnophobia_nightmare:marionette_hurt1",
+   "arachnophobia_nightmare:marionette_hurt2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.marionette_hurt"
+ },
+ "marionette_idle": {
+  "sounds": [
+   "arachnophobia_nightmare:marionette_idle1",
+   "arachnophobia_nightmare:marionette_idle2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.marionette_idle"
+ },
+ "mawking_death": {
+  "sounds": [
+   "arachnophobia_nightmare:mawking_death"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.mawking_death"
+ },
+ "mawking_hurt": {
+  "sounds": [
+   "arachnophobia_nightmare:mawking_hurt1",
+   "arachnophobia_nightmare:mawking_hurt2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.mawking_hurt"
+ },
+ "mawking_idle": {
+  "sounds": [
+   "arachnophobia_nightmare:mawking_idle1",
+   "arachnophobia_nightmare:mawking_idle2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.mawking_idle"
+ },
+ "menu": {
+  "sounds": [
+   {
+    "name": "arachnophobia_nightmare:menu",
+    "stream": true
+   }
+  ]
+ },
+ "mimic_death": {
+  "sounds": [
+   "arachnophobia_nightmare:mimic_death"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.mimic_death"
+ },
+ "mimic_hurt": {
+  "sounds": [
+   "arachnophobia_nightmare:mimic_hurt1",
+   "arachnophobia_nightmare:mimic_hurt2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.mimic_hurt"
+ },
+ "mimic_idle": {
+  "sounds": [
+   "arachnophobia_nightmare:mimic_idle1",
+   "arachnophobia_nightmare:mimic_idle2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.mimic_idle"
+ },
+ "mirelurk_death": {
+  "sounds": [
+   "arachnophobia_nightmare:mirelurk_death"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.mirelurk_death"
+ },
+ "mirelurk_hurt": {
+  "sounds": [
+   "arachnophobia_nightmare:mirelurk_hurt1",
+   "arachnophobia_nightmare:mirelurk_hurt2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.mirelurk_hurt"
+ },
+ "mirelurk_idle": {
+  "sounds": [
+   "arachnophobia_nightmare:mirelurk_idle1",
+   "arachnophobia_nightmare:mirelurk_idle2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.mirelurk_idle"
+ },
+ "mirequeen_death": {
+  "sounds": [
+   "arachnophobia_nightmare:mirequeen_death"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.mirequeen_death"
+ },
+ "mirequeen_hurt": {
+  "sounds": [
+   "arachnophobia_nightmare:mirequeen_hurt1",
+   "arachnophobia_nightmare:mirequeen_hurt2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.mirequeen_hurt"
+ },
+ "mirequeen_idle": {
+  "sounds": [
+   "arachnophobia_nightmare:mirequeen_idle1",
+   "arachnophobia_nightmare:mirequeen_idle2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.mirequeen_idle"
+ },
+ "moonstag_death": {
+  "sounds": [
+   "arachnophobia_nightmare:moonstag_death"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.moonstag_death"
+ },
+ "moonstag_hurt": {
+  "sounds": [
+   "arachnophobia_nightmare:moonstag_hurt1",
+   "arachnophobia_nightmare:moonstag_hurt2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.moonstag_hurt"
+ },
+ "moonstag_idle": {
+  "sounds": [
+   "arachnophobia_nightmare:moonstag_idle1",
+   "arachnophobia_nightmare:moonstag_idle2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.moonstag_idle"
+ },
+ "music_boss": {
+  "sounds": [
+   {
+    "name": "arachnophobia_nightmare:music_boss",
+    "stream": true
+   }
+  ]
+ },
+ "music_final": {
+  "sounds": [
+   {
+    "name": "arachnophobia_nightmare:music_final",
+    "stream": true
+   }
+  ]
+ },
+ "music_mini": {
+  "sounds": [
+   {
+    "name": "arachnophobia_nightmare:music_mini",
+    "stream": true
+   }
+  ]
+ },
+ "nova": {
+  "sounds": [
+   {
+    "name": "arachnophobia_nightmare:nova",
+    "attenuation_distance": 64
+   }
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.nova"
+ },
+ "puppeteer_death": {
+  "sounds": [
+   "arachnophobia_nightmare:puppeteer_death"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.puppeteer_death"
+ },
+ "puppeteer_hurt": {
+  "sounds": [
+   "arachnophobia_nightmare:puppeteer_hurt1",
+   "arachnophobia_nightmare:puppeteer_hurt2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.puppeteer_hurt"
+ },
+ "puppeteer_idle": {
+  "sounds": [
+   "arachnophobia_nightmare:puppeteer_idle1",
+   "arachnophobia_nightmare:puppeteer_idle2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.puppeteer_idle"
+ },
+ "pw_blood": {
+  "sounds": [
+   "arachnophobia_nightmare:pw_blood"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.pw_blood"
+ },
+ "pw_fire": {
+  "sounds": [
+   "arachnophobia_nightmare:pw_fire1",
+   "arachnophobia_nightmare:pw_fire2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.pw_fire"
+ },
+ "pw_hole": {
+  "sounds": [
+   "arachnophobia_nightmare:pw_hole"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.pw_hole"
+ },
+ "pw_moon": {
+  "sounds": [
+   "arachnophobia_nightmare:pw_moon"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.pw_moon"
+ },
+ "pw_prism": {
+  "sounds": [
+   "arachnophobia_nightmare:pw_prism"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.pw_prism"
+ },
+ "pw_slash": {
+  "sounds": [
+   "arachnophobia_nightmare:pw_slash1",
+   "arachnophobia_nightmare:pw_slash2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.pw_slash"
+ },
+ "pw_venom": {
+  "sounds": [
+   "arachnophobia_nightmare:pw_venom"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.pw_venom"
+ },
+ "pw_void": {
+  "sounds": [
+   "arachnophobia_nightmare:pw_void"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.pw_void"
+ },
+ "quest": {
+  "sounds": [
+   "arachnophobia_nightmare:quest"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.quest"
+ },
+ "riftwalker_death": {
+  "sounds": [
+   "arachnophobia_nightmare:riftwalker_death"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.riftwalker_death"
+ },
+ "riftwalker_hurt": {
+  "sounds": [
+   "arachnophobia_nightmare:riftwalker_hurt1",
+   "arachnophobia_nightmare:riftwalker_hurt2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.riftwalker_hurt"
+ },
+ "riftwalker_idle": {
+  "sounds": [
+   "arachnophobia_nightmare:riftwalker_idle1",
+   "arachnophobia_nightmare:riftwalker_idle2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.riftwalker_idle"
+ },
+ "roar_abyss": {
+  "sounds": [
+   {
+    "name": "arachnophobia_nightmare:roar_abyss",
+    "attenuation_distance": 64
+   }
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.roar_abyss"
+ },
+ "roar_antqueen": {
+  "sounds": [
+   {
+    "name": "arachnophobia_nightmare:roar_antqueen",
+    "attenuation_distance": 64
+   }
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.roar_antqueen"
+ },
+ "roar_boneking": {
+  "sounds": [
+   {
+    "name": "arachnophobia_nightmare:roar_boneking",
+    "attenuation_distance": 64
+   }
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.roar_boneking"
+ },
+ "roar_broodmother": {
+  "sounds": [
+   {
+    "name": "arachnophobia_nightmare:roar_broodmother",
+    "attenuation_distance": 64
+   }
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.roar_broodmother"
+ },
+ "roar_chitinknight": {
+  "sounds": [
+   {
+    "name": "arachnophobia_nightmare:roar_chitinknight",
+    "attenuation_distance": 64
+   }
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.roar_chitinknight"
+ },
+ "roar_cinderbull": {
+  "sounds": [
+   {
+    "name": "arachnophobia_nightmare:roar_cinderbull",
+    "attenuation_distance": 64
+   }
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.roar_cinderbull"
+ },
+ "roar_colossus": {
+  "sounds": [
+   {
+    "name": "arachnophobia_nightmare:roar_colossus",
+    "attenuation_distance": 64
+   }
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.roar_colossus"
+ },
+ "roar_emperor": {
+  "sounds": [
+   {
+    "name": "arachnophobia_nightmare:roar_emperor",
+    "attenuation_distance": 64
+   }
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.roar_emperor"
+ },
+ "roar_gravewarden": {
+  "sounds": [
+   {
+    "name": "arachnophobia_nightmare:roar_gravewarden",
+    "attenuation_distance": 64
+   }
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.roar_gravewarden"
+ },
+ "roar_hive": {
+  "sounds": [
+   {
+    "name": "arachnophobia_nightmare:roar_hive",
+    "attenuation_distance": 64
+   }
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.roar_hive"
+ },
+ "roar_leviathan": {
+  "sounds": [
+   {
+    "name": "arachnophobia_nightmare:roar_leviathan",
+    "attenuation_distance": 64
+   }
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.roar_leviathan"
+ },
+ "roar_mantisdragon": {
+  "sounds": [
+   {
+    "name": "arachnophobia_nightmare:roar_mantisdragon",
+    "attenuation_distance": 64
+   }
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.roar_mantisdragon"
+ },
+ "roar_mawking": {
+  "sounds": [
+   {
+    "name": "arachnophobia_nightmare:roar_mawking",
+    "attenuation_distance": 64
+   }
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.roar_mawking"
+ },
+ "roar_mirequeen": {
+  "sounds": [
+   {
+    "name": "arachnophobia_nightmare:roar_mirequeen",
+    "attenuation_distance": 64
+   }
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.roar_mirequeen"
+ },
+ "roar_puppeteer": {
+  "sounds": [
+   {
+    "name": "arachnophobia_nightmare:roar_puppeteer",
+    "attenuation_distance": 64
+   }
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.roar_puppeteer"
+ },
+ "roar_reaper": {
+  "sounds": [
+   {
+    "name": "arachnophobia_nightmare:roar_reaper",
+    "attenuation_distance": 64
+   }
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.roar_reaper"
+ },
+ "roar_scolomother": {
+  "sounds": [
+   {
+    "name": "arachnophobia_nightmare:roar_scolomother",
+    "attenuation_distance": 64
+   }
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.roar_scolomother"
+ },
+ "roar_serpentmother": {
+  "sounds": [
+   {
+    "name": "arachnophobia_nightmare:roar_serpentmother",
+    "attenuation_distance": 64
+   }
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.roar_serpentmother"
+ },
+ "roar_skullback": {
+  "sounds": [
+   {
+    "name": "arachnophobia_nightmare:roar_skullback",
+    "attenuation_distance": 64
+   }
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.roar_skullback"
+ },
+ "roar_skyqueen": {
+  "sounds": [
+   {
+    "name": "arachnophobia_nightmare:roar_skyqueen",
+    "attenuation_distance": 64
+   }
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.roar_skyqueen"
+ },
+ "roar_sleeper": {
+  "sounds": [
+   {
+    "name": "arachnophobia_nightmare:roar_sleeper",
+    "attenuation_distance": 64
+   }
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.roar_sleeper"
+ },
+ "roar_thousand": {
+  "sounds": [
+   {
+    "name": "arachnophobia_nightmare:roar_thousand",
+    "attenuation_distance": 64
+   }
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.roar_thousand"
+ },
+ "roar_twin": {
+  "sounds": [
+   {
+    "name": "arachnophobia_nightmare:roar_twin",
+    "attenuation_distance": 64
+   }
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.roar_twin"
+ },
+ "roar_voidmother": {
+  "sounds": [
+   {
+    "name": "arachnophobia_nightmare:roar_voidmother",
+    "attenuation_distance": 64
+   }
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.roar_voidmother"
+ },
+ "rotcow_death": {
+  "sounds": [
+   "arachnophobia_nightmare:rotcow_death"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.rotcow_death"
+ },
+ "rotcow_hurt": {
+  "sounds": [
+   "arachnophobia_nightmare:rotcow_hurt1",
+   "arachnophobia_nightmare:rotcow_hurt2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.rotcow_hurt"
+ },
+ "rotcow_idle": {
+  "sounds": [
+   "arachnophobia_nightmare:rotcow_idle1",
+   "arachnophobia_nightmare:rotcow_idle2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.rotcow_idle"
+ },
+ "rotpig_death": {
+  "sounds": [
+   "arachnophobia_nightmare:rotpig_death"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.rotpig_death"
+ },
+ "rotpig_hurt": {
+  "sounds": [
+   "arachnophobia_nightmare:rotpig_hurt1",
+   "arachnophobia_nightmare:rotpig_hurt2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.rotpig_hurt"
+ },
+ "rotpig_idle": {
+  "sounds": [
+   "arachnophobia_nightmare:rotpig_idle1",
+   "arachnophobia_nightmare:rotpig_idle2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.rotpig_idle"
+ },
+ "rotwalker_death": {
+  "sounds": [
+   "arachnophobia_nightmare:rotwalker_death"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.rotwalker_death"
+ },
+ "rotwalker_hurt": {
+  "sounds": [
+   "arachnophobia_nightmare:rotwalker_hurt1",
+   "arachnophobia_nightmare:rotwalker_hurt2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.rotwalker_hurt"
+ },
+ "rotwalker_idle": {
+  "sounds": [
+   "arachnophobia_nightmare:rotwalker_idle1",
+   "arachnophobia_nightmare:rotwalker_idle2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.rotwalker_idle"
+ },
+ "scare": {
+  "sounds": [
+   "arachnophobia_nightmare:scare1",
+   "arachnophobia_nightmare:scare2",
+   "arachnophobia_nightmare:scare3",
+   "arachnophobia_nightmare:scare4",
+   "arachnophobia_nightmare:scare5",
+   "arachnophobia_nightmare:scare6"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.scare"
+ },
+ "shrieker_death": {
+  "sounds": [
+   "arachnophobia_nightmare:shrieker_death"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.shrieker_death"
+ },
+ "shrieker_hurt": {
+  "sounds": [
+   "arachnophobia_nightmare:shrieker_hurt1",
+   "arachnophobia_nightmare:shrieker_hurt2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.shrieker_hurt"
+ },
+ "shrieker_idle": {
+  "sounds": [
+   "arachnophobia_nightmare:shrieker_idle1",
+   "arachnophobia_nightmare:shrieker_idle2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.shrieker_idle"
+ },
+ "silkworm_death": {
+  "sounds": [
+   "arachnophobia_nightmare:silkworm_death"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.silkworm_death"
+ },
+ "silkworm_hurt": {
+  "sounds": [
+   "arachnophobia_nightmare:silkworm_hurt1",
+   "arachnophobia_nightmare:silkworm_hurt2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.silkworm_hurt"
+ },
+ "silkworm_idle": {
+  "sounds": [
+   "arachnophobia_nightmare:silkworm_idle1",
+   "arachnophobia_nightmare:silkworm_idle2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.silkworm_idle"
+ },
+ "skullcrab_death": {
+  "sounds": [
+   "arachnophobia_nightmare:skullcrab_death"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.skullcrab_death"
+ },
+ "skullcrab_hurt": {
+  "sounds": [
+   "arachnophobia_nightmare:skullcrab_hurt1",
+   "arachnophobia_nightmare:skullcrab_hurt2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.skullcrab_hurt"
+ },
+ "skullcrab_idle": {
+  "sounds": [
+   "arachnophobia_nightmare:skullcrab_idle1",
+   "arachnophobia_nightmare:skullcrab_idle2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.skullcrab_idle"
+ },
+ "skyqueen_death": {
+  "sounds": [
+   "arachnophobia_nightmare:skyqueen_death"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.skyqueen_death"
+ },
+ "skyqueen_hurt": {
+  "sounds": [
+   "arachnophobia_nightmare:skyqueen_hurt1",
+   "arachnophobia_nightmare:skyqueen_hurt2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.skyqueen_hurt"
+ },
+ "skyqueen_idle": {
+  "sounds": [
+   "arachnophobia_nightmare:skyqueen_idle1",
+   "arachnophobia_nightmare:skyqueen_idle2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.skyqueen_idle"
+ },
+ "slam": {
+  "sounds": [
+   {
+    "name": "arachnophobia_nightmare:slam1",
+    "attenuation_distance": 64
+   },
+   {
+    "name": "arachnophobia_nightmare:slam2",
+    "attenuation_distance": 64
+   }
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.slam"
+ },
+ "small_attack": {
+  "sounds": [
+   "arachnophobia_nightmare:small_attack1",
+   "arachnophobia_nightmare:small_attack2",
+   "arachnophobia_nightmare:small_attack3"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.small_attack"
+ },
+ "small_death": {
+  "sounds": [
+   "arachnophobia_nightmare:small_death1",
+   "arachnophobia_nightmare:small_death2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.small_death"
+ },
+ "small_hurt": {
+  "sounds": [
+   "arachnophobia_nightmare:small_hurt1",
+   "arachnophobia_nightmare:small_hurt2",
+   "arachnophobia_nightmare:small_hurt3"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.small_hurt"
+ },
+ "small_idle": {
+  "sounds": [
+   "arachnophobia_nightmare:small_idle1",
+   "arachnophobia_nightmare:small_idle2",
+   "arachnophobia_nightmare:small_idle3",
+   "arachnophobia_nightmare:small_idle4"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.small_idle"
+ },
+ "spinebill_death": {
+  "sounds": [
+   "arachnophobia_nightmare:spinebill_death"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.spinebill_death"
+ },
+ "spinebill_hurt": {
+  "sounds": [
+   "arachnophobia_nightmare:spinebill_hurt1",
+   "arachnophobia_nightmare:spinebill_hurt2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.spinebill_hurt"
+ },
+ "spinebill_idle": {
+  "sounds": [
+   "arachnophobia_nightmare:spinebill_idle1",
+   "arachnophobia_nightmare:spinebill_idle2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.spinebill_idle"
+ },
+ "splat": {
+  "sounds": [
+   "arachnophobia_nightmare:splat1",
+   "arachnophobia_nightmare:splat2",
+   "arachnophobia_nightmare:splat3",
+   "arachnophobia_nightmare:splat4"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.splat"
+ },
+ "splitjaw_death": {
+  "sounds": [
+   "arachnophobia_nightmare:splitjaw_death"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.splitjaw_death"
+ },
+ "splitjaw_hurt": {
+  "sounds": [
+   "arachnophobia_nightmare:splitjaw_hurt1",
+   "arachnophobia_nightmare:splitjaw_hurt2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.splitjaw_hurt"
+ },
+ "splitjaw_idle": {
+  "sounds": [
+   "arachnophobia_nightmare:splitjaw_idle1",
+   "arachnophobia_nightmare:splitjaw_idle2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.splitjaw_idle"
+ },
+ "sporeback_death": {
+  "sounds": [
+   "arachnophobia_nightmare:sporeback_death"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.sporeback_death"
+ },
+ "sporeback_hurt": {
+  "sounds": [
+   "arachnophobia_nightmare:sporeback_hurt1",
+   "arachnophobia_nightmare:sporeback_hurt2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.sporeback_hurt"
+ },
+ "sporeback_idle": {
+  "sounds": [
+   "arachnophobia_nightmare:sporeback_idle1",
+   "arachnophobia_nightmare:sporeback_idle2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.sporeback_idle"
+ },
+ "step_colossal": {
+  "sounds": [
+   {
+    "name": "arachnophobia_nightmare:step_colossal1",
+    "attenuation_distance": 40
+   },
+   {
+    "name": "arachnophobia_nightmare:step_colossal2",
+    "attenuation_distance": 40
+   },
+   {
+    "name": "arachnophobia_nightmare:step_colossal3",
+    "attenuation_distance": 40
+   },
+   {
+    "name": "arachnophobia_nightmare:step_colossal4",
+    "attenuation_distance": 40
+   }
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.step_colossal"
+ },
+ "step_large": {
+  "sounds": [
+   "arachnophobia_nightmare:step_large1",
+   "arachnophobia_nightmare:step_large2",
+   "arachnophobia_nightmare:step_large3",
+   "arachnophobia_nightmare:step_large4",
+   "arachnophobia_nightmare:step_large5"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.step_large"
+ },
+ "step_small": {
+  "sounds": [
+   "arachnophobia_nightmare:step_small1",
+   "arachnophobia_nightmare:step_small2",
+   "arachnophobia_nightmare:step_small3",
+   "arachnophobia_nightmare:step_small4",
+   "arachnophobia_nightmare:step_small5"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.step_small"
+ },
+ "thornboar_death": {
+  "sounds": [
+   "arachnophobia_nightmare:thornboar_death"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.thornboar_death"
+ },
+ "thornboar_hurt": {
+  "sounds": [
+   "arachnophobia_nightmare:thornboar_hurt1",
+   "arachnophobia_nightmare:thornboar_hurt2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.thornboar_hurt"
+ },
+ "thornboar_idle": {
+  "sounds": [
+   "arachnophobia_nightmare:thornboar_idle1",
+   "arachnophobia_nightmare:thornboar_idle2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.thornboar_idle"
+ },
+ "thread": {
+  "sounds": [
+   "arachnophobia_nightmare:thread1",
+   "arachnophobia_nightmare:thread2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.thread"
+ },
+ "void_blink": {
+  "sounds": [
+   {
+    "name": "arachnophobia_nightmare:void_blink1",
+    "attenuation_distance": 40
+   },
+   {
+    "name": "arachnophobia_nightmare:void_blink2",
+    "attenuation_distance": 40
+   }
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.void_blink"
+ },
+ "voidray_death": {
+  "sounds": [
+   "arachnophobia_nightmare:voidray_death"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.voidray_death"
+ },
+ "voidray_hurt": {
+  "sounds": [
+   "arachnophobia_nightmare:voidray_hurt1",
+   "arachnophobia_nightmare:voidray_hurt2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.voidray_hurt"
+ },
+ "voidray_idle": {
+  "sounds": [
+   "arachnophobia_nightmare:voidray_idle1",
+   "arachnophobia_nightmare:voidray_idle2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.voidray_idle"
+ },
+ "web_shoot": {
+  "sounds": [
+   "arachnophobia_nightmare:web_shoot1",
+   "arachnophobia_nightmare:web_shoot2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.web_shoot"
+ },
+ "webpriest_death": {
+  "sounds": [
+   "arachnophobia_nightmare:webpriest_death"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.webpriest_death"
+ },
+ "webpriest_hurt": {
+  "sounds": [
+   "arachnophobia_nightmare:webpriest_hurt1",
+   "arachnophobia_nightmare:webpriest_hurt2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.webpriest_hurt"
+ },
+ "webpriest_idle": {
+  "sounds": [
+   "arachnophobia_nightmare:webpriest_idle1",
+   "arachnophobia_nightmare:webpriest_idle2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.webpriest_idle"
+ },
+ "wing_death": {
+  "sounds": [
+   "arachnophobia_nightmare:wing_death"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.wing_death"
+ },
+ "wing_hurt": {
+  "sounds": [
+   "arachnophobia_nightmare:wing_hurt1",
+   "arachnophobia_nightmare:wing_hurt2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.wing_hurt"
+ },
+ "wing_idle": {
+  "sounds": [
+   "arachnophobia_nightmare:wing_idle1",
+   "arachnophobia_nightmare:wing_idle2",
+   "arachnophobia_nightmare:wing_idle3"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.wing_idle"
+ }
+}

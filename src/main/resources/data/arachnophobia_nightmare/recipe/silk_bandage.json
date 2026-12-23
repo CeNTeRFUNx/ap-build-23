@@ -1,0 +1,13 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "misc",
+ "ingredients": [
+  "arachnophobia_nightmare:strong_silk",
+  "arachnophobia_nightmare:strong_silk",
+  "minecraft:paper"
+ ],
+ "result": {
+  "id": "arachnophobia_nightmare:silk_bandage",
+  "count": 2
+ }
+}

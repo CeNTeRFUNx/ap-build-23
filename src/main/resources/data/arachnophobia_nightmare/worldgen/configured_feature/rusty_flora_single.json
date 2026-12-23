@@ -1,0 +1,1 @@
+{"type":"minecraft:simple_block","config":{"to_place":{"type":"minecraft:weighted_state_provider","entries":[{"data":{"Name":"arachnophobia_nightmare:rust_grass"},"weight":20},{"data":{"Name":"arachnophobia_nightmare:iron_thorn"},"weight":7},{"data":{"Name":"arachnophobia_nightmare:rust_poppy"},"weight":5}]}}}

@@ -1,0 +1,106 @@
+package dev.center.arachnophobia;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.network.RegistryByteBuf;
+import net.minecraft.network.codec.PacketCodec;
+import net.minecraft.network.packet.CustomPayload;
+import net.minecraft.server.network.ServerPlayerEntity;
+
+public final class Net {
+	private Net() { }
+
+	/** A scare; 0-3 pictures that fill the screen, 4 lunge, 5 behind you, 6 on a thread, 7 lights out, 8 they are on your face. */
+	public record Scare(int face) implements CustomPayload {
+		public static final Id<Scare> ID = new Id<>(Arachnophobia.id("scare"));
+		public static final PacketCodec<RegistryByteBuf, Scare> CODEC = PacketCodec.of((v, buf) -> buf.writeVarInt(v.face), buf -> new Scare(buf.readVarInt()));
+		@Override public Id<Scare> getId() { return ID; }
+	}
+
+	/** Sanity 0..1, how close a hidden threat is, 0..1, and whether there is a lair around. */
+	public record Fear(float sanity, float threat, boolean lair) implements CustomPayload {
+		public static final Id<Fear> ID = new Id<>(Arachnophobia.id("fear"));
+		public static final PacketCodec<RegistryByteBuf, Fear> CODEC = PacketCodec.of((v, buf) -> { buf.writeFloat(v.sanity); buf.writeFloat(v.threat); buf.writeBoolean(v.lair); }, buf -> new Fear(buf.readFloat(), buf.readFloat(), buf.readBoolean()));
+		@Override public Id<Fear> getId() { return ID; }
+	}
+
+	/** Something only this player hears; the client knows the walls around and stages it. */
+	public record Haunt(int what) implements CustomPayload {
+		public static final int BREATH = 0, RUN = 1, KNOCK = 2, SCRATCH = 3, CRY = 4, LAUGH = 5, SCREAM = 6, CREAK = 7, MOAN = 8, WHISPER = 9, FOLLOW = 10;
+		public static final Id<Haunt> ID = new Id<>(Arachnophobia.id("haunt"));
+		public static final PacketCodec<RegistryByteBuf, Haunt> CODEC = PacketCodec.of((v, buf) -> buf.writeVarInt(v.what), buf -> new Haunt(buf.readVarInt()));
+		@Override public Id<Haunt> getId() { return ID; }
+	}
+
+	/** Which chapter the player has reached and why the client hears of it: 0 silently, 1 a new page, 2 open the journal, 3 the last page. */
+	public record Tale(int chapter, int why) implements CustomPayload {
+		public static final Id<Tale> ID = new Id<>(Arachnophobia.id("tale"));
+		public static final PacketCodec<RegistryByteBuf, Tale> CODEC = PacketCodec.of((v, buf) -> { buf.writeVarInt(v.chapter); buf.writeVarInt(v.why); }, buf -> new Tale(buf.readVarInt(), buf.readVarInt()));
+		@Override public Id<Tale> getId() { return ID; }
+	}
+
+	/** Camera key: tick, position, point it looks at, how unsteady the hand is 0..1, lens in degrees, and for the first and last key how many ticks it fades from or to black. */
+	public record Key(int tick, double x, double y, double z, double lx, double ly, double lz, float shake, float fov, float dark) {
+		public Key(int tick, double x, double y, double z, double lx, double ly, double lz, float shake) { this(tick, x, y, z, lx, ly, lz, shake, 60, 0); }
+	}
+
+	public record Cine(List<Key> keys, int focus) implements CustomPayload {
+		public static final Id<Cine> ID = new Id<>(Arachnophobia.id("cine"));
+		public static final PacketCodec<RegistryByteBuf, Cine> CODEC = PacketCodec.of((v, buf) -> {
+			buf.writeVarInt(v.focus + 1);
+			buf.writeVarInt(v.keys.size());
+			for (Key k : v.keys) { buf.writeVarInt(k.tick); for (double d : new double[] {k.x, k.y, k.z, k.lx, k.ly, k.lz}) buf.writeDouble(d); buf.writeFloat(k.shake); buf.writeFloat(k.fov); buf.writeFloat(k.dark); }
+		}, buf -> {
+			int focus = buf.readVarInt() - 1;
+			List<Key> keys = new ArrayList<>();
+			for (int n = Math.min(64, buf.readVarInt()); n > 0; n--) keys.add(new Key(buf.readVarInt(), buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readFloat(), buf.readFloat(), buf.readFloat()));
+			return new Cine(keys, focus);
+		});
+		public Cine(List<Key> keys) { this(keys, -1); }
+		@Override public Id<Cine> getId() { return ID; }
+	}
+
+	/** Ground shock or roar near a point: shakes the screen. */
+	public record Shake(double x, double y, double z, float power) implements CustomPayload {
+		public static final Id<Shake> ID = new Id<>(Arachnophobia.id("shake"));
+		public static final PacketCodec<RegistryByteBuf, Shake> CODEC = PacketCodec.of((v, buf) -> { buf.writeDouble(v.x); buf.writeDouble(v.y); buf.writeDouble(v.z); buf.writeFloat(v.power); },
+				buf -> new Shake(buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readFloat()));
+		@Override public Id<Shake> getId() { return ID; }
+	}
+
+	/** Things the client draws by itself during a scene. */
+	public record Stage(int what, int entity, double x, double y, double z) implements CustomPayload {
+		public static final int CABLES = 0, TITLE = 1, EYES = 2;
+		public static final Id<Stage> ID = new Id<>(Arachnophobia.id("stage"));
+		public static final PacketCodec<RegistryByteBuf, Stage> CODEC = PacketCodec.of((v, buf) -> { buf.writeVarInt(v.what); buf.writeVarInt(v.entity); buf.writeDouble(v.x); buf.writeDouble(v.y); buf.writeDouble(v.z); },
+				buf -> new Stage(buf.readVarInt(), buf.readVarInt(), buf.readDouble(), buf.readDouble(), buf.readDouble()));
+		@Override public Id<Stage> getId() { return ID; }
+	}
+
+	/** Client to server: show me my jewels. */
+	public record Open(int what) implements CustomPayload {
+		public static final int JEWELS = 0;
+		public static final Id<Open> ID = new Id<>(Arachnophobia.id("open"));
+		public static final PacketCodec<RegistryByteBuf, Open> CODEC = PacketCodec.of((v, buf) -> buf.writeVarInt(v.what), buf -> new Open(buf.readVarInt()));
+		@Override public Id<Open> getId() { return ID; }
+	}
+
+	static void register() {
+		PayloadTypeRegistry.playC2S().register(Open.ID, Open.CODEC);
+		PayloadTypeRegistry.playS2C().register(Scare.ID, Scare.CODEC);
+		PayloadTypeRegistry.playS2C().register(Fear.ID, Fear.CODEC);
+		PayloadTypeRegistry.playS2C().register(Haunt.ID, Haunt.CODEC);
+		PayloadTypeRegistry.playS2C().register(Tale.ID, Tale.CODEC);
+		PayloadTypeRegistry.playS2C().register(Cine.ID, Cine.CODEC);
+		PayloadTypeRegistry.playS2C().register(Shake.ID, Shake.CODEC);
+		PayloadTypeRegistry.playS2C().register(Stage.ID, Stage.CODEC);
+		PayloadTypeRegistry.playS2C().register(Fx.ID, Fx.CODEC);
+	}
+
+	public static void send(ServerPlayerEntity player, CustomPayload payload) {
+		if (ServerPlayNetworking.canSend(player, payload.getId())) ServerPlayNetworking.send(player, payload);
+	}
+}

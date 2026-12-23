@@ -1,0 +1,83 @@
+name: Arachnophobia build and in-game test
+on:
+  push:
+    branches: [arachnophobia]
+permissions:
+  contents: write
+concurrency:
+  group: arachnophobia
+  cancel-in-progress: true
+jobs:
+  build:
+    if: ${{ !contains(github.event.head_commit.message, '[tour]') || contains(github.event.head_commit.message, '[jar]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '25' }
+      - name: Build
+        run: |
+          mkdir -p out/screenshots
+          chmod +x gradlew
+          set -o pipefail
+          ./gradlew build --console=plain --stacktrace 2>&1 | tee out/build.log
+          cp build/libs/*.jar out/
+      - name: Run Minecraft and photograph every spider
+        if: success() && contains(github.event.head_commit.message, '[test]')
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb ffmpeg libgl1-mesa-dri libglx-mesa0 > /dev/null
+          set -o pipefail
+          (while true; do sleep 7; for P in $(pgrep java); do S=$(timeout 6 jstack $P 2>/dev/null | grep -A30 -E '"(Server thread|Worker-Main-[0-9]+)"'); [ -n "$S" ] && { echo "== $(date +%T)"; echo "$S"; } >> out/stacks.txt; done; done) &
+          timeout 55m xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientTest --console=plain $(git log -1 --format=%s | grep -q '\[opt\]' && echo -Popt) -Pscenes=$(git log -1 --format=%s | grep -oP '(?<=scenes=)\S+' || echo all) 2>&1 | tee out/test.log
+        env: { LIBGL_ALWAYS_SOFTWARE: '1' }
+      - name: Publish logs, jar and screenshots to the results branch
+        if: always()
+        run: |
+          mkdir -p out/screenshots
+          cp run-test/screenshots/*.png out/screenshots/ 2>/dev/null || true
+          cp run-test/logs/latest.log out/game.log 2>/dev/null || true
+          ls -v run-test/film > out/frames.txt 2>/dev/null || true
+          sed "s|.*|file '$PWD/run-test/film/&'|" out/frames.txt > list.txt
+          ffmpeg -loglevel error -y -r 60 -f concat -safe 0 -i list.txt -r 60 -c:v libx264 -preset faster -crf 22 -pix_fmt yuv420p film.mp4 || true
+          split -b 60M -d film.mp4 out/film.mp4.part || true
+          cp -r run-test/crash-reports out/ 2>/dev/null || true
+          cd out && git init -q -b arachnophobia-results && git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Results of ${GITHUB_SHA}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" arachnophobia-results
+  tour:
+    if: contains(github.event.head_commit.message, '[tour]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        scenes: [panels, exo_1of3, exo_2of3, exo_3of3, kingarms_1of3, kingarms_2of3, kingarms_3of3, gen, grass_1of8, grass_2of8, grass_3of8, grass_4of8, grass_6of8, vast_5of9, vast_6of9, vast_7of9, vast_8of9, vast_9of9]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '25' }
+      - name: Film
+        run: |
+          D=out/tour/${{ matrix.scenes }}; mkdir -p $D
+          chmod +x gradlew
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb ffmpeg libgl1-mesa-dri libglx-mesa0 > /dev/null
+          ( sleep 780; for k in 1 2; do for q in $(pgrep java); do jstack $q 2>/dev/null | grep -A28 '"Server thread"\|"Render thread"\|"Test thread"\|"Worker-Main-1"' ; done >> $D/stack.txt; sleep 40; done ) &
+          timeout 24m xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew runClientTest --console=plain -Pscenes=${{ matrix.scenes }} > $D/test.log 2>&1 || true
+          cp build/libs/*.jar out/ 2>/dev/null || true
+          ls -v run-test/film > $D/frames.txt || true
+          sed "s|.*|file '$PWD/run-test/film/&'|" $D/frames.txt > list.txt
+          ffmpeg -loglevel error -y -r 60 -f concat -safe 0 -i list.txt -r 60 -c:v libx264 -preset faster -crf 22 -maxrate 14M -bufsize 28M -pix_fmt yuv420p film.mp4 || true
+          split -b 60M -d film.mp4 $D/film.mp4.part || true
+          mkdir -p $D/shots; for f in run-test/screenshots/*.png; do ffmpeg -loglevel error -y -i $f -q:v 4 $D/shots/$(basename ${f%.png}).jpg || true; done
+        env: { LIBGL_ALWAYS_SOFTWARE: '1' }
+      - name: Publish
+        run: |
+          U="https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git"
+          for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
+            rm -rf /tmp/pub; git clone -q --depth 1 -b arachnophobia-results "$U" /tmp/pub || { sleep 5; continue; }
+            rm -rf /tmp/pub/tour/${{ matrix.scenes }}; mkdir -p /tmp/pub/tour; cp -r out/tour/${{ matrix.scenes }} /tmp/pub/tour/
+            cd /tmp/pub; git add -A; git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Film ${{ matrix.scenes }} of ${GITHUB_SHA}"
+            git push -q "$U" arachnophobia-results && break; cd -; sleep $((RANDOM % 12 + 3))
+          done
