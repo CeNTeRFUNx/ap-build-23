@@ -247,7 +247,7 @@ for n in hand.FLAT:J(A_+f'items/{n}.json',{'model':{'type':'minecraft:model','mo
 hand.save_icons();import armor;armor.go()
 # boss bars: v4/bosses.py
 LR=json.load(open(A_+'lang/ru_ru.json'));LE=json.load(open(A_+'lang/en_us.json'))
-import beasts11 as BE,warnings;warnings.filterwarnings('ignore')
+import beasts12 as BE,warnings;warnings.filterwarnings('ignore')
 for q_ in [q for q in BE.MOB if q.startswith('gear_') or q=='tmp_']:BE.MOB.pop(q_)
 FA=[n for n in fauna.MOB if n not in BE.MOB]
 for n in FA+list(BE.MOB):
@@ -316,6 +316,7 @@ _add('crystal_depths',[('voidmoth',10,1,1),('whipspider',16,1,2)],[('chorushoppe
 tag('entity_type/arthropod',[N(x) for x in KN+list(BE.SP)+['moonmoth','leech','dragonfly','mosquito','candlebug','stonecrab']+BE.NEW7+BE.NEW10+BE.NEW11],'minecraft')
 tag('entity_type/can_breathe_under_water',[N(x) for x in('divingbeetle','backswimmer','waterscorpion','seastrider','isopod','seaspider','mantisshrimp','waterstrider')],'minecraft')
 # ---- the people of the thread
+lt('entities/progenitor',[_d('ichor',16,24),_d('lord_seal',3,5),_d('royal_chitin',4,8),_v('netherite_ingot',2,4),_v('diamond',12,20),_v('enchanted_golden_apple',1,2)],'entity')
 for k,q_ in dict(spinner='cloth',chitinsmith='iron',herbalist='meat',trapper='fang',elder='gold',silkguard='iron cloth',nomad='cloth',sporehermit='meat').items():lt(f'entities/{k}',[_m[x] for x in q_.split()],'entity')
 for k,r_,e_ in [('fame.foe','Прядильщики считают тебя врагом.','The Spinners call you an enemy.'),('fame.stranger','Для Прядильщиков ты снова чужак.','To the Spinners you are a stranger again.'),('fame.guest','Прядильщики зовут тебя гостем. Цены ниже.','The Spinners call you a guest. Prices drop.'),('fame.friend','Прядильщики зовут тебя другом.','The Spinners call you a friend.'),('fame.kin','Ты свой среди Прядильщиков.','You are one of the Spinners now.'),
  ('folk.angry','Уходи. Нить тебя помнит.','Leave. The thread remembers you.'),('folk.silkguard.0','Ночью за нити не ходи.','Do not go past the threads at night.'),('folk.silkguard.1','Рой уже слышно. Держи меч ближе.','You can hear the swarm. Keep your blade close.'),('folk.silkguard.2','Тронешь наших, будешь висеть в коконе.','Touch our people and you will hang in a cocoon.'),('folk.silkguard.3','Стена крепкая. Пока.','The wall holds. For now.'),

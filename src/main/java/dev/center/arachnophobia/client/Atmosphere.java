@@ -21,6 +21,8 @@ public final class Atmosphere {
 
 	private static float r, g, b, end = 512, power;
 	static float sanity = 1, threat;
+	/** See Omens.Omen. */
+	static int omen;
 	private static float shownSanity = 1;
 	private static java.util.List<SpiderMob> giants = java.util.List.of();
 
@@ -74,6 +76,7 @@ public final class Atmosphere {
 				default -> { tr = .13f; tg = .095f; tb = .185f; te = 76; }
 			}
 		}
+		if (omen > 0 && client.world.getRegistryKey() == net.minecraft.world.World.OVERWORLD && client.world.getLightLevel(net.minecraft.world.LightType.SKY, p.getBlockPos()) > 0) switch (omen) { case 1 -> { tp = Math.max(tp, .7f); tr = .16f; tg = .13f; tb = .07f; te = 110; } case 2 -> { tp = Math.max(tp, .85f); tr = .27f; tg = .03f; tb = .04f; te = 130; } case 3 -> { tp = Math.max(tp, .7f); tr = .15f; tg = .15f; tb = .18f; te = 90; } case 4 -> { tp = 1; tr = .075f; tg = .06f; tb = .11f; te = 80; } default -> { tp = Math.max(tp, .4f); tr = .62f; tg = .50f; tb = .28f; te = 200; } }
 		if (p.age % 10 == 0) giants = client.world.getEntitiesByClass(SpiderMob.class, p.getBoundingBox().expand(72), e -> e.kind.tier == Kind.Tier.COLOSSAL && !e.isDormant());
 		for (SpiderMob s : giants) {
 			if (s.isRemoved()) continue;

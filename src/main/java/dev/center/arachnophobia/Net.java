@@ -88,7 +88,19 @@ public final class Net {
 		@Override public Id<Open> getId() { return ID; }
 	}
 
+	/** What the insects are up to tonight. */
+	public record Omen(int what) implements CustomPayload {
+		public static final Id<Omen> ID = new Id<>(Arachnophobia.id("omen")); public static final PacketCodec<RegistryByteBuf, Omen> CODEC = PacketCodec.of((v, buf) -> buf.writeVarInt(v.what), buf -> new Omen(buf.readVarInt()));
+		@Override public Id<Omen> getId() { return ID; }
+	}
+	/** How many of each the player has killed; only what changed. */
+	public record Tally(java.util.Map<String, Integer> kills) implements CustomPayload {
+		public static final Id<Tally> ID = new Id<>(Arachnophobia.id("tally")); public static final PacketCodec<RegistryByteBuf, Tally> CODEC = PacketCodec.of((v, buf) -> { buf.writeVarInt(v.kills.size()); v.kills.forEach((k, n) -> { buf.writeString(k); buf.writeVarInt(n); }); }, buf -> { java.util.Map<String, Integer> m = new java.util.HashMap<>(); for (int n = Math.min(1024, buf.readVarInt()); n > 0; n--) m.put(buf.readString(), buf.readVarInt()); return new Tally(m); });
+		@Override public Id<Tally> getId() { return ID; }
+	}
+
 	static void register() {
+		PayloadTypeRegistry.playS2C().register(Omen.ID, Omen.CODEC); PayloadTypeRegistry.playS2C().register(Tally.ID, Tally.CODEC);
 		PayloadTypeRegistry.playC2S().register(Open.ID, Open.CODEC);
 		PayloadTypeRegistry.playS2C().register(Scare.ID, Scare.CODEC);
 		PayloadTypeRegistry.playS2C().register(Fear.ID, Fear.CODEC);

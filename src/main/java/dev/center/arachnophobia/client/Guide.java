@@ -151,6 +151,7 @@ final class Guide extends Screen {
 					InventoryScreen.drawEntity(c, x + 28, Math.min(foot, y + 44), size, new Vector3f(), new Quaternionf().rotationZ((float) Math.PI).rotateX(-.22f), null, m);
 					c.disableScissor();
 				}
+				int kills = kills(id); if (kills > 0) { int gr = dev.center.arachnophobia.Gift.grade(kills); c.drawText(textRenderer, "\u2620 " + kills, x + 3, y + 38, ink(a, 0x7A2018), false); for (int i = 0; i < 3; i++) c.fill(x + 34 + i * 7, y + 40, x + 39 + i * 7, y + 45, ink(a * (i < gr ? 1 : .25f), 0xA8741C)); }
 				y += Math.max(50, h + 6) + 4;
 			} else if (o.has("g")) { c.fill(x, y, x + LEAF, y + 1, ink(a * .35f, 0x7A3428)); y += 4; y += words(c, o.get("g").getAsString(), x, y, LEAF, ink(a, 0x8A2A20)) + 4; }
 			else y += words(c, t, x, y, LEAF, ink(a, 0x35261D)) + 5;
@@ -161,4 +162,6 @@ final class Guide extends Screen {
 	private static final java.util.Set<String> over = new java.util.HashSet<>();
 	int chapters() { return book.size(); }
 	int leaves(int chapter) { return book.get(chapter).leaves.size(); }
+	static final java.util.Map<String, Integer> KILLS = new java.util.HashMap<>();
+	private static int kills(String id) { return KILLS.getOrDefault(id.substring(id.indexOf(':') + 1), 0); }
 }

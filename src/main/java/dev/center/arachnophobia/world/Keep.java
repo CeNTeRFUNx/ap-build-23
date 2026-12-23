@@ -14,14 +14,14 @@ final class Keep {
 		synchronized (Keep.class) { r = READY.get(shape); k = r == null ? null : r.get(); if (k == null) { k = new Keep(shape); READY.put(shape, new SoftReference<>(k)); } return k; }
 	}
 	static boolean is(String s) { return true; }
-	static int[] box(String s) { return switch (s) { case "anthill" -> new int[] {42, -26, 42, -44, 50}; case "garden" -> new int[] {32, -6, 52, -46, 52}; case "nautilus" -> new int[] {42, -10, 44, -40, 44}; case "chrysalis" -> new int[] {34, -12, 104, -34, 36}; case "pagoda" -> new int[] {38, -6, 72, -60, 42}; case "bed" -> new int[] {42, -27, 46, -48, 48}; case "hamlet" -> new int[] {34, -10, 34, -34, 34}; default -> new int[] {42, -32, 30, -50, 50}; }; }
-	static int[] door(String s) { return switch (s) { case "anthill" -> new int[] {0, 1, 45}; case "garden" -> new int[] {0, 1, 44}; case "nautilus" -> new int[] {0, 1, 35}; case "chrysalis" -> new int[] {0, 1, 26}; case "pagoda" -> new int[] {0, 1, 39}; case "bed" -> new int[] {0, 1, 44}; case "hamlet" -> new int[] {0, 1, 25}; default -> new int[] {0, 1, 47}; }; }
+	static int[] box(String s) { return switch (s) { case "anthill" -> new int[] {42, -26, 42, -44, 50}; case "garden" -> new int[] {32, -6, 52, -46, 52}; case "nautilus" -> new int[] {42, -10, 44, -40, 44}; case "chrysalis" -> new int[] {34, -12, 104, -34, 36}; case "pagoda" -> new int[] {38, -6, 72, -60, 42}; case "bed" -> new int[] {42, -27, 46, -48, 48}; case "womb" -> new int[] {42, -4, 50, -42, 42}; case "hamlet" -> new int[] {34, -10, 34, -34, 34}; default -> new int[] {42, -32, 30, -50, 50}; }; }
+	static int[] door(String s) { return switch (s) { case "anthill" -> new int[] {0, 1, 45}; case "garden" -> new int[] {0, 1, 44}; case "nautilus" -> new int[] {0, 1, 35}; case "chrysalis" -> new int[] {0, 1, 26}; case "pagoda" -> new int[] {0, 1, 39}; case "bed" -> new int[] {0, 1, 44}; case "womb" -> new int[] {0, 1, 30}; case "hamlet" -> new int[] {0, 1, 25}; default -> new int[] {0, 1, 47}; }; }
 
 	private static final String AIR = "air";
 	private final int bx, y0, y1, z0, z1, X, Z; private final String[] g;
 	private Keep(String shape) {
 		int[] b = box(shape); bx = b[0]; y0 = b[1]; y1 = b[2]; z0 = b[3]; z1 = b[4]; X = 2 * bx + 1; Z = z1 - z0 + 1; g = new String[X * Z * (y1 - y0 + 1)];
-		switch (shape) { case "pagoda" -> conservatory(); case "bed" -> foundry(); case "hamlet" -> hamlet(); case "anthill" -> fortress(); case "garden" -> theatre(); case "nautilus" -> observatory(); case "chrysalis" -> belltower(); default -> stepwell(); }
+		switch (shape) { case "pagoda" -> conservatory(); case "bed" -> foundry(); case "hamlet" -> hamlet(); case "womb" -> womb(); case "anthill" -> fortress(); case "garden" -> theatre(); case "nautilus" -> observatory(); case "chrysalis" -> belltower(); default -> stepwell(); }
 	}
 	String at(int x, int y, int z) { return x < -bx || x > bx || y < y0 || y > y1 || z < z0 || z > z1 ? null : g[((y - y0) * Z + z - z0) * X + x + bx]; }
 
@@ -538,5 +538,25 @@ final class Keep {
 		// door and causeway
 		for (int x = -5; x <= 5; x++) for (int z = 12; z <= 17; z++) { int a = Math.abs(x), gb = 12 - a; for (int y = -3; y <= gb; y++) { boolean way = a <= 2 && y >= 1 && y <= 4 + ogive(a, 2.6, 4); if (z < 13 && y > 8) continue; s(x, y, z, way ? AIR : y == gb ? stair("umbral_brick", x == 0 ? "north" : x < 0 ? "east" : "west") : a == 3 && y > 0 && z == 17 ? "umbral_pillar" : stone(NIGHT, x, y, z)); } } box(-1, 1, 11, 1, 5, 12, AIR); s(0, 9, 17, "umbral_lamp");
 		for (int z = 18; z <= 36; z++) for (int x = -3; x <= 3; x++) { boolean rim = Math.abs(x) == 3; s(x, 0, z, rim ? "polished_umbral" : "umbral_tiles"); s(x, -1, z, "umbral_bricks"); if (mod(z, 6) < 2) s(x, -2, z, "umbral_bricks"); for (int y = 1; y < 7; y++) s(x, y, z, AIR); if (rim) s(x, 1, z, mod(z, 6) == 0 ? "chiseled_umbral" : "umbral_brick_wall"); if (rim && mod(z, 6) == 0) s(x, 2, z, "umbral_lamp"); }
+	}
+
+	// ------------------------------------------------------------------ inside the Progenitor: a church of bone that nobody built
+	private static final String[] FLESH = {"brood_rock", "marrow_block", "brood_loam", "marrow_block"};
+	private void womb() {
+		for (int x = -42; x <= 42; x++) for (int z = -42; z <= 42; z++) {
+			double r = Math.hypot(x, z), an = Math.atan2(z, x), al = Math.abs(Math.IEEEremainder(an, Math.PI / 6)); if (r > 41.5) continue;
+			for (int y = -4; y <= 50; y++) {
+				double w = 38 * Math.sqrt(Math.max(0, 1 - Math.pow(Math.max(0, y - 8) / 41., 2))) + 1.4 * soft(x * .16, y * .16, z * .16); String b = null;
+				if (y <= 0) { if (r < 40) b = y < 0 ? "brood_rock" : r > 34.5 ? stone(FLESH, x, y, z) : Math.abs(r - 31) < .7 || Math.abs(r - 17) < .6 ? "chiseled_brood" : r < 3 ? "chiseled_brood" : Math.abs(Math.sin(an * 6)) * r < .8 && r > 17 ? "bone_tiles" : r < 17 ? mod(x + z, 2) == 0 ? "brood_tiles" : "polished_brood" : soft(x * .2, 0, z * .2) > .6 ? "marrow_block" : "brood_tiles"; }
+				else if (r < w) b = AIR; else if (r < w + 2.6) b = hash(x, y, z) < .012 ? "brood_lamp" : stone(FLESH, x, y + 2, z);
+				s(x, y, z, b); }
+		}
+		for (int i = 0; i < 12; i++) { double g = i * Math.PI / 6 + Math.PI / 12, c = Math.cos(g), n = Math.sin(g); // piers, ribs that meet in a ring, smaller arches between them
+			for (double t = 0; t <= 1; t += .008) { double y = t < .4 ? t / .4 * 18 : 18 + 27 * Math.sin((t - .4) / .6 * Math.PI / 2), r = t < .4 ? 34 : 34 - 28.5 * (1 - Math.cos((t - .4) / .6 * Math.PI / 2)); double k = t < .4 ? 1.5 : 1.3 - (t - .4) * .7; for (int a = -2; a <= 2; a++) for (int b = -2; b <= 2; b++) for (int e = -1; e <= 1; e++) if (Math.sqrt(a * a + b * b + e * e) <= k + .2) s((int) Math.round(c * r) + a, (int) Math.round(y) + e, (int) Math.round(n * r) + b, hash((int) (t * 40), i, 3) < .12 ? "fossil_bricks" : "minecraft:bone_block"); }
+			int px = (int) Math.round(c * 34), pz = (int) Math.round(n * 34); for (int a = -2; a <= 2; a++) for (int b = -2; b <= 2; b++) { double o = oct(a, b); if (o < 2.6) for (int y = 1; y <= 2; y++) s(px + a, y, pz + b, y == 1 ? "chiseled_fossil" : o < 2.1 ? "fossil_bricks" : at(px + a, y, pz + b)); } s((int) Math.round(c * 31.6), 7, (int) Math.round(n * 31.6), "marrow_lamp");
+			double g2 = g + Math.PI / 6; for (double t = 0; t <= 1; t += .02) { double q = g + (g2 - g) * t; int y = 11 + (int) Math.round(6 * Math.sin(t * Math.PI)); for (int e = 0; e < 2; e++) s((int) Math.round(Math.cos(q) * 34), y + e, (int) Math.round(Math.sin(q) * 34), "minecraft:bone_block"); } }
+		for (int x = -7; x <= 7; x++) for (int z = -7; z <= 7; z++) { double r = Math.hypot(x, z); if (r > 4.6 && r < 6.4) for (int y = 43; y <= 45; y++) s(x, y, z, y == 44 ? "chiseled_fossil" : "minecraft:bone_block"); else if (r <= 4.6) for (int y = 44; y <= 50; y++) if (at(x, y, z) != null && !AIR.equals(at(x, y, z))) s(x, y, z, "marrow_lamp"); }
+		for (int i = 0; i < 4; i++) { int cx = i % 2 == 0 ? 20 : -20, cz = i < 2 ? 20 : -20; for (int a = -3; a <= 3; a++) for (int b = -3; b <= 3; b++) { double o = oct(a, b); if (o < 3.3) s(cx + a, 1, cz + b, o > 2.4 ? "brood_brick_slab" : "polished_brood"); if (o < 1.3) s(cx + a, 2, cz + b, "chiseled_brood"); } for (int y = 14; y < 40; y++) if (AIR.equals(at(cx, y, cz))) s(cx, y, cz, "minecraft:chain"); s(cx, 13, cz, "marrow_lamp"); }
+		for (int i = 0; i < 40; i++) { double g = hash(i, 1, 1) * 6.28, r = 18 + hash(i, 2, 1) * 14; int x = (int) Math.round(Math.cos(g) * r), z = (int) Math.round(Math.sin(g) * r); if (Math.hypot(Math.abs(x) - 20, Math.abs(z) - 20) < 5) continue; if (AIR.equals(at(x, 1, z))) s(x, 1, z, i % 3 == 0 ? "skull_pile[facing=north]" : i % 3 == 1 ? "egg_clutch[facing=east]" : "blood_grass"); }
 	}
 }

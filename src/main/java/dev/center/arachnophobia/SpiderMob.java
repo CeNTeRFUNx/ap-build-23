@@ -751,6 +751,7 @@ public class SpiderMob extends SpiderEntity implements Combat.Limbed, Plague.Hos
 
 	@Override
 	public boolean damage(ServerWorld world, DamageSource source, float amount) {
+		amount = Gift.edge(source, this, amount);
 		if (shifting > 0 && !source.isIn(DamageTypeTags.BYPASSES_INVULNERABILITY)) return false;
 		if (wake >= 0 && !source.isIn(DamageTypeTags.BYPASSES_INVULNERABILITY)) return false;
 		if (isDormant() && source.getAttacker() instanceof PlayerEntity) awaken(world, true);

@@ -1902,6 +1902,87 @@
   ]
  },
  {
+  "i": "arachnophobia_nightmare:progenitor_call",
+  "n": "События, мутации, финал",
+  "c": 8006196,
+  "l": [
+   {
+    "h": "Ночи и дни",
+    "x": [
+     {
+      "t": "С третьего дня насекомые иногда делают что-то вместе."
+     },
+     {
+      "t": "Рой: муравьи и шершни до рассвета. Кровавая луна: все быстрее и злее. Дождь: пауки на нитях."
+     },
+     {
+      "t": "Великая линька: насекомые слабы и роняют хитин."
+     },
+     {
+      "g": "Правило arachnophobiaEvents всё это выключает."
+     }
+    ]
+   },
+   {
+    "h": "Мутации",
+    "x": [
+     {
+      "w": "arachnophobia_nightmare:mutagen_spider",
+      "t": "Паук: стены и темнота."
+     },
+     {
+      "w": "arachnophobia_nightmare:mutagen_beetle",
+      "t": "Жук: броня и вес."
+     },
+     {
+      "w": "arachnophobia_nightmare:mutagen_moth",
+      "t": "Мотылёк: прыжок и парение."
+     },
+     {
+      "w": "arachnophobia_nightmare:mutagen_scorpion",
+      "t": "Скорпион: яд и урон."
+     },
+     {
+      "g": "Путь один, ступени три. Чай снимает всё."
+     }
+    ]
+   },
+   {
+    "h": "Знание",
+    "x": [
+     {
+      "t": "Под портретом в этой книге стоит счёт убитых. На 10, 40 и 120 ты бьёшь этот вид сильнее: на 5, 10 и 20 процентов."
+     }
+    ]
+   },
+   {
+    "h": "Прародитель",
+    "x": [
+     {
+      "r": [
+       "arachnophobia_nightmare:lord_seal",
+       "arachnophobia_nightmare:ichor",
+       "arachnophobia_nightmare:lord_seal",
+       "arachnophobia_nightmare:ichor",
+       "arachnophobia_nightmare:venom_heart",
+       "arachnophobia_nightmare:ichor",
+       "arachnophobia_nightmare:lord_seal",
+       "arachnophobia_nightmare:ichor",
+       "arachnophobia_nightmare:lord_seal"
+      ],
+      "o": "arachnophobia_nightmare:progenitor_call",
+      "n": 1,
+      "l": "Зов"
+     },
+     {
+      "m": "arachnophobia_nightmare:progenitor",
+      "t": "Дважды кормится сердцами по углам. Разбей их."
+     }
+    ]
+   }
+  ]
+ },
+ {
   "i": "arachnophobia_nightmare:leaf_heart",
   "n": "Под травой",
   "c": 5929530,

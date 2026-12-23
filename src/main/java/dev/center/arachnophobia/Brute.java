@@ -48,6 +48,7 @@ public class Brute extends Critter {
 			case MOTHQUEEN -> List.of(new Move(Act.ARC, 13, 13, 28, 0, 5.4, 44, 1), new Move(Act.DUST, 14, 30, 44, 0, 12, 150, .4f), new Move(Act.SUMMON, 12, 12, 44, 0, 24, 460, 0), new Move(Act.BLINK, 8, 8, 34, 5, 24, 130, 0));
 			case SKYQUEEN -> List.of(new Move(Act.ARC, 13, 13, 28, 0, 7.5, 40, 1), new Move(Act.DUST, 14, 34, 44, 0, 16, 130, .5f), new Move(Act.SLAM, 18, 18, 38, 0, 9, 90, 1.3f), new Move(Act.SUMMON, 12, 12, 44, 0, 28, 420, 0), new Move(Act.VORTEX, 12, 52, 60, 3, 26, 200, 1.1f));
 			case MAWKING -> List.of(new Move(Act.ARC, 13, 13, 28, 0, 6.8, 44, 1), new Move(Act.TONGUE, 14, 14, 38, 4, 16, 110, 1), new Move(Act.SLAM, 17, 17, 38, 0, 8, 100, 1.3f), new Move(Act.SUMMON, 12, 12, 44, 0, 28, 440, 0), new Move(Act.BREATH, 18, 34, 46, 0, 12, 150, .45f));
+			case PROGENITOR -> List.of(new Move(Act.ARC, 13, 13, 28, 0, 9.5, 40, 1), new Move(Act.TONGUE, 14, 14, 38, 6, 22, 110, 1), new Move(Act.SLAM, 17, 17, 38, 0, 11, 100, 1.3f), new Move(Act.SUMMON, 12, 12, 44, 0, 48, 460, 0), new Move(Act.BREATH, 18, 34, 46, 0, 16, 170, .4f), new Move(Act.ROOTS, 17, 17, 50, 5, 40, 150, .9f), new Move(Act.METEOR, 20, 40, 50, 6, 48, 170, 1), new Move(Act.BEAM, 14, 44, 56, 6, 40, 190, .5f), new Move(Act.VORTEX, 12, 52, 60, 8, 40, 260, 1));
 			case ICEGIANT -> List.of(new Move(Act.ARC, 13, 13, 28, 0, 6.6, 50, 1), new Move(Act.SLAM, 17, 17, 44, 0, 7.5, 110, 1.3f), new Move(Act.SHARDS, 17, 38, 48, 0, 14, 150, .8f), new Move(Act.CHARGE, 14, 44, 56, 6, 22, 160, 1.1f));
 			case HYDRA -> List.of(new Move(Act.ARC, 13, 13, 28, 0, 6.4, 40, 1), new Move(Act.SPIT, 16, 34, 44, 5, 24, 110, .5f), new Move(Act.BREATH, 18, 34, 46, 0, 12, 140, .4f), new Move(Act.SLAM, 17, 17, 38, 0, 7, 120, 1.2f));
 			case MIRRORKNIGHT -> List.of(new Move(Act.ARC, 13, 13, 28, 0, 6, 42, 1), new Move(Act.CLONE, 12, 12, 44, 0, 24, 420, 0), new Move(Act.GUARD, 8, 50, 60, 2, 12, 180, 0), new Move(Act.BEAM, 14, 44, 56, 3, 22, 170, .5f));
@@ -109,6 +110,10 @@ public class Brute extends Critter {
 			i.remove(); int how = f.length > 5 ? (int) f[5] : 0; if (how == 0) Fx.at(world, Fx.Kind.BURST, tone(), new Vec3d(f[0], f[1] + .6, f[2]), 3, 14); else Fx.at(world, how == 1 ? Fx.Kind.PILLAR : Fx.Kind.SHARDS, tone(), new Vec3d(f[0], f[1], f[2]), how == 1 ? 1 : 1.8, 16); Fx.at(world, Fx.Kind.CRACK, tone(), new Vec3d(f[0], f[1], f[2]), 2.2, 60); world.playSound(null, f[0], f[1], f[2], SoundEvents.ENTITY_GENERIC_EXPLODE.value(), net.minecraft.sound.SoundCategory.HOSTILE, 1.1f, 1.1f);
 			for (LivingEntity e : world.getEntitiesByClass(LivingEntity.class, new net.minecraft.util.math.Box(f[0] - 2.6, f[1] - 1, f[2] - 2.6, f[0] + 2.6, f[1] + 2.5, f[2] + 2.6), e -> e != this && !(e instanceof Critter c && c.species.hostile) && !(e instanceof SpiderMob))) { hit(world, e, .9f); if (how == 2) { e.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 60, 5), this); continue; } if (tone() == Fx.CINDER) e.setOnFireFor(4); push(e, .5, .4); }
 		}
+		if (species == Species.PROGENITOR) { // at two thirds and one third it feeds from its hearts until they are torn out
+			float part = getHealth() / getMaxHealth(); if (phase < 1 && part < .66f || phase < 2 && part < .33f) { phase++; Womb.hearts(world, true); Fx.at(world, Fx.Kind.RUNE, tone(), getPos(), 9, 40); shake(world, 1); playSound(roar(), 4, .6f); for (ServerPlayerEntity p : world.getPlayers(p -> p.squaredDistanceTo(this) < 4096)) p.sendMessage(net.minecraft.text.Text.translatable("message.arachnophobia_nightmare.womb.hearts").formatted(net.minecraft.util.Formatting.RED), true); }
+			if (age % 20 == 0) { fed = Womb.beating(world); if (fed > 0) { heal(2.5f * fed); for (BlockPos h : Womb.HEARTS) if (world.getBlockState(h).isOf(Plague.HEART) && age % 40 == 0) Fx.at(world, Fx.Kind.THREAD, tone(), h.toCenterPos(), Fx.middle(this).subtract(h.toCenterPos()), 1, 20); } }
+		}
 		if (move != null) { getNavigation().stop(); perform(world, t); return; }
 		if (t == null || !t.isAlive()) return;
 		getLookControl().lookAt(t, 30f, 30f);
@@ -136,6 +141,7 @@ public class Brute extends Critter {
 	}
 
 	private net.minecraft.sound.SoundEvent roar() { return Arachnophobia.sound("roar_" + species.voice()); }
+	private int phase, fed;
 	private int walled; private Vec3d spot = Vec3d.ZERO;
 	private static Vec3d flat(Vec3d v) { Vec3d f = v.multiply(1, 0, 1); return f.lengthSquared() < 1e-4 ? new Vec3d(0, 0, 1) : f.normalize(); }
 	private void face(LivingEntity t) { Vec3d d = flat(t.getPos().subtract(getPos())); setYaw((float) Math.toDegrees(Math.atan2(-d.x, d.z))); bodyYaw = headYaw = getYaw(); }
@@ -248,7 +254,7 @@ public class Brute extends Critter {
 	}
 
 	/** Its own colour for everything it swings and throws. */
-	@Override int tone() { return switch (species) { case MIREQUEEN -> Fx.VENOM; case GRAVEWARDEN -> Fx.BONE; case CHITINKNIGHT, BUTCHER -> Fx.BLOOD; case PUPPETEER -> Fx.GOLD; case BRIDE -> Fx.WEB; case HEADSMAN -> Fx.SOUL; case CLOCKMAKER, ORGANIST -> Fx.GOLD; case MOTHQUEEN -> 0xF08AB0; case MAWKING -> Fx.BLOOD; case SKYQUEEN -> 0x7CE8D8; case ICEGIANT -> Fx.ICE; case HYDRA, ROTTREE -> Fx.VENOM; case MIRRORKNIGHT -> Fx.PRISM; case VOIDHERALD -> Fx.VOID; default -> Fx.CINDER; }; }
+	@Override int tone() { return switch (species) { case MIREQUEEN -> Fx.VENOM; case GRAVEWARDEN -> Fx.BONE; case CHITINKNIGHT, BUTCHER -> Fx.BLOOD; case PUPPETEER -> Fx.GOLD; case BRIDE -> Fx.WEB; case HEADSMAN -> Fx.SOUL; case CLOCKMAKER, ORGANIST -> Fx.GOLD; case MOTHQUEEN -> 0xF08AB0; case MAWKING, PROGENITOR -> Fx.BLOOD; case SKYQUEEN -> 0x7CE8D8; case ICEGIANT -> Fx.ICE; case HYDRA, ROTTREE -> Fx.VENOM; case MIRRORKNIGHT -> Fx.PRISM; case VOIDHERALD -> Fx.VOID; default -> Fx.CINDER; }; }
 	private static int dim(int c) { return (c >> 1 & 0x7F7F7F) + 0x101018 & 0xFFFFFF; }
 	private void dust(ServerWorld world, double x, double y, double z, int n) {
 		BlockState s = world.getBlockState(BlockPos.ofFloored(x, y - .3, z));
@@ -265,7 +271,7 @@ public class Brute extends Critter {
 	}
 
 	private void summon(ServerWorld world, LivingEntity t) {
-		Species what = switch (species) { case MIREQUEEN -> Species.MIRELURK; case GRAVEWARDEN -> Species.BONEHOUND; case PUPPETEER -> Species.MARIONETTE; case BRIDE -> Species.COCOONED; case BUTCHER -> Species.GHOUL; case MOTHQUEEN -> Species.MOSQUITO; case MAWKING -> new Species[] {Species.SPLITJAW, Species.TOOTHWORM, Species.ROTPIG}[random.nextInt(3)]; case SKYQUEEN -> new Species[] {Species.RAZORWING, Species.STAREWEAVER, Species.SPOREWING}[random.nextInt(3)]; case ROTTREE -> Species.THORNLING; case ORGANIST -> Species.CULTIST; default -> Species.EMBERLING; };
+		Species what = switch (species) { case MIREQUEEN -> Species.MIRELURK; case GRAVEWARDEN -> Species.BONEHOUND; case PUPPETEER -> Species.MARIONETTE; case BRIDE -> Species.COCOONED; case BUTCHER -> Species.GHOUL; case MOTHQUEEN -> Species.MOSQUITO; case MAWKING -> new Species[] {Species.SPLITJAW, Species.TOOTHWORM, Species.ROTPIG}[random.nextInt(3)]; case PROGENITOR -> new Species[] {Species.SPLITJAW, Species.MAWCRAWLER, Species.GUTWALKER, Species.OCULAR}[random.nextInt(4)]; case SKYQUEEN -> new Species[] {Species.RAZORWING, Species.STAREWEAVER, Species.SPOREWING}[random.nextInt(3)]; case ROTTREE -> Species.THORNLING; case ORGANIST -> Species.CULTIST; default -> Species.EMBERLING; };
 		shake(world, .5f);
 		playSound(Arachnophobia.sound("nova"), 1.6f, 1.2f); Fx.at(world, Fx.Kind.RUNE, tone(), getPos(), 5, 24);
 		int have = world.getEntitiesByClass(Critter.class, getBoundingBox().expand(24), c -> c.species == what).size();
@@ -292,6 +298,7 @@ public class Brute extends Critter {
 
 	@Override
 	public boolean damage(ServerWorld world, DamageSource source, float amount) {
+		if (species == Species.PROGENITOR && fed > 0 && !source.isIn(net.minecraft.registry.tag.DamageTypeTags.BYPASSES_INVULNERABILITY)) amount *= .2f;
 		if (ghost > 0) { shatter(world); return true; }
 		if (move != null && move.act == Act.GUARD && tick >= move.hit && tick <= move.until && source.getSource() != null) { // the shield holds the front, the back is open
 			if (facing2(source.getSource().getPos())) {
@@ -305,6 +312,7 @@ public class Brute extends Critter {
 	}
 	private boolean facing2(Vec3d p) { double a = Math.toRadians(getYaw()); return flat(p.subtract(getPos())).dotProduct(new Vec3d(-Math.sin(a), 0, Math.cos(a))) > .1; }
 
+	@Override public void onDeath(DamageSource s) { super.onDeath(s); if (species == Species.PROGENITOR && getWorld() instanceof ServerWorld w && w.getRegistryKey() == Womb.WORLD) Womb.slain(w); }
 	@Override public boolean handleFallDamage(float distance, float multiplier, DamageSource source) { return false; }
 	@Override public void onStartedTrackingBy(ServerPlayerEntity player) { super.onStartedTrackingBy(player); bar.addPlayer(player); }
 	@Override public void onStoppedTrackingBy(ServerPlayerEntity player) { super.onStoppedTrackingBy(player); bar.removePlayer(player); }

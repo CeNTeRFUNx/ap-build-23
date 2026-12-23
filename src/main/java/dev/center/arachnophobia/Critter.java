@@ -142,6 +142,8 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 		TOOTHWORM(true, 48, 9, .30, 1.3f, 1.0f, t -> t.like("gnawer", .45).wind(6).be(Habit.POUNCE, Habit.LEECH)), LUNGBAG(true, true, 34, 5, .14, 1.3f, 1.5f, t -> t.like("lungbag", 1).wind(10).be(Habit.SCREAM, Habit.RADIATE)), HEARTROOT(true, 40, 6, .28, 1.2f, 1.4f, t -> t.like("heartroot", 1).wind(7).be(Habit.CHANT, Habit.LEECH)),
 		RIBCRAWLER(true, 36, 8, .33, 1.4f, 1.1f, t -> t.like("skullcrab", .7).wind(6).armor(8).be(Habit.CLIMB, Habit.POUNCE)), FLESHPILLAR(true, 90, 11, .08, 1.5f, 2.4f, t -> t.like("rotcow", .45).wind(11).be(Habit.SPIT, Habit.SCREAM)), WOMBFLY(true, true, 30, 5, .24, 1.4f, 1.2f, t -> t.like("wing", .55).wind(7).be(Habit.SPIT)),
 		MAWKING(540, 15, .21, 3.0f, 3.6f, t -> t.like("mawking", 1).armor(4)),
+		// ======== the last one
+		PROGENITOR(1400, 19, .24, 4.6f, 4.6f, t -> t.like("mawking", 1).armor(8)),
 		// ======== 1.0: one for every biome. Water
 		DIVINGBEETLE(false, 26, 5, .34, 1.1f, .7f, t -> t.size(1.1).pitch(0).armor(6).be(Habit.SWIM, Habit.CALM)), BACKSWIMMER(false, 6, 0, .30, .7f, .5f, t -> t.size(.9).pitch(0).be(Habit.SWIM, Habit.SHY)), WATERSCORPION(true, 32, 6, .22, 1.4f, .8f, t -> t.like("skullcrab", .9).wind(6).touch(StatusEffects.POISON, 60, 0).be(Habit.BOTTOM, Habit.GRAB)),
 		SEASTRIDER(true, 36, 6, .46, 2.0f, 1.0f, t -> t.size(1.25).pitch(.7).wind(6).be(Habit.SKATE)), ISOPOD(false, 44, 3, .15, 1.2f, .8f, t -> t.size(1.1).pitch(0).armor(14).be(Habit.BOTTOM, Habit.CALM)), SEASPIDER(true, 30, 5, .20, 1.5f, 1.6f, t -> t.size(1.15).pitch(.5).wind(9).be(Habit.BOTTOM, Habit.LEECH)), MANTISSHRIMP(true, 54, 12, .26, 1.4f, 1.1f, t -> t.like("skullcrab", 1.3).armor(8).wind(5).be(Habit.BOTTOM, Habit.SLAM)),
@@ -198,7 +200,7 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 		float saddled() { if (traits != null) return traits.ride; return switch (this) { case THORNBOAR -> .30f; case MOONSTAG -> .34f; case EMBERTORT -> .20f; case SPINEBILL -> .36f; case CRYSTALBACK -> .24f; default -> .26f; }; }
 		float leap() { if (traits != null) return traits.leap; return switch (this) { case MOONSTAG -> 1.05f; case SPINEBILL -> .85f; case EMBERTORT, CRYSTALBACK -> .45f; default -> .62f; }; }
 		/** Born of the Rot: it carries it from the first breath. */
-		public boolean rot() { return ordinal() >= ROTCOW.ordinal() && ordinal() <= MAWKING.ordinal(); }
+		public boolean rot() { return ordinal() >= ROTCOW.ordinal() && ordinal() <= PROGENITOR.ordinal(); }
 		/** A frame to sit in, not a beast. */
 		public boolean exo() { return ordinal() >= EXO_SPIDER.ordinal(); }
 		public String id() { return name().toLowerCase(Locale.ROOT); }
@@ -749,6 +751,7 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 
 	@Override
 	public boolean damage(ServerWorld world, DamageSource source, float amount) {
+		amount = Gift.edge(source, this, amount);
 		if (species.fireproof() && source.isIn(DamageTypeTags.IS_FIRE)) return false;
 		if (asleep() && source.getAttacker() instanceof PlayerEntity p) wake(world, p);
 		if (species.is(Habit.PHASE) && random.nextInt(5) < 2 && !source.isIn(DamageTypeTags.BYPASSES_INVULNERABILITY)) { world.spawnParticles(ParticleTypes.SOUL, getX(), getBodyY(.5), getZ(), 10, .4, .4, .4, .03); playSound(Arachnophobia.sound("void_blink"), .5f, 1.6f); return false; }

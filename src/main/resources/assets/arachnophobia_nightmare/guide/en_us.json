@@ -1902,6 +1902,87 @@
   ]
  },
  {
+  "i": "arachnophobia_nightmare:progenitor_call",
+  "n": "Events, mutations, the end",
+  "c": 8006196,
+  "l": [
+   {
+    "h": "Nights and days",
+    "x": [
+     {
+      "t": "From the third day on the insects sometimes act together."
+     },
+     {
+      "t": "Swarm: ants and hornets until dawn. Blood Moon: everything faster and fiercer. Rain: spiders on threads."
+     },
+     {
+      "t": "Great Molt: insects are weak and drop chitin."
+     },
+     {
+      "g": "The game rule arachnophobiaEvents turns it off."
+     }
+    ]
+   },
+   {
+    "h": "Mutations",
+    "x": [
+     {
+      "w": "arachnophobia_nightmare:mutagen_spider",
+      "t": "Spider: walls and darkness."
+     },
+     {
+      "w": "arachnophobia_nightmare:mutagen_beetle",
+      "t": "Beetle: armour and weight."
+     },
+     {
+      "w": "arachnophobia_nightmare:mutagen_moth",
+      "t": "Moth: leaps and gliding."
+     },
+     {
+      "w": "arachnophobia_nightmare:mutagen_scorpion",
+      "t": "Scorpion: venom and damage."
+     },
+     {
+      "g": "One way, three steps. The tea undoes it."
+     }
+    ]
+   },
+   {
+    "h": "Knowledge",
+    "x": [
+     {
+      "t": "Under each portrait in this book stands the count of the killed. At 10, 40 and 120 you hit that kind harder: by 5, 10 and 20 per cent."
+     }
+    ]
+   },
+   {
+    "h": "The Progenitor",
+    "x": [
+     {
+      "r": [
+       "arachnophobia_nightmare:lord_seal",
+       "arachnophobia_nightmare:ichor",
+       "arachnophobia_nightmare:lord_seal",
+       "arachnophobia_nightmare:ichor",
+       "arachnophobia_nightmare:venom_heart",
+       "arachnophobia_nightmare:ichor",
+       "arachnophobia_nightmare:lord_seal",
+       "arachnophobia_nightmare:ichor",
+       "arachnophobia_nightmare:lord_seal"
+      ],
+      "o": "arachnophobia_nightmare:progenitor_call",
+      "n": 1,
+      "l": "The call"
+     },
+     {
+      "m": "arachnophobia_nightmare:progenitor",
+      "t": "Feeds twice from hearts in the corners. Break them."
+     }
+    ]
+   }
+  ]
+ },
+ {
   "i": "arachnophobia_nightmare:leaf_heart",
   "n": "Under the Grass",
   "c": 5929530,

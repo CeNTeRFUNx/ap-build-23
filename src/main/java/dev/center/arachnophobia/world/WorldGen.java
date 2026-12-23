@@ -52,7 +52,7 @@ public final class WorldGen {
 		COLOSSUS = Registry.register(Registries.STRUCTURE_TYPE, Arachnophobia.id("colossus"), () -> Colossus.CODEC);
 		COLOSSUS_PIECE = Registry.register(Registries.STRUCTURE_PIECE, Arachnophobia.id("colossus"), Colossus.Piece::new);
 		for (Giants.Type t : Giants.Type.values()) Registry.register(Registries.FEATURE, Arachnophobia.id("giant_" + t.name().toLowerCase(java.util.Locale.ROOT)), (Feature<DefaultFeatureConfig>) new Giants(t));
-		Registry.register(Registries.FEATURE, Arachnophobia.id("turf"), (Feature<DefaultFeatureConfig>) new Turf());
+		Registry.register(Registries.FEATURE, Arachnophobia.id("warren"), (Feature<DefaultFeatureConfig>) new Warren()); Registry.register(Registries.FEATURE, Arachnophobia.id("turf"), (Feature<DefaultFeatureConfig>) new Turf());
 		for (Marvel.Type t : Marvel.Type.values()) Registry.register(Registries.FEATURE, Arachnophobia.id("marvel_" + t.name().toLowerCase(java.util.Locale.ROOT)), (Feature<DefaultFeatureConfig>) new Wonders(t));
 		for (Decor.Type t : Decor.Type.values()) Registry.register(Registries.FEATURE, Arachnophobia.id(t.name().toLowerCase(java.util.Locale.ROOT)), (Feature<DefaultFeatureConfig>) new Decor(t));
 
@@ -282,6 +282,7 @@ public final class WorldGen {
 		marvels(BiomeSelectors.includeByKey(BiomeKeys.BASALT_DELTAS), "basalt", "hoodoo");
 		marvels(BiomeSelectors.includeByKey(BiomeKeys.END_HIGHLANDS, BiomeKeys.END_MIDLANDS, BiomeKeys.END_BARRENS), "end", "crystals hoodoo arch tree");
 		// end of marvels
+		BiomeModifications.addFeature(BiomeSelectors.foundInOverworld(), net.minecraft.world.gen.GenerationStep.Feature.RAW_GENERATION, RegistryKey.of(net.minecraft.registry.RegistryKeys.PLACED_FEATURE, Arachnophobia.id("warren")));
 	}
 
 	private static void marvels(Predicate<BiomeSelectionContext> where, String land, String kinds) {
