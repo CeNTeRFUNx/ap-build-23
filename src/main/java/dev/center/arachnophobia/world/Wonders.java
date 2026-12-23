@@ -80,6 +80,8 @@ public class Wonders extends Feature<DefaultFeatureConfig> {
 		BlockPos.Mutable m = new BlockPos.Mutable(); int bad = 0;
 		for (int i = 0; i < 8; i++) { double g = i * .7854; int x = o.getX() + (int) Math.round(Math.cos(g) * 7), z = o.getZ() + (int) Math.round(Math.sin(g) * 7); boolean ok = false; for (int y = 2; y >= -4 && !ok; y--) ok = w.getBlockState(m.set(x, o.getY() + y, z)).isReplaceable() && !w.getBlockState(m.set(x, o.getY() + y - 1, z)).isReplaceable(); if (!ok) bad++; }
 		if (bad > 1) return false;
+		int crowd = 0; for (int i = 0; i < 24; i++) { double g = i * .2618, far = i % 2 == 0 ? 7 : 12; BlockState b = w.getBlockState(m.set(o.getX() + (int) Math.round(Math.cos(g) * far), o.getY() + 4 + i % 3 * 2, o.getZ() + (int) Math.round(Math.sin(g) * far))); if (!b.isAir() && b.getFluidState().isEmpty() && !b.isReplaceable()) crowd++; }
+		if (crowd > 3) return false; // another one stands here already
 		Marvel.Stuff stuff = stuff(w, o); int turn = r.nextInt(4); String wood = "stripped_" + stuff.log().replace("minecraft:", ""); String bare = stuff.log().startsWith("minecraft:stripped") ? stuff.log() : stuff.log().startsWith("minecraft:mushroom") ? stuff.log() : (stuff.log().startsWith("minecraft:") ? "minecraft:" : "") + wood;
 		int[] chest = Marvel.draw(type, new java.util.Random(r.nextLong()), stuff, (x, y, z, name, firm) -> {
 			for (int k = 0; k < turn; k++) { int q = x; x = -z; z = q; }

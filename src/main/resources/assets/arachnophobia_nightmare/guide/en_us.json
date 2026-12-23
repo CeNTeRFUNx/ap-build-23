@@ -1947,10 +1947,10 @@
     ]
    },
    {
-    "h": "The Praying One",
+    "h": "The Glass Cathedral",
     "x": [
      {
-      "t": "Jade Grove. One enters under her blades. The altar is in the belly, the stair in the breast, the Mirror Knight in the skull."
+      "t": "Jade Grove. A garden under glass, galleries, winding stairs by the crossing. The altar is in the lantern under the dome."
      },
      {
       "m": "arachnophobia_nightmare:mantisdragon",
@@ -1959,10 +1959,10 @@
     ]
    },
    {
-    "h": "The Swallowed",
+    "h": "The Serpent Stepwell",
     "x": [
      {
-      "t": "Serpent Dunes. The door is a cobra's mouth. Then the gullet, a caravan, eggs, glands, skins, a hoard and the heart."
+      "t": "Serpent Dunes. Four belts of stairs down to black water. A palace on the north side, the altar in its lowest hall."
      },
      {
       "m": "arachnophobia_nightmare:serpentmother",
@@ -1971,7 +1971,7 @@
     ]
    },
    {
-    "h": "The Garden and the Bed",
+    "h": "The Garden and the Foundry",
     "x": [
      {
       "m": "arachnophobia_nightmare:skyqueen",
@@ -1979,7 +1979,7 @@
      },
      {
       "m": "arachnophobia_nightmare:scolomother",
-      "t": "Bed of the Scolopendra. Strike the tail: the head is armoured."
+      "t": "The Foundry. Strike the tail: the head is armoured."
      }
     ]
    },

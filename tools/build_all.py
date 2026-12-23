@@ -1,7 +1,7 @@
 """Everything the mod ships as data and pictures, in the right order."""
 import subprocess,sys,time
 W='/home/claude/work/v3/'
-for s in ('content.py','biomes.py','mkarmor.py','gear3.py','story.py','modern.py','icons.py','dusk.py','kingdom.py','ware.py','flesh.py','grass.py','marvel.py','beyond.py','jewels.py','guide.py'):
+for s in ('content.py','biomes.py','mkarmor.py','gear3.py','story.py','modern.py','icons.py','dusk.py','kingdom.py','ware.py','flesh.py','grass.py','marvel.py','beyond.py','neo.py','jewels.py','guide.py'):
     t=time.time();r=subprocess.run([sys.executable,'-W','ignore',W+s],cwd=W,capture_output=True,text=True);print(s,r.returncode,round(time.time()-t,1),(r.stdout.strip().split('\n') or [''])[-1][:160],flush=True)
     if r.returncode:print(r.stderr[-1500:]);sys.exit(1)
 r=subprocess.run([sys.executable,'/home/claude/work/snd/soundlist.py'],capture_output=True,text=True);print('soundlist.py',r.returncode,r.stdout.strip()[-80:],r.stderr[-400:])

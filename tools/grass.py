@@ -38,7 +38,7 @@ LANDS=dict(
   [('waterscorpion',30,1,3),('arthropleura',14,1,1),('eurypterid',14,1,2),('mosquito',26,2,4),('leech',20,2,4),('bloodtick',18,2,4),('hydra',2,1,1),('pondspider',18,1,2),('mirelurk',12,1,2)],
   [('divingbeetle',22,1,3),('backswimmer',22,3,6),('meganeura',22,1,3),('waterstrider',14,1,3),('cicada',10,1,2),('dragonfly',10,1,2)]))
 FLORA=dict(fern={'primeval_fern':9,'horsetail':8,'cycad_bloom':3,'dawn_lily':4,'minecraft:short_grass':12},formic={'formic_sprout':20,'sand_grass':6,'cycad_bloom':2},jade={'jade_reed':18,'mantis_orchid':6,'primeval_fern':4},scarlet={'scarlet_whip':18,'serpent_tongue':4,'formic_sprout':4},serpent={'sand_grass':18,'serpent_tongue':6},pollen={'pollen_grass':18,'moth_bell':7,'dawn_lily':5,'minecraft:pink_tulip':3})
-REALMS=dict(anthill=('Термитник Королевы',"The Queen's Anthill",'anthill_steppe'),garden=('Сад Крыльев','Garden of Wings','pollen_meadow'),pagoda=('Молящаяся','The Praying One','jade_grove'),bed=('Ложе Сколопендры','Bed of the Scolopendra','scarlet_litter'),pit=('Проглоченные','The Swallowed','serpent_dunes'))
+REALMS=dict(anthill=('Термитник Королевы',"The Queen's Anthill",'anthill_steppe'),garden=('Сад Крыльев','Garden of Wings','pollen_meadow'),pagoda=('Стеклянный собор','The Glass Cathedral','jade_grove'),bed=('Литейная Сколопендры','Foundry of the Scolopendra','scarlet_litter'),pit=('Колодец Змей','The Serpent Stepwell','serpent_dunes'))
 def go():
     G=['BLADE','DRY_BLADE','ROSE','DAISY','BELL','DANDELION','CAP','CLOVER','PEBBLE','LEAF','FERN','HORSETAIL','SHELL','TWIG','ACORN','DEW']
     for g in G:J(D+f'worldgen/configured_feature/giant_{g.lower()}.json',{'type':N('giant_'+g.lower()),'config':{}})

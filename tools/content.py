@@ -247,7 +247,7 @@ for n in hand.FLAT:J(A_+f'items/{n}.json',{'model':{'type':'minecraft:model','mo
 hand.save_icons();import armor;armor.go()
 # boss bars: v4/bosses.py
 LR=json.load(open(A_+'lang/ru_ru.json'));LE=json.load(open(A_+'lang/en_us.json'))
-import beasts10 as BE,warnings;warnings.filterwarnings('ignore')
+import beasts11 as BE,warnings;warnings.filterwarnings('ignore')
 for q_ in [q for q in BE.MOB if q.startswith('gear_') or q=='tmp_']:BE.MOB.pop(q_)
 FA=[n for n in fauna.MOB if n not in BE.MOB]
 for n in FA+list(BE.MOB):
@@ -313,8 +313,13 @@ _add('web_hollows',[('whipspider',22,1,2),('sculkroach',16,2,4)],[('cavecricket'
 _add('bone_fields',[('karakurt',18,1,2),('antlion',14,1,2),('tarantulahawk',12,1,2)],[('fogbeetle',12,2,4),('sidewinder',10,1,1)])
 _add('venom_marsh',[('waterscorpion',26,1,3),('assassinbug',14,1,2)],[('divingbeetle',18,1,3),('backswimmer',18,2,5)])
 _add('crystal_depths',[('voidmoth',10,1,1),('whipspider',16,1,2)],[('chorushopper',14,2,4),('icecrawler',14,2,4)])
-tag('entity_type/arthropod',[N(x) for x in KN+list(BE.SP)+['moonmoth','leech','dragonfly','mosquito','candlebug','stonecrab']+BE.NEW7+BE.NEW10],'minecraft')
+tag('entity_type/arthropod',[N(x) for x in KN+list(BE.SP)+['moonmoth','leech','dragonfly','mosquito','candlebug','stonecrab']+BE.NEW7+BE.NEW10+BE.NEW11],'minecraft')
 tag('entity_type/can_breathe_under_water',[N(x) for x in('divingbeetle','backswimmer','waterscorpion','seastrider','isopod','seaspider','mantisshrimp','waterstrider')],'minecraft')
+# ---- the people of the thread
+for k,q_ in dict(spinner='cloth',chitinsmith='iron',herbalist='meat',trapper='fang',elder='gold',silkguard='iron cloth',nomad='cloth',sporehermit='meat').items():lt(f'entities/{k}',[_m[x] for x in q_.split()],'entity')
+for k,r_,e_ in [('fame.foe','Прядильщики считают тебя врагом.','The Spinners call you an enemy.'),('fame.stranger','Для Прядильщиков ты снова чужак.','To the Spinners you are a stranger again.'),('fame.guest','Прядильщики зовут тебя гостем. Цены ниже.','The Spinners call you a guest. Prices drop.'),('fame.friend','Прядильщики зовут тебя другом.','The Spinners call you a friend.'),('fame.kin','Ты свой среди Прядильщиков.','You are one of the Spinners now.'),
+ ('folk.angry','Уходи. Нить тебя помнит.','Leave. The thread remembers you.'),('folk.silkguard.0','Ночью за нити не ходи.','Do not go past the threads at night.'),('folk.silkguard.1','Рой уже слышно. Держи меч ближе.','You can hear the swarm. Keep your blade close.'),('folk.silkguard.2','Тронешь наших, будешь висеть в коконе.','Touch our people and you will hang in a cocoon.'),('folk.silkguard.3','Стена крепкая. Пока.','The wall holds. For now.'),
+ ('folk.elder.0','Мы были людьми. Потом научились прясть.','We were people once. Then we learned to spin.'),('folk.elder.1','У каждой матери под землёй своё сердце. Вырви все.','Every mother below has a heart. Tear out them all.'),('folk.elder.2','Под корнями мира спит Прародитель. Не буди его голодным.','Under the roots of the world sleeps the Progenitor. Do not wake him hungry.'),('folk.elder.3','Принеси мне печати владык. Я дам хорошую цену.','Bring me the seals of the lords. I pay well.')]:LR[f'message.{M}.{k}']=r_;LE[f'message.{M}.{k}']=e_
 # ---- the Rot
 for k,q_ in dict(rotcow='rot meat',rotpig='rot meat',rotsheep='rot cloth',rotwolf='rot fang',rothorse='rot bone',rothen='rot feather',rotwalker='rot iron',rotvillager='rot gold',splitjaw='fang meat ichor',gutwalker='rot meat ichor',ocular='soul slime',toothworm='fang bone',lungbag='rot slime',heartroot='ichor rot',ribcrawler='bone fang',fleshpillar='rot meat ichor bone',wombfly='rot slime').items():lt(f'entities/{k}',[_m[x] for x in q_.split()],'entity')
 lt('entities/mawking',[_d('ichor',6,10),_d('lord_seal',1,1),_d('fang',6,12),_v('diamond',3,8),_v('netherite_scrap',1,2),_v('experience_bottle',10,20)],'entity')

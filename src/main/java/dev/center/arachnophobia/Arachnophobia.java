@@ -51,7 +51,7 @@ public class Arachnophobia implements ModInitializer {
 		}
 		for (Critter.Species sp : Critter.Species.values()) {
 			RegistryKey<EntityType<?>> key = RegistryKey.of(RegistryKeys.ENTITY_TYPE, id(sp.id()));
-			EntityType.Builder<Critter> b = EntityType.Builder.<Critter>create((t, w) -> sp.mini ? new Brute(t, w, sp) : new Critter(t, w, sp), sp.hostile ? SpawnGroup.MONSTER : SpawnGroup.CREATURE).dimensions(sp.width, sp.height).maxTrackingRange(sp.mini ? 12 : 8);
+			EntityType.Builder<Critter> b = EntityType.Builder.<Critter>create((t, w) -> sp.mini ? new Brute(t, w, sp) : sp.folk() ? new Folk(t, w, sp) : new Critter(t, w, sp), sp.hostile ? SpawnGroup.MONSTER : SpawnGroup.CREATURE).dimensions(sp.width, sp.height).maxTrackingRange(sp.mini ? 12 : 8);
 			if (sp.fireproof()) b.makeFireImmune();
 			EntityType<Critter> type = Registry.register(Registries.ENTITY_TYPE, key, b.build(key));
 			CRITTERS.put(sp, type);

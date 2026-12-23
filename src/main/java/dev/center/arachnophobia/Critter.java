@@ -158,6 +158,8 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 		// under the earth, in the fire, among the spores
 		WHIPSPIDER(true, 34, 7, .32, 1.9f, .9f, t -> t.size(1.05).pitch(.85).wind(6).be(Habit.CLIMB, Habit.GRAB, Habit.DEEP)), SCULKROACH(true, 14, 4, .36, 1.0f, .6f, t -> t.size(.9).pitch(1.3).wind(4).touch(StatusEffects.DARKNESS, 60, 0).be(Habit.CLIMB, Habit.PACK).aura(20, () -> ParticleTypes.SCULK_SOUL)), MAGMAROACH(true, 20, 5, .32, 1.2f, .7f, t -> t.pitch(1.1).fireproof().burns(3).wind(4).armor(6).be(Habit.CLIMB, Habit.PACK).aura(14, () -> ParticleTypes.SMALL_FLAME)),
 		SPOREANT(true, 22, 5, .24, .9f, 1.1f, t -> t.like("rotwalker", 1.6).wind(7).touch(StatusEffects.NAUSEA, 120, 0).be(Habit.PACK, Habit.EXPLODE).aura(12, () -> ParticleTypes.SPORE_BLOSSOM_AIR)), SANDHOPPER(false, 3, 0, .28, .5f, .4f, t -> t.size(.7).pitch(0).be(Habit.SHY)),
+		// ======== people
+		SPINNER(false, 24, 2, .28, .7f, 1.9f, t -> t.pitch(0)), CHITINSMITH(false, 34, 4, .26, .7f, 1.9f, t -> t.pitch(0).armor(4)), HERBALIST(false, 24, 2, .28, .7f, 1.9f, t -> t.pitch(0)), TRAPPER(false, 32, 6, .30, .7f, 1.9f, t -> t.pitch(0).wind(5)), ELDER(false, 40, 4, .22, .7f, 2.1f, t -> t.pitch(0)), SILKGUARD(false, 60, 9, .29, .8f, 2.0f, t -> t.pitch(0).armor(10).wind(7)), NOMAD(false, 30, 4, .30, .7f, 1.9f, t -> t.pitch(0)), SPOREHERMIT(false, 26, 3, .24, .7f, 1.9f, t -> t.pitch(0)),
 		// ======== dead chitin with a seat in it
 		EXO_SPIDER(false, 180, 9, .30, 2.4f, 2.4f, t -> t.pitch(0).armor(10).ride(.34, .95, 1.14).be(Habit.CLIMB, Habit.CALM)), EXO_BEETLE(false, 260, 12, .24, 2.3f, 2.5f, t -> t.pitch(0).armor(18).ride(.27, .3, 1.08).be(Habit.CALM)), EXO_DRAGONFLY(false, true, 120, 7, .30, 2.4f, 2.3f, t -> t.pitch(0).armor(6).ride(.95, 0, 1.02).be(Habit.CALM)),
 		EXO_SCORPION(false, 200, 14, .26, 2.6f, 2.4f, t -> t.pitch(0).armor(14).ride(.29, .4, .98).be(Habit.CALM)), EXO_MANTIS(false, 150, 16, .30, 2.0f, 3.2f, t -> t.pitch(0).armor(8).ride(.36, .5, 1.52).be(Habit.CALM));
@@ -179,6 +181,7 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 		/** Whose throat it borrows; null: the voice of an ordinary spider. */
 		public String voice() { return traits == null ? id() : traits.voice; }
 		public boolean arachnid() { return name().endsWith("_SPIDER"); }
+		public boolean folk() { return ordinal() >= SPINNER.ordinal() && ordinal() <= SPOREHERMIT.ordinal(); }
 		public boolean fireproof() { if (traits != null) return traits.fireproof; return this == EMBERTORT || this == EMBERLING || this == CINDERBULL; }
 		public double armor() { if (traits != null) return traits.armor; return switch (this) { case EMBERTORT, CRYSTALBACK -> 12; case CHITINKNIGHT -> 14; case SKULLCRAB, CINDERBULL -> 9; case MIMIC, GRAVEWARDEN, MIREQUEEN -> 5; default -> 0; }; }
 		/** Ticks between the start of the swing and the blow, 0: the old way, at once. */
