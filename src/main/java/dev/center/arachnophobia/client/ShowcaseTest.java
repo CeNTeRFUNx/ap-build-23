@@ -47,7 +47,7 @@ public class ShowcaseTest implements FabricClientGameTest {
 			context.waitTicks(5);
 		}
 		if (want("fx") || want("ware") || want("horde") || want("kinds") || want("blocky") || want("wings") || want("combat") || want("flesh") || want("props") || want("tourmobs") || want("tourgear") || want("halls") || want("guide") || want("duel") || want("models") || want("fight") || want("flora") || want("beasts") || want("arsenal") || want("rooms") || want("tiles") || want("riding") || want("marvels") || want("biofolk") || want("panels") || want("exo") || want("kingarms") || want("paths") || want("moves") || want("haunt") || want("climb")) try (TestSingleplayerContext game = context.worldBuilder().create()) { flat(context, game); }
-		if (want("world") || want("end") || want("gen") || want("wilds") || want("newland") || want("grass") || want("tourworld") || want("vast") || want("lands") || want("tourfix")) try (TestSingleplayerContext game = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(w -> w.setSeed("8812")).create()) { real(context, game); }
+		if (want("world") || want("end") || want("gen") || want("wilds") || want("newland") || want("grass") || want("tourworld") || want("vast") || want("lands") || want("alive") || want("tourfix")) try (TestSingleplayerContext game = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(w -> w.setSeed("8812")).create()) { real(context, game); }
 		System.out.println("[Arachnophobia] SHOWCASE FINISHED");
 	}
 
@@ -556,6 +556,48 @@ public class ShowcaseTest implements FabricClientGameTest {
 		}
 	}
 
+	private static void say(boolean ok, String what) { System.out.println("[Alive] " + (ok ? "PASS " : "FAIL ") + what); }
+	/** Events, warrens, mutations, trade, the last boss. */
+	private static void alive(ClientGameTestContext context, TestServerContext server, TestSingleplayerContext game) {
+		context.runOnClient(c -> { c.options.hudHidden = true; c.options.getViewDistance().setValue(8); }); server.runCommand("gamerule sendCommandFeedback false"); server.runCommand("difficulty hard");
+		if (mine("alive", 0, 3)) {
+			server.runCommand("gamemode survival @a"); server.runCommand("gamerule doDaylightCycle false"); server.runCommand("effect give @a minecraft:resistance 900 4 true"); context.waitTicks(40);
+			for (String o : new String[] {"blood_moon", "swarm", "spider_rain", "moth_eclipse"}) {
+				server.runCommand("time set " + (o.equals("moth_eclipse") ? 5000 : 14500)); server.runCommand("arachnophobia omen " + o); context.waitTicks(220); settle(context, game);
+				int n = server.computeOnServer(s -> { int q = 0; for (Entity e : s.getOverworld().iterateEntities()) if (e.getCommandTags().contains("omen")) q++; return q; }); say(n > 0, o + " brought " + n);
+				BlockPos p = server.computeOnServer(s -> s.getPlayerManager().getPlayerList().get(0).getBlockPos()); camera(context, -1, eye(0, p.getX() + 9, p.getY() + 5, p.getZ() + 9, p.getX(), p.getY() + 3, p.getZ(), 76), eye(60, p.getX() + 4, p.getY() + 4, p.getZ() + 12, p.getX(), p.getY() + 3, p.getZ(), 76)); film(context, "o_" + o, 60); context.runOnClient(c -> { Cinema.stop(); Cinema.tour = false; }); server.runCommand("kill @e[tag=omen]");
+			}
+			server.runCommand("arachnophobia omen none");
+		}
+		if (mine("alive", 1, 3)) {
+			server.runOnServer(s -> { // mutations, tally, trade: the way the game calls them
+				var p = s.getPlayerManager().getPlayerList().get(0); p.changeGameMode(net.minecraft.world.GameMode.SURVIVAL); ServerWorld w = p.getServerWorld(); double speed = p.getAttributeValue(net.minecraft.entity.attribute.EntityAttributes.MOVEMENT_SPEED), jump = p.getAttributeValue(net.minecraft.entity.attribute.EntityAttributes.JUMP_STRENGTH);
+				java.util.function.Consumer<String> eat = n -> { p.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new ItemStack(net.minecraft.registry.Registries.ITEM.get(Arachnophobia.id(n)))); p.getMainHandStack().use(w, p, net.minecraft.util.Hand.MAIN_HAND); };
+				eat.accept("mutagen_spider"); eat.accept("mutagen_spider"); say(dev.center.arachnophobia.Gift.step(p, dev.center.arachnophobia.Gift.SPIDER) == 2 && p.getAttributeValue(net.minecraft.entity.attribute.EntityAttributes.MOVEMENT_SPEED) > speed, "spider, second step");
+				eat.accept("mutagen_moth"); say(dev.center.arachnophobia.Gift.step(p, dev.center.arachnophobia.Gift.MOTH) == 0, "a second way is refused"); eat.accept("cleansing_tea"); say(dev.center.arachnophobia.Gift.step(p, dev.center.arachnophobia.Gift.SPIDER) == 0, "the tea washes it out");
+				eat.accept("mutagen_moth"); say(p.getAttributeValue(net.minecraft.entity.attribute.EntityAttributes.JUMP_STRENGTH) > jump, "moth jumps higher"); p.clearStatusEffects(); eat.accept("cleansing_tea");
+				Entity ant = Arachnophobia.TYPES.get(dev.center.arachnophobia.Kind.ANT).create(w, net.minecraft.entity.SpawnReason.COMMAND); ant.refreshPositionAndAngles(p.getX() + 1, p.getY(), p.getZ(), 0, 0); w.spawnEntity(ant); for (int i = 0; i < 20 && ant.isAlive(); i++) { ant.timeUntilRegen = 0; ant.damage(w, w.getDamageSources().playerAttack(p), 40); } say(dev.center.arachnophobia.Gift.tally(p).getOrDefault("ant", 0) == 1, "the tally counts " + dev.center.arachnophobia.Gift.tally(p));
+				for (var sp : dev.center.arachnophobia.Critter.Species.values()) if (sp.folk()) { var f = (dev.center.arachnophobia.Folk) Arachnophobia.CRITTERS.get(sp).create(w, net.minecraft.entity.SpawnReason.COMMAND); f.refreshPositionAndAngles(p.getX() + 1, p.getY(), p.getZ() + 1, 0, 0); w.spawnEntity(f); var off = f.getOffers(); if (sp != dev.center.arachnophobia.Critter.Species.SILKGUARD) say(off.size() >= 5, sp + " offers " + off.size()); if (sp == dev.center.arachnophobia.Critter.Species.SPINNER) { p.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, ItemStack.EMPTY); f.interact(p, net.minecraft.util.Hand.MAIN_HAND); boolean open = p.currentScreenHandler instanceof net.minecraft.screen.MerchantScreenHandler; say(open, "the shop opens"); if (open) { p.currentScreenHandler.getSlot(0).setStack(new ItemStack(net.minecraft.item.Items.STRING, 36)); ((net.minecraft.screen.MerchantScreenHandler) p.currentScreenHandler).setRecipeIndex(0); p.currentScreenHandler.onContentChanged(p.currentScreenHandler.getSlot(0).inventory); ItemStack out = p.currentScreenHandler.getSlot(2).getStack(); say(out.isOf(net.minecraft.item.Items.EMERALD), "string buys " + out); p.closeHandledScreen(); } int was = dev.center.arachnophobia.Folk.fame(p); f.damage(w, w.getDamageSources().playerAttack(p), 1); say(dev.center.arachnophobia.Folk.fame(p) < was, "a blow costs fame"); } f.discard(); }
+				p.changeGameMode(net.minecraft.world.GameMode.SPECTATOR);
+			});
+			for (int i = 0, at = 3; i < 4; i++) { int from = at; BlockPos h = server.computeOnServer(s -> dev.center.arachnophobia.world.Warren.anyHall(s.getOverworld().getSeed(), from)); if (h == null) break; at = (h.getX() >> 6) + 2; server.runCommand("effect give @a night_vision 900 0 true"); server.runCommand("gamemode spectator @a"); server.runCommand("tp @a " + h.getX() + " " + (h.getY() + 2) + " " + h.getZ()); context.waitTicks(90); settle(context, game);
+				String what = server.computeOnServer(s -> { int air = 0; java.util.TreeMap<String, Integer> m = new java.util.TreeMap<>(); for (BlockPos q : BlockPos.iterate(h.add(-12, -8, -12), h.add(12, 10, 12))) { var b = s.getOverworld().getBlockState(q); if (b.isAir()) air++; else if (net.minecraft.registry.Registries.BLOCK.getId(b.getBlock()).getNamespace().equals(Arachnophobia.ID)) m.merge(net.minecraft.registry.Registries.BLOCK.getId(b.getBlock()).getPath(), 1, Integer::sum); } return air + " air, " + m; }); System.out.println("[Alive] hall at " + h + ": " + what);
+				camera(context, -1, eye(0, h.getX() - 7, h.getY() + 1, h.getZ() - 4, h.getX() + 6, h.getY() - 1, h.getZ() + 5, 84), eye(50, h.getX() - 3, h.getY() + 1, h.getZ() - 7, h.getX() + 5, h.getY() - 1, h.getZ() + 6, 84)); film(context, "w" + i + "_warren", 50); context.runOnClient(c -> { Cinema.stop(); Cinema.tour = false; }); }
+		}
+		if (mine("alive", 2, 3)) {
+			server.runCommand("effect clear @a"); server.runOnServer(s -> { var p = s.getPlayerManager().getPlayerList().get(0); p.changeGameMode(net.minecraft.world.GameMode.SURVIVAL); long t = System.currentTimeMillis(); p.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new ItemStack(net.minecraft.registry.Registries.ITEM.get(Arachnophobia.id("progenitor_call")))); p.getMainHandStack().use(p.getServerWorld(), p, net.minecraft.util.Hand.MAIN_HAND); System.out.println("[Alive] womb grown in " + (System.currentTimeMillis() - t) + " ms"); });
+			server.runCommand("effect give @a minecraft:resistance 900 4 true"); server.runCommand("effect give @a minecraft:regeneration 900 9 true"); context.waitTicks(150); settle(context, game);
+			var type = Arachnophobia.CRITTERS.get(dev.center.arachnophobia.Critter.Species.PROGENITOR); java.util.function.Function<net.minecraft.server.MinecraftServer, dev.center.arachnophobia.Critter> boss = s -> { var l = s.getWorld(dev.center.arachnophobia.Womb.WORLD).getEntitiesByType(type, e -> true); return l.isEmpty() ? null : l.get(0); };
+			String at = server.computeOnServer(s -> { var p = s.getPlayerManager().getPlayerList().get(0); return p.getServerWorld().getRegistryKey().getValue() + " " + p.getBlockPos() + " boss " + boss.apply(s); }); say(at.contains("womb") && !at.endsWith("null"), "in the womb: " + at);
+			camera(context, -1, eye(0, 26, 82, 28, 0, 70, -10, 78), eye(60, 10, 72, 26, 0, 68, -12, 76), eye(110, -14, 70, 14, 0, 67, -10, 78)); film(context, "p_womb", 110); context.runOnClient(c -> { Cinema.stop(); Cinema.tour = false; });
+			for (int i = 0; i < 9; i++) { int k = i; server.runOnServer(s -> { var b = boss.apply(s); if (b instanceof dev.center.arachnophobia.Brute q) q.demo(k, s.getPlayerManager().getPlayerList().get(0)); }); camera(context, -1, eye(0, 17, 72, 16, 0, 68, 0, 80), eye(46, 14, 71, 18, 0, 68, 2, 80)); film(context, "p_move" + i, 46); context.runOnClient(c -> { Cinema.stop(); Cinema.tour = false; }); }
+			server.runOnServer(s -> { var b = boss.apply(s); if (b != null) b.setHealth(b.getMaxHealth() * .6f); }); context.waitTicks(30); int hearts = server.computeOnServer(s -> { int n = 0; for (int x : new int[] {-20, 20}) for (int z : new int[] {-20, 20}) if (s.getWorld(dev.center.arachnophobia.Womb.WORLD).getBlockState(new BlockPos(x, 66, z)).isOf(dev.center.arachnophobia.Plague.HEART)) n++; return n; }); say(hearts == 4, "hearts grown " + hearts);
+			camera(context, -1, eye(0, 30, 74, 2, 10, 67, 14, 76), eye(40, 26, 72, 6, 12, 67, 16, 76)); film(context, "p_hearts", 40); context.runOnClient(c -> { Cinema.stop(); Cinema.tour = false; });
+			server.runOnServer(s -> { var w = s.getWorld(dev.center.arachnophobia.Womb.WORLD); for (int x : new int[] {-20, 20}) for (int z : new int[] {-20, 20}) w.breakBlock(new BlockPos(x, 66, z), false); }); context.waitTicks(30); server.runOnServer(s -> { var b = boss.apply(s); if (b != null) { b.setHealth(5); b.timeUntilRegen = 0; b.damage(s.getWorld(dev.center.arachnophobia.Womb.WORLD), s.getWorld(dev.center.arachnophobia.Womb.WORLD).getDamageSources().playerAttack(s.getPlayerManager().getPlayerList().get(0)), 900); } }); context.waitTicks(110); say(server.computeOnServer(s -> boss.apply(s) == null), "slain and does not come back at once");
+			server.runOnServer(s -> { var p = s.getPlayerManager().getPlayerList().get(0); for (int i = 0; i < 36; i++) if (p.getInventory().getStack(i).isOf(net.minecraft.registry.Registries.ITEM.get(Arachnophobia.id("progenitor_call")))) { ItemStack c = p.getInventory().getStack(i); p.getItemCooldownManager().set(c, 0); p.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, c); c.use(p.getServerWorld(), p, net.minecraft.util.Hand.MAIN_HAND); break; } say(p.getServerWorld().getRegistryKey() == World.OVERWORLD, "the call leads home"); });
+		}
+	}
+
 	/** The windows, opened and used the way a player does it. */
 	private static void panels(ClientGameTestContext context, TestServerContext server) {
 		clear(server); server.runCommand("gamemode survival @a"); server.runCommand("clear @a"); server.runCommand("tp @a 0.5 -60 6 180 0"); String m = Arachnophobia.ID + ":";
@@ -804,7 +846,7 @@ public class ShowcaseTest implements FabricClientGameTest {
 			biome(context, server, game, Arachnophobia.CINDER_WILDS, WorldGen.biome("rot_thicket"), "f3"); pan(context, "w10_rot_thicket", 80, 60);
 		}
 		if (want("tourworld") || want("newland") || want("grass")) tourWorld(context, server, game);
-		if (want("vast")) vast(context, server, game); if (want("lands")) lands(context, server, game);
+		if (want("vast")) vast(context, server, game); if (want("alive")) alive(context, server, game); if (want("lands")) lands(context, server, game);
 		if (want("wilds")) {
 			context.runOnClient(c -> c.options.getViewDistance().setValue(8));
 			for (String b : new String[] {"smoulder_canopy", "ash_barrens", "rot_thicket", "shard_heath"}) biome(context, server, game, Arachnophobia.CINDER_WILDS, WorldGen.biome(b), "wilds_" + b);

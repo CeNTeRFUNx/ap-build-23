@@ -51,6 +51,8 @@ public class Warren extends Feature<DefaultFeatureConfig> {
 	}
 	/** x, y, z, radius of the hall of a cell of 64 by 64, or null. */
 	private static double[] hall(long s, int cx, int cz) { if (Dress.hash(s, cx, 1, cz) > .62) return null; return new double[] {cx * 64 + 16 + Dress.hash(s, cx, 2, cz) * 32, -44 + Dress.hash(s, cx, 3, cz) * 62, cz * 64 + 16 + Dress.hash(s, cx, 4, cz) * 32, 10 + Dress.hash(s, cx, 5, cz) * 7}; }
+	/** Middle of the hall nearest to the origin, for the tests. */
+	public static BlockPos anyHall(long s, int cx) { for (int i = cx; i < cx + 40; i++) { double[] k = hall(s, i, 2); if (k != null && k[1] < 0 && noise(s ^ 5, k[0] / 170., 0, k[2] / 170.) > .45) return BlockPos.ofFloored(k[0], k[1], k[2]); } return null; }
 	private static Home home(long s, int x, int z) { return HOMES[(int) (Dress.hash(s, Math.floorDiv(x + (int) (18 * Math.sin(z * .04)), 128), 77, Math.floorDiv(z + (int) (18 * Math.sin(x * .04)), 128)) * HOMES.length)]; }
 
 	@Override
@@ -75,7 +77,7 @@ public class Warren extends Feature<DefaultFeatureConfig> {
 			else { q.set(p, Direction.UP); if (!w.getBlockState(q).isSolidBlock(w, q)) continue; int t = r.nextInt(100); if (t < 2) w.setBlockState(q, Colossus.state(home.lamp), Block.NOTIFY_LISTENERS); else if (t < 9) { BlockState b = Colossus.state(home.hang[r.nextInt(home.hang.length)]); if (b.canPlaceAt(w, p)) w.setBlockState(p, b, Block.NOTIFY_LISTENERS); } } } }
 		double[] k = hall(s, Math.floorDiv(x0, 64), Math.floorDiv(z0, 64)); // the middle of a hall: somebody lives here, and he keeps something
 		if (k != null && (int) k[0] >> 4 == x0 >> 4 && (int) k[2] >> 4 == z0 >> 4) {
-			BlockPos m = floor(w, (int) k[0], (int) k[1], (int) k[2]); if (m != null) { Home home = home(s, m.getX(), m.getZ()); if (r.nextInt(3) != 0) dev.center.arachnophobia.Ware.chest(w, new BlockBox(m), r, m, RegistryKey.of(RegistryKeys.LOOT_TABLE, Arachnophobia.id("chests/" + home.loot)));
+			BlockPos m = floor(w, (int) k[0], (int) k[1], (int) k[2]); if (m != null) { Home home = home(s, m.getX(), m.getZ()); if (r.nextInt(3) != 0) dev.center.arachnophobia.Ware.chest(w, new BlockBox(m), r, m, RegistryKey.of(RegistryKeys.LOOT_TABLE, Arachnophobia.id("chests/" + home.loot)), "web");
 				int who = java.util.Arrays.asList(HOMES).indexOf(home); for (int i = 0; i < 3 + r.nextInt(3); i++) { BlockPos b = floor(w, m.getX() + r.nextBetween(-5, 5), (int) k[1], m.getZ() + r.nextBetween(-5, 5)); if (b != null && b.getX() >> 4 == x0 >> 4 && b.getZ() >> 4 == z0 >> 4) mob(w, who(who, i, r), b); } }
 		}
 		return true;
@@ -84,7 +86,7 @@ public class Warren extends Feature<DefaultFeatureConfig> {
 	private static EntityType<?> who(int home, int i, Random r) {
 		return switch (home) {
 			case 0 -> Arachnophobia.TYPES.get(i % 3 == 0 ? Kind.FIREANT : Kind.ANT); case 1 -> i % 2 == 0 ? Arachnophobia.CRITTERS.get(Critter.Species.SILK_SPIDER) : Arachnophobia.TYPES.get(Kind.SPIDERLING);
-			case 2 -> Arachnophobia.CRITTERS.get(Critter.Species.HONEYGUARD); case 3 -> Arachnophobia.CRITTERS.get(i % 2 == 0 ? Critter.Species.CAVECRICKET : Critter.Species.WHIPSPIDER);
+			case 2 -> Arachnophobia.TYPES.get(Kind.HONEYGUARD); case 3 -> Arachnophobia.CRITTERS.get(i % 2 == 0 ? Critter.Species.CAVECRICKET : Critter.Species.WHIPSPIDER);
 			case 4 -> Arachnophobia.CRITTERS.get(i % 2 == 0 ? Critter.Species.SPOREANT : Critter.Species.BLOATER); default -> Arachnophobia.CRITTERS.get(i % 2 == 0 ? Critter.Species.BONE_SPIDER : Critter.Species.GHOUL); };
 	}
 	private static void mob(StructureWorldAccess w, EntityType<?> type, BlockPos at) { if (type == null || !(type.create(w.toServerWorld(), SpawnReason.STRUCTURE) instanceof MobEntity m)) return; m.refreshPositionAndAngles(at.getX() + .5, at.getY(), at.getZ() + .5, w.getRandom().nextFloat() * 360, 0); w.spawnEntityAndPassengers(m); }
