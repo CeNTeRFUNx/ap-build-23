@@ -13,15 +13,15 @@ final class Keep {
 		SoftReference<Keep> r = READY.get(shape); Keep k = r == null ? null : r.get(); if (k != null) return k;
 		synchronized (Keep.class) { r = READY.get(shape); k = r == null ? null : r.get(); if (k == null) { k = new Keep(shape); READY.put(shape, new SoftReference<>(k)); } return k; }
 	}
-	static boolean is(String s) { return s.equals("pagoda") || s.equals("bed") || s.equals("pit"); }
-	static int[] box(String s) { return switch (s) { case "pagoda" -> new int[] {38, -6, 72, -60, 42}; case "bed" -> new int[] {42, -27, 46, -48, 48}; default -> new int[] {42, -32, 30, -50, 50}; }; }
-	static int[] door(String s) { return switch (s) { case "pagoda" -> new int[] {0, 1, 39}; case "bed" -> new int[] {0, 1, 44}; default -> new int[] {0, 1, 47}; }; }
+	static boolean is(String s) { return s.equals("pagoda") || s.equals("hamlet") || s.equals("bed") || s.equals("pit"); }
+	static int[] box(String s) { return switch (s) { case "pagoda" -> new int[] {38, -6, 72, -60, 42}; case "bed" -> new int[] {42, -27, 46, -48, 48}; case "hamlet" -> new int[] {34, -10, 34, -34, 34}; default -> new int[] {42, -32, 30, -50, 50}; }; }
+	static int[] door(String s) { return switch (s) { case "pagoda" -> new int[] {0, 1, 39}; case "bed" -> new int[] {0, 1, 44}; case "hamlet" -> new int[] {0, 1, 25}; default -> new int[] {0, 1, 47}; }; }
 
 	private static final String AIR = "air";
 	private final int bx, y0, y1, z0, z1, X, Z; private final String[] g;
 	private Keep(String shape) {
 		int[] b = box(shape); bx = b[0]; y0 = b[1]; y1 = b[2]; z0 = b[3]; z1 = b[4]; X = 2 * bx + 1; Z = z1 - z0 + 1; g = new String[X * Z * (y1 - y0 + 1)];
-		switch (shape) { case "pagoda" -> conservatory(); case "bed" -> foundry(); default -> stepwell(); }
+		switch (shape) { case "pagoda" -> conservatory(); case "bed" -> foundry(); case "hamlet" -> hamlet(); default -> stepwell(); }
 	}
 	String at(int x, int y, int z) { return x < -bx || x > bx || y < y0 || y > y1 || z < z0 || z > z1 ? null : g[((y - y0) * Z + z - z0) * X + x + bx]; }
 
@@ -314,4 +314,67 @@ final class Keep {
 		for (int k = -1; k <= 1; k += 2) { kiosk(18 * k, zf - 4, R - 6); }
 	}
 	private void step(int k, int x, int y, int z) { boolean north = true; for (int w = -1; w <= 1; w++) { for (int i = 1; i <= 3; i++) if (!String.valueOf(at((x + w) * k, y + i, z)).contains("stairs")) s((x + w) * k, y + i, z, AIR); s((x + w) * k, y, z, "polished_husk"); } }
+
+	// ------------------------------------------------------------------ the hamlet of the Spinners: steep roofs round a square, threads from the great spindle to every ridge
+	private static final String TURF = "minecraft:grass_block", LOG = "gloamwood_log", PLANK = "gloamwood_planks", TILE = "nightwood", PATH = "minecraft:dirt_path";
+	private static final String[] FACES = {"south", "west", "north", "east"};
+	/** Into the world out of the frame of a house: u to the right, v out of its door; its front looks south, west, north or east. */
+	private void in(int dir, int cx, int cz, int u, int y, int v, String b) {
+		int x = switch (dir) { case 0 -> u; case 1 -> -v; case 2 -> -u; default -> v; }, z = switch (dir) { case 0 -> v; case 1 -> u; case 2 -> -v; default -> -u; };
+		if (b.contains("facing=")) { int i = b.indexOf("facing=") + 7, j = i; while (Character.isLetter(b.charAt(j))) j++; String f = b.substring(i, j); for (int k = 0; k < 4; k++) if (FACES[k].equals(f)) { b = b.substring(0, i) + FACES[(k + dir) & 3] + b.substring(j); break; } }
+		if (b.contains("axis=") && (dir & 1) == 1) b = b.contains("axis=x") ? b.replace("axis=x", "axis=z") : b.replace("axis=z", "axis=x");
+		s(cx + x, y, cz + z, b);
+	}
+	private static boolean trodden(int x, int z) { double r = Math.hypot(x, z), a = Math.atan2(z, x); if (r < 7.6) return true; if (Math.abs(x) + .8 * Math.sin(z * .35) < 1.8 && z > 0) return true; if (r > 21) return false; for (int i = 0; i < 6; i++) { double g = i * Math.PI / 3 + Math.PI / 6 * 0 + Math.PI / 6, d = Math.IEEEremainder(a - g, 2 * Math.PI); if (Math.abs(d) * r < 1.3 + .4 * Math.sin(r)) return true; } return false; }
+	private void hamlet() {
+		for (int x = -34; x <= 34; x++) for (int z = -34; z <= 34; z++) { // the ground: level in the middle, meeting the land around it in a soft slope
+			double r = Math.hypot(x, z) + 1.6 * soft(x * .15, 2, z * .15); if (r > 34) continue; int slope = r < 26 ? 0 : (int) Math.round((r - 26) * .9);
+			for (int y = slope + 1; y <= 16; y++) s(x, y, z, AIR);
+			if (slope == 0) { boolean p = trodden(x, z); double q = Math.hypot(x, z); s(x, 0, z, p ? q < 7 ? Math.abs(q - 5.4) < .6 ? "polished_silkstone" : mod(x + z, 2) == 0 ? "silkstone_tiles" : "silkstone_bricks" : hash(x, 0, z) < .25 ? "minecraft:coarse_dirt" : PATH : TURF); for (int y = -1; y >= -9; y--) s(x, y, z, "?" + (y > -4 ? "minecraft:dirt" : "minecraft:stone")); if (!p && hash(x, 1, z) < .22) s(x, 1, z, hash(x, 2, z) < .7 ? "minecraft:short_grass" : hash(x, 3, z) < .5 ? "minecraft:cornflower" : "minecraft:azure_bluet"); }
+			else for (int y = -slope; y >= -10; y--) s(x, y, z, "?" + (y == -slope ? TURF : y > -slope - 3 ? "minecraft:dirt" : "minecraft:stone"));
+		}
+		// the great spindle in the middle of the square
+		for (int y = 1; y <= 15; y++) { s(0, y, 0, LOG); double w = y == 1 ? 3.3 : y >= 5 && y <= 11 ? 2.6 * Math.sin((y - 4) / 8. * Math.PI) + .4 : 0; for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) { double r = Math.hypot(x, z); if (r > 0 && r <= w) s(x, y, z, y == 1 ? r > 2.3 ? "silkstone_brick_slab" : "polished_silkstone" : mod(y, 3) == 0 ? "wing_silk" : "silk_block"); } }
+		for (int[] d : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) { s(d[0], 2, d[1], "minecraft:lantern"); s(d[0], 13, d[1], "gloamwood_slab"); } s(0, 16, 0, "silk_lamp"); s(0, 17, 0, "minecraft:lightning_rod");
+		// six houses, each of another trade
+		int[][] H = {{17, 10}, {0, 0}, {-17, 10}, {-18, -9}, {0, -20}, {18, -9}}; int[] D = {1, 0, 3, 3, 0, 1}, W = {4, 0, 4, 4, 5, 4}, L = {5, 0, 5, 5, 5, 5};
+		for (int i = 0; i < 6; i++) if (i != 1) { house(H[i][0], H[i][1], D[i], W[i], L[i], i); thread(0, 14, 0, H[i][0], 6 + W[i], H[i][1]); }
+		// two posts and a beam: the gate; a low hedge of stakes on both sides
+		for (int k = -1; k <= 1; k += 2) { for (int y = 0; y <= 6; y++) s(4 * k, y, 24, y == 0 ? "silkstone_bricks" : LOG); s(4 * k, 7, 24, "silk_lamp"); s(3 * k, 5, 24, brow("gloamwood", k > 0 ? "east" : "west")); }
+		for (int x = -5; x <= 5; x++) s(x, 6, 24, Math.abs(x) == 4 ? LOG : LOG + "[axis=x]"); for (int x = -2; x <= 2; x += 2) { s(x, 5, 24, "minecraft:chain"); s(x, 4, 24, "minecraft:lantern[hanging=true]"); }
+		for (int i = 0; i < 180; i++) { double a = i * Math.PI / 90; int x = (int) Math.round(Math.cos(a) * 24.4), z = (int) Math.round(Math.sin(a) * 24.4); if (z > 20 && Math.abs(x) < 6) continue; if (AIR.equals(at(x, 1, z)) || String.valueOf(at(x, 1, z)).contains("grass")) { s(x, 1, z, mod(i, 12) == 0 ? LOG : "minecraft:dark_oak_fence"); if (mod(i, 12) == 0) { s(x, 2, z, LOG); s(x, 3, z, mod(i, 24) == 0 ? "minecraft:lantern" : "gloamwood_slab"); } } }
+		field(-9, 17); field(10, 19); rack(9, -13, 0); rack(-8, -13, 0); rack(8, 10, 1); watch(-20, 1); watch(21, 1);
+	}
+	/** A sagging thread with a lamp half way. */
+	private void thread(int xa, int ya, int za, int xb, int yb, int zb) { int n = 40; int lx = 99, lz = 99, ly = 99; for (int i = 2; i < n; i++) { double t = i / (double) n; int x = (int) Math.round(xa + (xb - xa) * t), z = (int) Math.round(za + (zb - za) * t), y = (int) Math.round(ya + (yb - ya) * t - 2.4 * Math.sin(t * Math.PI)); if (x == lx && y == ly && z == lz) continue; if (AIR.equals(at(x, y, z))) s(x, y, z, "minecraft:cobweb"); if (i == n / 2 && AIR.equals(at(x, y - 1, z))) { s(x, y - 1, z, "minecraft:chain"); s(x, y - 2, z, "minecraft:lantern[hanging=true]"); } lx = x; ly = y; lz = z; } }
+	private void field(int cx, int cz) { for (int x = -3; x <= 3; x++) for (int z = -2; z <= 2; z++) { boolean rim = Math.abs(x) == 3 || Math.abs(z) == 2; s(cx + x, 0, cz + z, rim ? "gloamwood_log[axis=" + (Math.abs(z) == 2 ? "x" : "z") + "]" : x == 0 ? "minecraft:water" : "minecraft:farmland[moisture=7]"); s(cx + x, 1, cz + z, rim || x == 0 ? AIR : (z == 0 ? "minecraft:beetroots[age=3]" : cx < 0 ? "minecraft:wheat[age=7]" : "minecraft:carrots[age=7]")); } }
+	/** Cloth drying between two posts. */
+	private void rack(int cx, int cz, int dir) { for (int u = -2; u <= 2; u++) { boolean post = Math.abs(u) == 2; for (int y = 1; y <= 3; y++) in(dir, cx, cz, u, y, 0, post ? "minecraft:dark_oak_fence" : y == 3 ? "gloamwood_slab" : AIR); if (!post) in(dir, cx, cz, u, 2, 0, new String[] {"minecraft:pink_carpet", "minecraft:light_gray_carpet", "minecraft:purple_carpet"}[u + 1].replace("carpet", "wool")); } }
+	private void watch(int cx, int cz) { for (int y = 1; y <= 9; y++) for (int a = -1; a <= 1; a += 2) for (int b = -1; b <= 1; b += 2) s(cx + a, y, cz + b, y < 7 ? LOG : "minecraft:dark_oak_fence"); for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) { s(cx + x, 7, cz + z, PLANK); if (Math.max(Math.abs(x), Math.abs(z)) == 2) s(cx + x, 8, cz + z, "minecraft:dark_oak_fence"); int q = Math.max(Math.abs(x), Math.abs(z)); s(cx + x, 10 + 2 - q, cz + z, q == 0 ? TILE + "_planks" : stair(TILE, Math.abs(x) >= Math.abs(z) ? x > 0 ? "west" : "east" : z > 0 ? "north" : "south")); } for (int y = 1; y <= 7; y++) s(cx, y, cz, "minecraft:ladder[facing=south]"); for (int y = 1; y <= 7; y++) s(cx, y, cz - 1, y == 7 ? PLANK : LOG); s(cx, 11, cz, "silk_lamp"); s(cx, 8, cz, AIR); }
+	private void house(int cx, int cz, int dir, int w, int l, int kind) {
+		int h = 4; String wall = kind % 2 == 0 ? "silk_bricks" : "paper_wall", base = "silkstone_bricks";
+		for (int u = -w; u <= w; u++) for (int v = -l; v <= l; v++) {
+			boolean ex = Math.abs(u) == w, ez = Math.abs(v) == l, post = (ex && (ez || mod(v + l, 5) == 0)) || ez && Math.abs(u) == 2 && v == l || ez && u == 0 && v == -l;
+			for (int y = -3; y <= 0; y++) in(dir, cx, cz, u, y, v, base); in(dir, cx, cz, u, 1, v, ex || ez ? base : PLANK);
+			for (int y = 2; y <= 1 + h; y++) { String b = AIR; if (ex || ez) { boolean win = y >= 3 && y <= 4 && (ex && mod(v + l, 5) >= 2 && mod(v + l, 5) <= 3 || v == -l && Math.abs(u) == 2); b = post ? LOG : y == 1 + h ? LOG + (ex ? "[axis=z]" : "[axis=x]") : win ? "minecraft:light_gray_stained_glass_pane" : y == 2 ? base : wall; if (v == l && Math.abs(u) <= 1 && y <= 4) b = u == 0 ? AIR : y <= 4 ? wall : b; if (v == l && u == 0 && y == 4) b = wall; } in(dir, cx, cz, u, y, v, b); }
+		}
+		// the roof: steep, wide over the walls, the gables timbered
+		for (int i = 0; i <= w + 1; i++) for (int v = -l - 1; v <= l + 1; v++) { int u = w + 1 - i, y = h + 1 + i; boolean edge = Math.abs(v) == l + 1;
+			for (int k = -1; k <= 1; k += 2) { in(dir, cx, cz, u * k, y, v, u == 0 ? TILE + "_planks" : stair(edge ? "gloamwood" : TILE, k > 0 ? "west" : "east")); if (edge && u > 0 && i > 0) in(dir, cx, cz, u * k, y - 1, v, brow("gloamwood", k > 0 ? "east" : "west")); }
+			if (u == 0) in(dir, cx, cz, 0, y + 1, v, edge ? "gloamwood_slab" : TILE + "_slab");
+			if (Math.abs(v) == l) for (int q = -u + 1; q < u; q++) in(dir, cx, cz, q, y, v, q == 0 ? i >= 1 && i <= 2 ? "minecraft:light_gray_stained_glass_pane" : LOG : i == 0 ? LOG + "[axis=x]" : wall);
+			else if (Math.abs(v) < l) for (int q = -u + 1; q < u; q++) in(dir, cx, cz, q, y, v, i == 1 && mod(v + l, 5) == 0 ? LOG + "[axis=x]" : AIR); }
+		// porch, steps, lamps
+		in(dir, cx, cz, 0, 1, l + 1, "silkstone_brick_stairs[facing=north]"); in(dir, cx, cz, 0, 2, l, AIR); in(dir, cx, cz, 0, 3, l, AIR);
+		for (int k = -1; k <= 1; k += 2) { in(dir, cx, cz, k, 1, l + 1, "silkstone_brick_slab"); in(dir, cx, cz, 2 * k, 4, l + 1, "minecraft:chain"); in(dir, cx, cz, 2 * k, 3, l + 1, "minecraft:lantern[hanging=true]"); in(dir, cx, cz, 2 * k, 1, l + 1, "urn[facing=south]"); }
+		for (int v = -l + 2; v <= l - 1; v += 5) for (int k = -1; k <= 1; k += 2) { in(dir, cx, cz, (w + 1) * k, 2, v, "minecraft:dark_oak_trapdoor[facing=" + (k > 0 ? "east" : "west") + ",half=bottom,open=false]"); in(dir, cx, cz, (w + 1) * k, 2, v + 1, "minecraft:dark_oak_trapdoor[facing=" + (k > 0 ? "east" : "west") + ",half=bottom,open=false]"); }
+		// hearth and chimney
+		for (int y = 1; y <= h + w + 4; y++) for (int a = 0; a < 2; a++) if (a == 0 || y < 5) in(dir, cx, cz, w - a, y, -l + 1, a == 1 && y == 2 ? "minecraft:campfire[lit=true]" : a == 1 && y == 3 ? AIR : a == 1 && y > h + 3 ? y > h + 2 + 3 ? AIR : base : y == h + w + 4 ? "silkstone_brick_wall" : a == 0 || y > 3 ? base : base);
+		in(dir, cx, cz, 0, h + 2, 0, "minecraft:lantern[hanging=true]"); in(dir, cx, cz, 0, h + 3, 0, "gloamwood_log[axis=x]"); for (int q = -w + 1; q < w; q++) in(dir, cx, cz, q, h + 3, 0, "gloamwood_log[axis=x]");
+		for (int u = -1; u <= 1; u++) for (int v = -2; v <= 2; v++) in(dir, cx, cz, u, 2, v, "minecraft:" + (Math.abs(u) == 1 || Math.abs(v) == 2 ? "purple" : "light_gray") + "_carpet");
+		// what they live from
+		String[] a = switch (kind) { case 0 -> new String[] {"silk_loom", "minecraft:loom", "pollen_harp", "old_crate"}; case 2 -> new String[] {"weapon_rack", "minecraft:smithing_table", "jaw_rack", "minecraft:anvil"}; case 3 -> new String[] {"alchemy_set", "mushroom_bed", "tall_urn", "minecraft:brewing_stand"}; case 4 -> new String[] {"book_pile", "swarm_idol", "minecraft:lectern", "bone_candelabra"}; default -> new String[] {"old_crate", "minecraft:barrel", "weapon_rack", "minecraft:composter"}; };
+		for (int i = 0; i < 4; i++) in(dir, cx, cz, -w + 1, 2, -l + 1 + i * 2, a[i].startsWith("minecraft:barrel") || a[i].startsWith("minecraft:composter") || a[i].contains("table") || a[i].contains("stand") ? a[i] : a[i] + "[facing=east]");
+		in(dir, cx, cz, w - 1, 2, 2, "minecraft:purple_bed[facing=north,part=foot]"); in(dir, cx, cz, w - 1, 2, 1, "minecraft:purple_bed[facing=north,part=head]"); in(dir, cx, cz, w - 1, 2, l - 1, "minecraft:bookshelf"); in(dir, cx, cz, w - 1, 3, l - 1, "minecraft:potted_fern");
+	}
 }

@@ -54,7 +54,7 @@ public class Colossus extends Structure {
 		if (y == 999) {
 			int lo = 999, hi = -999; long sum = 0;
 			for (int a = -2; a <= 2; a++) for (int b = -2; b <= 2; b++) { int h = c.chunkGenerator().getHeightInGround(x + a * 21, z + b * 21, Heightmap.Type.OCEAN_FLOOR_WG, c.world(), c.noiseConfig()); lo = Math.min(lo, h); hi = Math.max(hi, h); sum += h; }
-			if (lo < 58 || hi - lo > 26) return Optional.empty();
+			if (lo < 58 || hi - lo > (shape.equals("hamlet") ? 9 : 26)) return Optional.empty();
 			at = (int) (sum / 25);
 		}
 		BlockPos o = new BlockPos(x, at, z);
@@ -135,6 +135,7 @@ public class Colossus extends Structure {
 		private EntityType<?> who(int rank, int i) {
 			if (Realm.is(shape)) {
 				java.util.function.Function<Kind, EntityType<?>> k = Arachnophobia.TYPES::get; java.util.function.Function<Critter.Species, EntityType<?>> c = Arachnophobia.CRITTERS::get;
+				if (rank >= 4) return c.apply(Critter.Species.values()[Critter.Species.SPINNER.ordinal() + rank - 4]);
 				return switch (shape) {
 					case "anthill" -> rank == 3 ? c.apply(Critter.Species.HERCULESBEETLE) : rank == 1 ? k.apply(Kind.STAGBEETLE) : rank == 2 ? k.apply(Kind.WORKER) : k.apply(i % 3 == 2 ? Kind.ANT : Kind.FIREANT);
 					case "garden" -> rank == 3 ? c.apply(Critter.Species.SKYQUEEN) : rank == 1 ? c.apply(Critter.Species.STAREWEAVER) : c.apply(i % 2 == 0 ? Critter.Species.RAZORWING : Critter.Species.SPOREWING);

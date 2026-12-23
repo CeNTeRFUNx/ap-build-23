@@ -83,6 +83,7 @@ public final class Dress {
 
 	/** Called where the plan says "air". */
 	public static String at(Plan p, int x, int y, int z, String zone, long seed) {
+		if (zone.equals("bare")) return null;
 		Set set = SETS.get(zone);
 		String under = p.at(x, y - 1, z);
 		if (full(under)) return floor(p, x, y, z, set, seed, own(zone));
