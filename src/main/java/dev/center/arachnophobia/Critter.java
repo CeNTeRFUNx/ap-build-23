@@ -648,7 +648,6 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 	public boolean wet() { return species != null && species.traits() != null && species.traits().wet(); }
 	/** In the water, or for a strider on it. */
 	public boolean afloat() { return isTouchingWater() || species.is(Habit.SKATE) && getWorld().getFluidState(BlockPos.ofFloored(getX(), getY() - .3, getZ())).isIn(net.minecraft.registry.tag.FluidTags.WATER); }
-	@Override public boolean canBreatheInWater() { return wet() || super.canBreatheInWater(); }
 	@Override public boolean isPushedByFluids() { return !wet() && super.isPushedByFluids(); }
 	private boolean water(ServerWorld w, Vec3d p) { return w.getFluidState(BlockPos.ofFloored(p)).isIn(net.minecraft.registry.tag.FluidTags.WATER); }
 	/** Strokes: a push, a glide, another push. Striders stay in the plane of the surface, swimmers go anywhere the water is. */

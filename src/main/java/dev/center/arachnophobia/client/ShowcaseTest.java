@@ -607,7 +607,7 @@ public class ShowcaseTest implements FabricClientGameTest {
 			for (var e : reg.getIndexedEntries()) {
 				java.util.TreeSet<String> names = new java.util.TreeSet<>();
 				for (net.minecraft.entity.SpawnGroup g : net.minecraft.entity.SpawnGroup.values()) for (var q : e.value().getSpawnSettings().getSpawnEntries(g).getEntries()) { var id = net.minecraft.registry.Registries.ENTITY_TYPE.getId(q.type); if (id.getNamespace().equals(Arachnophobia.ID)) names.add(id.getPath()); }
-				System.out.println("[Lives] " + e.registryKey().getValue() + " " + names.size() + " " + names);
+				System.out.println("[Lives] " + e.getKey().get().getValue() + " " + names.size() + " " + names);
 			}
 		});
 		java.util.List<dev.center.arachnophobia.Critter.Species> all = java.util.Arrays.stream(dev.center.arachnophobia.Critter.Species.values()).filter(q -> q.ordinal() >= dev.center.arachnophobia.Critter.Species.DIVINGBEETLE.ordinal() && q.ordinal() <= dev.center.arachnophobia.Critter.Species.SANDHOPPER.ordinal()).toList();

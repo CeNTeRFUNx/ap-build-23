@@ -314,6 +314,7 @@ _add('bone_fields',[('karakurt',18,1,2),('antlion',14,1,2),('tarantulahawk',12,1
 _add('venom_marsh',[('waterscorpion',26,1,3),('assassinbug',14,1,2)],[('divingbeetle',18,1,3),('backswimmer',18,2,5)])
 _add('crystal_depths',[('voidmoth',10,1,1),('whipspider',16,1,2)],[('chorushopper',14,2,4),('icecrawler',14,2,4)])
 tag('entity_type/arthropod',[N(x) for x in KN+list(BE.SP)+['moonmoth','leech','dragonfly','mosquito','candlebug','stonecrab']+BE.NEW7+BE.NEW10],'minecraft')
+tag('entity_type/can_breathe_under_water',[N(x) for x in('divingbeetle','backswimmer','waterscorpion','seastrider','isopod','seaspider','mantisshrimp','waterstrider')],'minecraft')
 # ---- the Rot
 for k,q_ in dict(rotcow='rot meat',rotpig='rot meat',rotsheep='rot cloth',rotwolf='rot fang',rothorse='rot bone',rothen='rot feather',rotwalker='rot iron',rotvillager='rot gold',splitjaw='fang meat ichor',gutwalker='rot meat ichor',ocular='soul slime',toothworm='fang bone',lungbag='rot slime',heartroot='ichor rot',ribcrawler='bone fang',fleshpillar='rot meat ichor bone',wombfly='rot slime').items():lt(f'entities/{k}',[_m[x] for x in q_.split()],'entity')
 lt('entities/mawking',[_d('ichor',6,10),_d('lord_seal',1,1),_d('fang',6,12),_v('diamond',3,8),_v('netherite_scrap',1,2),_v('experience_bottle',10,20)],'entity')
