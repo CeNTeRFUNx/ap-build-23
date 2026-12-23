@@ -426,14 +426,14 @@ final class Keep {
 	}
 
 	// ------------------------------------------------------------------ the Theatre of Wings: foyer, four rings of boxes under a painted dome, and a stage where the last act is a fight
-	private static final String[] CREAM = {"silk_bricks", "silk_bricks", "silk_tiles", "polished_pollen"}; private static final String GOLD = "polished_honey", ROOF = "noct_brick";
+	private static final String[] CREAM = {"silk_bricks", "silk_bricks", "silk_bricks", "polished_pollen"}; private static final String GOLD = "polished_honey", ROOF = "noct_brick";
 	private void theatre() {
 		int CZ0 = 4; for (int x = -25; x <= 25; x++) for (int z = -40; z <= 40; z++) {
 			int a = Math.abs(x); boolean stage = z < -13, foyer = z > 24; int w = stage ? 19 : 25; if (a > w) continue; boolean wall = a == w || z == -40 || z == 40 || stage && z == -14 && false; double r = Math.hypot(x, z - CZ0); int H = stage ? 34 : 24;
 			for (int y = -6; y < 0; y++) s(x, y, z, "silkstone_bricks");
 			int t = a == w ? mod(z, 6) : mod(x, 6), d = Math.abs(t - 3); // 3: a pilaster
 			for (int y = 0; y <= H; y++) {
-				String b; if (y == 0) b = mod(x, 4) == 0 || mod(z, 4) == 0 ? "polished_pollen" : mod(x / 4 + z / 4, 2) == 0 ? "silk_tiles" : "pollen_tiles";
+				String b; if (y == 0) b = mod(x, 4) == 0 || mod(z, 4) == 0 ? "polished_pollen" : mod(x / 4 + z / 4, 2) == 0 ? "silkstone_tiles" : "pollen_tiles";
 				else if (wall) { int q = mod(y - 1, 12); b = y == H || y == 12 ? GOLD : y == H - 1 ? "chiseled_pollen" : d == 3 ? y == 1 || y == 11 ? "chiseled_pollen" : "pollen_pillar" : !stage && d <= 1 && q >= 2 && q <= (d == 0 ? 8 : 7) ? q == 5 ? GOLD : d == 0 && q == 8 ? "minecraft:pink_stained_glass" : "minecraft:white_stained_glass" : d == 2 && q == 1 ? "polished_pollen" : stone(CREAM, x, y, z); }
 				else b = y == H ? "silk_planks" : AIR; s(x, y, z, b); }
 			// mansard
@@ -509,7 +509,7 @@ final class Keep {
 	}
 
 	// ------------------------------------------------------------------ the Belfry over nothing: eight flying arches hold a tower of black stone, and something else has made its home beside the bell
-	private static final String[] NIGHT = {"umbral_bricks", "minecraft:obsidian", "cracked_umbral_bricks", "polished_umbral"};
+	private static final String[] NIGHT = {"umbral_bricks", "polished_umbral", "cracked_umbral_bricks", "polished_umbral"};
 	private void belltower() {
 		int ST = 16, TOP = 65, SPIRE = 100; double R = 12.6;
 		for (int x = -14; x <= 14; x++) for (int z = -14; z <= 14; z++) {

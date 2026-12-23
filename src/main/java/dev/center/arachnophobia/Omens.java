@@ -45,6 +45,7 @@ public final class Omens {
 		long t = w.getTimeOfDay() % 24000, day = w.getTimeOfDay() / 24000;
 		if (now == Omen.NONE) {
 			if (!w.getGameRules().getBoolean(EVENTS) || w.getPlayers().isEmpty() || day < 3) return;
+			if (t == 2400 && w.random.nextInt(100) < 18) caravan(w, w.getPlayers().get(w.random.nextInt(w.getPlayers().size())));
 			if (t == 13000 && w.random.nextInt(100) < 24) begin(w, w.getMoonPhase() == 0 || w.random.nextInt(3) == 0 ? Omen.BLOOD_MOON : w.random.nextBoolean() ? Omen.SWARM : Omen.SPIDER_RAIN);
 			else if (t == 1200 && w.random.nextInt(100) < 9) begin(w, w.random.nextBoolean() ? Omen.MOTH_ECLIPSE : Omen.GREAT_MOLT);
 			return;
@@ -55,6 +56,13 @@ public final class Omens {
 	public static void begin(ServerWorld w, Omen o) {
 		if (now != Omen.NONE) end(w); if (o == Omen.NONE) return; now = o; left = o == Omen.GREAT_MOLT ? 6000 : o == Omen.MOTH_ECLIPSE ? 5000 : 9600;
 		for (ServerPlayerEntity p : w.getServer().getPlayerManager().getPlayerList()) { Net.send(p, new Net.Omen(o.ordinal())); if (p.getServerWorld() != w) continue; p.sendMessage(Text.translatable("omen.arachnophobia_nightmare." + id(o)).formatted(o == Omen.GREAT_MOLT ? Formatting.GOLD : Formatting.DARK_RED, Formatting.BOLD), true); p.sendMessage(Text.translatable("omen.arachnophobia_nightmare." + id(o) + ".hint").formatted(Formatting.GRAY, Formatting.ITALIC), false); w.playSound(null, p.getBlockPos(), Arachnophobia.sound(o == Omen.GREAT_MOLT ? "whisper" : "nova"), SoundCategory.AMBIENT, 1.4f, .6f); }
+	}
+	/** A nomad with two beetles of burden comes by and goes his way. */
+	static Folk caravan(ServerWorld w, ServerPlayerEntity p) {
+		double a = w.random.nextDouble() * 6.283; BlockPos b = w.getTopPosition(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, BlockPos.ofFloored(p.getX() + Math.cos(a) * 26, 0, p.getZ() + Math.sin(a) * 26)); if (!w.getFluidState(b.down()).isEmpty()) return null;
+		if (!(Arachnophobia.CRITTERS.get(Critter.Species.NOMAD).create(w, SpawnReason.EVENT) instanceof Folk f)) return null; f.refreshPositionAndAngles(b.getX() + .5, b.getY(), b.getZ() + .5, 0, 0); f.addCommandTag("caravan"); w.spawnEntity(f);
+		for (int i = 0; i < 2; i++) { Critter c = Arachnophobia.CRITTERS.get(Critter.Species.LONGHORN).create(w, SpawnReason.EVENT); if (c == null) continue; c.refreshPositionAndAngles(b.getX() + .5 + i * 2 - 1, b.getY(), b.getZ() + 2.5, 0, 0); c.addCommandTag("caravan"); w.spawnEntity(c); c.attachLeash(f, true); }
+		p.sendMessage(Text.translatable("omen.arachnophobia_nightmare.caravan").formatted(Formatting.GOLD), true); return f;
 	}
 	private static String id(Omen o) { return o.name().toLowerCase(java.util.Locale.ROOT); }
 	private static void end(ServerWorld w) {

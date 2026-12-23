@@ -65,6 +65,7 @@ public final class Atmosphere {
 				case "spore_lowlands" -> { tr = .205f; tg = .14f; tb = .18f; te = 92; }
 				case "husk_shores" -> { tr = .34f; tg = .31f; tb = .27f; te = 150; } case "nacre_reef" -> { tr = .30f; tg = .37f; tb = .42f; te = 160; } case "void_orchard" -> { tr = .13f; tg = .10f; tb = .21f; te = 130; } case "silent_molt" -> { tr = .20f; tg = .19f; tb = .22f; te = 96; } case "star_hive" -> { tr = .32f; tg = .25f; tb = .15f; te = 150; }
 				case "pyre_hive" -> { tr = .36f; tg = .17f; tb = .08f; te = 120; } case "brood_gardens" -> { tr = .22f; tg = .13f; tb = .19f; te = 100; } case "carrion_flats" -> { tr = .23f; tg = .18f; tb = .15f; te = 110; }
+				case "womb" -> { tr = .30f; tg = .10f; tb = .085f; te = 170; }
 				case "blade_sea" -> { tr = 0.6f; tg = 0.68f; tb = 0.46f; te = 232; }
 				case "anthill_steppe" -> { tr = 0.7f; tg = 0.56f; tb = 0.4f; te = 263; }
 				case "jade_grove" -> { tr = 0.48f; tg = 0.62f; tb = 0.54f; te = 192; }

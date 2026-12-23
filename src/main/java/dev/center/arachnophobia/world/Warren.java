@@ -55,8 +55,10 @@ public class Warren extends Feature<DefaultFeatureConfig> {
 	public static BlockPos anyHall(long s, int cx) { for (int i = cx; i < cx + 40; i++) { double[] k = hall(s, i, 2); if (k != null && k[1] < 0 && noise(s ^ 5, k[0] / 170., 0, k[2] / 170.) > .45) return BlockPos.ofFloored(k[0], k[1], k[2]); } return null; }
 	private static Home home(long s, int x, int z) { return HOMES[(int) (Dress.hash(s, Math.floorDiv(x + (int) (18 * Math.sin(z * .04)), 128), 77, Math.floorDiv(z + (int) (18 * Math.sin(x * .04)), 128)) * HOMES.length)]; }
 
-	@Override
-	public boolean generate(FeatureContext<DefaultFeatureConfig> c) {
+	/** What it costs, for the tests. */
+	public static final java.util.concurrent.atomic.AtomicLong NANOS = new java.util.concurrent.atomic.AtomicLong(), CHUNKS = new java.util.concurrent.atomic.AtomicLong();
+	@Override public boolean generate(FeatureContext<DefaultFeatureConfig> c) { long t = System.nanoTime(); boolean b = grow(c); NANOS.addAndGet(System.nanoTime() - t); CHUNKS.incrementAndGet(); return b; }
+	private boolean grow(FeatureContext<DefaultFeatureConfig> c) {
 		StructureWorldAccess w = c.getWorld(); if (!w.toServerWorld().getGameRules().getBoolean(Omens.CAVES)) return false;
 		int x0 = c.getOrigin().getX() & ~15, z0 = c.getOrigin().getZ() & ~15, lo = -54, NY = 27; long s = w.getSeed(); Random r = c.getRandom(); BlockPos.Mutable p = new BlockPos.Mutable(), q = new BlockPos.Mutable();
 		double[] g = new double[5 * 5 * NY]; double min = 9; for (int i = 0; i < 5; i++) for (int j = 0; j < 5; j++) for (int k = 0; k < NY; k++) { double v = field(s, x0 + i * 4, lo + k * 4, z0 + j * 4); g[(i * 5 + j) * NY + k] = v; min = Math.min(min, v); }
@@ -87,7 +89,7 @@ public class Warren extends Feature<DefaultFeatureConfig> {
 		return switch (home) {
 			case 0 -> Arachnophobia.TYPES.get(i % 3 == 0 ? Kind.FIREANT : Kind.ANT); case 1 -> i % 2 == 0 ? Arachnophobia.CRITTERS.get(Critter.Species.SILK_SPIDER) : Arachnophobia.TYPES.get(Kind.SPIDERLING);
 			case 2 -> Arachnophobia.TYPES.get(Kind.HONEYGUARD); case 3 -> Arachnophobia.CRITTERS.get(i % 2 == 0 ? Critter.Species.CAVECRICKET : Critter.Species.WHIPSPIDER);
-			case 4 -> Arachnophobia.CRITTERS.get(i % 2 == 0 ? Critter.Species.SPOREANT : Critter.Species.BLOATER); default -> Arachnophobia.CRITTERS.get(i % 2 == 0 ? Critter.Species.BONE_SPIDER : Critter.Species.GHOUL); };
+			case 4 -> Arachnophobia.CRITTERS.get(i == 0 && r.nextInt(3) == 0 ? Critter.Species.SPOREHERMIT : i % 2 == 0 ? Critter.Species.SPOREANT : Critter.Species.BLOATER); default -> Arachnophobia.CRITTERS.get(i % 2 == 0 ? Critter.Species.BONE_SPIDER : Critter.Species.GHOUL); };
 	}
 	private static void mob(StructureWorldAccess w, EntityType<?> type, BlockPos at) { if (type == null || !(type.create(w.toServerWorld(), SpawnReason.STRUCTURE) instanceof MobEntity m)) return; m.refreshPositionAndAngles(at.getX() + .5, at.getY(), at.getZ() + .5, w.getRandom().nextFloat() * 360, 0); w.spawnEntityAndPassengers(m); }
 }

@@ -82,6 +82,7 @@ public class Folk extends Critter implements Merchant {
 		if (customer != null) { getNavigation().stop(); getLookControl().lookAt(customer, 30, 30); if (!customer.isAlive() || squaredDistanceTo(customer) > 64) setCustomer(null); }
 		if (world.getTime() > fresh + 24000 && offers != null && customer == null) { for (TradeOffer o : offers) o.resetUses(); fresh = world.getTime(); }
 		if (age % 100 == 0 && getHealth() < getMaxHealth()) heal(1);
+		if (age > 24000 && age % 200 == 0 && getCommandTags().contains("caravan") && world.getClosestPlayer(this, 40) == null) { for (Critter c : world.getEntitiesByClass(Critter.class, getBoundingBox().expand(12), c -> c.getCommandTags().contains("caravan"))) c.discard(); return; }
 		super.mobTick(world);
 	}
 

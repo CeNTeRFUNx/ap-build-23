@@ -46,7 +46,7 @@ public final class Womb {
 	private static List<? extends Critter> boss(ServerWorld w) { return w.getEntitiesByType(Arachnophobia.CRITTERS.get(Critter.Species.PROGENITOR), new net.minecraft.util.math.Box(-60, 0, -60, 60, 190, 60), e -> true); }
 	private static void wake(ServerWorld w) {
 		for (ServerPlayerEntity p : w.getPlayers()) if (p.getY() < Y - 14) p.teleport(w, .5, Y + 1, 30.5, Set.of(), 180, 0, true);
-		if (w.getPlayers().stream().noneMatch(p -> p.isAlive() && !p.isSpectator() && p.age > 60) || !boss(w).isEmpty() || w.getPlayers().stream().allMatch(p -> p.getAttachedOrElse(DONE, 0L) > w.getServer().getOverworld().getTime() - 24000)) return;
+		if (w.getPlayers().stream().noneMatch(p -> p.isAlive() && !p.isSpectator() && p.age > 60) || !boss(w).isEmpty() || w.getPlayers().stream().allMatch(p -> p.getAttachedOrElse(DONE, 0L) > 0 && p.getAttachedOrElse(DONE, 0L) > w.getServer().getOverworld().getTime() - 24000)) return;
 		Critter c = Arachnophobia.CRITTERS.get(Critter.Species.PROGENITOR).create(w, SpawnReason.TRIGGERED); if (c == null) return; c.refreshPositionAndAngles(.5, Y, -14.5, 0, 0); w.spawnEntity(c); hearts(w, false);
 		for (ServerPlayerEntity p : w.getPlayers()) { Net.send(p, new Net.Shake(0, Y, -14, 1)); p.sendMessage(Text.translatable("message.arachnophobia_nightmare.womb.awake").formatted(Formatting.DARK_RED), true); } w.playSound(null, new BlockPos(0, Y, -14), Arachnophobia.sound("roar_mawking"), SoundCategory.HOSTILE, 5, .5f);
 	}
