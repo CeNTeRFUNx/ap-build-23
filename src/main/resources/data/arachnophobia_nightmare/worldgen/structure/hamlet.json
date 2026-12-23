@@ -1,1 +1,1 @@
-{"type":"arachnophobia_nightmare:colossus","biomes":"#arachnophobia_nightmare:has_structure/hamlet","step":"surface_structures","spawn_overrides":{},"terrain_adaptation":"none","shape":"hamlet"}
+{"type":"arachnophobia_nightmare:colossus","biomes":"#arachnophobia_nightmare:has_structure/hamlet","step":"top_layer_modification","spawn_overrides":{},"terrain_adaptation":"none","shape":"hamlet"}
