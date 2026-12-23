@@ -30,7 +30,8 @@ public class Arachnophobia implements ModInitializer {
 	public static EntityType<WebShot> WEB_SHOT;
 
 	public static Identifier id(String path) { return Identifier.of(ID, path); }
-	public static SoundEvent sound(String name) { return SOUNDS.get(name); }
+	/** A name nobody recorded is no reason to stop a server. */
+	public static SoundEvent sound(String name) { SoundEvent s = SOUNDS.get(name); if (s == null) { System.err.println("[Arachnophobia] no sound " + name); return SOUNDS.get("slam"); } return s; }
 
 	@Override
 	public void onInitialize() {

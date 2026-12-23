@@ -150,7 +150,7 @@ public class Brute extends Critter {
 		playSound(move.act == Act.SUMMON ? roar() : Arachnophobia.sound(species.voice() + "_idle"), 1.8f, .8f + random.nextFloat() * .15f);
 	}
 
-	private net.minecraft.sound.SoundEvent roar() { return Arachnophobia.sound("roar_" + species.voice()); }
+	private net.minecraft.sound.SoundEvent roar() { return Arachnophobia.sound("roar_" + switch (species) { case TIDELORD -> "leviathan"; case DEADLAMP -> "reaper"; case ELDERPEDE -> "scolomother"; default -> species.voice(); }); }
 	private int phase, fed;
 	private int walled; private Vec3d spot = Vec3d.ZERO;
 	private static Vec3d flat(Vec3d v) { Vec3d f = v.multiply(1, 0, 1); return f.lengthSquared() < 1e-4 ? new Vec3d(0, 0, 1) : f.normalize(); }

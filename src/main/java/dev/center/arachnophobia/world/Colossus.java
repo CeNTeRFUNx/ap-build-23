@@ -56,7 +56,7 @@ public class Colossus extends Structure {
 			for (int a = -2; a <= 2; a++) for (int b = -2; b <= 2; b++) { int h = c.chunkGenerator().getHeightInGround(x + a * 21, z + b * 21, Heightmap.Type.OCEAN_FLOOR_WG, c.world(), c.noiseConfig()); lo = Math.min(lo, h); hi = Math.max(hi, h); sum += h; }
 			if (!shape.equals("sunken")) if (lo < (shape.equals("mastaba") || shape.equals("apiary") ? 63 : 58) || hi - lo > (shape.equals("hamlet") ? 9 : shape.equals("mastaba") || shape.equals("apiary") ? 12 : 26)) return Optional.empty();
 			if (shape.equals("sunken")) { if (hi > 41 || hi - lo > 12) return Optional.empty(); return found(c, x, (int) (sum / 25), z); }
-			if (shape.equals("lanternmine") || shape.equals("viaduct")) if (lo < 63 || hi - lo > 14) return Optional.empty();
+			if (shape.equals("lanternmine") || shape.equals("viaduct")) if (lo < 62 || hi - lo > (shape.equals("viaduct") ? 22 : 15)) return Optional.empty();
 			at = (int) (sum / 25);
 		}
 		return found(c, x, at, z);
