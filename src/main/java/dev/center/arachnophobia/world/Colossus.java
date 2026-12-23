@@ -60,7 +60,7 @@ public class Colossus extends Structure {
 			}
 			int lo = h[3], hi = h[21]; long sum = 0; for (int k = 3; k < 22; k++) sum += h[k]; // a single pit or crag does not count
 			int even = (int) (sum / 19);
-			if (shape.equals("sunken")) { if (h[23] > 43 || hi - lo > 16) return Optional.empty(); return found(c, x, Math.min(even, 40), z); }
+			if (shape.equals("sunken")) { if (hi > 43 || hi - lo > 18) return Optional.empty(); return found(c, x, Math.min(even, 40), z); }
 			int dry = switch (shape) { case "hamlet" -> 62; case "mastaba", "apiary", "lanternmine", "viaduct" -> 63; default -> 58; }, slope = switch (shape) { case "hamlet" -> 11; case "mastaba", "apiary" -> 17; case "lanternmine" -> 18; case "viaduct" -> 22; default -> 24; };
 			if (lo < dry || hi - lo > slope || h[0] < dry - 6) return Optional.empty();
 			at = even;

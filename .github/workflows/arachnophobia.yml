@@ -55,7 +55,7 @@ jobs:
       fail-fast: false
       max-parallel: 5
       matrix:
-        scenes: [tourapart, vastfarend_clock, vastfarend_organ]
+        scenes: [tourapart, vastfarorgan, vastfar_8of9]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
