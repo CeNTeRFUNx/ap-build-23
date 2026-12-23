@@ -296,7 +296,7 @@ final class Engines {
 					for (LivingEntity e : Arsenal.around(w, a, out.add(0, .8, 0), 3.4)) { e.timeUntilRegen = 0; if (Arsenal.hurt(w, a, e, force * 1.5f)) Arsenal.touch(ore, w, e, a); Arsenal.push(e, Vec3d.ZERO, .75); } return false; });
 			}
 			case GAZE -> { // whoever stands in the look turns to stone; a blow on stone hurts more
-				Arsenal.sound(w, a, SoundEvents.ENTITY_ELDER_GUARDIAN_CURSE, .7f, 1.4f); Vec3d eye = a.getEyePos(); Fx.at(w, Fx.Kind.CONE, Fx.SAND, eye.add(look), look, 11, 18); int n = 0;
+				Arsenal.sound(w, a, SoundEvents.ENTITY_ELDER_GUARDIAN_CURSE, .7f, 1.4f); Fx.at(w, Fx.Kind.CONE, Fx.SAND, eye.add(look), look, 11, 18); int n = 0;
 				for (LivingEntity e : Arsenal.around(w, a, eye.add(look.multiply(6)), 8)) { Vec3d d = Fx.middle(e).subtract(eye); if (d.length() > 13 || d.normalize().dotProduct(look) < .72 || !a.canSee(e)) continue; n++; boolean big = e.getMaxHealth() > 160; int hold = big ? 30 : 80; Arsenal.give(e, StatusEffects.SLOWNESS, hold, big ? 3 : 9, a); Arsenal.give(e, StatusEffects.WEAKNESS, hold, 3, a); Arsenal.give(e, StatusEffects.JUMP_BOOST, hold, 128, a);
 					Arsenal.later(t -> { if (t % 5 == 0) w.spawnParticles(new net.minecraft.particle.BlockStateParticleEffect(ParticleTypes.BLOCK, net.minecraft.block.Blocks.STONE.getDefaultState()), e.getX(), e.getBodyY(.5), e.getZ(), 6, e.getWidth() * .4, e.getHeight() * .3, e.getWidth() * .4, 0); if (t < hold && e.isAlive()) return true; if (e.isAlive()) { Arsenal.extra(w, e, a, force); Fx.at(w, Fx.Kind.SHARDS, Fx.SAND, e.getPos(), 1.4 + e.getWidth(), 14); w.playSound(null, e.getBlockPos(), SoundEvents.BLOCK_STONE_BREAK, SoundCategory.PLAYERS, 1.4f, .7f); } return false; }); }
 				if (n == 0) return true;

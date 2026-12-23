@@ -70,7 +70,7 @@ final class Panels {
 		}
 		@Override public void render(DrawContext d, int mx, int my, float delta) {
 			super.render(d, mx, my, delta); drawMouseoverTooltip(d, mx, my);
-			if (mx >= x + 104 && mx < x + 232 && my >= y + 19 && my < y + 84) { String[] kin = {"formic", "lunamoth", "mantid", "scolo", "serpentine"}; int i = (my - y - 19) / 13; if (i < 5) d.drawTooltip(textRenderer, textRenderer.wrapLines(Text.translatable("favour." + Arachnophobia.ID + "." + kin[i]), 180), mx, my); }
+			if (mx >= x + 104 && mx < x + 232 && my >= y + 19 && my < y + 84) { String[] kin = {"formic", "lunamoth", "mantid", "scolo", "serpentine"}; int i = (my - y - 19) / 13; if (i < 5) d.drawOrderedTooltip(textRenderer, textRenderer.wrapLines(Text.translatable("favour." + Arachnophobia.ID + "." + kin[i]), 180), mx, my); }
 			else for (int i = 0; i < 6; i++) if (handler.getCursorStack().isEmpty() && !handler.getSlot(i).hasStack() && isPointWithinBounds(i < 3 ? 8 : 80, 20 + i % 3 * 22, 16, 16, mx, my)) d.drawTooltip(textRenderer, Text.translatable("place." + Arachnophobia.ID + "." + Jewels.PANEL[i].name().toLowerCase(java.util.Locale.ROOT)), mx, my);
 		}
 	}
@@ -116,7 +116,7 @@ final class Panels {
 		@Override protected void drawForeground(DrawContext d, int mx, int my) { d.drawText(textRenderer, title, titleX, titleY, 0xE8D6B0, false); d.drawText(textRenderer, playerInventoryTitle, playerInventoryTitleX, playerInventoryTitleY, 0xB8A488, false); }
 		@Override public void render(DrawContext d, int mx, int my, float delta) {
 			super.render(d, mx, my, delta); drawMouseoverTooltip(d, mx, my); if (!handler.getCursorStack().isEmpty()) return;
-			String[] k = {"thing", "gene", "ichor"}; int[][] p = {{26, 36}, {62, 20}, {62, 52}}; for (int i = 0; i < 3; i++) if (!handler.getSlot(i).hasStack() && isPointWithinBounds(p[i][0], p[i][1], 16, 16, mx, my)) d.drawTooltip(textRenderer, textRenderer.wrapLines(say(k[i]), 190), mx, my);
+			String[] k = {"thing", "gene", "ichor"}; int[][] p = {{26, 36}, {62, 20}, {62, 52}}; for (int i = 0; i < 3; i++) if (!handler.getSlot(i).hasStack() && isPointWithinBounds(p[i][0], p[i][1], 16, 16, mx, my)) d.drawOrderedTooltip(textRenderer, textRenderer.wrapLines(say(k[i]), 190), mx, my);
 		}
 	}
 }
