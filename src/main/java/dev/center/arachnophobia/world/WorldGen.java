@@ -52,6 +52,7 @@ public final class WorldGen {
 		COLOSSUS = Registry.register(Registries.STRUCTURE_TYPE, Arachnophobia.id("colossus"), () -> Colossus.CODEC);
 		COLOSSUS_PIECE = Registry.register(Registries.STRUCTURE_PIECE, Arachnophobia.id("colossus"), Colossus.Piece::new);
 		for (Giants.Type t : Giants.Type.values()) Registry.register(Registries.FEATURE, Arachnophobia.id("giant_" + t.name().toLowerCase(java.util.Locale.ROOT)), (Feature<DefaultFeatureConfig>) new Giants(t));
+		Registry.register(Registries.FEATURE, Arachnophobia.id("turf"), (Feature<DefaultFeatureConfig>) new Turf());
 		for (Marvel.Type t : Marvel.Type.values()) Registry.register(Registries.FEATURE, Arachnophobia.id("marvel_" + t.name().toLowerCase(java.util.Locale.ROOT)), (Feature<DefaultFeatureConfig>) new Wonders(t));
 		for (Decor.Type t : Decor.Type.values()) Registry.register(Registries.FEATURE, Arachnophobia.id(t.name().toLowerCase(java.util.Locale.ROOT)), (Feature<DefaultFeatureConfig>) new Decor(t));
 
@@ -72,7 +73,9 @@ public final class WorldGen {
 		}
 
 		NetherBiomes.addNetherBiome(EMBER_NEST, MultiNoiseUtil.createNoiseHypercube(.35f, .35f, 0, 0, 0, 0, .1f));
-		TheEndBiomes.addHighlandsBiome(CRYSTAL_WEB, 2.5);
+		NetherBiomes.addNetherBiome(biome("pyre_hive"), MultiNoiseUtil.createNoiseHypercube(.62f, -.30f, 0, 0, 0, 0, .05f)); NetherBiomes.addNetherBiome(biome("brood_gardens"), MultiNoiseUtil.createNoiseHypercube(-.42f, .50f, 0, 0, 0, 0, .05f)); NetherBiomes.addNetherBiome(biome("carrion_flats"), MultiNoiseUtil.createNoiseHypercube(-.12f, -.62f, 0, 0, 0, 0, .05f));
+		TheEndBiomes.addHighlandsBiome(CRYSTAL_WEB, 1.1); TheEndBiomes.addMidlandsBiome(CRYSTAL_WEB, CRYSTAL_WEB, 2);
+		for (String b : new String[] {"husk_shores", "nacre_reef", "void_orchard", "silent_molt", "star_hive"}) { RegistryKey<Biome> k = biome(b); TheEndBiomes.addHighlandsBiome(k, .8); TheEndBiomes.addMidlandsBiome(k, k, 3); TheEndBiomes.addBarrensBiome(k, k, 3); }
 
 		net.fabricmc.fabric.api.biome.v1.BiomeModifications.addFeature(BiomeSelectors.foundInOverworld(), net.minecraft.world.gen.GenerationStep.Feature.UNDERGROUND_DECORATION, RegistryKey.of(net.minecraft.registry.RegistryKeys.PLACED_FEATURE, Arachnophobia.id("den")));
 		net.fabricmc.fabric.api.biome.v1.BiomeModifications.addFeature(BiomeSelectors.foundInOverworld().or(BiomeSelectors.includeByKey(biome("web_hollows"), biome("venom_marsh"))), net.minecraft.world.gen.GenerationStep.Feature.UNDERGROUND_DECORATION, RegistryKey.of(net.minecraft.registry.RegistryKeys.PLACED_FEATURE, Arachnophobia.id("rot_heart")));
