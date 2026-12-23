@@ -53,7 +53,7 @@ jobs:
       fail-fast: false
       max-parallel: 5
       matrix:
-        scenes: [lands_1of4, lands_2of4, vast_7of9, vast_8of9, vast_9of9, lands_3of4, lands_4of4, vast_5of9, grass_2of8, grass_4of8, grass_8of8]
+        scenes: [lands_7of7, lands_5of7, lands_6of7, vast_5of9, lands_3of7]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4

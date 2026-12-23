@@ -105,7 +105,7 @@ final class Realm {
 		boolean near = ward(x, y, z, 1.2) || way(WAYS, x, y, z, 1.1) != null;
 		if (near) {
 			double[] w = nearest(x, y, z); boolean floor = ward(x, y + 1, z, 0) || way(WAYS, x, y + 1, z, 0) != null;
-			if (floor) { if (w == WARDS[4] && Math.hypot(x, z + 4) < 13) { double r = Math.hypot(x, z + 4); return Math.abs(r - 9) < .6 ? "chiseled_formic" : Math.abs(Math.sin(Math.atan2(z + 4, x) * 4)) * r < .7 ? "polished_formic" : "formic_tiles"; } return mix("formic_tiles", "formic_bricks", "formic_soil", x, y, z); }
+			if (floor) { if (w == WARDS[4] && Math.hypot(x, z + 4) < 13) { double r = Math.hypot(x, z + 4); return Math.abs(r - 9) < 1.1 ? Math.abs(r - 9) < .6 ? "honey_lamp" : "chiseled_honey" : Math.abs(Math.sin(Math.atan2(z + 4, x) * 4)) * r < .9 ? "polished_honey" : "formic_tiles"; } if (hash(x >> 1, 9, z >> 1) < .10 && y != 0) return "honeycomb_wall"; return mix("formic_tiles", "formic_bricks", "formic_soil", x, y, z); }
 			if (w == WARDS[3] || w == WARDS[2]) return h < .16 ? "formic_lamp" : "nursery_comb";
 			if (h < .035) return "formic_lamp";
 			return mix("formic_bricks", "formic_rock", "cracked_formic_bricks", x, y, z);
@@ -124,10 +124,12 @@ final class Realm {
 			double q = Math.hypot(x, z + 16); if (y == f && q < 5) return q > 4 ? "formic_brick_slab" : "polished_formic";
 			if (y == f + 1 && q < 1 && x == 0) return "altar[boss=9]"; if (y == f + 1 && Math.abs(q - 3) < .5 && Math.abs(x) == 3) return "minecraft:candle[candles=4,lit=true]";
 			for (int i = 0; i < 6; i++) { double a = i * 1.0472 + .52; if (Math.hypot(x - Math.cos(a) * 11.6, z + 4 - Math.sin(a) * 10.2) < 1.25) return y == f + 5 ? "formic_lamp" : y == f || y > f + 9 ? "chiseled_formic" : "formic_pillar"; }
+			for (int i = 0; i < 5; i++) { double a = i * 1.2566 + .2, cx = Math.cos(a) * 6.8, cz = -4 + Math.sin(a) * 6.2, low = f + 6.4 + (i % 2) * 1.6, d = Math.pow((x - cx) / 1.7, 2) + Math.pow((y - low) / 2.4, 2) + Math.pow((z - cz) / 1.7, 2); if (d < 1) return d < .3 ? "honey_lamp" : "minecraft:orange_stained_glass"; if (Math.hypot(x - cx, z - cz) < .8 && y > low) return "wax_block"; } // drops of amber as big as a man, still growing
+			if (y >= f + 2 && y < f + 9 && Math.abs(x) <= 5 && z <= -17 && z >= -19) { double e = Math.pow(x / 5.2, 2) + Math.pow((y - f - 1) / 8.0, 2); if (e < 1) return e > .74 ? "chiseled_honey" : e > .5 ? "honeycomb_wall" : mod(x + y, 3) == 0 ? "honey_lamp" : "amber_fossil"; } // the wall behind her
 			if (y == f && r > 13.2 && mod(x + z, 2) == 0) return h < .5 ? "egg_sac" : "royal_jelly_block";
 			return null;
 		}
-		if (w == WARDS[2] || w == WARDS[3]) { if (y == f && r > 3.4 && r < 7.2 && Math.abs(z - w[2]) > 1.6 && Math.abs(x - w[0]) > 1.6 && mod(x, 2) == 0 && mod(z, 2) == 0) return h < .6 ? "egg_sac" : h < .7 ? "brood_nest[who=0]" : "royal_jelly_block"; return null; }
+		if (w == WARDS[2] || w == WARDS[3]) { for (int i = 0; i < 4; i++) { double a = i * 1.571 + .78, cx = w[0] + Math.cos(a) * 5, cz = w[2] + Math.sin(a) * 4.6, d = Math.pow((x - cx) / 1.5, 2) + Math.pow((y - f - .8) / 1.7, 2) + Math.pow((z - cz) / 2.3, 2); if (d < 1) return d < .3 ? "honey_lamp" : mod(z, 2) == 0 ? "minecraft:smooth_quartz" : "wax_block"; } if (y == f && r > 3.4 && r < 7.2 && Math.abs(z - w[2]) > 1.6 && Math.abs(x - w[0]) > 1.6 && mod(x, 2) == 0 && mod(z, 2) == 0) return h < .6 ? "egg_sac" : h < .7 ? "brood_nest[who=0]" : "royal_jelly_block"; return null; }
 		if (w == WARDS[0]) { if (r > 4 && Math.abs(z - w[2]) > 1.8 && x < w[0] + 5 && y < f + 1 + (int) (3.4 * noise(x * .4, 5, z * .4)) && y < f + 3) return h < .8 ? "ant_store" : "minecraft:honey_block"; return null; }
 		if (w == WARDS[1]) { if (y == f && r > 6.2 && Math.abs(z - w[2]) > 3 && mod(z, 3) == 0) return "weapon_rack[facing=" + (z > w[2] ? "north" : "south") + "]"; return null; }
 		if (w == WARDS[5]) { if (y == f && r > 5 && r < 10 && mod(x, 4) == 0 && mod(z, 4) == 0) return h < .5 ? "minecraft:brown_mushroom_block" : "plumpcap_block"; if (y == f && r < 10 && h < .10 && mod(x, 4) != 0) return h < .05 ? "formic_sprout" : null; return null; }
