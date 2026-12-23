@@ -33,7 +33,11 @@ def go():
     for i,(r,e,rp,ep) in enumerate(BOOK):
         nm(f'chronicle.{M}.{i}',r,e)
         for j in range(3):nm(f'chronicle.{M}.{i}.{j+1}',rp[j],ep[j])
+def apart():
+    # one structure does not grow through another
+    for n,o in(('catacombs','hamlets'),('sleeper_hall','hamlets'),('ember_catacombs','ember_bastions'),('end_catacombs','void_halls')):
+        p=D+f'worldgen/structure_set/{n}.json';j=json.load(open(p));j['placement']['exclusion_zone']={'other_set':N(o),'chunk_count':8};J(p,j)
 if __name__=='__main__':
-    RU.clear();EN.clear();go()
+    RU.clear();EN.clear();go();apart()
     for f,L in(('ru_ru',RU),('en_us',EN)):
         p=A+f'lang/{f}.json';o=json.load(open(p,encoding='utf8'));o.update(L);json.dump(o,open(p,'w',encoding='utf8'),ensure_ascii=False,indent=1)
