@@ -2364,5 +2364,10 @@
  "subtitles.arachnophobia_nightmare.webpriest_idle": "Тварь: голос",
  "subtitles.arachnophobia_nightmare.wing_death": "Паук умирает",
  "subtitles.arachnophobia_nightmare.wing_hurt": "Паук ранен",
- "subtitles.arachnophobia_nightmare.wing_idle": "Гудят крылья"
+ "subtitles.arachnophobia_nightmare.wing_idle": "Гудят крылья",
+ "menu.arachnophobia.clouds": "Облака",
+ "menu.arachnophobia.clouds.0": "рисованные",
+ "menu.arachnophobia.clouds.1": "живые, быстрые",
+ "menu.arachnophobia.clouds.2": "живые",
+ "menu.arachnophobia.clouds.3": "живые, лучшие"
 }

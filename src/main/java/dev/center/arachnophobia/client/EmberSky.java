@@ -34,7 +34,8 @@ final class EmberSky {
 		RenderSystem.enableBlend(); RenderSystem.defaultBlendFunc(); RenderSystem.depthMask(false); RenderSystem.enableDepthTest(); RenderSystem.disableCull();
 		RenderSystem.setShader(ShaderProgramKeys.POSITION_TEX_COLOR);
 		float breath = .90f + .10f * (float) Math.sin(t * .021) * (float) Math.sin(t * .008);
-		dome(far, far == GRASS ? .004 * Math.sin(t * .012) : t * .000006, breath, reach); dome(near, -t * .000030, 1, reach * .98f); haze(reach * .96f);
+		if (far == SKY && Config.I.sky && Config.I.clouds > 0) { net.minecraft.client.render.Fog f = RenderSystem.getShaderFog(); if (Heavens.alive(t, 0, 1, f.red(), f.green(), f.blue(), 1, 0, 0, reach)) { RenderSystem.defaultBlendFunc(); haze(reach * .96f); RenderSystem.enableCull(); RenderSystem.depthMask(true); RenderSystem.disableBlend(); return; } }
+		dome(far, far == GRASS ? .004 * Math.sin(t * .012) : t * .000006, breath, reach); dome(near, -t * (far == GRASS ? .00012 : .000030), 1, reach * .98f); haze(reach * .96f);
 		RenderSystem.enableCull(); RenderSystem.depthMask(true); RenderSystem.disableBlend();
 	}
 

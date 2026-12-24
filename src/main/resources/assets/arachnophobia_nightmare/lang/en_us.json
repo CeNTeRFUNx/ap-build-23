@@ -2364,5 +2364,10 @@
  "subtitles.arachnophobia_nightmare.webpriest_idle": "Webpriest calls",
  "subtitles.arachnophobia_nightmare.wing_death": "Spider dies",
  "subtitles.arachnophobia_nightmare.wing_hurt": "Spider hurts",
- "subtitles.arachnophobia_nightmare.wing_idle": "Wings drone"
+ "subtitles.arachnophobia_nightmare.wing_idle": "Wings drone",
+ "menu.arachnophobia.clouds": "Clouds",
+ "menu.arachnophobia.clouds.0": "painted",
+ "menu.arachnophobia.clouds.1": "alive, fast",
+ "menu.arachnophobia.clouds.2": "alive",
+ "menu.arachnophobia.clouds.3": "alive, finest"
 }

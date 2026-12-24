@@ -14,6 +14,8 @@ public final class Config {
 	public float scareVolume = 1f, barSize = .66f, shakePower = 1f;
 	/** No more effects than this at once; the oldest go first. */
 	public int maxEffects = 400;
+	/** 0: painted, 1-3: alive, finer and finer. */
+	public int clouds = 2;
 	/** Quads of spiders in one frame before the lighter meshes take over. */
 	public int detail = 110_000;
 

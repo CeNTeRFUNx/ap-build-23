@@ -50,6 +50,7 @@ final class Proof {
 		if (scene.contains("arms")) arms(c, t);
 		if (scene.contains("aim")) aim(c, t);
 		if (scene.contains("gait")) gait(c, t, scene);
+		if (scene.contains("pack")) pack(c, t);
 		if (scene.contains("lairs")) lairs(c, t, scene);
 		if (scene.contains("sky")) sky(c, t);
 		if (scene.contains("titan")) titans(c, t, scene);
@@ -216,10 +217,20 @@ final class Proof {
 	}
 	private static boolean free(ServerWorld w, BlockPos p) { var s = w.getBlockState(p); return s.getCollisionShape(w, p).isEmpty() || s.getCollisionShape(w, p).getMax(net.minecraft.util.math.Direction.Axis.Y) <= .1 || s.getBlock() instanceof net.minecraft.block.LadderBlock || s.getBlock() instanceof net.minecraft.block.DoorBlock; }
 
+	// ---- with the companions of the pack
+	private static void pack(ClientGameTestContext c, TestServerContext t) {
+		System.out.println("[Proof] mods " + net.fabricmc.loader.api.FabricLoader.getInstance().getAllMods().stream().map(m -> m.getMetadata().getId() + "=" + m.getMetadata().getVersion()).filter(s -> !s.startsWith("fabric-")).toList());
+		t.runCommand("time set 3000"); t.runCommand("gamemode survival @a"); c.waitTicks(40); c.runOnClient(q -> { q.options.hudHidden = false; q.setScreen(new net.minecraft.client.gui.screen.ingame.InventoryScreen(q.player)); }); c.waitTicks(60); c.takeScreenshot("pack_inventory"); c.runOnClient(q -> q.setScreen(null));
+		t.runOnServer(s -> { me(s).requestTeleport(.5, Y, 9.5); int i = 0; for (String id : new String[] {"tarantula", "amethyst_spider", "titan_spider", "centipede", "bonehound", "widow"}) if (all().containsKey(id)) { MobEntity m = put(s, all().get(id), (i++ - 2.5) * 3.4, -1, true); } me(s).getInventory().setStack(me(s).getInventory().selectedSlot, new ItemStack(dev.center.arachnophobia.Titan.ITEMS.get("molt_axe"))); }); c.runOnClient(q -> { q.player.setYaw(180); q.player.setPitch(2); }); c.waitTicks(50); c.takeScreenshot("pack_mobs"); c.runOnClient(q -> q.player.setPitch(-22)); c.waitTicks(20); c.takeScreenshot("pack_sky");
+		c.runOnClient(q -> q.options.setPerspective(net.minecraft.client.option.Perspective.THIRD_PERSON_BACK)); c.waitTicks(10); c.takeScreenshot("pack_third"); c.runOnClient(q -> q.options.setPerspective(net.minecraft.client.option.Perspective.FIRST_PERSON)); String broken = c.computeOnClient(q -> q.world == null ? "no world" : ""); say(broken.isEmpty(), "the game runs with every companion " + broken);
+	}
+
 	// ---- the sky at every hour
 	private static void sky(ClientGameTestContext c, TestServerContext t) {
 		reset(t); t.runCommand("gamemode spectator @a"); t.runOnServer(s -> me(s).requestTeleport(.5, Y + 22, .5)); int[][] at = {{1000, -90}, {6000, 0}, {6000, 90}, {12300, 90}, {12900, 90}, {13100, 0}, {15500, -90}, {18000, 0}, {18000, 90}}; int n = 0;
 		for (int[] h : at) for (int up = 0; up < 2; up++) { if (up == 1 && n % 4 > 1) { n++; continue; } int u = up; t.runCommand("time set " + h[0]); c.runOnClient(q -> { q.options.hudHidden = true; q.player.setYaw(h[1]); q.player.setPitch(u == 0 ? -8 : -46); }); c.waitTicks(130); c.takeScreenshot("sky_" + (n++) + "_" + h[0] + "_" + h[1] + (up == 1 ? "_up" : "")); }
+		t.runCommand("time set 5500"); c.runOnClient(q -> { q.player.setYaw(20); q.player.setPitch(-24); }); c.waitTicks(20); for (int i = 0; i < 240; i++) { c.waitTicks(2); ShowcaseTest.frames(c, "drift", 1); }
+		t.runCommand("time set 41000"); c.waitTicks(20); c.runOnClient(q -> { q.player.setYaw(0); q.player.setPitch(-34); }); for (int d = 1; d < 8; d++) { int dd = d; if (c.computeOnClient(q -> (dd * 40503L >>> 3 & 7) < 3)) { t.runCommand("time set " + (d * 24000L + 17000)); break; } } c.waitTicks(160); for (int i = 0; i < 60; i++) { c.waitTicks(2); ShowcaseTest.frames(c, "aurora", 1); } c.takeScreenshot("sky_aurora");
 		t.runCommand("weather rain"); t.runCommand("time set 5000"); c.waitTicks(200); c.runOnClient(q -> q.player.setPitch(-10)); c.takeScreenshot("sky_rain"); t.runCommand("weather clear"); c.waitTicks(160);
 		int bad = c.computeOnClient(q -> { for (int d = 2; d < 40; d++) if ((d * 2654435761L >>> 9 & 3) == 0) return d; return -1; }); t.runCommand("time set " + (bad * 24000L + 18000)); c.waitTicks(700); c.runOnClient(q -> { q.player.setYaw(0); q.player.setPitch(-10); }); c.waitTicks(3); c.takeScreenshot("sky_bad_0"); c.runOnClient(q -> { q.player.setYaw(-60); q.player.setPitch(-14); }); c.waitTicks(3); c.takeScreenshot("sky_bad_1"); c.runOnClient(q -> { q.player.setYaw(120); q.player.setPitch(-14); }); c.waitTicks(3); c.takeScreenshot("sky_bad_2");
 		t.runOnServer(s -> me(s).requestTeleport(.5, Y + 1.2, .5)); c.runOnClient(q -> { q.player.setYaw(180); q.player.setPitch(-16); }); c.waitTicks(20); // the leg

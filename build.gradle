@@ -20,6 +20,7 @@ dependencies {
 	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 	modCompileOnly fabricApi.module('fabric-client-gametest-api-v1', project.fabric_api_version)
 	modLocalRuntime fabricApi.module('fabric-client-gametest-api-v1', project.fabric_api_version)
+	if (project.hasProperty('pack')) for (m in file('modpack.txt').readLines()) if (m.trim()) modLocalRuntime("maven.modrinth:${m.trim()}") { transitive = false } // everything the pack brings along, only for the test run
 	if (project.hasProperty('opt')) { // the optimisation mods of the pack, only for the test run
 		modLocalRuntime 'maven.modrinth:sodium:mc1.21.4-0.6.13-fabric'
 		for (m in ['lithium:mc1.21.4-0.15.3-fabric', 'iris:1.8.8+1.21.4-fabric', 'ferrite-core:7.1.3-fabric', 'modmenu:13.0.4']) modLocalRuntime("maven.modrinth:$m") { transitive = false }

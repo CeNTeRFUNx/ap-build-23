@@ -22,7 +22,8 @@ import net.minecraft.world.World;
 public final class Heavens {
 	private Heavens() { }
 	private static Identifier pic(String n) { return Arachnophobia.id("textures/environment/" + n + ".png"); }
-	private static final Identifier LOW = pic("cloud_low"), HIGH = pic("cloud_high"), MOON = pic("great_moon"), SUN = pic("great_sun"), NIGHT = pic("night_sky");
+	private static final Identifier LOW = pic("cloud_low"), HIGH = pic("cloud_high"), NOISE = pic("sky_noise"), MOON = pic("great_moon"), SUN = pic("great_sun"), NIGHT = pic("night_sky");
+	private static final net.minecraft.client.gl.ShaderProgramKey ALIVE = new net.minecraft.client.gl.ShaderProgramKey(Arachnophobia.id("core/heavens"), VertexFormats.POSITION, net.minecraft.client.gl.Defines.EMPTY); private static boolean broken;
 	/** 0 an ordinary sky, 1 a night one should have stayed inside; glides. */
 	static float dread; private static float day = 1, dusk, wet, reach;
 
@@ -50,11 +51,24 @@ public final class Heavens {
 		float clear = 1 - wet * .92f; if (sy > -.32) disc(SUN, sx, sy, .52, 1, 1 - .34f * dusk, .92f - .62f * dusk, clear * smooth((float) (sy + .30) / .25f));
 		RenderSystem.defaultBlendFunc(); float full = .62f + .38f * Math.abs(4 - w.getMoonPhase()) / 4f; // the thinner the moon, the paler
 		if (sy < .34) disc(MOON, -sx, -sy, .27, full, full * (1 - .16f * dread), full * (1 - .34f * dread), clear * smooth((float) (.34 - sy) / .4f) * (1 - .30f * dread));
-		sheet(HIGH, .11, t * .0000070, t * .0000022, .97, .62f * (1 - .5f * wet), sx, sy); sheet(LOW, .15, t * .0000210, t * .0000090, .955, .94f, sx, sy);
+		long night_ = Math.floorDiv(w.getTimeOfDay() - 6000, 24000L); float curtain = (night_ * 40503L >>> 3 & 7) < 3 ? (1 - day) * (1 - smooth(dusk * 2)) * (1 - wet) * (1 - dread) : 0, cover = .535f + .045f * (float) Math.sin(t * .00021 + night_) - .055f * dread * .8f - .23f * wet;
+		if (Config.I.clouds > 0 && alive(t, sx, sy, fr, fg, fb, 0, curtain, cover, reach * .955)) RenderSystem.defaultBlendFunc(); else { RenderSystem.setShader(ShaderProgramKeys.POSITION_TEX_COLOR);
+		sheet(HIGH, .11, t * .0000070, t * .0000022, .97, .62f * (1 - .5f * wet), sx, sy); sheet(LOW, .15, t * .0000210, t * .0000090, .955, .94f, sx, sy); }
 		float giants = Math.max(dread, Math.max(wet * .6f, (1 - day) * .22f)); if (giants > .05f) for (int i = 0; i < 2; i++) giant(i, t, giants, fr, fg, fb);
 		haze(fr, fg, fb);
 		RenderSystem.enableCull(); RenderSystem.depthMask(true); RenderSystem.disableBlend();
 	}
+
+	/** The living part, drawn by a shader of our own; false: it could not be had, let the painted sheets do. */
+	static boolean alive(double t, double sx, double sy, float fr, float fg, float fb, int kind, float curtain, float cover, double r) {
+		if (broken) return false; net.minecraft.client.gl.ShaderProgram p; try { p = MinecraftClient.getInstance().getShaderLoader().getOrCreateProgram(ALIVE); } catch (RuntimeException e) { p = null; } if (p == null) { broken = true; System.err.println("[Arachnophobia] the sky shader did not load, painted clouds are used"); return false; }
+		RenderSystem.setShader(ALIVE); RenderSystem.setShaderTexture(0, NOISE); RenderSystem.enableBlend(); RenderSystem.blendFunc(GlStateManager.SrcFactor.ONE, GlStateManager.DstFactor.ONE_MINUS_SRC_ALPHA); double l = Math.sqrt(sx * sx + sy * sy);
+		set(p, "Time", (float) (t % 720000 / 20)); set(p, "Sun", (float) (sx / l), (float) (sy / l), .0001f); set(p, "Hour", day, dusk, wet, dread); set(p, "Haze", fr, fg, fb); set(p, "Kind", kind, new int[] {6, 6, 10, 16}[MathHelper.clamp(Config.I.clouds, 0, 3)], curtain, cover);
+		BufferBuilder b = Tessellator.getInstance().begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION); int n = 24; double[] el = {90, 60, 36, 18, 6, 0, -14}; for (int j = 0; j < el.length - 1; j++) for (int i = 0; i < n; i++) for (int k = 0; k < 4; k++) { double az = (i + (k == 1 || k == 2 ? 1 : 0)) * 2 * Math.PI / n, e = Math.toRadians(el[j + (k > 1 ? 1 : 0)]); b.vertex((float) (Math.cos(e) * Math.cos(az) * r), (float) (Math.sin(e) * r), (float) (Math.cos(e) * Math.sin(az) * r)); }
+		BufferRenderer.drawWithGlobalProgram(b.end()); return true;
+	}
+	private static void set(net.minecraft.client.gl.ShaderProgram p, String n, float... v) { net.minecraft.client.gl.GlUniform u = p.getUniform(n); if (u == null) return; switch (v.length) { case 1 -> u.set(v[0]); case 3 -> u.set(v[0], v[1], v[2]); default -> u.set(v[0], v[1], v[2], v[3]); } }
+	static void forget() { broken = false; }
 
 	private static float[] mix(float[] a, float[] b, float k) { return new float[] {a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k}; }
 	private static int rgb(float r, float g, float b, float a) { return (int) (255 * MathHelper.clamp(a, 0, 1)) << 24 | (int) (255 * MathHelper.clamp(r, 0, 1)) << 16 | (int) (255 * MathHelper.clamp(g, 0, 1)) << 8 | (int) (255 * MathHelper.clamp(b, 0, 1)); }
