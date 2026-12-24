@@ -26,7 +26,7 @@ public final class Heavens {
 	/** 0 an ordinary sky, 1 a night one should have stayed inside; glides. */
 	static float dread; private static float day = 1, dusk, wet, reach;
 
-	public static boolean active() { MinecraftClient c = MinecraftClient.getInstance(); return Config.I.sky && c.world != null && c.world.getRegistryKey() == World.OVERWORLD && !Atmosphere.shaders() && c.world.getDimensionEffects().getSkyType() == net.minecraft.client.render.DimensionEffects.SkyType.OVERWORLD; }
+	public static boolean active() { MinecraftClient c = MinecraftClient.getInstance(); return Config.I.sky && c.world != null && c.world.getRegistryKey() == World.OVERWORLD && !Atmosphere.shaders() && c.world.getDimensionEffects().getSkyType() == net.minecraft.client.render.DimensionEffects.SkyType.NORMAL; }
 	/** One night in four, never the first. */
 	static boolean badNight(ClientWorld w) { long d = Math.floorDiv(w.getTimeOfDay() + 6000, 24000L); return d > 1 && (d * 2654435761L >>> 9 & 3) == 0 && w.getSkyAngleRadians(1) > 1.75f && w.getSkyAngleRadians(1) < 4.55f; }
 	static float day() { return day; } static float dusk() { return dusk; }

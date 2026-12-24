@@ -105,7 +105,7 @@ public final class Titan {
 			}
 			case SLAM -> {
 				if (t == m.hit - 3) Arsenal.sound(w, p, Arachnophobia.sound("heavy_swing"), 1, .75f); if (t != m.hit) return; Vec3d c = ground(w, p.getPos().add(dir.multiply(k.reach * .72)));
-				crater(w, k, c, 2.8, 1); for (LivingEntity e : Arsenal.around(w, p, c.add(0, .8, 0), 2.7)) blow(w, p, k, e, stack, 1.45f, e.getPos().subtract(p.getPos()).multiply(1, 0, 1).normalize().multiply(.45), .55, false);
+				crater(w, k, c, 2.8, 1); for (LivingEntity e : new java.util.LinkedHashSet<>(java.util.stream.Stream.concat(Arsenal.around(w, p, c.add(0, .8, 0), 2.7).stream(), Arsenal.around(w, p, p.getPos().add(dir.multiply(k.reach * .34)).add(0, .8, 0), 1.7).stream()).toList())) blow(w, p, k, e, stack, 1.45f, e.getPos().subtract(p.getPos()).multiply(1, 0, 1).normalize().multiply(.45), .55, false);
 			}
 			case THRUST -> {
 				if (t == m.hit - 2) { Arsenal.sound(w, p, Arachnophobia.sound("heavy_swing"), .9f, 1.35f); if (p.isOnGround()) Arsenal.push(p, dir.multiply(.55), .05); } if (t != m.hit) return;

@@ -194,7 +194,7 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 		public float size() { return traits == null ? 1 : traits.size; }
 		/** Whose throat it borrows; null: the voice of an ordinary spider. */
 		public String voice() { return traits == null ? id() : traits.voice; }
-		public boolean arachnid() { return name().endsWith("_SPIDER"); }
+		public boolean arachnid() { return name().endsWith("_SPIDER") || this == HARVESTMAN || this == KARAKURT || this == BLOODTICK || this == SEASPIDER; }
 		public boolean folk() { return ordinal() >= SPINNER.ordinal() && ordinal() <= SPOREHERMIT.ordinal(); }
 		public boolean fireproof() { if (traits != null) return traits.fireproof; return this == EMBERTORT || this == EMBERLING || this == CINDERBULL; }
 		public double armor() { if (traits != null) return traits.armor; return switch (this) { case EMBERTORT, CRYSTALBACK -> 12; case CHITINKNIGHT -> 14; case SKULLCRAB, CINDERBULL -> 9; case MIMIC, GRAVEWARDEN, MIREQUEEN -> 5; default -> 0; }; }
