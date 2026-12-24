@@ -57,7 +57,10 @@ public final class Titan {
 	private static final class Swing { Move move; long from, until; int chain; }
 	private static final Map<PlayerEntity, Swing> SWINGS = new WeakHashMap<>();
 
+	/** A hair of the one nobody has seen whole. */
+	public static Item BRISTLE;
 	static void register() {
+		BRISTLE = Content.item("giant_bristle", Item::new, new Item.Settings().rarity(Rarity.RARE));
 		for (Kind k : KINDS) ITEMS.put(k.name, Content.item(k.name, s -> new Colossal(k, s), new Item.Settings().rarity(Rarity.EPIC)));
 		ServerPlayNetworking.registerGlobalReceiver(Net.Heave.ID, (m, c) -> { if (c.player().getMainHandStack().getItem() instanceof Colossal w) heave(c.player(), w.kind, false); });
 	}

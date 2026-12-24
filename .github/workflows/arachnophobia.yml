@@ -55,7 +55,7 @@ jobs:
       fail-fast: false
       max-parallel: 5
       matrix:
-        scenes: [proofsky, proofaim, prooftitan1, prooftitan2]
+        scenes: [proofsky, prooflairs1, prooflairs2, prooflairs3]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4

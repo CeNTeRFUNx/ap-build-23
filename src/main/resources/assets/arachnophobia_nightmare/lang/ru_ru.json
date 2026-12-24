@@ -2361,5 +2361,8 @@
  "subtitles.arachnophobia_nightmare.wing_death": "Паук умирает",
  "subtitles.arachnophobia_nightmare.wing_hurt": "Паук ранен",
  "subtitles.arachnophobia_nightmare.wing_idle": "Гудят крылья",
- "menu.arachnophobia.sky": "Своё небо и облака"
+ "menu.arachnophobia.sky": "Своё небо и облака",
+ "item.arachnophobia_nightmare.giant_bristle": "Волос Исполина",
+ "omen.arachnophobia_nightmare.colossus": "НОЧЬ ИСПОЛИНА",
+ "omen.arachnophobia_nightmare.colossus.hint": "В тумане кто-то идёт. Видишь тень на земле - беги. Где он ступил, ищи волос."
 }

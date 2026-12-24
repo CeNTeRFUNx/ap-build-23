@@ -100,6 +100,11 @@ public final class Net {
 		@Override public Id<Heave> getId() { return ID; }
 	}
 	/** Somebody has begun such a blow. */
+	/** A foot of the Colossus comes down here in a second and a half. */
+	public record Tread(double x, double y, double z, float yaw) implements CustomPayload {
+		public static final Id<Tread> ID = new Id<>(Arachnophobia.id("tread")); public static final PacketCodec<RegistryByteBuf, Tread> CODEC = PacketCodec.of((v, buf) -> { buf.writeDouble(v.x); buf.writeDouble(v.y); buf.writeDouble(v.z); buf.writeFloat(v.yaw); }, buf -> new Tread(buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readFloat()));
+		@Override public Id<Tread> getId() { return ID; }
+	}
 	public record Swing(int entity, int move) implements CustomPayload {
 		public static final Id<Swing> ID = new Id<>(Arachnophobia.id("swing")); public static final PacketCodec<RegistryByteBuf, Swing> CODEC = PacketCodec.of((v, buf) -> { buf.writeVarInt(v.entity); buf.writeVarInt(v.move); }, buf -> new Swing(buf.readVarInt(), buf.readVarInt()));
 		@Override public Id<Swing> getId() { return ID; }
@@ -118,7 +123,7 @@ public final class Net {
 
 	static void register() {
 		PayloadTypeRegistry.playS2C().register(Omen.ID, Omen.CODEC); PayloadTypeRegistry.playS2C().register(Tally.ID, Tally.CODEC);
-		PayloadTypeRegistry.playC2S().register(Open.ID, Open.CODEC); PayloadTypeRegistry.playC2S().register(Aimed.ID, Aimed.CODEC); PayloadTypeRegistry.playC2S().register(Heave.ID, Heave.CODEC); PayloadTypeRegistry.playS2C().register(Swing.ID, Swing.CODEC);
+		PayloadTypeRegistry.playC2S().register(Open.ID, Open.CODEC); PayloadTypeRegistry.playC2S().register(Aimed.ID, Aimed.CODEC); PayloadTypeRegistry.playC2S().register(Heave.ID, Heave.CODEC); PayloadTypeRegistry.playS2C().register(Swing.ID, Swing.CODEC); PayloadTypeRegistry.playS2C().register(Tread.ID, Tread.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Aimed.ID, (a, c) -> Combat.aimed(c.player(), a));
 		PayloadTypeRegistry.playS2C().register(Scare.ID, Scare.CODEC);
 		PayloadTypeRegistry.playS2C().register(Fear.ID, Fear.CODEC);

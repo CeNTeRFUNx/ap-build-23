@@ -31,7 +31,9 @@ import net.minecraft.world.World;
 public final class Omens {
 	private Omens() { }
 	public static final GameRules.Key<GameRules.BooleanRule> EVENTS = GameRuleRegistry.register("arachnophobiaEvents", GameRules.Category.SPAWNING, GameRuleFactory.createBooleanRule(true)), CAVES = GameRuleRegistry.register("arachnophobiaCaves", GameRules.Category.MISC, GameRuleFactory.createBooleanRule(true));
-	public enum Omen { NONE, SWARM, BLOOD_MOON, SPIDER_RAIN, MOTH_ECLIPSE, GREAT_MOLT }
+	public enum Omen { NONE, SWARM, BLOOD_MOON, SPIDER_RAIN, MOTH_ECLIPSE, GREAT_MOLT, COLOSSUS }
+	/** One night in four, never the first, the sky goes bad; both sides count it for themselves. */
+	public static boolean dark(long time) { long d = Math.floorDiv(time - 6000, 24000L); return d > 1 && (d * 2654435761L >>> 9 & 3) == 0; }
 	public static Omen now = Omen.NONE;
 	private static int left;
 
@@ -46,11 +48,12 @@ public final class Omens {
 		if (now == Omen.NONE) {
 			if (!w.getGameRules().getBoolean(EVENTS) || w.getPlayers().isEmpty() || day < 3) return;
 			if (t == 2400 && w.random.nextInt(100) < 18) caravan(w, w.getPlayers().get(w.random.nextInt(w.getPlayers().size())));
-			if (t == 13000 && w.random.nextInt(100) < 24) begin(w, w.getMoonPhase() == 0 || w.random.nextInt(3) == 0 ? Omen.BLOOD_MOON : w.random.nextBoolean() ? Omen.SWARM : Omen.SPIDER_RAIN);
+			if (t == 13000 && dark(w.getTimeOfDay()) && w.random.nextInt(100) < 55) begin(w, Omen.COLOSSUS);
+			else if (t == 13000 && w.random.nextInt(100) < 24) begin(w, w.getMoonPhase() == 0 || w.random.nextInt(3) == 0 ? Omen.BLOOD_MOON : w.random.nextBoolean() ? Omen.SWARM : Omen.SPIDER_RAIN);
 			else if (t == 1200 && w.random.nextInt(100) < 9) begin(w, w.random.nextBoolean() ? Omen.MOTH_ECLIPSE : Omen.GREAT_MOLT);
 			return;
 		}
-		if (--left <= 0 || (now == Omen.SWARM || now == Omen.BLOOD_MOON || now == Omen.SPIDER_RAIN) && t > 23000) { end(w); return; }
+		if (--left <= 0 || (now == Omen.SWARM || now == Omen.BLOOD_MOON || now == Omen.SPIDER_RAIN || now == Omen.COLOSSUS) && t > 23000) { end(w); return; }
 		if (left % 50 == 0) for (ServerPlayerEntity p : w.getPlayers()) if (p.isAlive() && !p.isSpectator() && !p.isCreative() || p.isCreative() && Boolean.getBoolean("arachnophobia.showcase")) act(w, p);
 	}
 	public static void begin(ServerWorld w, Omen o) {
@@ -69,9 +72,21 @@ public final class Omens {
 		Omen was = now; now = Omen.NONE; left = 0;
 		for (ServerPlayerEntity p : w.getServer().getPlayerManager().getPlayerList()) { Net.send(p, new Net.Omen(0)); if (p.getServerWorld() != w || !p.isAlive() || was == Omen.GREAT_MOLT || was == Omen.MOTH_ECLIPSE) continue; p.sendMessage(Text.translatable("omen.arachnophobia_nightmare.over").formatted(Formatting.GRAY), true); p.addExperience(was == Omen.BLOOD_MOON ? 120 : 70); p.giveOrDropStack(new ItemStack(Content.ICHOR, was == Omen.BLOOD_MOON ? 2 : 1)); }
 	}
+	/** The shadow first, then the foot. It does not break anything: it does not even know that somebody lives here. */
+	public static void tread(ServerWorld w, ServerPlayerEntity p, double far, double way) {
+		double x = p.getX() + Math.cos(way) * far, z = p.getZ() + Math.sin(way) * far; int y = w.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(x), (int) Math.floor(z)); if (Math.abs(y - p.getY()) > 24) return; net.minecraft.util.math.Vec3d at = new net.minecraft.util.math.Vec3d(x, y, z); float yaw = w.random.nextFloat() * 6.283f;
+		for (ServerPlayerEntity q : w.getPlayers(q -> q.squaredDistanceTo(at) < 128 * 128)) Net.send(q, new Net.Tread(x, y, z, yaw)); Fx.at(w, Fx.Kind.RING, 0x15181A, at.add(0, .12, 0), 3.4, 30);
+		Arsenal.later(t -> {
+			if (t < 30) return true; w.playSound(null, x, y, z, Arachnophobia.sound("heavy_slam"), SoundCategory.AMBIENT, 4.5f, .5f); for (ServerPlayerEntity q : w.getPlayers(q -> q.squaredDistanceTo(at) < 4000)) Net.send(q, new Net.Shake(x, y, z, 2.4f));
+			Fx.at(w, Fx.Kind.CRACK, 0x2A2622, at, 4.4, 160); Fx.at(w, Fx.Kind.SMOKE, 0x6A6058, at.add(0, .3, 0), 4, 40); Fx.at(w, Fx.Kind.RING, 0x8A8070, at.add(0, .2, 0), 7, 14); var s = w.getBlockState(BlockPos.ofFloored(x, y - .5, z)); if (!s.isAir()) w.spawnParticles(new net.minecraft.particle.BlockStateParticleEffect(ParticleTypes.BLOCK, s), x, y + .3, z, 160, 2.2, .4, 2.2, .4);
+			for (LivingEntity e : w.getEntitiesByClass(LivingEntity.class, new net.minecraft.util.math.Box(at, at).expand(6, 4, 6), LivingEntity::isAlive)) { double d = Math.hypot(e.getX() - x, e.getZ() - z); if (d < 2.2) e.damage(w, w.getDamageSources().fallingBlock(e), 16); if (d < 6) { double k = 1 - d / 6; Arsenal.push(e, d < .1 ? net.minecraft.util.math.Vec3d.ZERO : e.getPos().subtract(at).multiply(1 / d, 0, 1 / d).multiply(k * 1.1), .25 + k * .5); } }
+			if (w.random.nextInt(100) < 45) w.spawnEntity(new net.minecraft.entity.ItemEntity(w, x + 1.5, y + 3, z + 1.5, new ItemStack(Titan.BRISTLE, 1 + w.random.nextInt(2)))); return false;
+		});
+	}
 	private static final List<Critter.Species> MOTHS = List.of(Critter.Species.DEATHHEAD, Critter.Species.RAZORWING, Critter.Species.SOULMOTH);
 	private static void act(ServerWorld w, ServerPlayerEntity p) {
 		if (!w.isSkyVisible(p.getBlockPos()) && w.getTopY(Heightmap.Type.MOTION_BLOCKING, p.getBlockX(), p.getBlockZ()) - p.getBlockY() > 12) return; // deep down nobody notices
+		if (now == Omen.COLOSSUS) { if (w.random.nextInt(4) == 0) tread(w, p, 8 + w.random.nextInt(22), w.random.nextDouble() * 6.283); return; }
 		if (now == Omen.GREAT_MOLT) { for (LivingEntity e : w.getEntitiesByClass(LivingEntity.class, p.getBoundingBox().expand(40), e -> e instanceof SpiderMob s && !s.kind.boss || e instanceof Critter c && !c.species.mini && !c.species.folk())) { e.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 120, 1, true, false)); if (w.random.nextInt(14) == 0) { e.dropStack(w, new ItemStack(w.random.nextInt(5) == 0 ? Content.STRONG_SILK : Content.CHITIN)); w.spawnParticles(ParticleTypes.WHITE_ASH, e.getX(), e.getBodyY(.6), e.getZ(), 20, .4, .4, .4, .02); } } return; }
 		int have = w.getEntitiesByClass(MobEntity.class, p.getBoundingBox().expand(56), e -> e.getCommandTags().contains("omen")).size(), most = now == Omen.SWARM ? 18 : 12; if (have >= most) return;
 		int n = now == Omen.SWARM ? 5 : 3;

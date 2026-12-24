@@ -28,11 +28,11 @@ public final class Heavens {
 
 	public static boolean active() { MinecraftClient c = MinecraftClient.getInstance(); return Config.I.sky && c.world != null && c.world.getRegistryKey() == World.OVERWORLD && !Atmosphere.shaders() && c.world.getDimensionEffects().getSkyType() == net.minecraft.client.render.DimensionEffects.SkyType.NORMAL; }
 	/** One night in four, never the first. */
-	static boolean badNight(ClientWorld w) { long d = Math.floorDiv(w.getTimeOfDay() + 6000, 24000L); return d > 1 && (d * 2654435761L >>> 9 & 3) == 0 && w.getSkyAngleRadians(1) > 1.75f && w.getSkyAngleRadians(1) < 4.55f; }
+	static boolean badNight(ClientWorld w) { return dev.center.arachnophobia.Omens.dark(w.getTimeOfDay()) && w.getSkyAngleRadians(1) > 1.75f && w.getSkyAngleRadians(1) < 4.55f; }
 	static float day() { return day; } static float dusk() { return dusk; }
 
 	static void tick(MinecraftClient c) {
-		if (c.world == null) { dread = 0; return; } float to = !active() ? 0 : Math.max(badNight(c.world) ? 1 : 0, Math.max(Atmosphere.omen > 0 ? .7f : 0, Math.max(0, .5f - Atmosphere.sanity) * 1.6f)); dread += (MathHelper.clamp(to, 0, 1) - dread) * .006f;
+		if (c.world == null) { dread = 0; return; } float to = !active() ? 0 : Math.max(badNight(c.world) ? 1 : 0, Math.max(Atmosphere.omen == 6 ? 1 : Atmosphere.omen > 0 ? .7f : 0, Math.max(0, .5f - Atmosphere.sanity) * 1.6f)); dread += (MathHelper.clamp(to, 0, 1) - dread) * .006f;
 		float a = c.world.getSkyAngleRadians(1), e = MathHelper.cos(a); day = smooth((e + .14f) / .44f); dusk = (float) Math.exp(-Math.pow((e - .03) / .19, 2));
 	}
 	private static float smooth(float x) { x = MathHelper.clamp(x, 0, 1); return x * x * (3 - 2 * x); }

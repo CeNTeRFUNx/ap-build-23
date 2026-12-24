@@ -2361,5 +2361,8 @@
  "subtitles.arachnophobia_nightmare.wing_death": "Spider dies",
  "subtitles.arachnophobia_nightmare.wing_hurt": "Spider hurts",
  "subtitles.arachnophobia_nightmare.wing_idle": "Wings drone",
- "menu.arachnophobia.sky": "Painted sky and clouds"
+ "menu.arachnophobia.sky": "Painted sky and clouds",
+ "item.arachnophobia_nightmare.giant_bristle": "Bristle of the Colossus",
+ "omen.arachnophobia_nightmare.colossus": "NIGHT OF THE COLOSSUS",
+ "omen.arachnophobia_nightmare.colossus.hint": "Someone walks in the fog. If you see a shadow on the ground, run. Where it trod, look for a bristle."
 }

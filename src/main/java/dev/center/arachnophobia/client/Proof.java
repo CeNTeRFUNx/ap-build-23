@@ -50,6 +50,7 @@ final class Proof {
 		if (scene.contains("arms")) arms(c, t);
 		if (scene.contains("aim")) aim(c, t);
 		if (scene.contains("gait")) gait(c, t, scene);
+		if (scene.contains("lairs")) lairs(c, t, scene);
 		if (scene.contains("sky")) sky(c, t);
 		if (scene.contains("titan")) titans(c, t, scene);
 		if (scene.contains("load")) load(c, t);
@@ -141,7 +142,7 @@ final class Proof {
 			int tried = 0, seen = 0, right = 0; StringBuilder b = new StringBuilder(); boolean limbs = t.computeOnServer(s -> s.getOverworld().getEntityById(n) instanceof Combat.Limbed l && l.pairs() != null);
 			for (int k = 0; k < 6; k++) {
 				int turn = k; int want = c.computeOnClient(q -> { // to a leg on this side, along the middle of one of its parts
-					Entity e = q.world.getEntityById(n); if (e == null) return -9; List<Shape.Bone> l = new ArrayList<>(); Vec3d eye = q.player.getEyePos(), p = e.getPos(); for (Shape.Bone x : Shape.of(e)) if ((limbs ? x.limb() >= 0 : true) && p.x + x.c()[0] > .7 && eye.distanceTo(p.add(x.c()[0], x.c()[1], x.c()[2])) < 2.9) l.add(x); if (l.isEmpty()) return -8;
+					Entity e = q.world.getEntityById(n); if (e == null) return -9; List<Shape.Bone> l = new ArrayList<>(); Vec3d eye = q.player.getEyePos(), p = e.getPos(); for (Shape.Bone x : Shape.of(e)) if ((limbs ? x.limb() >= 0 : true) && x.c()[0] > e.getWidth() * .1 && eye.distanceTo(p.add(x.c()[0], x.c()[1], x.c()[2])) < 2.9) l.add(x); if (l.isEmpty()) return -8;
 					Shape.Bone x = l.get((turn * 7 + 3) % l.size()); Vec3d d = p.add(x.c()[0], x.c()[1], x.c()[2]).subtract(eye); q.player.setYaw((float) Math.toDegrees(Math.atan2(-d.x, d.z))); q.player.setPitch((float) -Math.toDegrees(Math.atan2(d.y, Math.hypot(d.x, d.z)))); return x.limb(); });
 				if (want < -1) { b.append(want).append(' '); continue; } tried++; c.waitTicks(3); boolean on = c.computeOnClient(q -> q.crosshairTarget instanceof net.minecraft.util.hit.EntityHitResult h && h.getEntity().getId() == n); int limb = c.computeOnClient(q -> Shape.limb); if (on) seen++;
 				t.runOnServer(s -> { if (s.getOverworld().getEntityById(n) instanceof Combat.Limbed l) java.util.Arrays.fill(l.wounds(), 0); if (s.getOverworld().getEntityById(n) instanceof MobEntity m) { m.timeUntilRegen = 0; m.setHealth(900); } });
@@ -166,12 +167,50 @@ final class Proof {
 		reset(t);
 	}
 
+	// ---- the catacombs: every shape of hall, passage, room and gate; and whole ones, walked through from end to end
+	private static void raise(ServerWorld w, dev.center.arachnophobia.world.LairPiece piece) {
+		var box = piece.getBoundingBox(); var g = w.getChunkManager().getChunkGenerator();
+		for (int cx = box.getMinX() >> 4; cx <= box.getMaxX() >> 4; cx++) for (int cz = box.getMinZ() >> 4; cz <= box.getMaxZ() >> 4; cz++) { w.getChunk(cx, cz); var cp = new net.minecraft.util.math.ChunkPos(cx, cz); piece.generate(w, w.getStructureAccessor(), g, w.getRandom(), new net.minecraft.util.math.BlockBox(cp.getStartX(), -64, cp.getStartZ(), cp.getEndX(), 300, cp.getEndZ()), cp, box.getCenter()); }
+	}
+	private static void look(ClientGameTestContext c, TestServerContext t, double x, double y, double z, double ax, double ay, double az, String name) {
+		t.runCommand(String.format(java.util.Locale.ROOT, "tp @a %.2f %.2f %.2f facing %.2f %.2f %.2f", x, y - 1.6, z, ax, ay, az)); c.waitTicks(24); for (int i = 0; i < 40 && !c.computeOnClient(q -> q.worldRenderer.isTerrainRenderComplete()); i++) c.waitTicks(4); c.takeScreenshot(name);
+	}
+	private static void lairs(ClientGameTestContext c, TestServerContext t, String scene) {
+		reset(t); t.runCommand("gamemode spectator @a"); c.runOnClient(q -> { q.options.hudHidden = true; q.options.getViewDistance().setValue(10); }); t.runCommand("effect give @a night_vision 9999 0 true"); String[] all = {"catacombs", "nether", "end", "crystal", "bone", "mire", "web", "sang", "rime", "honey", "tomb", "lunar", "spore", "noct", "rust"};
+		if (scene.endsWith("1")) { // great halls and gates
+			for (int i = 0; i < 15; i++) { int X = 1000 + i * 80; String th = all[i]; t.runCommand("tp @a " + X + " 20 0"); c.waitTicks(20); int k = i; t.runOnServer(s -> { raise(s.getOverworld(), new dev.center.arachnophobia.world.LairPiece(th, 0, X - 22, 0, -22, 45, 22, 45, 991L * k + 17, 0)); if (k < 15) raise(s.getOverworld(), new dev.center.arachnophobia.world.LairPiece(th, 90, X - 9, 45, -9, 19, 29, 19, 7L * k + 3, 50)); for (Entity e : s.getOverworld().iterateEntities()) if (e instanceof MobEntity m) m.discard(); }); look(c, t, X - 13, 7, -11, X, 3.5, 0, "arena_" + i + "_" + th); look(c, t, X - 19, 56, -15, X, 57, 0, "gate_" + i + "_" + th); }
+			say(true, "great halls and gates photographed"); return;
+		}
+		if (scene.endsWith("2")) { // passages and small rooms
+			for (int i = 0; i < 15; i++) { int X = 1000 + i * 48; String th = all[i]; t.runCommand("tp @a " + X + " 20 0"); c.waitTicks(16); int k = i, form = i % 5, wide = form == 1 || form == 3 ? 4 : 5; int[] rooms = {6, 3, 12, 14, 9, 11, 10, 5 + 13, 19, 4, 17, 6, 11, 15, 8}; t.runOnServer(s -> { raise(s.getOverworld(), new dev.center.arachnophobia.world.LairPiece(th, 1, X - 14, 0, -wide, 29, form == 2 ? 17 : 13, wide * 2 + 1, 31L * k + 5, 100 + form)); raise(s.getOverworld(), new dev.center.arachnophobia.world.LairPiece(th, rooms[k], X - 7, 40, -7, 15, 11, 15, 77L * k + 5, 0)); raise(s.getOverworld(), new dev.center.arachnophobia.world.LairPiece(th, rooms[(k + 5) % 15], X - 7, 70, -7, 15, 12, 15, 177L * k + 9, 0)); for (Entity e : s.getOverworld().iterateEntities()) if (e instanceof MobEntity m) m.discard(); }); double fl = form == 2 ? 7 : 0; look(c, t, X - 11, fl + 3.6, .5, X + 6, fl + 2.6, .5, "way_" + i + "_" + th + "_" + form); look(c, t, X - 1, 44.6, 5.7, X + .8, 43, -3, "room_" + i + "_" + th); look(c, t, X - 1, 74.6, 5.7, X + .8, 73, -3, "room_" + (i + 15) + "_" + th); }
+			say(true, "passages and rooms photographed"); return;
+		}
+		String[] ids = {"web_catacombs", "bone_catacombs", "crystal_catacombs", "mire_catacombs", "blood_catacombs", "comb_catacombs", "frozen_catacombs", "sunken_catacombs"};
+		for (int i = 0; i < ids.length; i++) {
+			int X = 3000 + i * 400, k = i; int[] at = new int[6]; String told = t.computeOnServer(s -> {
+				ServerWorld w = s.getOverworld(); var st = s.getRegistryManager().getOrThrow(net.minecraft.registry.RegistryKeys.STRUCTURE).getEntry(Arachnophobia.id(ids[k])).orElseThrow(); var g = w.getChunkManager().getChunkGenerator();
+				var start = st.value().createStructureStart(st, w.getRegistryKey(), s.getRegistryManager(), g, g.getBiomeSource(), w.getChunkManager().getNoiseConfig(), s.getStructureTemplateManager(), 1000L + k, new net.minecraft.util.math.ChunkPos(X >> 4, 0), 0, w, b -> true); if (!start.hasChildren()) return "nothing";
+				var all_ = start.getBoundingBox(); for (int cx = all_.getMinX() >> 4; cx <= all_.getMaxX() >> 4; cx++) for (int cz = all_.getMinZ() >> 4; cz <= all_.getMaxZ() >> 4; cz++) { w.getChunk(cx, cz); var cp = new net.minecraft.util.math.ChunkPos(cx, cz); start.place(w, w.getStructureAccessor(), g, w.getRandom(), new net.minecraft.util.math.BlockBox(cp.getStartX(), w.getBottomY(), cp.getStartZ(), cp.getEndX(), 300, cp.getEndZ()), cp); }
+				List<Entity> gone = new ArrayList<>(); for (Entity e : w.iterateEntities()) if (e instanceof MobEntity m) gone.add(m); gone.forEach(Entity::discard);
+				var first = start.getChildren().get(0).getBoundingBox(); BlockPos from = new BlockPos(first.getCenter().getX() + 3, first.getMinY() + 1, first.getCenter().getZ()); java.util.HashSet<BlockPos> been = new java.util.HashSet<>(); java.util.ArrayDeque<BlockPos> q = new java.util.ArrayDeque<>(); q.add(from); been.add(from);
+				while (!q.isEmpty() && been.size() < 400000) { BlockPos p = q.poll(); if (w.getBlockState(p).isIn(net.minecraft.registry.tag.BlockTags.CLIMBABLE)) for (BlockPos n : new BlockPos[] {p.up(), p.down()}) if (all_.contains(n) && free(w, n) && been.add(n)) q.add(n);
+					for (net.minecraft.util.math.Direction d : net.minecraft.util.math.Direction.Type.HORIZONTAL) for (int u = 1; u >= -3; u--) { BlockPos n = p.offset(d).up(u); if (!all_.contains(n) || !free(w, n) || !free(w, n.up())) continue; if (u == 1 && !free(w, p.up(2))) continue; if (free(w, n.down()) && !w.getBlockState(n).isIn(net.minecraft.registry.tag.BlockTags.CLIMBABLE)) continue; if (been.add(n)) q.add(n); break; } }
+				int rooms = 0, reached = 0; StringBuilder lost = new StringBuilder(); for (var child : start.getChildren()) { var b = child.getBoundingBox(); if (b.getBlockCountX() < 13 || b.getBlockCountZ() < 13 || Math.min(b.getBlockCountX(), b.getBlockCountZ()) < 12) continue; rooms++; boolean in = false; var core = b.expand(-3); for (BlockPos p : been) if (core.contains(p)) { in = true; break; } if (in) reached++; else lost.append(b.getCenter().toShortString()).append(' ').append(b.getBlockCountX()).append("; "); }
+				at[0] = all_.getCenter().getX(); at[1] = all_.getMaxY(); at[2] = all_.getCenter().getZ(); at[3] = Math.max(all_.getBlockCountX(), all_.getBlockCountZ()); return (rooms == reached ? "ok " : "LOST ") + reached + " of " + rooms + " rooms, steps " + been.size() + ", size " + all_.getBlockCountX() + "x" + all_.getBlockCountZ() + "x" + all_.getBlockCountY() + "  " + lost; });
+			say(told.startsWith("ok"), ids[i] + ": " + told); look(c, t, at[0] - at[3] * .45, at[1] + at[3] * .55, at[2] + at[3] * .55, at[0], at[1] - 25, at[2], "plan_" + i + "_" + ids[i]);
+		}
+	}
+	private static boolean free(ServerWorld w, BlockPos p) { var s = w.getBlockState(p); return s.getCollisionShape(w, p).isEmpty() || s.getCollisionShape(w, p).getMax(net.minecraft.util.math.Direction.Axis.Y) <= .1 || s.getBlock() instanceof net.minecraft.block.LadderBlock || s.getBlock() instanceof net.minecraft.block.DoorBlock; }
+
 	// ---- the sky at every hour
 	private static void sky(ClientGameTestContext c, TestServerContext t) {
 		reset(t); t.runCommand("gamemode spectator @a"); t.runOnServer(s -> me(s).requestTeleport(.5, Y + 22, .5)); int[][] at = {{1000, -90}, {6000, 0}, {6000, 90}, {12300, 90}, {12900, 90}, {13100, 0}, {15500, -90}, {18000, 0}, {18000, 90}}; int n = 0;
 		for (int[] h : at) for (int up = 0; up < 2; up++) { if (up == 1 && n % 4 > 1) { n++; continue; } int u = up; t.runCommand("time set " + h[0]); c.runOnClient(q -> { q.options.hudHidden = true; q.player.setYaw(h[1]); q.player.setPitch(u == 0 ? -8 : -46); }); c.waitTicks(130); c.takeScreenshot("sky_" + (n++) + "_" + h[0] + "_" + h[1] + (up == 1 ? "_up" : "")); }
 		t.runCommand("weather rain"); t.runCommand("time set 5000"); c.waitTicks(200); c.runOnClient(q -> q.player.setPitch(-10)); c.takeScreenshot("sky_rain"); t.runCommand("weather clear"); c.waitTicks(160);
-		int bad = c.computeOnClient(q -> { for (int d = 2; d < 40; d++) if ((d * 2654435761L >>> 9 & 3) == 0) return d; return -1; }); t.runCommand("time set " + (bad * 24000L - 6000 + 0 + 0)); c.waitTicks(700); c.runOnClient(q -> { q.player.setYaw(0); q.player.setPitch(-10); }); c.waitTicks(3); c.takeScreenshot("sky_bad_0"); c.runOnClient(q -> { q.player.setYaw(-60); q.player.setPitch(-14); }); c.waitTicks(3); c.takeScreenshot("sky_bad_1"); c.runOnClient(q -> { q.player.setYaw(120); q.player.setPitch(-14); }); c.waitTicks(3); c.takeScreenshot("sky_bad_2");
+		int bad = c.computeOnClient(q -> { for (int d = 2; d < 40; d++) if ((d * 2654435761L >>> 9 & 3) == 0) return d; return -1; }); t.runCommand("time set " + (bad * 24000L + 18000)); c.waitTicks(700); c.runOnClient(q -> { q.player.setYaw(0); q.player.setPitch(-10); }); c.waitTicks(3); c.takeScreenshot("sky_bad_0"); c.runOnClient(q -> { q.player.setYaw(-60); q.player.setPitch(-14); }); c.waitTicks(3); c.takeScreenshot("sky_bad_1"); c.runOnClient(q -> { q.player.setYaw(120); q.player.setPitch(-14); }); c.waitTicks(3); c.takeScreenshot("sky_bad_2");
+		t.runOnServer(s -> me(s).requestTeleport(.5, Y + 1.2, .5)); c.runOnClient(q -> { q.player.setYaw(180); q.player.setPitch(-16); }); c.waitTicks(20); // the leg
+		t.runOnServer(s -> { for (int i = 0; i < 4; i++) { MobEntity m = put(s, EntityType.HUSK, i * 1.4 - 1.6, -14 + i % 2, true); m.setAiDisabled(false); } dev.center.arachnophobia.Omens.tread(s.getOverworld(), me(s), 15, -Math.PI / 2); }); for (int i = 0; i < 126; i++) { c.waitTick(); ShowcaseTest.frames(c, "giant", 2); }
+		int left = t.computeOnServer(s -> { int n_ = 0; for (Entity e : s.getOverworld().iterateEntities()) if (e instanceof MobEntity m && m.isAlive() && m.getHealth() >= m.getMaxHealth()) n_++; return n_; }); System.out.println("[Proof] giant: unhurt " + left + " of 4");
 		say(true, "sky: day, dusk, night, rain and a bad night photographed (bad night in day " + bad + ")"); c.runOnClient(q -> q.options.hudHidden = false); t.runCommand("gamemode survival @a");
 	}
 

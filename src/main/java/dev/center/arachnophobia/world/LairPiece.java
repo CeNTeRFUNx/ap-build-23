@@ -44,7 +44,7 @@ import net.minecraft.world.gen.chunk.ChunkGenerator;
 
 /** One room. Chunks may build it in any order, so every choice comes from the position hash, never from a shared random. */
 public class LairPiece extends StructurePiece {
-	public static final int ARENA = 0, HALL_X = 1, HALL_Z = 2, CRYPT = 3, NEST = 4, STAIRS = 5, LIBRARY = 6, PRISON = 7, FORGE = 8, TREASURY = 9, SHRINE = 10, GARDEN = 11, LARDER = 12, TRAPS = 13, WELL = 14, BARRACKS = 15, MINE = 16, THRONE = 17, ARMORY = 18, ALCHEMY = 19;
+	public static final int ARENA = 0, HALL_X = 1, HALL_Z = 2, CRYPT = 3, NEST = 4, STAIRS = 5, LIBRARY = 6, PRISON = 7, FORGE = 8, TREASURY = 9, SHRINE = 10, GARDEN = 11, LARDER = 12, TRAPS = 13, WELL = 14, BARRACKS = 15, MINE = 16, THRONE = 17, ARMORY = 18, ALCHEMY = 19, GATE = 90;
 	private static final String[] LOOT = {"arena", null, null, "crypt", "nest", null, "library", "crypt", "forge", "treasury", "shrine", "garden", "larder", "traps", "well", "barracks", "mine", "throne", "armory", "alchemy"};
 	private final String theme, kin;
 	/** The eight newer stones borrow their people and customs from the older ones. */
@@ -130,11 +130,12 @@ public class LairPiece extends StructurePiece {
 					BlockState s = switch (kind) {
 						case ARENA -> arena(x, y, z, dx, dz, up, hx, hy, h, n);
 						case HALL_X, HALL_Z -> hall(w, p, b, x, y, z, dx, dz, h, n);
+						case GATE -> gate(w, p, x, y, z, dx, dz, y - top, h, n);
 						case STAIRS -> stairwell(x, y, z, dx, dz, up, n, h);
-						default -> kind >= Halls.FIRST ? great(w, p, x, y, z, dx, dz, up - top, hx, hy - top) : room(w, p, x, y, z, dx, dz, up, hx, hy, h, n);
+						default -> great() ? great(w, p, x, y, z, dx, dz, up - top, hx, hy - top) : room(w, p, x, y, z, dx, dz, up, hx, hy, h, n);
 					};
 					if (s == null) continue; // the terrain stays
-					if (s == AIR && kind != HALL_X && kind != HALL_Z && kind != STAIRS && kind < Halls.FIRST && !cave()) s = dress(dx, up, dz, hx, hy, cx, y0, cz);
+					if (s == AIR && kind != HALL_X && kind != HALL_Z && kind != STAIRS && kind != GATE && !great() && !cave()) s = dress(dx, up, dz, hx, hy, cx, y0, cz);
 					s = web(s, x, y, z); w.setBlockState(p, s, Block.NOTIFY_LISTENERS);
 					if (s.isOf(Content.BROOD_NEST)) w.scheduleBlockTick(p.toImmutable(), Content.BROOD_NEST, 40);
 					if (!s.getFluidState().isEmpty()) w.scheduleFluidTick(p.toImmutable(), s.getFluidState().getFluid(), 0);
@@ -160,11 +161,12 @@ public class LairPiece extends StructurePiece {
 		double h = hash(seed, x, y, z), n = noise(x * .23, y * .23, z * .23); BlockState s;
 		if (kind == ARENA) s = arena(x, y, z, dx, dz, up, H, hy, h, n);
 		else if (up == 0) s = ground(x, z, ax, az, far, H, h);
-		else if (far == H || up == hy) return far == H && near <= 2 && up <= 6 ? "x" : "full";
+		else if (far == H || up == hy) return far == H && near <= 2 && up <= 6 ? "x" : "full"; else if (shell(x, y, z, dx, dz, up, H, hy)) return "full";
 		else { s = furnish(dx, dz, ax, az, far, near, up, H, hy, h, n); if (s == null && ax == H - 3 && az == H - 3 && kind != GARDEN && kind != WELL && kind != PRISON && kind != MINE) return "full"; }
 		return s == null ? kind == ARENA ? "x" : "air" : s.isAir() ? "air" : s.isOpaqueFullCube() ? "full" : "x";
 	}
 
+	private boolean great() { return kind >= Halls.FIRST && kind != GATE; }
 	private BlockState great(StructureWorldAccess w, BlockPos p, int x, int y, int z, int dx, int dz, int up, int H, int hy) {
 		String s = Halls.at(kind, dx, up, dz, H, hy, top, seed);
 		if ((Math.max(Math.abs(dx), Math.abs(dz)) == H || up == hy) && !s.equals("air") && w.getBlockState(p).isOf(Blocks.CAVE_AIR)) return null;
@@ -184,7 +186,138 @@ public class LairPiece extends StructurePiece {
 		};
 	}
 
+	private int cast = -1;
+	/** Which building this is: every lair has two or three of its own, so two of them in a row are never the same. */
+	private int cast(int... of) { return cast >= 0 ? cast : (cast = of[(int) (hash(seed, 5, 5, 5) * of.length)]); }
+	private int hallOf() {
+		if (cave()) return 0;
+		return switch (theme) { case "nether", "rust" -> cast(2, 1, 3); case "end", "lunar" -> cast(3, 5, 2); case "crystal", "rime" -> cast(4, 3, 5); case "bone", "tomb" -> cast(1, 5, 2); case "mire", "spore" -> cast(4, 0, 1); case "web", "honey" -> cast(0, 4, 3); case "sang" -> cast(5, 2, 4); default -> cast(0, 1, 5, 3); };
+	}
+	/** The other great halls. 1: a nave between two rows of columns, 2: terraces hanging overhead, 3: a shaft with rings of balconies, 4: a grown cavern, 5: a cross of vaults. */
+	private BlockState court(int form, int x, int y, int z, int dx, int dz, int up, int H, int hy, double h, double n) {
+		Look l = look(); int ax = Math.abs(dx), az = Math.abs(dz), far = Math.max(ax, az), near = Math.min(ax, az); double r = Math.hypot(dx, dz), R = H - 1.5; boolean axis = near <= 1;
+		if (r < 1 || up > 0 && up < 6 && r < 1.5) return dx == 0 && dz == 0 && up == 1 ? altar() : dx == 0 && dz == 0 && up == 0 ? l.trim.getDefaultState() : up == 0 ? l.tile2.getDefaultState() : up < 6 ? AIR : up < hy - 4 ? AIR : wall(x, y, z, 5);
+		if (up == 0 && r < 4.5 && r > 3) return lamp();
+		boolean gate = near <= 2 && up >= 1 && up <= 5;
+		switch (form) {
+			case 1 -> {
+				double top = ax <= 7 ? hy - 1 - Math.pow(ax / 7.6, 2.2) * 5 : 9 - Math.max(0, ax - 13) * .9; boolean in = far < R && up < top; int bay = Math.floorMod(dz + 2, 5);
+				if (up == 0) return far > R + 1 ? null : ax <= 1 ? b("crimson_silk").getDefaultState() : (ax == 8 || ax == 14 || bay == 0 ? l.tile2 : l.tile).getDefaultState();
+				if (!in) return far > R + 1.6 || up > top + 2.2 ? null : far >= R && !gate && ax < 6 && up > 5 && up < 12 && dx % 2 == 0 ? b(ax == 2 ? "black_silk" : "crimson_silk").getDefaultState() : wall(x, y, z, up);
+				if (ax == 8 && bay == 0 && az > 2) return up == 1 ? l.plinth.getDefaultState() : up == 5 ? lamp() : up == 8 ? l.trim.getDefaultState() : l.pillar.getDefaultState();
+				if (ax == 8 && up >= 7 && (bay == 1 || bay == 4 || up >= 8)) return (up == 7 ? l.stairs.getDefaultState().with(StairsBlock.FACING, bay == 1 ? Direction.NORTH : Direction.SOUTH).with(StairsBlock.HALF, net.minecraft.block.enums.BlockHalf.TOP) : l.base.getDefaultState());
+				if (ax == 8 && up == 9 || ax < 8 && up >= top - 1 && bay == 0) return l.trim.getDefaultState();
+				if (ax >= 3 && ax <= 6 && bay != 0 && up == 1 && az > 6 && az < H - 4 && az % 2 == 0) return l.stairs.getDefaultState().with(StairsBlock.FACING, dz > 0 ? Direction.SOUTH : Direction.NORTH); // they sat here and sang
+				if (ax == 4 && bay == 0 && up > 8) return up == 9 ? Blocks.SOUL_LANTERN.getDefaultState().with(LanternBlock.HANGING, true) : Blocks.CHAIN.getDefaultState();
+				if (ax > 13 && bay == 3 && up < 4 && !axis) return up == 3 ? l.slab.getDefaultState() : up == 2 ? candles(h) : l.trim.getDefaultState();
+			}
+			case 2 -> {
+				double d = Math.max(far, (ax + az) * .74); int tier = Math.max(0, (up - 6) / 3); double q = R - tier * 3.6; // each ring of stone reaches further in than the one below
+				if (up == 0) return d > R + 1 ? null : (Math.floorMod((int) d, 4) == 0 ? l.tile2 : axis ? l.trim : l.tile).getDefaultState();
+				if (d >= q || up >= hy) return d > R + 2.4 || up > hy || d > q + 5 ? null : up > 6 && (up - 6) % 3 == 0 && d < q + 1.2 ? (Math.floorMod(dx + dz, 5) == 0 ? lamp() : l.trim.getDefaultState()) : wall(x, y, z, up);
+				if (up > 6 && (up - 6) % 3 == 2 && d > q - 1.1 && Math.floorMod(dx * 3 + dz, 7) == 0) return Content.COCOON.getDefaultState();
+				if (ax == az && (ax == 9 || ax == 10) || near == 9 && far == 10) return up == 1 || up == 5 ? l.plinth.getDefaultState() : up < 8 ? l.pillar.getDefaultState() : up == 8 ? lamp() : AIR;
+				if (up == 1 && d > R - 3 && !axis && near > 2) return (d > R - 1.6 ? l.base.getDefaultState() : l.stairs.getDefaultState().with(StairsBlock.FACING, Direction.getFacing(dx, 0, dz))); if (up == 2 && d > R - 1.6 && near > 2 && h < .3) return candles(h);
+			}
+			case 3 -> {
+				double q = R - 2.5; boolean ring = up == 7 || up == 13; int spoke = Math.floorMod((int) Math.round(Math.toDegrees(Math.atan2(dz, dx))), 30);
+				if (up == 0) return r > R + 1 ? null : (Math.abs(r % 5 - 2.5) < .6 ? l.tile2 : l.tile).getDefaultState();
+				if (r >= (up < 6 ? R : up < 17 ? R : R - (up - 16) * 3.5)) return r > R + 1.8 ? null : up % 6 == 3 && spoke < 4 ? lamp() : wall(x, y, z, up);
+				if (dx == (int) (R - 1) && dz == 6) return up <= 13 ? Blocks.LADDER.getDefaultState().with(Properties.HORIZONTAL_FACING, Direction.WEST) : AIR; if (dx == (int) (R - 1) + 1 && dz == 6 && up < 15) return l.base.getDefaultState();
+				if (ring && r > R - 4.4) return (l.planks == null ? l.tile2 : l.planks).getDefaultState(); if ((ring ? false : up == 6 || up == 12) && r > R - 4.4 && spoke < 5) return l.trim.getDefaultState();
+				if ((up == 8 || up == 14) && r > R - 4.5 && r < R - 3.4) return spoke < 5 ? l.trim.getDefaultState() : l.fence.getDefaultState(); if ((up == 9 || up == 15) && r > R - 4.5 && r < R - 3.4 && spoke < 5) return candles(h);
+				if (up > 7 && up < 12 && r > R - 1.2 && spoke > 5) return up == 11 ? l.slab.getDefaultState() : h < .12 ? Blocks.CHISELED_BOOKSHELF.getDefaultState() : h < .2 ? WEB : Blocks.BOOKSHELF.getDefaultState();
+				if (up > 13 && up < 16 && r > R - 1.2 && spoke > 5 && h < .4) return h < .12 ? Blocks.BONE_BLOCK.getDefaultState() : h < .2 ? Blocks.DECORATED_POT.getDefaultState() : AIR;
+				if (up > 10 && Math.abs(r - 5) < .8 && spoke < 6 && Math.floorMod((int) Math.round(Math.toDegrees(Math.atan2(dz, dx))), 90) < 9) return up == 11 ? Blocks.SOUL_LANTERN.getDefaultState().with(LanternBlock.HANGING, true) : up < 16 ? Blocks.CHAIN.getDefaultState() : AIR;
+				if (up < 7 && Math.abs(r - (R - 4)) < .8 && spoke < 5 && !axis) return up == 1 ? l.plinth.getDefaultState() : l.pillar.getDefaultState();
+			}
+			case 4 -> {
+				double q = (R - .5) * Math.sqrt(Math.max(0, 1 - Math.pow(Math.max(0, up - 3) / (double) (hy - 3), 2))) * (.84 + n * .30), drip = noise(x * .42, 9, z * .42), lump = noise(x * .3, 21, z * .3);
+				if (up == 0) return r > R + 1 ? null : axis ? l.tile2.getDefaultState() : (lump > .62 ? l.soil : lump < .3 ? l.rock : n > .6 ? l.worn : l.tile).getDefaultState();
+				if (r >= q && !(gate && r < R + 1)) return r > R + 1.8 ? null : h < .03 ? lamp() : (n > .62 ? l.soil : n < .3 ? l.base : l.rock).getDefaultState();
+				double low = hy - 2 - Math.pow(Math.max(0, drip - .52) * 2.2, 1.5) * 12 - Math.pow(r / R, 2) * 6; if (up > low && r > 3) return up - 1 <= low && h < .3 ? Content.SILK_VINES.getDefaultState() : l.rock.getDefaultState(); // stone teeth from above
+				double high = Math.pow(Math.max(0, drip - .56) * 2.3, 1.4) * 7; if (up <= high && r > 6.5 && !axis && near > 2) return up == (int) high && h < .4 ? lamp() : l.rock.getDefaultState();
+				if (up == 1 && r > 5 && !axis) return lump > .62 && h < .55 ? (h < .12 ? l.plant : l.plant2).getDefaultState() : h > .985 ? Blocks.SKELETON_SKULL.getDefaultState() : AIR;
+			}
+			default -> {
+				boolean arm = near < H * .40, mid = r < H * .62; double top = mid ? 9 + Math.sqrt(Math.max(0, 1 - Math.pow(r / (H * .64), 2))) * (hy - 10) : arm ? 11 - Math.pow(near / (H * .40), 2) * 5 : 0; int bay = Math.floorMod(far, 5);
+				if (up == 0) return !(arm || mid) && !(near < H * .40 + 1.5) || far > R + 1 ? null : axis ? l.trim.getDefaultState() : (Math.floorMod(ax + az, 4) == 0 ? l.tile2 : l.tile).getDefaultState();
+				if (far >= R || up >= top) return far > R + 1.6 || up > top + 2 && top > 0 || top == 0 && (near > H * .40 + 1.8 && r > H * .62 + 1.8 || up > 10) ? null : wall(x, y, z, up);
+				if (!mid && bay == 0 && near > H * .40 - 2 || mid && Math.abs(ax - az) < 1 && r > H * .62 - 2.6) return up == 1 ? l.plinth.getDefaultState() : up == 4 ? lamp() : l.pillar.getDefaultState();
+				if (!mid && bay == 0 && up >= top - 1.2) return l.trim.getDefaultState(); if (!mid && bay == 2 && near > H * .40 - 1.4 && up < 4) return up == 1 ? l.trim.getDefaultState() : up == 2 ? h < .5 ? candles(h) : Blocks.SKELETON_SKULL.getDefaultState() : AIR;
+				if (mid && Math.abs(r - 6) < .7 && Math.abs(ax - az) < 1 && up > 8) return up == 9 ? Blocks.SOUL_LANTERN.getDefaultState().with(LanternBlock.HANGING, true) : Blocks.CHAIN.getDefaultState();
+				if (!mid && near == 0 && up > 6 && bay == 3) return up == 7 ? Blocks.LANTERN.getDefaultState().with(LanternBlock.HANGING, true) : Blocks.CHAIN.getDefaultState();
+			}
+		}
+		return n > .84 && up > 3 && h < .35 ? WEB : up == 1 && r > 7 && h > .99 ? Blocks.BONE_BLOCK.getDefaultState() : AIR;
+	}
+
+	// ---- the shape of a small room: what is above the air
+
+	private int form = -1;
+	private int form() {
+		if (form >= 0) return form; if (kind == PRISON || kind == MINE || cave()) return form = cave() ? 4 : 0;
+		int[] of = switch (theme) { case "nether", "rust" -> new int[] {3, 0, 1, 2}; case "crystal", "rime" -> new int[] {4, 2, 3}; case "mire", "spore" -> new int[] {4, 1, 2}; case "web", "honey" -> new int[] {4, 2, 5}; case "bone", "tomb" -> new int[] {1, 5, 3}; case "end", "lunar" -> new int[] {2, 5, 3}; case "sang" -> new int[] {5, 2, 4}; default -> new int[] {0, 1, 2, 3, 5}; };
+		return form = of[(int) (hash(seed, 6, 6, 6) * of.length)];
+	}
+	/** 0: beams, 1: a barrel, 2: an octagon under a dome, 3: steps of stone, 4: grown, not built, 5: two barrels crossing. */
+	private boolean shell(int x, int y, int z, int dx, int dz, int up, int H, int hy) {
+		int ax = Math.abs(dx), az = Math.abs(dz), far = Math.max(ax, az), near = Math.min(ax, az); if (near <= 2 && up <= 5 || up < 1) return false; double low = 5, high = hy - 1, rise = high - low, q = H - .5;
+		return switch (form()) {
+			case 1 -> up > low + rise * Math.sqrt(Math.max(0, 1 - Math.pow(((seed & 1) == 0 ? ax : az) / q, 2))) + .2;
+			case 2 -> ax + az > H * 1.52 || up > low + rise * Math.sqrt(Math.max(0, 1 - Math.pow(Math.max(far, (ax + az) * .72) / q, 2))) + .2;
+			case 3 -> up > low && far > H - 1 - (up - low) * (H - 2) / (rise + 1);
+			case 4 -> { double w = noise(x * .31, y * .31, z * .31), r = Math.hypot(ax, az) / (H + 1.2); yield Math.pow(r, 5) + Math.pow(Math.max(0, up - 2) / (double) (hy - 1), 3) + (w - .5) * .55 > 1.02; }
+			case 5 -> up > low + rise * Math.sqrt(Math.max(0, 1 - Math.pow(near / q, 2))) + .2;
+			default -> false;
+		};
+	}
+	private BlockState ceiling(int dx, int dz, int up, int H, int hy) {
+		int ax = Math.abs(dx), az = Math.abs(dz); Look l = look();
+		if (form() == 0 && up == hy - 1 && kind != MINE) return ax % 4 == 2 || az % 4 == 2 ? (l.planks == null ? l.trim : l.planks).getDefaultState() : null;
+		if (form() == 5 && Math.abs(ax - az) < 1 && up > 5 || form() == 1 && Math.floorMod((seed & 1) == 0 ? dz : dx, 4) == 0 && up > 5) { int H1 = H; for (int k = 1; k < 2; k++) if (shell(0, 0, 0, dx, dz, up + k, H1, hy)) return l.trim.getDefaultState(); }
+		return null;
+	}
+
+	// ---- the house over the stairs
+
+	/** The way in, seen from the hills. up 0: the ground. */
+	private BlockState gate(StructureWorldAccess w, BlockPos p, int x, int y, int z, int dx, int dz, int up, double h, double n) {
+		Look l = look(); int ax = Math.abs(dx), az = Math.abs(dz), far = Math.max(ax, az), near = Math.min(ax, az); double r = Math.hypot(dx, dz); boolean well = far < 4;
+		if (up <= 0) { if (well || r > 9.4) return null; if (up == 0) return far == 4 ? l.trim.getDefaultState() : r > 8.2 && n > .55 ? l.soil.getDefaultState() : (Math.abs(r - 6.6) < .6 ? l.tile2 : n > .7 ? l.worn : l.tile).getDefaultState(); BlockState was = w.getBlockState(p); return was.isAir() || !was.getFluidState().isEmpty() || was.isReplaceable() ? l.base.getDefaultState() : null; }
+		double turn = Math.toDegrees(Math.atan2(dz, dx)); int part = Math.floorMod((int) Math.round(turn), 45);
+		int kind = switch (theme) { case "tomb", "bone" -> cast(1, 0); case "noct" -> cast(2, 0, 4); case "lunar" -> cast(0, 4); case "rust" -> cast(2, 4); case "spore", "mire" -> cast(3); case "sang" -> cast(1, 3); default -> cast(0, 1, 2, 3); };
+		BlockState air = r < 9.4 && up < 9 ? AIR : null; if (far == 4 && up == 1 && !(dx == 4 && az < 2)) return l.fence.getDefaultState(); if (far == 4 && ax == az && up == 2) return lamp();
+		switch (kind) {
+			case 0 -> { // a ring of columns under a roof of stone
+				if (Math.abs(r - 7.4) < 1.0 && part > 17 && part < 28) return up == 1 ? l.plinth.getDefaultState() : up < 7 ? l.pillar.getDefaultState() : l.trim.getDefaultState();
+				double cone = 9.2 - (up - 8) * 1.05; if (up == 7) return r > 6.2 && r < 9 ? l.trim.getDefaultState() : r <= 6.2 ? AIR : null; if (up >= 8 && cone > -.6) return r < cone && r > cone - 1.7 ? (h < .06 ? l.worn : l.base).getDefaultState() : r < cone ? r < .6 && up > 9 ? Blocks.CHAIN.getDefaultState() : AIR : null;
+				if (up > 16 && r < .6) return up < 20 ? l.fence.getDefaultState() : up == 20 ? lamp() : null; return air;
+			}
+			case 1 -> { // a narrow chapel with a steep roof
+				double roof = 5 + (6.6 - ax) * 1.55; if (az > 8 || ax > 7) return r < 9.4 && up < 6 ? AIR : null; if (up > roof + 1.7) return null; if (ax == 7 && !(up > roof)) return az % 4 == 0 && up < 5 ? l.base.getDefaultState() : AIR;
+				if (up > roof) return (h < .12 && n > .6 ? AIR : h < .3 ? l.worn.getDefaultState() : l.base.getDefaultState());
+				if (az == 8) { boolean open = ax <= 2 && up < 7 - ax * ax * .6, rose = Math.hypot(ax, up - 10) < 2.2; return open ? AIR : rose ? (Math.hypot(ax, up - 10) < .8 ? lamp() : b("crimson_silk").getDefaultState()) : ax == 3 && up < 7 || ax == 6 ? l.pillar.getDefaultState() : wall(x, y, z, up); }
+				if (ax == 6) return az % 4 == 2 && up > 1 && up < 6 ? Blocks.IRON_BARS.getDefaultState() : az % 4 == 0 ? l.pillar.getDefaultState() : up == 1 ? l.plinth.getDefaultState() : wall(x, y, z, 5);
+				if (ax == 0 && az == 5 && up > 7) return up == 8 ? Blocks.SOUL_LANTERN.getDefaultState().with(LanternBlock.HANGING, true) : Blocks.CHAIN.getDefaultState(); if (ax == 5 && up == 1 && h < .4 && az > 3) return candles(h); return AIR;
+			}
+			case 2 -> { // what is left of a tower
+				double top = 8 + noise(Math.cos(Math.toRadians(turn)) * 1.6 + 9, 3, Math.sin(Math.toRadians(turn)) * 1.6 + 9) * 15; if (r > 8.4) return up == 1 && h < .10 ? l.rock.getDefaultState() : air; if (r < 6.3) return up == 9 && r > 4.4 && n > .42 ? l.planks == null ? AIR : l.planks.getDefaultState() : up == 1 && h < .04 && r > 5.4 ? l.slab.getDefaultState() : up < 24 ? AIR : null;
+				boolean arch = near <= 1 && up < 5 || near == 2 && up < 4; if (up > top) return null; if (arch) return AIR; if (near == 0 && up > 9 && up < 13) return AIR; if (up == 6 || up == 14) return l.trim.getDefaultState(); return r > 7.5 && !(part > 15 && part < 30) ? up < 3 ? l.base.getDefaultState() : AIR : h < .02 ? lamp() : wall(x, y, z, up);
+			}
+			case 3 -> { // stones that were here first
+				for (int i = 0; i < 9; i++) { double a = i * Math.PI * 2 / 9 + .2, cx = Math.cos(a) * 7.4, cz = Math.sin(a) * 7.4, high = 5 + hash(seed, i, 1, 1) * 5; double along = (dx - cx) * -Math.sin(a) + (dz - cz) * Math.cos(a), deep = (dx - cx) * Math.cos(a) + (dz - cz) * Math.sin(a) - up * .05 * (i % 3 - 1); if (up < high && Math.abs(along) < 1.35 - up * .07 && Math.abs(deep) < .85) return n > .58 && up < 4 ? l.soil.getDefaultState() : h < .05 ? lamp() : l.rock.getDefaultState(); }
+				if (up == 5 && Math.abs(r - 7.4) < .8 && Math.floorMod((int) turn, 120) < 48) return l.slab.getDefaultState(); if (up == 1 && r > 5 && h < .22) return (h < .08 ? l.plant : l.plant2).getDefaultState(); if (up == 4 && Math.abs(r - 7.4) < .6 && h < .3) return WEB; return air;
+			}
+			default -> { // four needles and a light between them
+				double q = Math.hypot(ax - 6, az - 6), high = 15, thick = 1.9 - up * .11; if (up <= high && q < Math.max(.45, thick)) return up == (int) high ? lamp() : up % 5 == 0 ? l.trim.getDefaultState() : l.pillar.getDefaultState();
+				if (up == 11 && ax == az && ax < 6 && ax > 0) return Blocks.CHAIN.getDefaultState(); if (up >= 9 && up <= 13 && r * r + Math.pow(up - 11, 2) < 4.4) return r * r + Math.pow(up - 11, 2) < 1.5 ? lamp() : b("silk_block") == null ? lamp() : Content.SILK_BLOCK.getDefaultState(); return air;
+			}
+		}
+	}
+
 	private BlockState arena(int x, int y, int z, int dx, int dz, int up, int hx, int hy, double h, double n) {
+		if (hallOf() > 0) return court(hallOf(), x, y, z, dx, dz, up, hx, hy, h, n);
 		Look l = look();
 		double r = Math.sqrt(dx * dx + dz * dz), R = hx - 1.5 + (cave() ? (n - .5) * 5 : 0), dome = up <= 0 ? -1 : (up - 1) / (double) (hy - 2);
 		double wallR = R * Math.sqrt(Math.max(0, 1 - Math.pow(Math.max(0, dome * 1.25 - .25), 2)));
@@ -215,8 +348,9 @@ public class LairPiece extends StructurePiece {
 		Look l = look();
 		boolean ax = kind == HALL_X;
 		int side = Math.abs(ax ? dz : dx), along = ax ? x : z, from = along - (ax ? b.getMinX() : b.getMinZ()), len = ax ? b.getMaxX() - b.getMinX() : b.getMaxZ() - b.getMinZ();
-		int drop = Math.abs(top), start = Math.max(1, (len - drop) / 2), t = Math.max(0, Math.min(drop, from - start)); // how many steps are behind
-		int level = top >= 0 ? drop - t : t, up = y - b.getMinY() - level;
+		int drop = top >= WAYS ? 0 : Math.abs(top), start = Math.max(1, (len - drop) / 2), t = Math.max(0, Math.min(drop, from - start)); // how many steps are behind
+		int level = top >= 0 ? drop - t : t, up = y - b.getMinY() - level - below(top);
+		if (top >= WAYS && from > 2 && from < len - 2) return way(w, p, x, y, z, side, ax ? dz : dx, ax, from, len, up, h, n);
 		boolean step = drop > 0 && from > start && from <= start + drop;
 		BlockState s = null;
 		int rib = Math.floorMod(along, 6), style = (int) (hash(seed, 1, 7, 1) * 4); // 1: robed, 2: overgrown with silk, 3: lit from the floor
@@ -244,6 +378,47 @@ public class LairPiece extends StructurePiece {
 		}
 		if (s != null && !inside && up != 0 && w.getBlockState(p).isOf(Blocks.CAVE_AIR)) return null; // do not wall off a room built before
 		return s;
+	}
+
+	public static final int WAYS = 100, NAVE = 0, CREVICE = 1, BRIDGE = 2, SILK = 3, GALLERY = 4;
+	/** Which kind of passage: -1, the plain one. */
+	static int passage(String theme, long seed) {
+		int[] of = switch (theme) { case "nether" -> new int[] {BRIDGE, NAVE, -1, CREVICE}; case "rust" -> new int[] {BRIDGE, GALLERY, -1}; case "end", "lunar" -> new int[] {NAVE, BRIDGE, -1}; case "crystal", "rime" -> new int[] {CREVICE, BRIDGE, -1, CREVICE}; case "bone", "tomb" -> new int[] {GALLERY, NAVE, GALLERY, -1}; case "mire", "spore" -> new int[] {CREVICE, SILK, BRIDGE}; case "web", "honey" -> new int[] {SILK, CREVICE, NAVE, SILK}; case "sang" -> new int[] {NAVE, SILK, GALLERY}; case "sleeper" -> new int[] {-1}; default -> new int[] {-1, NAVE, GALLERY, BRIDGE, SILK}; };
+		return of[(int) (hash(seed, 9, 9, 9) * of.length)];
+	}
+	static int below(int top) { return top == WAYS + BRIDGE ? 7 : 0; }
+	static int wide(int form) { return form < 0 ? 3 : form == CREVICE || form == SILK ? 4 : 5; }
+	static int high(int form) { return switch (form) { case NAVE -> 11; case CREVICE -> 12; case BRIDGE -> 9; case SILK -> 7; default -> 7; }; }
+	private BlockState way(StructureWorldAccess w, BlockPos p, int x, int y, int z, int side, int across, boolean ax, int from, int len, int up, double h, double n) {
+		Look l = look(); int rib = Math.floorMod(from, 5), end = Math.min(from, len - from); boolean open; BlockState s = null; Direction in = ax ? across > 0 ? Direction.NORTH : Direction.SOUTH : across > 0 ? Direction.WEST : Direction.EAST;
+		switch (top - WAYS) {
+			case NAVE -> {
+				double roof = 9.4 - Math.pow(side / 4.4, 2) * 4.4; open = side <= 4 && up >= 1 && up < roof;
+				if (open) s = side == 4 && rib == 0 ? up == 1 ? l.plinth.getDefaultState() : up == 4 ? lamp() : l.pillar.getDefaultState() : rib == 0 && up > roof - 1.3 ? l.trim.getDefaultState() : side == 0 && rib == 2 && up >= 6 ? up == 6 ? Blocks.SOUL_LANTERN.getDefaultState().with(LanternBlock.HANGING, true) : Blocks.CHAIN.getDefaultState() : side == 4 && rib == 2 && up == 1 ? Colossus.state((h < .3 ? "tall_urn" : h < .6 ? "standing_coffin" : "skull_pile") + "[facing=" + in.asString() + "]") : side <= 1 && up == 1 ? Blocks.RED_CARPET.getDefaultState() : AIR;
+				else if (up == 0 && side <= 4) s = (side <= 1 ? l.trim : side == 4 || rib == 0 ? l.tile2 : l.tile).getDefaultState(); else if (side <= 5 && up <= roof + 1.6) s = side == 5 && rib == 2 && up > 1 && up < 5 ? b("crimson_silk").getDefaultState() : wall(x, y, z, up);
+			}
+			case CREVICE -> {
+				double mid = (noise(from * .22, 5, 1) - .5) * 3.4 * Math.min(1, (end - 2) / 3.0), half = 1.3 + noise(from * .3, up * .22, 7) * 1.5 - Math.max(0, up - 7) * .28, d = Math.abs(across - mid); open = up >= 1 && up < 11 && (d < half || side <= 1 && up < 4);
+				if (open) s = up == 1 && d > half - 1 && h < .2 ? (h < .06 ? lamp() : h < .12 ? l.plant2.getDefaultState() : l.rock.getDefaultState()) : up > 5 && rib == 1 && h < .2 && d < 1 ? l.fence.getDefaultState() : up > 6 && h < .05 ? WEB : AIR;
+				else if (up <= 11 && d < half + 1.4) s = up == 0 && d < half ? (n > .6 ? l.soil : l.rock).getDefaultState() : h < .04 ? l.ore.getDefaultState() : (n > .66 ? l.worn : l.rock).getDefaultState();
+			}
+			case BRIDGE -> {
+				open = side <= 4 && up > -6 && up < 7; boolean deck = side <= 1, pier = rib == 0 && side <= 1;
+				if (open) { if (up == 0) s = deck ? h < .04 && end > 4 && side == 1 ? AIR : (side == 0 ? l.trim : l.tile2).getDefaultState() : side == 4 && rib == 0 ? l.pillar.getDefaultState() : AIR; else if (up < 0) s = pier && (up > -2 || side == 0) ? l.pillar.getDefaultState() : up == -5 && !pier ? h < .35 ? ware(kin.equals("nether") ? "obsidian_spikes" : kin.equals("bone") ? "bone_spikes" : kin.equals("end") || kin.equals("crystal") ? "geode_spikes" : "thorn_spikes") : h < .42 ? Blocks.SKELETON_SKULL.getDefaultState() : AIR : h < .012 ? WEB : AIR;
+					else if (side == 4 && rib == 0) s = up == 3 ? lamp() : l.pillar.getDefaultState(); else if (side == 1 && up == 1 && rib == 0) s = l.fence.getDefaultState(); else if (side == 1 && up == 2 && rib == 0) s = candles(h); else if (rib == 0 && up == 6) s = l.trim.getDefaultState(); else if (side == 3 && up > 2 && rib == 2 && h < .5) s = up == 3 ? Content.COCOON.getDefaultState() : Blocks.CHAIN.getDefaultState(); else s = AIR; }
+				else if (side <= 5 && up <= 7 && up >= -7) s = up == -6 ? (kin.equals("nether") ? Blocks.MAGMA_BLOCK : l.soil).getDefaultState() : up < 0 ? (h < .04 ? lamp() : l.rock.getDefaultState()) : wall(x, y, z, Math.max(3, up));
+			}
+			case SILK -> {
+				double d = Math.hypot(across, up - 2.8) + (n - .5) * .9; open = up >= 1 && up <= 6 && d < 3.1 || up >= 1 && up < 4 && side <= 1;
+				if (open) s = d > 2.3 && h < .22 ? WEB : up == 5 && h < .10 ? Content.COCOON.getDefaultState() : up == 1 && side > 1 && h < .14 ? Content.EGG_SAC.getDefaultState() : AIR; else if (d < 4.4 && up >= 0) s = h < .035 ? lamp() : n > .5 || d < 3.7 ? Content.SILK_BLOCK.getDefaultState() : Content.WEBBED_SILKSTONE.getDefaultState();
+			}
+			default -> { // the dead stand on both sides and look on
+				open = side <= 4 && up >= 1 && up <= (side <= 2 ? 5 : 4);
+				if (open) s = side == 3 && rib == 0 ? up == 1 ? l.plinth.getDefaultState() : l.pillar.getDefaultState() : side == 3 && (rib == 1 || rib == 4) && up == 4 ? l.slab.getDefaultState().with(SlabBlock.TYPE, SlabType.TOP) : side == 4 && rib == 2 && up == 1 ? Colossus.state("standing_coffin[facing=" + in.asString() + "]") : side == 4 && (rib == 1 || rib == 3) ? up == 1 ? l.slab.getDefaultState().with(SlabBlock.TYPE, SlabType.TOP) : up == 2 ? h < .4 ? candles(h) : h < .75 ? Blocks.SKELETON_SKULL.getDefaultState() : AIR : AIR : side == 4 && rib == 0 ? wall(x, y, z, 3) : side == 0 && rib == 3 && up == 5 ? Blocks.LANTERN.getDefaultState().with(LanternBlock.HANGING, true) : h > .992 && up == 5 ? WEB : AIR;
+				else if (up == 0 && side <= 4) s = (side == 3 ? l.tile2 : side == 0 ? l.trim : l.tile).getDefaultState(); else if (side <= 5 && up <= 6) s = side == 5 && up == 2 && rib == 2 ? Content.SKULL_WALL.getDefaultState() : wall(x, y, z, 3);
+			}
+		}
+		return s != null && !open && w.getBlockState(p).isOf(Blocks.CAVE_AIR) ? null : s;
 	}
 
 	/** A square stairwell winding up to the daylight. */
@@ -287,8 +462,9 @@ public class LairPiece extends StructurePiece {
 			if (w.getBlockState(p).isOf(Blocks.CAVE_AIR)) return null;
 			return kind == MINE && far == H && up > 0 && up < hy ? (h < .10 ? look().ore : look().rock).getDefaultState() : up == hy && near < 2 && far < 2 && kind != MINE ? look().trim.getDefaultState() : wall(x, y, z, up);
 		}
+		if (shell(x, y, z, dx, dz, up, H, hy)) return w.getBlockState(p).isOf(Blocks.CAVE_AIR) ? null : form() == 4 ? (h < .025 ? lamp() : (n > .6 ? look().soil : n < .3 ? look().worn : look().rock).getDefaultState()) : h < .012 ? lamp() : wall(x, y, z, up == 4 ? 3 : up);
 		BlockState s = furnish(dx, dz, ax, az, far, near, up, H, hy, h, n);
-		if (s != null) return s;
+		if (s != null) return s; s = ceiling(dx, dz, up, H, hy); if (s != null) return s;
 		if (ax == H - 3 && az == H - 3 && kind != GARDEN && kind != WELL && kind != PRISON && kind != MINE) return up == 3 ? lamp() : up == 1 ? look().plinth.getDefaultState() : look().pillar.getDefaultState();
 		if (n > (kind == NEST ? .74 : .86) && h < .33 && !(near <= 1 && up < 3)) return WEB;
 		return AIR;
@@ -483,7 +659,7 @@ public class LairPiece extends StructurePiece {
 			else for (int i = 0; i < 4; i++) chest(w, chunk, cx + (i < 2 ? (i * 2 - 1) * (hx - 6) : 0), y, cz + (i >= 2 ? (i * 2 - 5) * (hx - 6) : 0), "arena");
 			return;
 		}
-		if (kind == HALL_X || kind == HALL_Z || kind == STAIRS) return;
+		if (kind == HALL_X || kind == HALL_Z || kind == STAIRS || kind == GATE) return;
 		EntityType<?>[] who = folk();
 		if (kind >= Halls.FIRST) {
 			int f = y + top; // the floor lies this much higher than the bottom of the box
