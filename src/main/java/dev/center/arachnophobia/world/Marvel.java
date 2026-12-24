@@ -1,5 +1,6 @@
 package dev.center.arachnophobia.world;
 
+import java.util.List;
 import java.util.Random;
 
 /**
@@ -43,7 +44,35 @@ public final class Marvel {
 	private Skin boned() { return (i, j, k, e) -> hash(i, j, k) < .12 ? "crumbling_bone" : m.bone; }
 
 	/** Draws one; the answer is where a chest may stand, or null. */
-	public static int[] draw(Type t, Random r, Stuff m, Sink s) { return new Marvel(r, m, s).go(t); }
+	public static int[] draw(Type t, Random r, Stuff m, Sink s) {
+		java.util.LinkedHashMap<Long, Cell> all = new java.util.LinkedHashMap<>(); int[] chest = new Marvel(r, m, (x, y, z, b, f) -> { all.put(key(x, y, z), new Cell(x, y, z, b, f)); }).go(t);
+		hold(all); for (Cell c : all.values()) s.put(c.x, c.y, c.z, c.b, c.firm); return chest;
+	}
+	private record Cell(int x, int y, int z, String b, boolean firm) { boolean solid() { return !b.equals("air") && !b.equals("minecraft:air"); } }
+	private static long key(int x, int y, int z) { return (x + 512L) << 40 | (y + 512L) << 20 | z + 512L; }
+	private static final int[][] SIDES = {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}};
+	private static List<Cell> spread(java.util.Map<Long, Cell> all, java.util.Set<Long> seen, Cell from) {
+		List<Cell> part = new java.util.ArrayList<>(); if (!seen.add(key(from.x, from.y, from.z))) return part; part.add(from);
+		for (int i = 0; i < part.size(); i++) { Cell c = part.get(i); for (int[] d : SIDES) { long k = key(c.x + d[0], c.y + d[1], c.z + d[2]); Cell n = all.get(k); if (n != null && n.solid() && seen.add(k)) part.add(n); } }
+		return part;
+	}
+	/** Nothing hangs in the air: what does not touch the rest is tied to it by a step or two of its own stuff, and what is too far is left out. */
+	private static void hold(java.util.LinkedHashMap<Long, Cell> all) {
+		java.util.Set<Long> held = new java.util.HashSet<>(), seen = new java.util.HashSet<>(); List<Cell> body = new java.util.ArrayList<>(), cells = new java.util.ArrayList<>(all.values()); List<List<Cell>> loose = new java.util.ArrayList<>();
+		for (Cell c : cells) if (c.y <= 0 && c.solid()) body.addAll(spread(all, held, c)); seen.addAll(held);
+		for (Cell c : cells) if (c.solid()) { List<Cell> part = spread(all, seen, c); if (!part.isEmpty()) loose.add(part); }
+		for (boolean more = true; more && !loose.isEmpty(); ) {
+			more = false;
+			for (var it = loose.iterator(); it.hasNext(); ) {
+				List<Cell> part = it.next(); Cell from = null, to = null; int best = part.size() > 5 ? 7 : 3;
+				for (Cell c : part) for (int i = -2; i <= 2; i++) for (int j = -3; j <= 3; j++) for (int k = -2; k <= 2; k++) { int d = Math.abs(i) + Math.abs(j) + Math.abs(k); if (d < best && held.contains(key(c.x + i, c.y + j, c.z + k))) { best = d; from = c; to = all.get(key(c.x + i, c.y + j, c.z + k)); } }
+				if (from == null) continue;
+				int x = from.x, y = from.y, z = from.z; while (Math.abs(x - to.x) + Math.abs(y - to.y) + Math.abs(z - to.z) > 1) { if (y != to.y) y += Integer.signum(to.y - y); else if (x != to.x) x += Integer.signum(to.x - x); else z += Integer.signum(to.z - z); Cell n = new Cell(x, y, z, from.b, from.firm); long k = key(x, y, z); if (all.get(k) == null || !all.get(k).solid()) all.put(k, n); held.add(k); body.add(n); }
+				for (Cell c : part) held.add(key(c.x, c.y, c.z)); body.addAll(part); it.remove(); more = true;
+			}
+		}
+		for (List<Cell> part : loose) for (Cell c : part) all.remove(key(c.x, c.y, c.z));
+	}
 
 	private int[] go(Type type) {
 		double cs = Math.cos(a), sn = Math.sin(a);
@@ -176,7 +205,8 @@ public final class Marvel {
 			case RAFFLESIA -> { double w = rnd(6.5, 9); for (int i = 0; i < 5; i++) { double g = a + i * 1.2566; for (double u = 1; u <= w; u += .5) { double e = w * .43 * Math.sin(Math.PI * Math.min(1, u / w * .84 + .12)); for (double v = -e; v <= e; v += .5) { double y = 1 + 2.4 * Math.sin(u / w * 2.7) - .06 * v * v; int px = (int) Math.floor(u), pv = (int) Math.floor(v); put(Math.cos(g) * u - Math.sin(g) * v, y, Math.sin(g) * u + Math.cos(g) * v, hash(px, i, pv) < .2 ? "petal_white" : "minecraft:red_terracotta"); put(Math.cos(g) * u - Math.sin(g) * v, y - 1, Math.sin(g) * u + Math.cos(g) * v, "petal_blush"); } } } ball(0, 2.4, 0, 3.3, 2.7, 3.3, .7, (x, y, z, e) -> y > 3.6 && Math.hypot(x, z) < 2.4 ? null : "marrow_block"); put(0, 1, 0, m.lamp); for (int i = 0; i < 5; i++) { double g = a + i * 1.3; put(Math.cos(g) * 1.4, 2, Math.sin(g) * 1.4, m.bone); } }
 			case ROOTS -> { // of what, nobody has seen the tree
 				int n = 5 + r.nextInt(3); for (int i = 0; i < n; i++) { double g = a + i * 6.283 / n + rnd(-.4, .4), d0 = rnd(1, 5), d1 = rnd(9, 13), h = rnd(5, 13), g1 = g + rnd(-.8, .8); tube(bend(Math.cos(g) * d0, -2, Math.sin(g) * d0, Math.cos(g) * (d0 + d1) * .5, h * 2, Math.sin(g) * (d0 + d1) * .5, Math.cos(g1) * d1, -2, Math.sin(g1) * d1), h * 2.6, rnd(1.4, 2.4), .8, (x, y, z, e) -> y > h * .55 && e > .8 && hash(x, y, z) < .55 ? m.moss : m.log); if (i % 2 == 0) for (int q = 0; q < 4; q++) put(Math.cos(g) * (d0 + d1) * .5, h * .9 - 2 - q, Math.sin(g) * (d0 + d1) * .5, q == 3 ? "cocoon" : "minecraft:cobweb"); } }
-			case SUNDEW -> { int n = 7 + r.nextInt(5); for (int i = 0; i < n; i++) { double g = a + i * 2.4, h = rnd(5, 14), out = rnd(2, 8), x = Math.cos(g) * out, z = Math.sin(g) * out; tube(bend(0, -1, 0, x * .1, h * .9, z * .1, x, h, z), h * 1.3, .6, .5, all("stalk_block")); double w = rnd(1.4, 2.3); ball(x, h, z, w, w * .8, w, 0, all("petal_rose")); for (int q = 0; q < 14; q++) { double yy = 1 - 2 * (q + .5) / 14, s1 = Math.sqrt(1 - yy * yy), b = q * 2.4; put(x + Math.cos(b) * s1 * (w + 1.1), h + yy * (w + .8), z + Math.sin(b) * s1 * (w + 1.1), q % 3 == 0 ? "dew_block" : "petal_blush"); } } }
+			case SUNDEW -> { int n = 7 + r.nextInt(5); for (int i = 0; i < n; i++) { double g = a + i * 2.4, h = rnd(5, 14), out = rnd(2, 8), x = Math.cos(g) * out, z = Math.sin(g) * out; tube(bend(0, -1, 0, x * .1, h * .9, z * .1, x, h, z), h * 1.3, .6, .5, all("stalk_block")); double w = rnd(1.4, 2.3); ball(x, h, z, w, w * .8, w, 0, all("petal_rose")); int bx = (int) Math.floor(x + .5), by = (int) Math.floor(h + .5), bz = (int) Math.floor(z + .5), far = (int) Math.floor(w) + 1; int[][] way = {{1, 0, 0}, {-1, 0, 0}, {0, 0, 1}, {0, 0, -1}, {0, 1, 0}, {1, 1, 0}, {-1, 1, 0}, {0, 1, 1}, {0, 1, -1}};
+				for (int q = 0; q < way.length; q++) { int[] v = way[q]; int go = v[0] * v[1] != 0 || v[2] * v[1] != 0 ? far - 1 : far; for (int t = 1; t <= go; t++) if (t > go - 1) put(bx + v[0] * t, by + v[1] * t, bz + v[2] * t, "petal_blush"); put(bx + v[0] * (go + (v[1] == 0 ? 1 : 0)), by + v[1] * go + (v[1] == 0 ? 0 : 1), bz + v[2] * (go + (v[1] == 0 ? 1 : 0)), hash(bx + q, by, bz) < .7 ? "dew_block" : "petal_blush"); } } }
 			case TUBES -> { // worms in chalk, a reef of chimneys
 				int n = 9 + r.nextInt(7); for (int i = 0; i < n; i++) { double g = a + i * 2.4, d = 2.1 * Math.sqrt(i) * 1.2, h = rnd(4, 14) * (1 - d / 22), w = rnd(1.1, 2), x0 = Math.cos(g) * d, z0 = Math.sin(g) * d; int red = r.nextInt(3); for (int y = -1; y <= h; y++) for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) { double e = Math.hypot(x, z); if (e <= w + .3 && (e > w - .8 || y < 1)) put(x0 + x, y, z0 + z, y % 4 == 3 ? "polished_fossil" : hash(x, y, z) < .2 ? m.rough : "fossil_bricks"); } for (int q = 0; q < 7; q++) { double b = q * .9; put(x0 + Math.cos(b) * (q % 2) * 1.2, h + 1 + (q % 3), z0 + Math.sin(b) * (q % 2) * 1.2, red == 0 ? "vein_coral" : red == 1 ? "marrow_block" : m.lamp); } } }
 			case COCOONS -> { // the pantry
