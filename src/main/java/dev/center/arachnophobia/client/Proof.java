@@ -117,6 +117,9 @@ final class Proof {
 			new ItemStack(Items.MILK_BUCKET).finishUsing(w, p); say(ill && !p.hasStatusEffect(Plague.ROT), "bitten " + took + " ill " + ill + " health " + p.getHealth() + " mode " + p.interactionManager.getGameMode() + " now " + marks(p) + ": a player falls ill and milk cures him");
 		});
 		reset(t);
+		t.runOnServer(s -> { MobEntity m = put(s, Arachnophobia.CRITTERS.get(Critter.Species.DIREWOLF), .5, 2.5, false); ((Plague.Host) m).sicken(); m.setTarget(me(s)); me(s).addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 9000, 5)); }); int[] ill = {0, 0};
+		for (int k = 0; k < 60; k++) { c.waitTicks(8); t.runOnServer(s -> { if (me(s).hasStatusEffect(Plague.ROT)) ill[0]++; if (me(s).hurtTime > 0) ill[1]++; }); } say(ill[0] > 0, "a living sick wolf bites the player: hurt " + ill[1] + ", ill " + ill[0]);
+		t.runOnServer(s -> { var p = me(s); p.addStatusEffect(new StatusEffectInstance(Plague.ROT, 900, 0)); boolean was = p.hasStatusEffect(Plague.ROT); new ItemStack(Items.MILK_BUCKET).finishUsing(s.getOverworld(), p); say(was && !p.hasStatusEffect(Plague.ROT), "milk cures the player"); }); reset(t);
 		t.runOnServer(s -> { s.getOverworld().setBlockState(new BlockPos(0, Y, 0), Plague.HEART.getDefaultState()); for (int i = 0; i < 12; i++) { MobEntity m = put(s, Arachnophobia.CRITTERS.get(Critter.Species.MOONSTAG), Math.cos(i * .52) * 6, Math.sin(i * .52) * 6, false); m.getAttributeInstance(EntityAttributes.MOVEMENT_SPEED).setBaseValue(0); } me(s).requestTeleport(.5, Y, 3.2); });
 		c.waitTicks(900); t.runOnServer(s -> { int n = 0; for (Entity e : s.getOverworld().iterateEntities()) if (e instanceof Plague.Host h && h.sick()) n++; say(n >= 5, "the heart, player " + me(s).interactionManager.getGameMode() + " alive " + me(s).isAlive() + ", turned " + n + " of 12 stags"); say(me(s).hasStatusEffect(Plague.ROT), "and the player beside it"); }); reset(t);
 	}
