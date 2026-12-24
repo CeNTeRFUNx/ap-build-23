@@ -75,7 +75,7 @@ final class Chambers {
 				double w = 2.6 + .7 * Math.sin(turn * 3 + up * .35) + (up < 4 ? (4 - up) * .55 : up > 9 ? (up - 9) * .4 : 0);
 				double arm = Math.abs(Math.sin(turn * 2.5 + .6 + r * .06)) * r;
 				if (up <= 0) { boolean pond = !axis && r > 5 && Math.hypot(ax - 8, az - 8) < 3.4; if (pond) return up == 0 ? h < .1 ? "minecraft:water" : "minecraft:water" : up == -1 ? "minecraft:water" : "@moss"; return up == 0 ? axis && r > 4 ? "@tile" : h < .3 ? "@moss" : "@soil" : "@rock"; }
-				if (ax == 3 && az == 1 && up < 4) return "air";
+				if (ax == 3 && az == 1 && up < 4 || up < 4 && Math.abs(r - 6.6) < 1.35) return "air"; // a way around the trunk, under the roots
 				if (r < w) return "@log"; if (r < 11.5 && !axis && arm < 1.1 && up <= 3.4 - (r - w) * .36) return "@log";
 				if (r > 3 && r < 11 && Math.abs(up - 9 - (r - 3) * .45) < .8 && Math.abs(Math.sin(turn * 3 + 1)) * r < 1.2) return "@log";
 				if (up >= 9 && Math.pow((r - 6) / 6.5, 2) + Math.pow((up - 13) / 3.2, 2) < .7 + h * .3 + .12 * Math.sin(turn * 5)) return h < .02 ? "@lamp" : "@leaf";
