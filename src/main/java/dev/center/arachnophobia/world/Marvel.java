@@ -185,28 +185,32 @@ public final class Marvel {
 			case PITCHER -> { // the lid is open, the smell is sweet, the walls are slippery
 				int n = 2 + r.nextInt(3); for (int i = 0; i < n; i++) { double g = a + i * 2.3, d = i == 0 ? 0 : 7, h = i == 0 ? rnd(8, 11) : rnd(4.5, 7), w = h * .30, x0 = Math.cos(g) * d, z0 = Math.sin(g) * d; for (int y = 0; y <= h; y++) { double q = y / h, rr = w * (.55 + .75 * Math.sin(Math.min(1, q * 1.15) * 2.3)); boolean lip = y >= h - 1; if (lip) rr += .8; for (int x = -5; x <= 5; x++) for (int z = -5; z <= 5; z++) { double e = Math.hypot(x, z); if (e > rr + .3) continue; if (y < 1 || e > rr - 1) put(x0 + x, y, z0 + z, lip ? "petal_rose" : hash(x, y >> 1, z) < .24 ? "petal_blush" : "blade_block", false); else put(x0 + x, y, z0 + z, y < h * .45 ? "venom_slime" : "air", true); } } double f = g + Math.PI; for (double u = 0; u <= w * 2.6; u += .5) { double e = w * 1.1 * Math.sin(Math.PI * Math.min(1, u / (w * 2.6) * .8 + .2)); for (double v = -e; v <= e; v += .5) put(x0 + Math.cos(f) * (w + .6 - u) - Math.sin(f) * v, h + 1 + Math.min(3.4, u * .8 + .4) - .05 * v * v, z0 + Math.sin(f) * (w + .6 - u) + Math.cos(f) * v, Math.abs(v) < .4 ? "blade_vein" : "petal_rose"); } leaf(x0, z0, g, h * .2, 7); leaf(x0, z0, g + 2, h * .1, 6); }
 			}
-			case FLYTRAP -> { // a flower, not a head: a rosette on the ground, every trap lies on it open to the sky like a book
-				int n = 3 + r.nextInt(3);
+			case FLYTRAP -> { // a flower, not a head: a rosette, and over it a few traps open to the sky like a book
+				int n = 3 + r.nextInt(2);
 				for (int i = 0; i < n; i++) {
-					double g = a + i * 6.283 / n + rnd(-.25, .25), h = i == 0 ? rnd(6, 8) : rnd(2.5, 5.5), out = i == 0 ? 1.5 : rnd(6, 7.5), cg = Math.cos(g), sg = Math.sin(g), w = i == 0 ? 4.2 : rnd(2.8, 3.8), open = rnd(.75, 1.0);
-					tube(bend(cg * .6, -1, sg * .6, cg * out * .35, h * 1.05, sg * out * .35, cg * out, h, sg * out), h + out, 1.1, .8, (x, y, z, e) -> hash(x, y, z) < .2 ? "blade_vein" : "blade_block");
-					for (int side = -1; side <= 1; side += 2) for (double u = -w; u <= w; u += .4) {
-						double top = w * 1.15 * Math.sqrt(Math.max(0, 1 - Math.pow(u / w, 2)));
-						for (double v = 0; v <= top; v += .4) { // v runs from the hinge to the rim, the lobe bends inwards
-							double f = v / (w * 1.15), side_ = side * (.4 + Math.sin(f * 1.5) * w * open), y = h + .6 + v * .86, cup = .5 * Math.pow(u / w, 2), x = side_ + side * cup * -.6;
-							double px = cg * out + cg * u - sg * x, pz = sg * out + sg * u + cg * x; boolean rim = v > top - .5;
-							put(px, y, pz, rim ? "blade_block" : v < 1 ? "petal_blush" : "petal_rose"); put(px - sg * side, y - .5, pz + cg * side, "blade_block");
-							if (rim && Math.floorMod((int) Math.floor(u * 2.5 + 40), 5) == 0) for (int q = 1; q <= 2; q++) if (q == 1 || w > 3.4) put(px, Math.floor(y + .5) + q, pz, "minecraft:birch_fence");
-						}
+					double g = a + i * 6.283 / n + rnd(-.15, .15), h = 3 + i * 2.2 + rnd(-.5, .5), out = 8.2, cg = Math.cos(g), sg = Math.sin(g), w = rnd(3.2, 3.9);
+					tube(bend(cg * .5, -1, sg * .5, cg * 1.5, h + 2.5, sg * 1.5, cg * (out - w), h, sg * (out - w)), h + out, 1, .7, all("stalk_block"));
+					for (double u = -w - .3; u <= w + .3; u += .35) for (double v = -4.6; v <= 4.6; v += .35) { // u along the hinge, v across; two wings rising from it
+						double e = Math.pow(u / (w + .3), 2) + Math.pow(v / 4.6, 2); if (e > 1) continue; double f = Math.abs(v), y = h + .5 + (f < .6 ? 0 : 1.15 * (f - .4)), px = cg * (out + u) - sg * v * .8, pz = sg * (out + u) + cg * v * .8; boolean rim = e > .80;
+						put(px, y - 1, pz, "blade_block"); put(px, y, pz, rim ? "blade_block" : f < 1.6 ? "petal_blush" : "petal_rose");
+						if (rim && f > 1.4 && Math.floorMod((int) Math.floor(px + .5) + (int) Math.floor(pz + .5), 2) == 0) put(px, Math.floor(y + .5) + 1, pz, "minecraft:birch_fence");
 					}
 				}
-				for (int i = 0; i < 7; i++) leaf(0, 0, a + i * .9 + .4, 0, 8);
+				for (int i = 0; i < 6; i++) leaf(0, 0, a + i * 1.047 + .5, 0, 7);
 			}
 			case RAFFLESIA -> { double w = rnd(6.5, 9); for (int i = 0; i < 5; i++) { double g = a + i * 1.2566; for (double u = 1; u <= w; u += .5) { double e = w * .43 * Math.sin(Math.PI * Math.min(1, u / w * .84 + .12)); for (double v = -e; v <= e; v += .5) { double y = 1 + 2.4 * Math.sin(u / w * 2.7) - .06 * v * v; int px = (int) Math.floor(u), pv = (int) Math.floor(v); put(Math.cos(g) * u - Math.sin(g) * v, y, Math.sin(g) * u + Math.cos(g) * v, hash(px, i, pv) < .2 ? "petal_white" : "minecraft:red_terracotta"); put(Math.cos(g) * u - Math.sin(g) * v, y - 1, Math.sin(g) * u + Math.cos(g) * v, "petal_blush"); } } } ball(0, 2.4, 0, 3.3, 2.7, 3.3, .7, (x, y, z, e) -> y > 3.6 && Math.hypot(x, z) < 2.4 ? null : "marrow_block"); put(0, 1, 0, m.lamp); for (int i = 0; i < 5; i++) { double g = a + i * 1.3; put(Math.cos(g) * 1.4, 2, Math.sin(g) * 1.4, m.bone); } }
 			case ROOTS -> { // of what, nobody has seen the tree
 				int n = 5 + r.nextInt(3); for (int i = 0; i < n; i++) { double g = a + i * 6.283 / n + rnd(-.4, .4), d0 = rnd(1, 5), d1 = rnd(9, 13), h = rnd(5, 13), g1 = g + rnd(-.8, .8); tube(bend(Math.cos(g) * d0, -2, Math.sin(g) * d0, Math.cos(g) * (d0 + d1) * .5, h * 2, Math.sin(g) * (d0 + d1) * .5, Math.cos(g1) * d1, -2, Math.sin(g1) * d1), h * 2.6, rnd(1.4, 2.4), .8, (x, y, z, e) -> y > h * .55 && e > .8 && hash(x, y, z) < .55 ? m.moss : m.log); if (i % 2 == 0) for (int q = 0; q < 4; q++) put(Math.cos(g) * (d0 + d1) * .5, h * .9 - 2 - q, Math.sin(g) * (d0 + d1) * .5, q == 3 ? "cocoon" : "minecraft:cobweb"); } }
-			case SUNDEW -> { int n = 7 + r.nextInt(5); for (int i = 0; i < n; i++) { double g = a + i * 2.4, h = rnd(5, 14), out = rnd(2, 8), x = Math.cos(g) * out, z = Math.sin(g) * out; tube(bend(0, -1, 0, x * .1, h * .9, z * .1, x, h, z), h * 1.3, .6, .5, all("stalk_block")); double w = rnd(1.4, 2.3); ball(x, h, z, w, w * .8, w, 0, all("petal_rose")); int bx = (int) Math.floor(x + .5), by = (int) Math.floor(h + .5), bz = (int) Math.floor(z + .5), far = (int) Math.floor(w) + 1; int[][] way = {{1, 0, 0}, {-1, 0, 0}, {0, 0, 1}, {0, 0, -1}, {0, 1, 0}, {1, 1, 0}, {-1, 1, 0}, {0, 1, 1}, {0, 1, -1}};
-				for (int q = 0; q < way.length; q++) { int[] v = way[q]; int go = v[0] * v[1] != 0 || v[2] * v[1] != 0 ? far - 1 : far; for (int t = 1; t <= go; t++) if (t > go - 1) put(bx + v[0] * t, by + v[1] * t, bz + v[2] * t, "petal_blush"); put(bx + v[0] * (go + (v[1] == 0 ? 1 : 0)), by + v[1] * go + (v[1] == 0 ? 0 : 1), bz + v[2] * (go + (v[1] == 0 ? 1 : 0)), hash(bx + q, by, bz) < .7 ? "dew_block" : "petal_blush"); } } }
+			case SUNDEW -> { // red spoons on long stems, a drop of dew on every hair
+				int n = 5 + r.nextInt(3);
+				for (int i = 0; i < n; i++) {
+					double g = a + i * 6.283 / n + rnd(-.2, .2), h = rnd(4, 7) + (i % 2) * 4.5, out = i % 2 == 0 ? rnd(8, 9.5) : rnd(4.5, 6), cg = Math.cos(g), sg = Math.sin(g), w = rnd(1.7, 2.3), x = cg * out, z = sg * out;
+					tube(bend(cg * .8, -1, sg * .8, cg * 1.6, h * 1.2, sg * 1.6, x, h, z), h + out, .6, .5, all("stalk_block")); ball(x, h, z, w, 1.1, w, 0, (p, y, l, e) -> y > h + .2 ? "petal_rose" : "petal_blush");
+					for (int q = 0; q < 8; q++) { double b = q * .7854, d = w + .9, px = x + Math.cos(b) * d, pz = z + Math.sin(b) * d; put(px, h, pz, "petal_rose"); put(px, Math.floor(h + .5) + 1, pz, "dew_block"); }
+					put(x, Math.floor(h + .5) + 2, z, "dew_block");
+				}
+				for (int i = 0; i < 6; i++) leaf(0, 0, a + i * 1.047 + .5, 0, 5);
+			}
 			case TUBES -> { // worms in chalk, a reef of chimneys
 				int n = 9 + r.nextInt(7); for (int i = 0; i < n; i++) { double g = a + i * 2.4, d = 2.1 * Math.sqrt(i) * 1.2, h = rnd(4, 14) * (1 - d / 22), w = rnd(1.1, 2), x0 = Math.cos(g) * d, z0 = Math.sin(g) * d; int red = r.nextInt(3); for (int y = -1; y <= h; y++) for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) { double e = Math.hypot(x, z); if (e <= w + .3 && (e > w - .8 || y < 1)) put(x0 + x, y, z0 + z, y % 4 == 3 ? "polished_fossil" : hash(x, y, z) < .2 ? m.rough : "fossil_bricks"); } for (int q = 0; q < 7; q++) { double b = q * .9; put(x0 + Math.cos(b) * (q % 2) * 1.2, h + 1 + (q % 3), z0 + Math.sin(b) * (q % 2) * 1.2, red == 0 ? "vein_coral" : red == 1 ? "marrow_block" : m.lamp); } } }
 			case COCOONS -> { // the pantry
