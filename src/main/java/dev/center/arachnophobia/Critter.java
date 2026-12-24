@@ -223,7 +223,7 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 	/** Client: weight and nerves of the body, owned by the renderer. */
 	public Object clientAnim;
 	private Vec3d goal = Vec3d.ZERO;
-	private int cooldown, sheared, scream = 100, swing;
+	private int cooldown, sheared, scream = 100, hush, swing;
 	private LivingEntity prey;
 	protected static final net.minecraft.entity.data.TrackedData<Boolean> ASLEEP = net.minecraft.entity.data.DataTracker.registerData(Critter.class, net.minecraft.entity.data.TrackedDataHandlerRegistry.BOOLEAN);
 
@@ -537,11 +537,12 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 		if (t.is(Habit.UNSEEN) && foe instanceof PlayerEntity p && distanceTo(p) > 2.4 && watchedBy(p)) { getNavigation().stop(); setVelocity(0, Math.min(0, getVelocity().y), 0); swing = 0; return; }
 		double d = squaredDistanceTo(foe);
 		if (t.is(Habit.CLIMB) && getNavigation().isIdle() && d > 3 && age % 5 == 0) getMoveControl().moveTo(foe.getX(), foe.getY(), foe.getZ(), 1.1); // straight at it, walls are floor
+		if (hush > 0) hush--;
 		if (cooldown > 0) return;
 		if (t.is(Habit.BLINK) && d > 30 && random.nextInt(24) == 0) blink(world, foe);
 		if (t.is(Habit.HOWL) && isTame() && random.nextInt(40) == 0) { cooldown = 500; playSound(Arachnophobia.sound("bonehound_idle"), 2.4f, .5f); for (Critter c : world.getEntitiesByClass(Critter.class, getBoundingBox().expand(16), c -> c.isTame() && c.owner().equals(owner()))) c.addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, 200, 0)); if (Tamed.master(this) != null) Tamed.master(this).addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, 200, 0)); }
-		if (t.is(Habit.SCREAM) && d < 90 && random.nextInt(30) == 0) {
-			cooldown = 200; world.sendEntityStatus(this, (byte) 100); playSound(Arachnophobia.sound("h_scream"), 1.3f, t.pitch); Fx.at(world, Fx.Kind.SHELL, tone(), getEyePos(), 5, 14); Fx.at(world, Fx.Kind.RING, tone(), getPos(), 9, 16);
+		if (t.is(Habit.SCREAM) && hush == 0 && d < 90 && random.nextInt(30) == 0) {
+			hush = 200; cooldown = species.flies ? 14 : 200; /* a flyer stoops upon the one it has just frozen */ world.sendEntityStatus(this, (byte) 100); playSound(Arachnophobia.sound("h_scream"), 1.3f, t.pitch); Fx.at(world, Fx.Kind.SHELL, tone(), getEyePos(), 5, 14); Fx.at(world, Fx.Kind.RING, tone(), getPos(), 9, 16);
 			for (LivingEntity e : world.getEntitiesByClass(LivingEntity.class, getBoundingBox().expand(9), this::prey)) { e.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 50, 3), this); e.addStatusEffect(new StatusEffectInstance(StatusEffects.DARKNESS, 90, 0), this); if (e instanceof net.minecraft.server.network.ServerPlayerEntity q) Fear.add(q, -.10f); }
 			return;
 		}
@@ -656,8 +657,9 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 		if (target != null && species.hostile) {
 			speed = species.speed;
 			getLookControl().lookAt(target, 30f, 30f);
-			goal = species.is(Habit.BEAM) ? target.getPos().add(getPos().subtract(target.getPos()).multiply(1, 0, 1).normalize().multiply(9)).add(0, 4, 0) : cooldown > 10 ? target.getPos().add(getPos().subtract(target.getPos()).normalize().multiply(5)).add(0, 3, 0) : target.getEyePos().add(0, -.4, 0);
-			if (!species.is(Habit.BEAM) && squaredDistanceTo(target) < 3.2 + species.width * species.width && cooldown == 0) { tryAttack(world, target); cooldown = 34; }
+			goal = species.is(Habit.BEAM) ? target.getPos().add(getPos().subtract(target.getPos()).multiply(1, 0, 1).normalize().multiply(9)).add(0, 4, 0) : cooldown > 10 && swing == 0 ? target.getPos().add(getPos().subtract(target.getPos()).normalize().multiply(5)).add(0, 3, 0) : target.getEyePos().add(0, -.4, 0);
+			if (species == Species.HARPY && cooldown <= 10) speed *= squaredDistanceTo(target) > 9 ? 1.9 : 1.3; // the stoop
+			if (!species.is(Habit.BEAM) && (squaredDistanceTo(target) < 3.2 + species.width * species.width || getBoundingBox().expand(.6).intersects(target.getBoundingBox())) && cooldown == 0) { tryAttack(world, target); cooldown = 34; }
 			if (species == Species.SHRIEKER && --scream <= 0 && squaredDistanceTo(target) < 144) { scream = 190; playSound(Arachnophobia.sound("h_scream"), 1f, 1.1f); target.addStatusEffect(new StatusEffectInstance(StatusEffects.NAUSEA, 90, 0), this); }
 		} else if (isTame() && Tamed.master(this) != null) {
 			PlayerEntity m = Tamed.master(this); double far = squaredDistanceTo(m);

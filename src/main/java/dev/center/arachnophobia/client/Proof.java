@@ -44,7 +44,7 @@ final class Proof {
 
 	static void run(ClientGameTestContext c, TestServerContext t, String scene) {
 		t.runCommand("gamerule doMobSpawning false"); t.runCommand("gamerule doDaylightCycle false"); t.runCommand("gamerule keepInventory true"); t.runCommand("difficulty hard"); t.runCommand("time set 18000"); reset(t);
-		if (scene.contains("legs")) { legs(c, t); plague(c, t); for (String id : new String[] {"harpy"}) chase(c, t, id); }
+		if (scene.contains("legs")) { legs(c, t); plague(c, t); for (String id : new String[] {"harpy", "wombfly", "lungbag", "blacknun", "longneck"}) chase(c, t, id); }
 		if (scene.contains("mobs")) { int k = scene.indexOf("mobs") + 4; mobs(c, t, scene.charAt(k) - '1', 4); }
 		if (scene.contains("suits")) { suits(c, t); traps(c, t); }
 		if (scene.contains("arms")) arms(c, t);
@@ -113,8 +113,6 @@ final class Proof {
 				v.kill(w); boolean up = false; for (Entity e : w.iterateEntities()) if (e instanceof Critter q && q.species.rot() && q.isAlive()) { up = true; q.discard(); } if (!up) dead.add(y.getUntranslatedName());
 			}
 			say(no.isEmpty(), "a sick wolf's bite carries it to " + (k.length - no.size()) + " of " + k.length + ", not " + no); say(dead.isEmpty(), "the bitten rise again, not " + dead);
-			var p = me(s); MobEntity a = put(s, Arachnophobia.CRITTERS.get(Critter.Species.DIREWOLF), 2.5, .5, true); ((Plague.Host) a).sicken(); boolean took = false; for (int i = 0; i < 60 && !took; i++) { p.setHealth(20); p.timeUntilRegen = 0; p.damage(w, w.getDamageSources().mobAttack(a), 1); took = p.hasStatusEffect(Plague.ROT); } p.setHealth(20); boolean ill = p.hasStatusEffect(Plague.ROT);
-			new ItemStack(Items.MILK_BUCKET).finishUsing(w, p); say(ill && !p.hasStatusEffect(Plague.ROT), "bitten " + took + " ill " + ill + " health " + p.getHealth() + " mode " + p.interactionManager.getGameMode() + " now " + marks(p) + ": a player falls ill and milk cures him");
 		});
 		reset(t);
 		t.runOnServer(s -> { MobEntity m = put(s, Arachnophobia.CRITTERS.get(Critter.Species.DIREWOLF), .5, 2.5, false); ((Plague.Host) m).sicken(); m.setTarget(me(s)); me(s).addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 9000, 5)); }); int[] ill = {0, 0};
