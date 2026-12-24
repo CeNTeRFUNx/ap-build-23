@@ -1,0 +1,198 @@
+package dev.center.arachnophobia.client;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.TreeSet;
+
+import dev.center.arachnophobia.Arachnophobia;
+import dev.center.arachnophobia.Arsenal;
+import dev.center.arachnophobia.Combat;
+import dev.center.arachnophobia.Content;
+import dev.center.arachnophobia.Critter;
+import dev.center.arachnophobia.Plague;
+import dev.center.arachnophobia.SpiderMob;
+import dev.center.arachnophobia.Ware;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.SpawnReason;
+import net.minecraft.entity.attribute.EntityAttributes;
+import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.effect.StatusEffects;
+import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.minecraft.registry.Registries;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
+
+/** Not films but answers: every leg, sickness, creature, suit, weapon and trap says for itself whether it works. */
+final class Proof {
+	private Proof() { }
+	private static final int Y = -60;
+	private static int good, bad;
+
+	static void run(ClientGameTestContext c, TestServerContext t, String scene) {
+		t.runCommand("gamerule doMobSpawning false"); t.runCommand("gamerule doDaylightCycle false"); t.runCommand("gamerule keepInventory true"); t.runCommand("difficulty hard"); t.runCommand("time set 18000"); reset(t);
+		if (scene.contains("legs")) { legs(c, t); plague(c, t); }
+		if (scene.contains("mobs")) { int k = scene.indexOf("mobs") + 4; mobs(c, t, scene.charAt(k) - '1', 4); }
+		if (scene.contains("suits")) { suits(c, t); traps(c, t); }
+		if (scene.contains("arms")) arms(c, t);
+		if (scene.contains("load")) load(c, t);
+		System.out.println("[Proof] TOTAL " + scene + " good " + good + " bad " + bad);
+	}
+	private static void say(boolean ok, String what) { if (ok) good++; else bad++; System.out.println("[Proof] " + (ok ? "PASS " : "FAIL ") + what); }
+	private static ServerPlayerEntity me(MinecraftServer s) { return s.getPlayerManager().getPlayerList().getFirst(); }
+	private static void wipe(MinecraftServer s) { List<Entity> l = new ArrayList<>(); s.getOverworld().iterateEntities().forEach(l::add); for (Entity e : l) if (!(e instanceof PlayerEntity)) e.discard(); }
+	private static void reset(TestServerContext t) {
+		t.runCommand("gamemode survival @a"); t.runCommand("fill -14 -60 -14 14 -48 14 air"); t.runCommand("fill -14 -61 -14 14 -61 14 stone");
+		t.runOnServer(s -> { wipe(s); var p = me(s); p.clearStatusEffects(); p.extinguish(); p.setHealth(p.getMaxHealth()); p.getHungerManager().setFoodLevel(20); p.getInventory().clear(); p.fallDistance = 0; p.requestTeleport(.5, Y, 8.5); });
+	}
+	private static void stand(ServerPlayerEntity p, double x, double y, double z, Vec3d at) {
+		Vec3d d = at.subtract(x, y + p.getStandingEyeHeight(), z); p.refreshPositionAndAngles(x, y, z, (float) Math.toDegrees(Math.atan2(-d.x, d.z)), (float) -Math.toDegrees(Math.atan2(d.y, Math.hypot(d.x, d.z))));
+	}
+	private static MobEntity put(MinecraftServer s, EntityType<?> type, double x, double z, boolean calm) {
+		if (!(type.create(s.getOverworld(), SpawnReason.COMMAND) instanceof MobEntity m)) return null; m.refreshPositionAndAngles(x, Y, z, 0, 0); m.bodyYaw = m.headYaw = 0; m.setPersistent(); m.setAiDisabled(calm); s.getOverworld().spawnEntity(m); return m;
+	}
+	private static Map<String, EntityType<?>> all() {
+		Map<String, EntityType<?>> m = new java.util.LinkedHashMap<>(); Arachnophobia.TYPES.forEach((k, v) -> m.put(k.id(), v)); Arachnophobia.CRITTERS.forEach((k, v) -> m.put(k.id(), v)); return m;
+	}
+	private static void hit(MobEntity m, ServerPlayerEntity p, float by) { m.timeUntilRegen = 0; m.damage((ServerWorld) m.getWorld(), m.getDamageSources().playerAttack(p), by); }
+
+	// ---- legs, blows to the head, stunning
+	private static void legs(ClientGameTestContext c, TestServerContext t) {
+		t.runOnServer(s -> {
+			var p = me(s); int limbed = 0; List<String> whole = new ArrayList<>(), same = new ArrayList<>(), awake = new ArrayList<>(), head = new ArrayList<>(), deaf = new ArrayList<>();
+			for (var e : all().entrySet()) {
+				MobEntity m = put(s, e.getValue(), .5, .5, true); if (m == null) { deaf.add(e.getKey()); continue; }
+				if (m instanceof SpiderMob q) q.setDormant(false); double w = m.getWidth(), h = m.getHeight();
+				if (m instanceof Combat.Limbed l && l.pairs() != null) {
+					limbed++; double fast = m.getAttributeValue(EntityAttributes.MOVEMENT_SPEED); stand(p, .5 + w * .5 + 2.2, Y, .5 + w * .1, new Vec3d(.5 + w * .42, Y + h * .4, .5 + w * .1));
+					int n = 0; for (; n < 60 && l.lost() == 0; n++) { m.setHealth(m.getMaxHealth()); hit(m, p, Math.max(4, m.getMaxHealth() * .06f)); }
+					if (l.lost() == 0) whole.add(e.getKey()); else if (!(m.getAttributeValue(EntityAttributes.MOVEMENT_SPEED) < fast)) same.add(e.getKey());
+				}
+				m.discard();
+				m = put(s, e.getValue(), .5, .5, true); if (m instanceof SpiderMob q) q.setDormant(false); stand(p, .5, Y, .5 + w * .5 + 2.2, new Vec3d(.5, Y + h * .62, .5));
+				if (Combat.aim(m, m.getDamageSources().playerAttack(p), m instanceof Combat.Limbed l ? l : null).spot() != Combat.Spot.HEAD) head.add(e.getKey());
+				for (int k = 0; k < 14 && !Combat.stunned(m); k++) { m.setHealth(m.getMaxHealth()); hit(m, p, m.getMaxHealth() * .15f); }
+				if (!Combat.stunned(m)) awake.add(e.getKey()); m.discard();
+			}
+			say(whole.isEmpty(), "legs come off under a player's blade: " + (limbed - whole.size()) + " of " + limbed + ", whole " + whole); say(same.isEmpty(), "who lost a leg is slower, not: " + same); say(head.size() < 6, "a blow from the front finds the head, not: " + head); say(awake.isEmpty(), "enough blows stun, not: " + awake);
+		});
+		reset(t);
+		// grow back in real time
+		int[] want = t.computeOnServer(s -> { int n = 0, dumb = 0; for (var e : all().entrySet()) { MobEntity m = put(s, e.getValue(), (n % 9 - 4) * 20, 30 + n / 9 * 20, false); if (m instanceof SpiderMob q) q.setDormant(false); if (!(m instanceof Combat.Limbed l) || l.pairs() == null) { m.discard(); continue; } m.setInvulnerable(true); m.addCommandTag(l.regrows() > 0 ? "grows" : "stays"); m.getAttributeInstance(EntityAttributes.MOVEMENT_SPEED).setBaseValue(0); Combat.sever(m, s.getOverworld(), l, 2 * (l.pairs().length - 1), false); if (l.lost() == 0) dumb++; n++; } return new int[] {n, dumb}; });
+		c.waitTicks(640);
+		t.runOnServer(s -> { List<String> no = new ArrayList<>(), odd = new ArrayList<>(); int g = 0; for (Entity e : s.getOverworld().iterateEntities()) if (e instanceof Combat.Limbed l) { boolean grows = e.getCommandTags().contains("grows"); String id = Registries.ENTITY_TYPE.getId(e.getType()).getPath(); if (grows) { g++; if (l.lost() != 0) no.add(id); } else if (e.getCommandTags().contains("stays") && l.lost() == 0) odd.add(id); } say(no.isEmpty() && g > 5, "legs grow back: " + (g - no.size()) + " of " + g + ", not " + no); say(odd.isEmpty(), "the others stay lame, but grew: " + odd + ", never cut " + want[1] + " of " + want[0]); });
+		reset(t);
+		// everybody can die
+		int born = t.computeOnServer(s -> { int n = 0; for (var e : all().entrySet()) { MobEntity m = put(s, e.getValue(), (n % 9 - 4) * 20, 30 + n / 9 * 20, false); if (m == null) continue; m.addCommandTag("dies"); n++; m.timeUntilRegen = 0; m.kill(s.getOverworld()); } return n; });
+		c.waitTicks(200); t.runOnServer(s -> { List<String> no = new ArrayList<>(); for (Entity e : s.getOverworld().iterateEntities()) if (e.getCommandTags().contains("dies")) no.add(Registries.ENTITY_TYPE.getId(e.getType()).getPath()); say(no.isEmpty(), "the dead go away: " + born + ", left " + no); }); reset(t);
+	}
+
+	// ---- the plague: bite, rising, the heart, the cure
+	private static void plague(ClientGameTestContext c, TestServerContext t) {
+		t.runOnServer(s -> {
+			var w = s.getOverworld(); List<String> no = new ArrayList<>(), dead = new ArrayList<>(); EntityType<?>[] k = {EntityType.COW, EntityType.PIG, EntityType.SHEEP, EntityType.WOLF, EntityType.VILLAGER, EntityType.ZOMBIE, EntityType.HUSK, EntityType.HORSE, EntityType.CHICKEN};
+			for (EntityType<?> y : k) {
+				MobEntity v = put(s, y, .5, .5, true), a = put(s, Arachnophobia.CRITTERS.get(Critter.Species.DIREWOLF), 2.5, .5, true); ((Plague.Host) a).sicken(); boolean took = false;
+				for (int i = 0; i < 60 && !took; i++) { v.setHealth(v.getMaxHealth()); v.timeUntilRegen = 0; v.damage(w, w.getDamageSources().mobAttack(a), 1); took = v.hasStatusEffect(Plague.ROT); } if (!took) no.add(y.getUntranslatedName()); a.discard();
+				v.kill(w); boolean up = false; for (Entity e : w.iterateEntities()) if (e instanceof Critter q && q.species.rot() && q.isAlive()) { up = true; q.discard(); } if (!up) dead.add(y.getUntranslatedName());
+			}
+			say(no.isEmpty(), "a sick wolf's bite carries it to " + (k.length - no.size()) + " of " + k.length + ", not " + no); say(dead.isEmpty(), "the bitten rise again, not " + dead);
+			var p = me(s); MobEntity a = put(s, Arachnophobia.CRITTERS.get(Critter.Species.DIREWOLF), 2.5, .5, true); ((Plague.Host) a).sicken(); boolean took = false; for (int i = 0; i < 60 && !took; i++) { p.setHealth(20); p.timeUntilRegen = 0; p.damage(w, w.getDamageSources().mobAttack(a), 1); took = p.hasStatusEffect(Plague.ROT); } p.setHealth(20); boolean ill = p.hasStatusEffect(Plague.ROT);
+			new ItemStack(Items.MILK_BUCKET).finishUsing(w, p); say(ill && !p.hasStatusEffect(Plague.ROT), "a player falls ill and milk cures him");
+		});
+		reset(t);
+		t.runOnServer(s -> { s.getOverworld().setBlockState(new BlockPos(0, Y, 0), Plague.HEART.getDefaultState()); for (int i = 0; i < 12; i++) { MobEntity m = put(s, Arachnophobia.CRITTERS.get(Critter.Species.MOONSTAG), Math.cos(i * .52) * 6, Math.sin(i * .52) * 6, false); m.getAttributeInstance(EntityAttributes.MOVEMENT_SPEED).setBaseValue(0); } me(s).requestTeleport(.5, Y, 3.2); });
+		c.waitTicks(900); t.runOnServer(s -> { int n = 0; for (Entity e : s.getOverworld().iterateEntities()) if (e instanceof Plague.Host h && h.sick()) n++; say(n >= 5, "the heart turned " + n + " of 12 stags"); say(me(s).hasStatusEffect(Plague.ROT), "and the player beside it"); }); reset(t);
+	}
+
+	// ---- every creature by itself
+	private static void mobs(ClientGameTestContext c, TestServerContext t, int part, int parts) {
+		var list = new ArrayList<>(all().entrySet()); List<String> still = new ArrayList<>(), blind = new ArrayList<>(), weak = new ArrayList<>(), stuck = new ArrayList<>(), fine = new ArrayList<>(), gone = new ArrayList<>(), calmed = new ArrayList<>();
+		for (int i = part; i < list.size(); i += parts) {
+			var e = list.get(i); String id = e.getKey(); reset(t); double[] r = new double[6]; boolean[] f = new boolean[2]; int[] n = {-1};
+			t.runOnServer(s -> { MobEntity m = put(s, e.getValue(), .5, .5, false); if (m == null) return; n[0] = m.getId(); if (m instanceof SpiderMob q) q.setDormant(false); f[0] = m instanceof SpiderMob q ? q.kind.boss || q.getAttributeValue(EntityAttributes.ATTACK_DAMAGE) > 0 : m instanceof Critter k && k.species.hostile; var p = me(s); p.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 9000, 3)); p.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 9000, 4)); stand(p, .5, Y, 8.5 + m.getWidth() * .5, new Vec3d(.5, Y + 1, .5)); });
+			for (int k = 0; k < 28; k++) { c.waitTicks(8); t.runOnServer(s -> { if (!(s.getOverworld().getEntityById(n[0]) instanceof MobEntity m) || !m.isAlive()) return; r[0]++; r[1] = Math.max(r[1], Math.hypot(m.getX() - .5, m.getZ() - .5)); if (m.getTarget() == me(s)) r[2]++; if (me(s).getAttacker() == m || me(s).hurtTime > 0) r[3]++; if (m.isInsideWall() && !m.noClip) r[4]++; r[5] = Math.min(r[5], m.getY() - Y); }); }
+			String say = String.format(java.util.Locale.ROOT, "%s(%.1f)", id, r[1]);
+			if (r[0] < 20) gone.add(id + " " + (int) r[0]); if (r[1] < .35) still.add(say); if (f[0] && r[2] == 0) blind.add(id); else if (f[0] && r[3] == 0) weak.add(say); if (!f[0] && r[2] > 0) calmed.add(id); if (r[4] > 2 || r[5] < -3) stuck.add(id + " " + (int) r[4] + "/" + (int) r[5]); if (r[0] >= 20 && r[1] >= .35 && (!f[0] || r[3] > 0)) fine.add(id);
+		}
+		System.out.println("[Proof] fine " + fine.size() + ": " + fine);
+		say(gone.isEmpty(), "nobody vanishes: " + gone); say(still.isEmpty(), "everybody moves, not: " + still); say(blind.isEmpty(), "hostile ones see the player, not: " + blind); say(weak.isEmpty(), "and reach him in eleven seconds, not: " + weak); say(calmed.isEmpty(), "calm ones leave him alone, not: " + calmed); say(stuck.isEmpty(), "none in walls or under the ground: " + stuck);
+	}
+
+	// ---- suits
+	private static TreeSet<String> marks(LivingEntity e) { TreeSet<String> m = new TreeSet<>(); for (var q : e.getStatusEffects()) m.add(q.getEffectType().getKey().get().getValue().getPath() + (q.getAmplifier() + 1)); return m; }
+	private static TreeMap<String, String> probe(ClientGameTestContext c, TestServerContext t, Item[] suit) {
+		TreeMap<String, String> r = new TreeMap<>(); reset(t);
+		java.util.function.Consumer<MinecraftServer> dress = s -> { if (suit == null) return; var p = me(s); EquipmentSlot[] o = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}; for (Item i : suit) for (EquipmentSlot q : o) { var w = i.getDefaultStack().get(net.minecraft.component.DataComponentTypes.EQUIPPABLE); if (w != null && w.slot() == q) p.equipStack(q, new ItemStack(i)); } };
+		t.runOnServer(s -> { dress.accept(s); MobEntity z = put(s, EntityType.HUSK, .5, 5.5, true); z.getAttributeInstance(EntityAttributes.MAX_HEALTH).setBaseValue(200); z.setHealth(200); z.addCommandTag("near"); r.put("armour", me(s).getArmor() + ""); if (suit != null) r.put("whole", Content.suited(me(s), suit) + ""); });
+		c.waitTicks(60);
+		t.runOnServer(s -> { var p = me(s); r.put("wears", marks(p).toString()); for (Entity e : s.getOverworld().iterateEntities()) if (e instanceof MobEntity z && z.getCommandTags().contains("near")) { r.put("near", (200 - z.getHealth() > 0 ? "hurt " + (int) (200 - z.getHealth()) : "-") + marks(z)); }
+			wipe(s); p.clearStatusEffects(); p.addStatusEffect(new StatusEffectInstance(StatusEffects.POISON, 200, 0)); p.addStatusEffect(new StatusEffectInstance(StatusEffects.WITHER, 200, 0)); }); c.waitTicks(12);
+		t.runOnServer(s -> { var p = me(s); r.put("ills", (p.hasStatusEffect(StatusEffects.POISON) ? "poison " : "") + (p.hasStatusEffect(StatusEffects.WITHER) ? "wither" : "")); p.clearStatusEffects(); p.setHealth(20); p.requestTeleport(.5, Y + 14, 8.5); }); c.waitTicks(16); t.runOnServer(s -> r.put("falls", marks(me(s)).stream().filter(q -> q.startsWith("slow_f")).toList().toString())); c.waitTicks(30);
+		t.runOnServer(s -> { var p = me(s); r.put("landed", p.getHealth() < 12 ? "hurt" : "whole"); p.clearStatusEffects(); p.setHealth(20); p.fallDistance = 0; p.requestTeleport(.5, Y, 8.5); }); t.runCommand("fill -1 -60 7 1 -58 9 water"); c.waitTicks(45);
+		t.runOnServer(s -> r.put("water", marks(me(s)).toString())); t.runCommand("fill -1 -60 7 1 -58 9 air"); t.runOnServer(s -> { me(s).clearStatusEffects(); me(s).setHealth(6); me(s).getHungerManager().setFoodLevel(6); }); c.waitTicks(45);
+		t.runOnServer(s -> { var p = me(s); var w = s.getOverworld(); r.put("low", marks(p).toString()); p.setHealth(20); MobEntity z = put(s, EntityType.PIGLIN_BRUTE, .5, 6.5, true); z.getAttributeInstance(EntityAttributes.MAX_HEALTH).setBaseValue(100); z.setHealth(100); for (int i = 0; i < 12; i++) { p.setHealth(20); p.timeUntilRegen = 0; p.damage(w, w.getDamageSources().mobAttack(z), 3); } r.put("struck", marks(z) + (z.isOnFire() ? " burns" : "") + (z.getHealth() < 100 ? " hurt" : "") + (p.squaredDistanceTo(.5, Y, 8.5) > 1 ? " moved" : "")); z.addCommandTag("later"); }); c.waitTicks(30);
+		t.runOnServer(s -> { var p = me(s); var w = s.getOverworld(); for (Entity e : s.getOverworld().iterateEntities()) if (e instanceof MobEntity z && z.getCommandTags().contains("later") && z.getHealth() < 100) r.merge("struck", " later", String::concat); wipe(s); MobEntity z = put(s, EntityType.PIGLIN_BRUTE, .5, 6.5, true), v = put(s, EntityType.SPIDER, 2.5, 6.5, true); p.clearStatusEffects(); p.setHealth(10); for (MobEntity m : List.of(z, v)) { m.getAttributeInstance(EntityAttributes.MAX_HEALTH).setBaseValue(100); m.setHealth(100); } hit(z, p, 10); r.put("strikes", (int) (100 - z.getHealth()) + " " + marks(z) + (p.getHealth() > 10 ? " heals" : "")); hit(v, p, 10); r.put("spider", (int) (100 - v.getHealth()) + ""); z.setHealth(34); hit(z, p, 10); r.put("low foe", z.isAlive() ? "lives" : "dies"); wipe(s); p.setHealth(20); p.timeUntilRegen = 0; p.setSneaking(true); });
+		c.getInput().holdKey(o -> o.sneakKey); c.waitTicks(20); t.runOnServer(s -> r.put("crouched", marks(me(s)).toString())); c.getInput().releaseKey(o -> o.sneakKey);
+		t.runOnServer(s -> { var p = me(s); p.setSneaking(false); p.timeUntilRegen = 0; p.clearStatusEffects(); p.damage(s.getOverworld(), p.getDamageSources().magic(), 900); r.put("lethal", p.isAlive() ? "stands" : "dies"); }); c.waitTicks(5);
+		if (t.computeOnServer(s -> !me(s).isAlive())) { c.runOnClient(q -> { if (q.player != null) q.player.requestRespawn(); q.setScreen(null); }); c.waitTicks(20); }
+		return r;
+	}
+	private static void suits(ClientGameTestContext c, TestServerContext t) {
+		var plain = probe(c, t, null); System.out.println("[Proof] bare " + plain);
+		for (var e : Content.SETS.entrySet()) { var r = probe(c, t, e.getValue()); StringBuilder d = new StringBuilder(); for (var q : r.entrySet()) if (!q.getValue().equals(plain.get(q.getKey())) && !q.getKey().equals("armour") && !q.getKey().equals("whole") && !q.getKey().equals("landed")) d.append(q.getKey()).append('=').append(q.getValue()).append("; "); say("true".equals(r.get("whole")) && Integer.parseInt(r.get("armour")) > 6 && d.length() > 0, "suit " + e.getKey() + " armour " + r.get("armour") + " landed " + r.get("landed") + " | " + d); }
+		reset(t);
+	}
+
+	// ---- traps
+	private static void traps(ClientGameTestContext c, TestServerContext t) {
+		String[][] how = {{"swinging_blade", "0 -54 0", "0"}, {"floor_saw", "0 -61 0", "0"}, {"crusher", "0 -54 0", "0"}, {"spitting_face", "0 -59 -4", "1"}, {"flame_vent", "0 -61 0", "0"}, {"spike_floor", "0 -61 0", "0"}, {"doom_rune", "0 -60 0", "0"}, {"web_snare", "0 -60 0", "0"}, {"bone_spikes", "0 -60 0", "0"}};
+		for (String[] h : how) for (int who = Integer.parseInt(h[2]); who < 2; who++) { // a cow, then the player himself
+			reset(t); int w = who; t.runCommand("fill -5 -60 -6 5 -53 -6 stone"); t.runCommand("setblock " + h[1] + " " + Arachnophobia.ID + ":" + h[0] + (Ware.GEARS.containsKey(h[0]) ? "[facing=south]" : "")); double[] r = {0, 0}; TreeSet<String> m = new TreeSet<>();
+			double y = h[0].equals("bone_spikes") || h[0].equals("web_snare") || h[0].equals("doom_rune") ? 2 : 0; t.runOnServer(s -> { if (w == 0) { MobEntity z = put(s, EntityType.COW, .5, .5, false); z.setPosition(.5, Y + y, .5); z.getAttributeInstance(EntityAttributes.MOVEMENT_SPEED).setBaseValue(0); z.addCommandTag("v"); } else me(s).requestTeleport(.5, Y + y, h[0].equals("spitting_face") ? 2.5 : .5); });
+			for (int k = 0; k < 40; k++) { c.waitTicks(3); t.runOnServer(s -> { LivingEntity v = me(s); if (w == 0) { v = null; for (Entity e : s.getOverworld().iterateEntities()) if (e.getCommandTags().contains("v") && e instanceof LivingEntity q) v = q; } if (v == null) { r[0] = 99; return; } r[0] = Math.max(r[0], v.getMaxHealth() - v.getHealth()); m.addAll(marks(v)); if (w == 1) v.setHealth(20); }); }
+			say(r[0] > 0 || !m.isEmpty(), "trap " + h[0] + " against " + (w == 0 ? "a cow" : "the player") + ": " + r[0] + " " + m);
+		}
+		reset(t);
+	}
+
+	// ---- weapons
+	private static void arms(ClientGameTestContext c, TestServerContext t) {
+		for (var a : Arsenal.WEAPONS.entrySet()) {
+			if (a.getKey().endsWith("pickaxe")) continue; reset(t); double[] r = new double[8]; TreeSet<String> foe = new TreeSet<>(), own = new TreeSet<>(), born = new TreeSet<>(); 
+			t.runCommand("effect give @a resistance 900 2 true"); t.runOnServer(s -> { var p = me(s); p.equipStack(EquipmentSlot.MAINHAND, new ItemStack(a.getValue())); for (int i = -1; i <= 1; i++) { MobEntity z = put(s, EntityType.PIGLIN_BRUTE, .5 + i * 1.6, 2.5, false); z.getAttributeInstance(EntityAttributes.MAX_HEALTH).setBaseValue(300); z.setHealth(300); z.getAttributeInstance(EntityAttributes.MOVEMENT_SPEED).setBaseValue(0); z.addCommandTag("foe"); ((net.minecraft.entity.mob.AbstractPiglinEntity) z).setImmuneToZombification(true); } });
+			t.runCommand("tp @a 0.5 -60 5.5 180 8"); c.waitTicks(8); t.runOnServer(s -> r[1] = me(s).getAttributeValue(EntityAttributes.ATTACK_DAMAGE)); c.getInput().holdKey(o -> o.useKey);
+			for (int k = 0; k < 24; k++) { c.waitTicks(4); if (k == 12) c.getInput().releaseKey(o -> o.useKey); int q = k; t.runOnServer(s -> { var p = me(s); if (q == 2 || q == 5) for (Entity e : s.getOverworld().iterateEntities()) if (e instanceof net.minecraft.entity.mob.PiglinBruteEntity z) { p.timeUntilRegen = 0; p.damage(s.getOverworld(), s.getOverworld().getDamageSources().mobAttack(z), 2); break; }
+				double lost = 0; for (Entity e : s.getOverworld().iterateEntities()) { if (e.getCommandTags().contains("foe")) { LivingEntity z = (LivingEntity) e; lost += 300 - z.getHealth(); foe.addAll(marks(z)); if (z.isOnFire()) foe.add("burns"); r[3] = Math.max(r[3], Math.abs(z.getZ() - 2.5) + Math.max(0, z.getY() - Y)); } else if (!(e instanceof PlayerEntity)) born.add(Registries.ENTITY_TYPE.getId(e.getType()).getPath()); } r[2] = Math.max(r[2], lost); r[4] = Math.max(r[4], p.getPos().distanceTo(new Vec3d(.5, Y, 5.5))); own.addAll(marks(p)); if (p.getItemCooldownManager().isCoolingDown(p.getMainHandStack())) r[5] = 1; }); }
+			own.remove("resistance3"); born.remove("item"); boolean works = r[2] > 0 || !foe.isEmpty() || !own.isEmpty() || !born.isEmpty() || r[4] > 1.5;
+			say(works && r[1] > 3, String.format(java.util.Locale.ROOT, "arm %s melee %.1f power %.0f foes moved %.1f self moved %.1f rest %.0f %s own %s made %s", a.getKey(), r[1], r[2], r[3], r[4], r[5], foe, own, born));
+		}
+		reset(t);
+	}
+
+	// ---- a crowd
+	private static void load(ClientGameTestContext c, TestServerContext t) {
+		long[] base = null; for (int turn = 0; turn < 4; turn++) {
+			reset(t); int kind = turn; System.gc(); t.runCommand("tp @a 0.5 -52 34 180 14"); t.runCommand("gamemode creative @a");
+			t.runOnServer(s -> { var l = new ArrayList<>(all().values()); for (int i = 0; i < (kind == 0 ? 0 : 120); i++) { EntityType<?> y = kind == 1 ? i % 2 == 0 ? EntityType.SPIDER : EntityType.ZOMBIE : kind == 2 ? new ArrayList<>(Arachnophobia.TYPES.values()).get(1 + i % 18) : l.get(i * 7 % l.size()); MobEntity m = put(s, y, (i % 15 - 7) * 3.2, -(i / 15) * 3.2 + 14, false); if (m instanceof SpiderMob q) q.setDormant(false); } });
+			c.waitTicks(200); int[] fps = {0}; for (int k = 0; k < 10; k++) { c.waitTicks(10); fps[0] += c.computeOnClient(q -> q.getCurrentFps()); }
+			String what = new String[] {"nobody", "120 vanilla spiders and zombies", "120 spiders of the mod", "120 of everybody"}[turn];
+			double ms = t.computeOnServer(s -> { double q = 0; for (long n : s.getTickTimes()) q += n; return q / s.getTickTimes().length / 1e6; }); System.gc(); long mem = (Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory()) >> 20;
+			System.out.println(String.format(java.util.Locale.ROOT, "[Proof] load %s: server tick %.2f ms, frames %d a second (software), memory %d MB", what, ms, fps[0] / 10, mem)); if (turn > 0) say(ms < 30, what + " fit in the tick");
+		}
+		reset(t);
+	}
+}
