@@ -96,10 +96,10 @@ public class SpiderRenderer extends EntityRenderer<SpiderMob, SpiderRenderer.Sta
 	private static double pressure = 1;
 	/** What the spiders of the last frame cost the processor. */
 	static long nanos, thought, drawn; private static long corners; private static long took, mind; static final int[] LODS = new int[4], SEEN = new int[4];
-	static void newFrame() { double most = Config.I.detail, want = spent > most ? spent / most : 1; nanos = took; took = 0; thought = mind; mind = 0; drawn = corners; corners = 0; for (int i = 0; i < 4; i++) { SEEN[i] = LODS[i]; LODS[i] = 0; } pressure += (want * pressure > 4 ? 4 : want > 1 ? want * pressure : Math.max(1, pressure * .97)) * .2 - pressure * .2; spent = 0; }
+	static void newFrame() { Shape.newFrame(); double most = Config.I.detail, want = spent > most ? spent / most : 1; nanos = took; took = 0; thought = mind; mind = 0; drawn = corners; corners = 0; for (int i = 0; i < 4; i++) { SEEN[i] = LODS[i]; LODS[i] = 0; } pressure += (want * pressure > 4 ? 4 : want > 1 ? want * pressure : Math.max(1, pressure * .97)) * .2 - pressure * .2; spent = 0; }
 
 	@Override
-	public void updateRenderState(SpiderMob entity, State state, float tickDelta) { long t = System.nanoTime(); think(entity, state, tickDelta); t = System.nanoTime() - t; took += t; mind += t; }
+	public void updateRenderState(SpiderMob entity, State state, float tickDelta) { long t = System.nanoTime(); think(entity, state, tickDelta); shape(entity, state); t = System.nanoTime() - t; took += t; mind += t; }
 	private void think(SpiderMob entity, State state, float tickDelta) {
 		super.updateRenderState(entity, state, tickDelta);
 		if (!(entity.clientAnim instanceof Gait)) entity.clientAnim = new Gait(mesh, kind);
@@ -149,6 +149,15 @@ public class SpiderRenderer extends EntityRenderer<SpiderMob, SpiderRenderer.Sta
 		float alive = entity.isDormant() ? .12f : entity.deathTime > 0 ? Math.max(0, 1 - entity.deathTime / 30f) : 1;
 		state.pulse = alive * (.75f + .25f * MathHelper.sin(age * .17f));
 		state.eyes = entity.actor ? 1 : alive * (kind == Kind.THOUSAND ? (in.aggressive ? 1f : .55f) : kind.tier == Kind.Tier.COLOSSAL ? .9f : kind.boss || kind == Kind.NIGHTMARE ? .55f : .26f);
+	}
+
+	/** What can be hit: every part where it is drawn. */
+	private void shape(SpiderMob e, State s) {
+		if (e.stage || !Shape.wanted(e, reach)) return; Shape h = Shape.fresh(e); Mesh.Part[] parts = mesh.lods[s.lod];
+		for (Gait.Bone b : s.bones) {
+			Mesh.Part p = parts[b.part]; String n = p.name; if (p.pos.length == 0 || n.startsWith("wing") || n.startsWith("veil") || n.startsWith("halo") || n.startsWith("petal")) continue;
+			double[] q = p.box(), r = b.r; double k = mesh.scale * b.k; h.add(M3.add(M3.scale(M3.apply(r, q[0], q[1], q[2]), k), b.t), new double[] {r[0] * q[3] * k, r[3] * q[3] * k, r[6] * q[3] * k}, new double[] {r[1] * q[4] * k, r[4] * q[4] * k, r[7] * q[4] * k}, new double[] {r[2] * q[5] * k, r[5] * q[5] * k, r[8] * q[5] * k}, b.limb, n.startsWith("head") || n.startsWith("eyes") && !n.equals("eyesab") || n.startsWith("cheli") || n.startsWith("jaw"));
+		}
 	}
 
 	private static final Identifier ROT = Arachnophobia.id("textures/entity/sick_shell.png");

@@ -88,6 +88,12 @@ public final class Net {
 		@Override public Id<Open> getId() { return ID; }
 	}
 
+	/** Client to server: this blow is meant for that part. */
+	public record Aimed(int entity, int limb, int spot) implements CustomPayload {
+		public static final Id<Aimed> ID = new Id<>(Arachnophobia.id("aimed")); public static final PacketCodec<RegistryByteBuf, Aimed> CODEC = PacketCodec.of((v, buf) -> { buf.writeVarInt(v.entity); buf.writeVarInt(v.limb + 1); buf.writeVarInt(v.spot); }, buf -> new Aimed(buf.readVarInt(), buf.readVarInt() - 1, buf.readVarInt()));
+		@Override public Id<Aimed> getId() { return ID; }
+	}
+
 	/** What the insects are up to tonight. */
 	public record Omen(int what) implements CustomPayload {
 		public static final Id<Omen> ID = new Id<>(Arachnophobia.id("omen")); public static final PacketCodec<RegistryByteBuf, Omen> CODEC = PacketCodec.of((v, buf) -> buf.writeVarInt(v.what), buf -> new Omen(buf.readVarInt()));
@@ -101,7 +107,8 @@ public final class Net {
 
 	static void register() {
 		PayloadTypeRegistry.playS2C().register(Omen.ID, Omen.CODEC); PayloadTypeRegistry.playS2C().register(Tally.ID, Tally.CODEC);
-		PayloadTypeRegistry.playC2S().register(Open.ID, Open.CODEC);
+		PayloadTypeRegistry.playC2S().register(Open.ID, Open.CODEC); PayloadTypeRegistry.playC2S().register(Aimed.ID, Aimed.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(Aimed.ID, (a, c) -> Combat.aimed(c.player(), a));
 		PayloadTypeRegistry.playS2C().register(Scare.ID, Scare.CODEC);
 		PayloadTypeRegistry.playS2C().register(Fear.ID, Fear.CODEC);
 		PayloadTypeRegistry.playS2C().register(Haunt.ID, Haunt.CODEC);

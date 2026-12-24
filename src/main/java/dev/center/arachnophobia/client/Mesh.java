@@ -24,6 +24,11 @@ public final class Mesh {
 		public float[] pos, uv;
 		public byte[] nrm, shade;
 		public int[] quads;
+		/** Middle and half size of the part without its hairs. */
+		private double[] box; public double[] box() {
+			if (box == null) { int n = pos.length / 3; box = new double[6]; if (n > 0) for (int a = 0; a < 3; a++) { float[] v = new float[n]; for (int i = 0; i < n; i++) v[i] = pos[i * 3 + a]; java.util.Arrays.sort(v); double lo = v[n * 3 / 100], hi = v[n - 1 - n * 3 / 100]; box[a] = (lo + hi) / 2; box[a + 3] = (hi - lo) / 2; } }
+			return box;
+		}
 		/** Quads painted with pure light. */
 		public int[] lit;
 	}

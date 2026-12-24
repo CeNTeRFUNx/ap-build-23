@@ -41,8 +41,21 @@ public final class Combat {
 	/** leg: the bit, or -1. */
 	public record Aim(Spot spot, int leg) { }
 
+	private record Meant(int entity, Aim aim, long at) { }
+	private static final Map<PlayerEntity, Meant> MEANT = new WeakHashMap<>();
+	/** The player's own game knows exactly which part is under the crosshair. */
+	static void aimed(net.minecraft.server.network.ServerPlayerEntity p, Net.Aimed a) {
+		Entity e = p.getServerWorld().getEntityById(a.entity()); if (!(e instanceof MobEntity m) || !(e instanceof Limbed l) || !m.isAlive() || p.isSpectator() || !p.isAlive()) return;
+		Spot s = Spot.values()[Math.floorMod(a.spot(), Spot.values().length)]; int leg = a.limb();
+		if (s == Spot.LEG && (leg < 0 || l.pairs() == null || leg >= l.pairs().length * 2 || leg < l.arms() * 2 || (l.lost() >> leg & 1) != 0)) { s = Spot.BODY; leg = -1; }
+		MEANT.put(p, new Meant(a.entity(), new Aim(s, s == Spot.LEG ? leg : -1), p.getServerWorld().getTime()));
+		double far = p.getEntityInteractionRange() + 3 + e.getWidth() * 2.4; // the leg of a giant, or the tail of a long one, is far from the box around its middle
+		if (!p.canInteractWithEntityIn(e.getBoundingBox(), 3) && e.getBoundingBox().squaredMagnitude(p.getEyePos()) < far * far && p.canSee(e)) p.attack(e);
+	}
+
 	public static Aim aim(MobEntity e, DamageSource source, Limbed limbs) {
 		Entity by = source.getSource();
+		if (by instanceof PlayerEntity p) { Meant m = MEANT.get(p); if (m != null && m.entity == e.getId() && Math.abs(e.getWorld().getTime() - m.at) <= 3) return m.aim.leg >= 0 && limbs != null && (limbs.lost() >> m.aim.leg & 1) != 0 ? new Aim(Spot.BODY, -1) : m.aim; }
 		if (by == null) return new Aim(Spot.BODY, -1);
 		Vec3d from = by instanceof LivingEntity ? by.getEyePos() : by.getPos().subtract(by.getVelocity()), way = by instanceof LivingEntity ? by.getRotationVec(1) : by.getVelocity();
 		if (way.lengthSquared() < 1e-6) return new Aim(Spot.BODY, -1);

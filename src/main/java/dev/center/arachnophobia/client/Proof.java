@@ -48,6 +48,8 @@ final class Proof {
 		if (scene.contains("mobs")) { int k = scene.indexOf("mobs") + 4; mobs(c, t, scene.charAt(k) - '1', 4); }
 		if (scene.contains("suits")) { suits(c, t); traps(c, t); }
 		if (scene.contains("arms")) arms(c, t);
+		if (scene.contains("aim")) aim(c, t);
+		if (scene.contains("gait")) gait(c, t, scene);
 		if (scene.contains("load")) load(c, t);
 		System.out.println("[Proof] TOTAL " + scene + " good " + good + " bad " + bad);
 	}
@@ -126,6 +128,39 @@ final class Proof {
 		reset(t); int n = t.computeOnServer(s -> put(s, all().get(id), .5, .5, false).getId()); int[] r = new int[3]; StringBuilder b = new StringBuilder();
 		for (int k = 0; k < 100; k++) { c.waitTicks(8); int q = k; t.runOnServer(s -> { var p = me(s); if (p.hurtTime > 0 || p.getHealth() < 20) r[0]++; p.setHealth(20); if (s.getOverworld().getEntityById(n) instanceof MobEntity m) { if (m.getTarget() == p) r[1]++; if (q % 10 == 0) b.append(String.format(java.util.Locale.ROOT, "%.0f/%.0f ", m.distanceTo(p), m.getY() - Y)); } }); }
 		say(r[0] > 0, id + " in forty seconds: hits " + r[0] + ", hunts " + r[1] + " of 100, distance/height " + b);
+	}
+
+	// ---- the crosshair against what is drawn
+	private static void aim(ClientGameTestContext c, TestServerContext t) {
+		c.runOnClient(q -> q.options.setPerspective(net.minecraft.client.option.Perspective.FIRST_PERSON));
+		for (String id : new String[] {"tarantula", "widow", "harvester", "stalker", "wolfspider", "ant", "amethyst_spider", "karakurt", "harvestman", "titan_spider", "centipede", "azure_pede"}) {
+			reset(t); int n = t.computeOnServer(s -> { MobEntity m = put(s, all().get(id), .5, .5, true); if (m instanceof SpiderMob q) q.setDormant(false); m.getAttributeInstance(EntityAttributes.MAX_HEALTH).setBaseValue(900); m.setHealth(900); stand(me(s), .5 + m.getWidth() * .5 + 2.1, Y, .5, new Vec3d(.5, Y + m.getHeight() * .4, .5)); return m.getId(); }); c.waitTicks(30);
+			int tried = 0, seen = 0, right = 0; StringBuilder b = new StringBuilder(); boolean limbs = t.computeOnServer(s -> s.getOverworld().getEntityById(n) instanceof Combat.Limbed l && l.pairs() != null);
+			for (int k = 0; k < 6; k++) {
+				int turn = k; int want = c.computeOnClient(q -> { // to a leg on this side, along the middle of one of its parts
+					Entity e = q.world.getEntityById(n); if (e == null) return -9; List<Shape.Bone> l = new ArrayList<>(); Vec3d eye = q.player.getEyePos(), p = e.getPos(); for (Shape.Bone x : Shape.of(e)) if ((limbs ? x.limb() >= 0 : true) && p.x + x.c()[0] > .7 && eye.distanceTo(p.add(x.c()[0], x.c()[1], x.c()[2])) < 2.9) l.add(x); if (l.isEmpty()) return -8;
+					Shape.Bone x = l.get((turn * 7 + 3) % l.size()); Vec3d d = p.add(x.c()[0], x.c()[1], x.c()[2]).subtract(eye); q.player.setYaw((float) Math.toDegrees(Math.atan2(-d.x, d.z))); q.player.setPitch((float) -Math.toDegrees(Math.atan2(d.y, Math.hypot(d.x, d.z)))); return x.limb(); });
+				if (want < -1) { b.append(want).append(' '); continue; } tried++; c.waitTicks(3); boolean on = c.computeOnClient(q -> q.crosshairTarget instanceof net.minecraft.util.hit.EntityHitResult h && h.getEntity().getId() == n); int limb = c.computeOnClient(q -> Shape.limb); if (on) seen++;
+				t.runOnServer(s -> { if (s.getOverworld().getEntityById(n) instanceof Combat.Limbed l) java.util.Arrays.fill(l.wounds(), 0); if (s.getOverworld().getEntityById(n) instanceof MobEntity m) { m.timeUntilRegen = 0; m.setHealth(900); } });
+				c.getInput().pressKey(o -> o.attackKey); c.waitTicks(4);
+				boolean good_ = t.computeOnServer(s -> { if (!(s.getOverworld().getEntityById(n) instanceof MobEntity m)) return false; if (limb < 0) return m.getHealth() < 900; float[] w = ((Combat.Limbed) m).wounds(); for (int i = 0; i < w.length; i++) if (w[i] > 0 != (i == limb)) return false; return true; }); if (good_) right++; b.append(want).append("->").append(on ? limb : "none").append(good_ ? "+ " : "- ");
+			}
+			say(tried > 2 && seen == tried && right == tried, "aim at " + id + ": under the crosshair " + seen + ", the blow lands there " + right + " of " + tried + "  " + b);
+			c.runOnClient(q -> q.getEntityRenderDispatcher().setRenderHitboxes(true)); t.runOnServer(s -> { if (s.getOverworld().getEntityById(n) instanceof MobEntity m) stand(me(s), .5 + m.getWidth() * .5 + 2.6, Y, 2.6, new Vec3d(.5, Y + m.getHeight() * .4, .5)); }); c.waitTicks(4); c.takeScreenshot("aim_" + id); c.runOnClient(q -> q.getEntityRenderDispatcher().setRenderHitboxes(false));
+		}
+		reset(t);
+	}
+
+	// ---- turning, stopping, turning back: seen from above and from the side
+	private static void gait(ClientGameTestContext c, TestServerContext t, String scene) {
+		String[] who = scene.endsWith("2") ? new String[] {"centipede", "azure_pede", "serpent", "sidewinder", "mawcrawler", "ribcrawler"} : new String[] {"widow", "harvester", "wolfspider", "amethyst_spider", "karakurt", "harvestman"};
+		for (String id : who) {
+			reset(t); t.runCommand("gamemode spectator @a"); t.runCommand("time set 6000"); int n = t.computeOnServer(s -> { MobEntity m = put(s, all().get(id), 2.5, .5, false); if (m instanceof SpiderMob q) q.setDormant(false); return m.getId(); }); c.waitTicks(10);
+			float big = t.computeOnServer(s -> Math.max(1, s.getOverworld().getEntityById(n).getWidth())); c.runOnClient(q -> { Cinema.tour = true; Cinema.play(List.of(new dev.center.arachnophobia.Net.Key(0, .5, Y + 3.2 + big, 5.6 + big, .5, Y + .2, .5, 0, 60, 0), new dev.center.arachnophobia.Net.Key(170, 4.5 + big, Y + 2.2 + big, 4.6 + big, .5, Y + .2, .5, 0, 60, 0)), -1); });
+			for (int k = 0; k < 150; k++) { int q = k; t.runOnServer(s -> { if (s.getOverworld().getEntityById(n) instanceof MobEntity m && q % 5 == 0) { double a = (q < 70 ? q : 140 - q) * .09; m.setTarget(null); m.getMoveControl().moveTo(.5 + Math.cos(a) * 2.6, Y, .5 + Math.sin(a) * 2.6, q > 60 && q < 75 ? 0 : 1.1); } }); c.waitTick(); ShowcaseTest.frames(c, "g_" + id, 2); }
+			c.runOnClient(q -> { Cinema.stop(); Cinema.tour = false; });
+		}
+		reset(t);
 	}
 
 	// ---- every creature by itself

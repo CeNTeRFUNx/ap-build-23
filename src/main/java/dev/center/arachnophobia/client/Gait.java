@@ -94,7 +94,6 @@ public final class Gait {
 	/** Where each leg pointed last, seen from its hip; neighbours never pass each other. */
 	private final double[] order = new double[2];
 	private static final double GAP = .17;
-	private final ArrayDeque<double[]> trail = new ArrayDeque<>();
 
 	public Gait(Mesh mesh, Kind kind) {
 		this.mesh = mesh; this.kind = kind; manner = manner(kind); S = mesh.scale; this.legs = mesh.legs.length;
@@ -307,6 +306,11 @@ public final class Gait {
 		return add(scale(v, time), sub(apply(axis(up, clamp(turning * time, -.7, .7)), flat), flat));
 	}
 
+	/** A lead that stays inside the wedge: hurrying or spinning, a leg reaches only as far as its own ground goes. */
+	private double[] within(int i, int s, double[] lead) {
+		int q = s == 0 ? -1 : 1; double[] rest = world(rest(i, q)), to = local(add(rest, lead)), p = polar(i, s, to), k = keep(i, p, .06); double r = mesh.legs[i].reach; k[1] = Math.min(k[1], r * 1.22);
+		return sub(world(flat(i, s, k)), rest);
+	}
 	private void lift(int i, int s, double time) { from[i][s] = foot[i][s].clone(); stepTime[i][s] = 0; stepLen[i][s] = time; aim[i][s] = null; aimSoft[i][s] = null; aimAge[i][s] = 0; }
 
 	/** Legs that were cut off: 1 whole, 0 a stump; what grows back grows slowly. */
@@ -343,7 +347,7 @@ public final class Gait {
 					stepTime[i][s] += dt;
 					double u = Math.min(1, stepTime[i][s] / stepLen[i][s]), left_ = stepLen[i][s] - stepTime[i][s];
 					if (aim[i][s] == null || u < .62 && (aimAge[i][s] += dt) > .05) {
-						aim[i][s] = target(in, g, i, s, ahead(i, s, v, Math.max(0, left_) + (moving ? cycle * (1 - SWING_PART) * .46 : 0)), n);
+						aim[i][s] = target(in, g, i, s, within(i, s, ahead(i, s, v, Math.max(0, left_) + (moving ? cycle * (1 - SWING_PART) * .46 : 0))), n);
 						aimNormal[i][s] = n[0]; aimAge[i][s] = 0;
 						if (aimSoft[i][s] == null) aimSoft[i][s] = aim[i][s].clone();
 					}
@@ -353,7 +357,8 @@ public final class Gait {
 					double[] flat = mad(d, up, -rise);
 					double go = ease(high > .25 ? rise > 0 ? (u - .16) / .84 : u / .84 : u), climb_ = ease(high > .25 ? rise > 0 ? u / .72 : (u - .28) / .72 : u); // up first, then over; over first, then down
 					double arc = Math.pow(Math.sin(Math.PI * u), 1.25) * (manner.lift * reach * (.10 + .10 * Math.min(1, len(flat) / (reach * .8))) + high * .16);
-					double[] p = mad(mad(a, flat, go), up, rise * climb_ + arc);
+					double[] pa = keep(i, polar(i, s, local(a)), 0), pt = keep(i, polar(i, s, local(t)), 0), round = world(flat(i, s, new double[] {pa[0] + (pt[0] - pa[0]) * go, pa[1] + (pt[1] - pa[1]) * go, 0})); // around the hip, never through the middle
+					double[] p = mad(round, up, dot(sub(a, round), up) + rise * climb_ + arc);
 					if (high > .3 && normal[i][s] != null && aimNormal[i][s] != null) { double[] out = lerp(normal[i][s], aimNormal[i][s], u); out = mad(out, up, -dot(out, up)); p = mad(p, out, Math.sin(Math.PI * u) * reach * .16); }
 					foot[i][s] = p;
 					if (u >= 1) { if (aimNormal[i][s] != null && landed.size() < 8) landed.add(aim[i][s]); foot[i][s] = aim[i][s]; normal[i][s] = aimNormal[i][s]; from[i][s] = null; aim[i][s] = null; }
@@ -368,14 +373,13 @@ public final class Gait {
 					double[] d = sub(foot[i][s], world(rest(i, s == 0 ? -1 : 1)));
 					double vert = dot(d, up), flat = len(mad(d, up, -vert)), stretch = len(sub(foot[i][s], world(new double[] {0, mesh.height, mesh.cephZ})));
 					double e = flat + Math.max(0, Math.abs(vert) - mesh.height * S) * .6;
-					boolean over = false;
-					if (i > 0 && !mesh.legs[i - 1].arm) over = sector(i, s) - sector(i - 1, s) < GAP * .7;
-					if (i < legs - 1) over |= sector(i + 1, s) - sector(i, s) < GAP * .7;
+					double[] mine = polar(i, s, local(foot[i][s])), own = wedge(i);
+					boolean over = mine[0] < own[0] || mine[0] > own[1] || mine[1] < mesh.legs[i].reach * .30;
 					boolean turn = moving && Math.floor(clock + shift) > Math.floor(before + shift) && e > reach * .05;
-					boolean torn = over && e > reach * .10 || stretch > total * .985 || e > reach * 1.02 || (aimAge[i][s] += dt) > .55 + .07 * i && footLost(in, g, i, s);
+					boolean torn = over || stretch > total * .985 || e > reach * 1.02 || (aimAge[i][s] += dt) > .55 + .07 * i && footLost(in, g, i, s);
 					if (aimAge[i][s] > 1) aimAge[i][s] = 0;
 					if (turn) { lift(i, s, clamp(cycle * SWING_PART, .085, .42)); up_++; }
-					else if (torn && up_ < legs + 1) { lift(i, s, clamp(cycle * SWING_PART, .10, .20)); up_++; }
+					else if (torn && (over || up_ < legs + 1)) { lift(i, s, clamp(cycle * SWING_PART, .10, .20)); up_++; }
 					else if (!moving && e > reach * .15 && up_ < Math.max(1, legs / 2)) { lift(i, s, .24 + .05 * Math.min(2, S)); up_++; }
 				}
 				double[] stand = from[i][s] != null && aimSoft[i][s] != null ? aimSoft[i][s] : foot[i][s];
@@ -390,6 +394,17 @@ public final class Gait {
 			roll = gRoll.to(clamp((right / nr - left / nl) / (reach * 1.55) * .62, -.42, .42), soft, dt);
 		}
 	}
+
+	/** Every leg owns a wedge of ground around its hip, up to half way to its neighbours. Hips stand in a row, so feet that keep to their wedges can never cross. */
+	private double[] wedge(int i) {
+		double me = mesh.legs[i].angle, a = i == 0 || mesh.legs[i - 1].arm ? Math.max(-.12, me - .62) : (me + mesh.legs[i - 1].angle) * .5 + .035, b = i == legs - 1 ? Math.min(Math.PI + .06, me + .62) : (me + mesh.legs[i + 1].angle) * .5 - .035;
+		return new double[] {a, b};
+	}
+	/** Around the hip: angle, distance, height. The angle is counted from the resting one, so that it never wraps on the side the leg is on. */
+	private double[] polar(int i, int s, double[] f) { int q = s == 0 ? -1 : 1; Mesh.Leg l = mesh.legs[i]; double x = q * f[0] - l.attach[0], z = f[2] - l.attach[2]; return new double[] {l.angle + Math.IEEEremainder(Math.atan2(x, z) - l.angle, 2 * Math.PI), Math.hypot(x, z), f[1]}; }
+	private double[] flat(int i, int s, double[] p) { int q = s == 0 ? -1 : 1; Mesh.Leg l = mesh.legs[i]; return new double[] {q * (l.attach[0] + Math.sin(p[0]) * p[1]), p[2], l.attach[2] + Math.cos(p[0]) * p[1]}; }
+	/** Into the wedge, and not under the belly. */
+	private double[] keep(int i, double[] p, double slack) { double[] w = wedge(i); double r = mesh.legs[i].reach; return new double[] {clamp(p[0], w[0] + slack, w[1] - slack), Math.max(p[1], r * .34 * (1 - .5 * squeeze)), p[2]}; }
 
 	/** Angle of a foot around its hip: 0 straight ahead, growing backwards. */
 	private double sector(int i, int s) {
@@ -408,13 +423,13 @@ public final class Gait {
 	private void ik(double[] a, double[] f, double[] l, double[] out, double[] arm, double[] ground, double[][] res, double swing, double tilt) { ik(a, f, l, out, arm, ground, res, swing, tilt, null, 1); }
 	/** Hip, knee, ankle, tip. {@code keep} remembers which way the knee pointed, so it swings over instead of flipping over. */
 	private void ik(double[] a, double[] f, double[] l, double[] out, double[] arm, double[] ground, double[][] res, double swing, double tilt, double[] keep, double follow) {
-		double[] ank;
+		double[] ank, plane = out;
 		double l1 = l[0], l2 = l[1], l3 = l[2];
 		if (arm != null) ank = mad(f, unit(arm), -l3);
 		else {
 			double[] h = {f[0] - a[0], 0, f[2] - a[2]};
 			double flat = len(h), side = clamp(flat / (l1 * .5), 0, 1);
-			h = unit(lerp(out, flat > 1e-3 ? unit(h) : out, side));
+			h = unit(lerp(out, flat > 1e-3 ? unit(h) : out, side)); plane = h;
 			double gy = ground == null ? 1 : clamp(ground[1], 0, 1), w = clamp((f[1] - a[1] + .25) / .45, 0, 1) * smooth((gy - .5) / .45);
 			double[] n = ground == null ? new double[] {0, 1, 0} : ground, d0 = unit(new double[] {n[0] * .94 + h[0] * (-.34 - tilt * gy), n[1] * .94 + .25 * (1 - gy), n[2] * .94 + h[2] * (-.34 - tilt * gy)}), d1 = unit(sub(a, f));
 			d1[1] += .35;
@@ -424,8 +439,12 @@ public final class Gait {
 		double dist = clamp(len(v), Math.abs(l1 - l2) + .02, (l1 + l2) * .985);
 		v = unit(v); ank = mad(a, v, dist);
 		double an = Math.acos(clamp((l1 * l1 + dist * dist - l2 * l2) / (2 * l1 * dist), -1, 1));
-		double[] up = arm != null ? unit(new double[] {Math.signum(out[0]) * .75, 1, -.15}) : unit(new double[] {out[0] * .30, 1, out[2] * .30});
-		double[] pole = unit(mad(up, v, -dot(up, v)));
+		if (arm == null) { // a femur does not fold back over the body: the whole leg opens outwards instead
+			double vo = v[0] * plane[0] + v[2] * plane[2], tilt_ = Math.atan2(v[1], vo), much = tilt_ + an - 1.48 - .42 * smooth((-v[1] - .05) / .35);
+			if (much > 0 && tilt_ > -1.9) { double e = tilt_ - much; double[] side_ = {v[0] - plane[0] * vo, 0, v[2] - plane[2] * vo}; double k = Math.hypot(vo, v[1]); v = unit(new double[] {plane[0] * Math.cos(e) * k + side_[0], Math.sin(e) * k, plane[2] * Math.cos(e) * k + side_[2]}); double[] was = ank; ank = mad(a, v, dist); f = add(f, sub(ank, was)); }
+		}
+		double[] up = unit(new double[] {Math.signum(out[0]) * .75, 1, -.15});
+		double[] pole = arm != null ? unit(mad(up, v, -dot(up, v))) : unit(cross(cross(plane, new double[] {0, 1, 0}), v)); // in the plane of the leg: up when it reaches out, outwards when it stands under the hip, never a flip between the two
 		if (swing != 0) pole = apply(axis(v, swing), pole);
 		if (keep != null) {
 			if (len(keep) > .5) { double[] was = mad(keep, v, -dot(keep, v)); if (len(was) > .2) { was = unit(was); double c = clamp(dot(was, pole), -1, 1), ang = Math.acos(c) * Math.signum(dot(cross(was, pole), v)); pole = apply(axis(v, ang * follow), was); } }
@@ -445,7 +464,7 @@ public final class Gait {
 		double dt = in.time - last, t = in.time;
 		boolean fresh = !(dt >= 0 && dt < .6) || Math.abs(in.x - lastX) + Math.abs(in.y - lastY) + Math.abs(in.z - lastZ) > 4;
 		if (fresh) {
-			dt = 0; vx = vy = vz = 0; bodyDrop = pitch = roll = turning = 0; gPitch.set(0); gRoll.set(0); trail.clear(); lastYaw = in.yaw;
+			dt = 0; vx = vy = vz = 0; bodyDrop = pitch = roll = turning = 0; gPitch.set(0); gRoll.set(0); lastYaw = in.yaw;
 			free = in.flying || in.swimming ? 1 : 0; squeeze = in.tight ? 1 : 0; fit = in.tight ? clamp(in.height / kind.height * 1.12, .58, 1) : 1; S = mesh.scale * (1 - squeeze * (1 - fit)); hang = in.hang; air = 0; crouch = crouchV = leaning = flinch = 0; lastHurt = in.hurt; landed.clear();
 			orient(in, g, 0, true);
 			double[][] n = new double[1][];
@@ -586,7 +605,6 @@ public final class Gait {
 
 		if (solid) room(in, lay, parts, out, add(apply(yaw, bt), shift), swim);
 
-		order[0] = order[1] = -9;
 		double[][] res = new double[3][];
 		double[] inv = transpose(frame);
 		for (int i = 0; i < legs; i++) {
@@ -621,15 +639,14 @@ public final class Gait {
 						if (habit == 2 && q == habitSide) { gn = null; double tap = Math.max(0, Math.sin(habitT * 12)); f = add(f, new double[] {q * .05 * wait * l.reach, (.05 + .20 * tap) * wait * l.reach, .22 * wait * l.reach}); }
 						double still = (1 - pace) * (1 - pace), mine = slash == 0 ? blow == 1 ? .5 : 1 : q == hand ? 1 : 0, w = clamp(up * mine + (.20 + .10 * Math.sin(t * 1.3 + q)) * aggro * still * (1 - up - hit) * (kind == Kind.STALKER || kind == Kind.ALBINO ? .4 : 1), 0, 1);
 						double[] hi = {q * l.reach * .46, h + l.len[0] * 1.10 * (1 - .8 * squeeze) + .06 * Math.sin(t * 10 + q), z + l.reach * .35}, low = {(slash > 0 ? .13 * q : blow == 1 ? .60 * q : .30 * q) * l.reach, .10 + (blow == 1 ? .22 : 0), z + l.reach * (blow == 1 ? .50 : .74)};
-						f = lerp(f, hi, w); f = lerp(f, low, clamp(hit * mine, 0, 1));
+						f = lerp(f, hi, w); f = lerp(f, low, clamp(hit * mine, 0, 1)); double own = q * f[0]; if (up + hit > .05 && own < .16 * l.reach) f = new double[] {q * .16 * l.reach, f[1], f[2]};
 					}
 				}
-				if (!l.arm && flip == 0 && hung < .01 && swim < .01) { // every leg keeps its own sector: none reaches over the middle or past its neighbour
-					double side_ = q * (f[0] - at[0]), ahead_ = f[2] - at[2], far_ = Math.hypot(side_, ahead_), th = Math.atan2(side_, ahead_), low_ = i == 0 || order[s] < -5 ? -.10 : order[s] + GAP, sure = smooth((far_ / l.reach - .12) / .25);
-					if (th < -1.7) th += 2 * Math.PI; // behind the hip, not in front of it
-					if (th < low_ && sure > 0) { double soft = th + (low_ - th) * .88 * sure; f = new double[] {at[0] + q * Math.sin(soft) * far_, f[1], at[2] + Math.cos(soft) * far_}; th = soft; }
-					order[s] = th;
-				} else order[s] = -9;
+				if (!l.arm && flip == 0 && hung < .01 && swim < .01) { // whatever the foot is doing, the leg that is drawn stays in its own wedge
+					double[] w = wedge(i), hub = {q * at[0], at[2]}; double a_ = l.angle + Math.IEEEremainder(Math.atan2(q * f[0] - hub[0], f[2] - hub[1]) - l.angle, 2 * Math.PI), far_ = Math.hypot(q * f[0] - hub[0], f[2] - hub[1]);
+					boolean busy = i == 0 && (up + hit > .05 || habit == 1 || habit == 2); double b_ = clamp(a_, w[0], w[1]), r_ = busy ? far_ : Math.max(far_, l.reach * .30 * (1 - .5 * squeeze) * (1 - sl));
+					if (b_ != a_ || r_ != far_) f = new double[] {q * (hub[0] + Math.sin(b_) * r_), f[1], hub[1] + Math.cos(b_) * r_};
+				}
 				if (flip > 0) { // a dead spider curls: no blood pressure left to hold the legs open
 					double tw = .05 * Math.sin(t * 38 + i) * Math.exp(-Math.max(0, in.death - .9) * 1.6);
 					double[] cur = {-q * .13 * big, h + (.55 + .05 * i) * big, (.32 + .16 * cs) * big}, wide = {-q * sn * .95 * big, h + .75 * big, (.3 + cs * .95) * big};
@@ -651,7 +668,7 @@ public final class Gait {
 				double have = whole == null ? 1 : whole[i][s], size = have >= 1 ? 1 : have < .06 ? .5 : .5 + .5 * smooth(have);
 				if (have < .06) { double[] st = add(at, new double[] {dir[0] * .5, -.12 + .10 * Math.sin(t * 9 + i * 2 + s), dir[2] * .5}); bone(out, lay.leg[i][0], mul(yaw, basis(sub(st, at))), add(apply(yaw, at), shift), .5); out.get(out.size() - 1).limb = i * 2 + s; continue; } // a stump that still tries to walk
 				double[] len = size >= 1 ? l.len : scale(l.len, size); if (size < 1) f = lerp(add(at, scale(dir, .4)), f, size);
-				ik(at, f, len, dir, arm, gn, res, knee[i][s], lean[i][s], pole[i][s], 1 - Math.exp(-14 * step));
+				ik(at, f, len, dir, arm, gn, res, knee[i][s], lean[i][s], pole[i][s], 1);
 				double[] start = at;
 				for (int k = 0; k < 3; k++) {
 					bone(out, lay.leg[i][k], mul(yaw, basis(sub(res[k], start))), add(apply(yaw, start), shift), size); if (!out.isEmpty()) out.get(out.size() - 1).limb = i * 2 + s;
@@ -706,7 +723,7 @@ public final class Gait {
 		crowded = any;
 	}
 
-	private static final double[] SWING = {0, .45, -.45, .9, -.9, 1.35, -1.35}, TILT = {0, .30, -.45, -.95};
+	private static final double[] SWING = {0, .25, -.25}, TILT = {0, .30, -.45, -.95};
 
 	/** Segments of a leg that run through blocks, 0 = clean. The last bit of the foot stands on the block, that is fine. */
 	private double cuts(double[] a, double[] hip, double[][] res, double[] yaw, double[] shift, Input in) {
@@ -771,20 +788,47 @@ public final class Gait {
 	private static final int SEGMENTS = 13;
 	private static final double SPACING = .40;
 
-	/** Point of the path behind the head, plus the surface normal the body had there. */
-	private double[][] along(double u, Input in) {
-		double left = Math.max(0, u) * S;
-		double[] prev = {origin[0], origin[1], origin[2], up[0], up[1], up[2]};
-		for (double[] p : trail) {
-			double d = Math.sqrt((p[0] - prev[0]) * (p[0] - prev[0]) + (p[1] - prev[1]) * (p[1] - prev[1]) + (p[2] - prev[2]) * (p[2] - prev[2]));
-			if (d >= left && d > 1e-6) {
-				double w = left / d; double[] o = new double[6];
-				for (int i = 0; i < 6; i++) o[i] = prev[i] + (p[i] - prev[i]) * w;
-				return new double[][] {{o[0], o[1], o[2]}, unit(new double[] {o[3], o[4], o[5] + 1e-9})};
+	/** The body is a chain: every link hangs on the one before it at a fixed distance, lies on what is under it and bends only so far. Nothing can part it. */
+	private double[][] link, linkUp;
+	private double gapTo(int i) { return (i == 1 ? .22 : SPACING) * S; }
+	private static double[] bent(double[] d, double[] to, double most) { // d, but no more than so far from the other
+		double c = clamp(dot(d, to), -1, 1), a = Math.acos(c); if (a <= most) return d;
+		double[] side = mad(d, to, -c); if (len(side) < 1e-4) side = cross(to, new double[] {.1, 1, .05}); side = unit(side);
+		return add(scale(to, Math.cos(most)), scale(side, Math.sin(most)));
+	}
+	private void drag(Input in, Ground g, boolean fresh) {
+		int n = SEGMENTS + 1; double H = mesh.height * S, dt = step; double[] fwd = apply(frame, 0, 0, 1);
+		if (link == null || fresh) { link = new double[n][]; linkUp = new double[n][]; double u = 0; for (int i = 0; i < n; i++) { if (i > 0) u += gapTo(i); link[i] = add(mad(origin, fwd, -u), scale(up, H)); linkUp[i] = up.clone(); } }
+		link[0] = mad(origin, up, H); linkUp[0] = up;
+		boolean afloat = in.swimming || in.flying; double most = kind.walking() > 4 ? .44 : .40;
+		for (int i = 1; i < n; i++) {
+			double L = gapTo(i); double[] prev = link[i - 1], d = unit(sub(link[i], prev));
+			d = bent(d, i == 1 ? scale(fwd, -1) : unit(sub(prev, link[i - 2])), i == 1 ? .60 : most);
+			double[] c = mad(prev, d, L), u = linkUp[i], to = c, lie = i == 1 ? up : linkUp[i - 1];
+			if (in.inWorld && !afloat) {
+				double[] h = g.ray(prev, mad(c, d, H * .5));
+				if (h == null) h = g.ray(c, mad(c, u, -H * 2.4));
+				if (h == null && u[1] < .8) h = g.ray(mad(c, u, -H * 1.6), mad(prev, u, -H * 1.6)); // round the edge of a block
+				if (h == null) h = g.ray(c, add(c, new double[] {0, -H * 2.6, 0}));
+				if (h != null) { double[] nn = {h[3], h[4], h[5]}; double deep = dot(sub(c, new double[] {h[0], h[1], h[2]}), nn); to = mad(c, nn, H - deep); lie = nn; }
+				else to = add(c, new double[] {0, -.5 * S, 0});
 			}
-			left -= d; prev = p;
+			c = lerp(c, to, dt <= 0 ? 1 : 1 - Math.exp(-(h(to, c) > H ? 9 : 16) * dt)); d = unit(sub(c, prev)); link[i] = mad(prev, d, L);
+			linkUp[i] = unit(add(lerp(u, lie, dt <= 0 ? 1 : 1 - Math.exp(-8 * dt)), new double[] {1e-6, 1e-6, 0}));
 		}
-		return new double[][] {{prev[0] - Math.sin(in.yaw) * left, prev[1], prev[2] - Math.cos(in.yaw) * left}, unit(new double[] {prev[3], prev[4], prev[5] + 1e-9})};
+	}
+	private static double h(double[] a, double[] b) { return len(sub(a, b)); }
+	/** The chain as it is shown: a snake lies in curves, a centipede rears; the links keep their distance all the same. */
+	private double[][] shape(Input in, double rear) {
+		int n = link.length; double[][] p = new double[n][]; double u = 0;
+		for (int i = 0; i < n; i++) {
+			if (i > 0) u += gapTo(i) / S; p[i] = link[i];
+			if (kind.walking() < 13 && in.death < 0 && i > 0) { double[] side = cross(linkUp[i], unit(sub(link[i], link[i - 1]))); double l = len(side); if (l > 1e-6) p[i] = mad(p[i], side, S * .21 / l * clamp((u - (kind.walking() > 0 ? 1.1 : .15)) / .7, 0, 1) * Math.sin((phase / 6 - u) * 3.6)); }
+			p[i] = mad(p[i], linkUp[i], S * rear * Math.pow(clamp(1 - u / 1.9, 0, 1), 1.5));
+		}
+		if (kind.walking() < 13) for (int i = 1; i < n; i++) p[i] = mad(p[i - 1], unit(sub(p[i], p[i - 1])), gapTo(i));
+		else if (rear > .001) for (int i = Math.min(6, n - 1) - 1; i >= 0; i--) p[i] = mad(p[i + 1], unit(sub(p[i], p[i + 1])), gapTo(i + 1));
+		return p;
 	}
 
 	private static double[] basisUp(double[] d, double[] upHint) {
@@ -834,18 +878,14 @@ public final class Gait {
 		List<Bone> out = new ArrayList<>(128);
 		Layout lay = layouts[lod];
 		Mesh.Part[] parts = mesh.lods[lod];
-		double[] pos0 = {in.x, in.y, in.z}, mark = {origin[0], origin[1], origin[2], up[0], up[1], up[2]};
-		if (fresh) for (int i = 1; i < 90; i++) trail.addLast(new double[] {in.x - Math.sin(in.yaw) * i * .1, in.y, in.z - Math.cos(in.yaw) * i * .1, 0, 1, 0});
-		else if (trail.isEmpty() || Math.abs(trail.peekFirst()[0] - origin[0]) + Math.abs(trail.peekFirst()[1] - origin[1]) + Math.abs(trail.peekFirst()[2] - origin[2]) > .1) trail.addFirst(mark);
-		while (trail.size() > 400) trail.removeLast();
+		double[] pos0 = {in.x, in.y, in.z}; drag(in, g, fresh);
 		double a = in.attack, rear = smooth(a / .2) * (1 - smooth((a - .5) / .5)) * (kind == Kind.HOUSEPEDE ? .45 : .9) + .12 * aggro, dead = in.death < 0 ? 0 : smooth(in.death / 1.4), h = mesh.height * (1 - .72 * dead), t = in.time;
 		double chel = .2 + .55 * aggro + .4 * rear * Math.sin(t * 26);
 		double[][] pos = new double[SEGMENTS + 1][], rot = new double[SEGMENTS + 1][], ups = new double[SEGMENTS + 1][];
-		for (int k = -1; k < SEGMENTS; k++) {
-			double u = k < 0 ? 0 : .22 + k * SPACING;
-			double[] p = lifted(u, in, rear), q = lifted(u + .24, in, rear), f = k < 0 ? add(p, add(scale(apply(frame, 0, 0, 1), .16 * S), scale(up, rear * .1))) : lifted(Math.max(0, u - .24), in, rear);
-			ups[k + 1] = along(u, in)[1];
-			pos[k + 1] = scale(sub(p, pos0), 1 / S); rot[k + 1] = basisUp(sub(f, q), ups[k + 1]);
+		double[][] chain = shape(in, rear); double H = mesh.height * S;
+		for (int k = 0; k <= SEGMENTS; k++) {
+			double[] f = k == 0 ? add(chain[0], add(scale(unit(sub(chain[0], chain[1])), .5), scale(apply(frame, 0, 0, 1), .5))) : chain[k - 1], q = k == SEGMENTS ? chain[k] : k == 0 ? chain[0] : chain[k + 1];
+			ups[k] = linkUp[k]; pos[k] = scale(sub(mad(chain[k], ups[k], -H), pos0), 1 / S); rot[k] = basisUp(sub(f, q), ups[k]);
 		}
 		double[] r0 = mul(rot[0], rx(-.5 * rear));
 		for (int i = 0; i < parts.length; i++) {
@@ -873,7 +913,7 @@ public final class Gait {
 					f = apply(ri, sub(scale(sub(w, pos0), 1 / S), p));
 				} else
 				f[1] += Math.max(0, Math.sin(ph)) * .20 * (1 - dead) + .25 * dead;
-				ik(at, f, len, new double[] {q, 0, 0}, null, null, res, 0, 0, feet[k][q > 0 ? 1 : 0].pole, step <= 0 ? 1 : 1 - Math.exp(-16 * step));
+				ik(at, f, len, new double[] {q, 0, 0}, null, null, res, 0, 0, feet[k][q > 0 ? 1 : 0].pole, 1);
 				double[] start = at;
 				for (int j = 0; j < 3; j++) {
 					double[] d = sub(res[j], start);
@@ -884,15 +924,6 @@ public final class Gait {
 		}
 		if (lay.abdomen >= 0) bone(out, lay.abdomen, rot[SEGMENTS], add(pos[SEGMENTS], apply(rot[SEGMENTS], 0, h, -SPACING * .7)), 1);
 		return out;
-	}
-
-	private double[] lifted(double u, Input in, double rear) {
-		double[][] p = along(u, in); double[] at = p[0];
-		if (kind.walking() < 13 && in.death < 0) { // a snake lies in curves, and creeps along them: the bends stay where they are on the ground
-			double[] d = sub(at, along(u + .12, in)[0]), up_ = p[1], side = {up_[1] * d[2] - up_[2] * d[1], up_[2] * d[0] - up_[0] * d[2], up_[0] * d[1] - up_[1] * d[0]}; double l = len(side);
-			if (l > 1e-6) at = mad(at, side, S * .21 / l * clamp((u - (kind.walking() > 0 ? 1.1 : .15)) / .7, 0, 1) * Math.sin((phase / 6 - u) * 3.6));
-		}
-		return mad(at, p[1], S * rear * Math.pow(clamp(1 - u / 1.9, 0, 1), 1.5));
 	}
 
 	String debug() { StringBuilder b = new StringBuilder(String.format("up %.2f %.2f %.2f pitch %.2f org %.2f lift %.2f |", up[0], up[1], up[2], pitch, origin[1], lift)); for (int i = 0; i < legs; i++) b.append(String.format(" %.2f,%.2f%s", foot[i][0][2] - origin[2], foot[i][0][1] - origin[1], from[i][0] != null ? "^" : normal[i][0] == null ? "!" : "")); for (int n = 0; n < 16; n++) b.append(String.format(" %.1f", lay[n] - lastY)); return b.toString(); }

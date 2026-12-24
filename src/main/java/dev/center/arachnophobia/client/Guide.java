@@ -69,7 +69,7 @@ final class Guide extends Screen {
 	private ItemStack thing(String id) { return things.computeIfAbsent(id, k -> k.isEmpty() ? ItemStack.EMPTY : new ItemStack(Registries.ITEM.get(Identifier.of(k)))); }
 	static void open(int chapter, int leaf) { chapterAt = chapter; leafAt = leaf; MinecraftClient.getInstance().setScreen(new Guide()); }
 
-	private float scale() { return Math.min(1.35f, Math.min(width / (W + 60f), height / (H + 8f))); }
+	private float scale() { return Math.min(1.35f, Math.min(width / (W + 60f), height / (H + 34f))); }
 	private void go(int chapter, int leaf) { if (chapter == chapterAt && leaf == leafAt) return; chapterAt = chapter; leafAt = leaf; turnAt = Util.getMeasuringTimeMs(); client.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.ITEM_BOOK_PAGE_TURN, .9f + (float) Math.random() * .2f)); }
 	private void turn(int d) {
 		if (d > 0) { if (leafAt + 2 < book.get(chapterAt).leaves.size()) go(chapterAt, leafAt + 2); else if (chapterAt + 1 < book.size()) go(chapterAt + 1, 0); }
@@ -79,19 +79,20 @@ final class Guide extends Screen {
 	@Override
 	public boolean mouseClicked(double mx, double my, int b) {
 		if (b != 0) return super.mouseClicked(mx, my, b);
-		float k = scale(); double x = (mx - (width - W * k) / 2) / k, y = (my - (height - H * k) / 2) / k;
+		float k = scale(); double x = (mx - (width - W * k) / 2) / k, y = (my - (height - (H + 28) * k) / 2) / k;
+		if (y > H + 1 && y < H + 17) { if (x >= 20 && x < 120) { turn(-1); return true; } if (x >= W - 120 && x < W - 20) { turn(1); return true; } if (x > W / 2.0 - 30 && x < W / 2.0 + 30) { go(0, 0); return true; } }
 		if (x > W - 12) { for (int i = 0; i < book.size(); i++) if (y >= tabY(i) && y < tabY(i) + 19) { go(i, 0); return true; } return true; }
 		turn(x > W / 2.0 ? 1 : -1); return true;
 	}
 	@Override public boolean mouseScrolled(double x, double y, double h, double v) { turn(v < 0 ? 1 : -1); return true; }
-	@Override public boolean keyPressed(int k, int s, int m) { if (k == 262 || k == 68) { turn(1); return true; } if (k == 263 || k == 65) { turn(-1); return true; } if (client.options.inventoryKey.matchesKey(k, s)) { close(); return true; } return super.keyPressed(k, s, m); }
+	@Override public boolean keyPressed(int k, int s, int m) { if (k == 262 || k == 68) { turn(1); return true; } if (k == 263 || k == 65) { turn(-1); return true; } if (k == 268) { go(0, 0); return true; } if (client.options.inventoryKey.matchesKey(k, s)) { close(); return true; } return super.keyPressed(k, s, m); }
 
 	private static int ink(float a, int rgb) { return Math.max(5, Math.min(255, (int) (a * 255))) << 24 | rgb; }
 
 	@Override
 	public void render(DrawContext c, int mouseX, int mouseY, float delta) {
 		renderInGameBackground(c);
-		float k = scale(), t = Math.min(1, (Util.getMeasuringTimeMs() - turnAt) / 260f), a = t * t * (3 - 2 * t), ox = (width - W * k) / 2, oy = (height - H * k) / 2;
+		float k = scale(), t = Math.min(1, (Util.getMeasuringTimeMs() - turnAt) / 260f), a = t * t * (3 - 2 * t), ox = (width - W * k) / 2, oy = (height - (H + 28) * k) / 2;
 		double mx = (mouseX - ox) / k, my = (mouseY - oy) / k; hover = ItemStack.EMPTY;
 		c.getMatrices().push(); c.getMatrices().translate(ox, oy, 0); c.getMatrices().scale(k, k, 1);
 		for (int i = 0; i < book.size(); i++) if (i != chapterAt) ribbon(c, i, mx, my);
@@ -101,8 +102,21 @@ final class Guide extends Screen {
 		for (int i = 0; i < 2 && leafAt + i < ch.leaves.size(); i++) leaf(c, ch.leaves.get(leafAt + i), i == 0 ? 28 : 210, a, mx, my, ox, oy, k);
 		c.drawText(textRenderer, ch.name, 100 - textRenderer.getWidth(ch.name) / 2, 206, ink(.65f, 0x7A6450), false);
 		String n = leafAt / 2 + 1 + " / " + (ch.leaves.size() + 1) / 2; c.drawText(textRenderer, n, 283 - textRenderer.getWidth(n) / 2, 206, ink(.65f, 0x7A6450), false);
+		boolean first = chapterAt == 0 && leafAt == 0, last = chapterAt == book.size() - 1 && leafAt + 2 >= ch.leaves.size();
+		button(textRenderer, c, 20, 100, "guide.back", first, mx, my, -1); button(textRenderer, c, W - 120, 100, "guide.next", last, mx, my, 1); button(textRenderer, c, W / 2 - 30, 60, "guide.start", first, mx, my, 0);
+		// a dog-ear on the corner under the cursor: this is where the leaf turns
+		if (my > 14 && my < H - 8 && mx > 8 && mx < W - 14) { boolean right = mx > W / 2.0; if (right ? !last : !first) for (int i = 0; i < 13; i++) c.fill(right ? W - 30 + i : 17, H - 26 + i, right ? W - 17 : 30 - i, H - 25 + i, 0x907A5A3A); }
 		c.getMatrices().pop();
+		float small = Math.min(1, width / 420f); String tip = Text.translatable("guide." + Arachnophobia.ID + ".hint").getString(); int ty = (int) Math.min(height - 9 * small - 1, oy + (H + 20) * k);
+		c.getMatrices().push(); c.getMatrices().translate(width / 2f, ty, 0); c.getMatrices().scale(small, small, 1); c.drawText(textRenderer, tip, -textRenderer.getWidth(tip) / 2, 0, 0xFFCBB99A, true); c.getMatrices().pop();
 		if (!hover.isEmpty()) c.drawItemTooltip(textRenderer, hover, mouseX, mouseY);
+	}
+
+	static void button(net.minecraft.client.font.TextRenderer textRenderer, DrawContext c, int x, int wide, String key, boolean off, double mx, double my, int way) {
+		boolean on = !off && mx >= x && mx < x + wide && my > H + 1 && my < H + 17; int y = H + 2, paper = off ? 0x60584A3A : on ? 0xFFF2DDB0 : 0xFFD9C193, ink = off ? 0x90352A20 : 0xFF4A1C14;
+		c.fill(x, y, x + wide, y + 14, off ? 0x60201612 : 0xFF2A1812); c.fill(x + 1, y + 1, x + wide - 1, y + 13, paper); String t = Text.translatable("guide." + Arachnophobia.ID + key.substring(5)).getString();
+		c.drawText(textRenderer, t, x + (wide - textRenderer.getWidth(t)) / 2 + (way < 0 ? 5 : way > 0 ? -5 : 0), y + 3, ink, false);
+		if (way != 0) for (int i = 0; i < 5; i++) { int ax = way < 0 ? x + 6 + i : x + wide - 7 - i; c.fill(ax, y + 7 - i, ax + 1, y + 7 + i, ink); }
 	}
 
 	private void ribbon(DrawContext c, int i, double mx, double my) {

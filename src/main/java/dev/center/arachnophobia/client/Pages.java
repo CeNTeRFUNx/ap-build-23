@@ -95,7 +95,7 @@ public final class Pages {
 		private int page, turning; private long turnAt;
 		Journal(int page) { super(Text.translatable("item." + Arachnophobia.ID + ".journal")); this.page = Math.min(page, Story.LULLABY); }
 		@Override public boolean shouldPause() { return false; }
-		private float scale() { return Math.min(1.25f, Math.min(width / (W + 12f), height / (H + 8f))); }
+		private float scale() { return Math.min(1.25f, Math.min(width / (W + 12f), height / (H + 34f))); }
 
 		private void turn(int d) {
 			if (page + d < 1 || page + d > Math.max(1, chapter)) return;
@@ -110,7 +110,7 @@ public final class Pages {
 		public void render(DrawContext c, int mouseX, int mouseY, float delta) {
 			renderInGameBackground(c);
 			float k = scale(), t = Math.min(1, (Util.getMeasuringTimeMs() - turnAt) / 320f);
-			c.getMatrices().push(); c.getMatrices().translate((width - W * k) / 2, (height - H * k) / 2, 0); c.getMatrices().scale(k, k, 1);
+			c.getMatrices().push(); c.getMatrices().translate((width - W * k) / 2, (height - (H + 28) * k) / 2, 0); c.getMatrices().scale(k, k, 1); double mx = (mouseX - (width - W * k) / 2) / k, my = (mouseY - (height - (H + 28) * k) / 2) / k;
 			c.drawTexture(RenderLayer::getGuiTextured, BOOK, 0, 0, 0, 0, W, H, W, H, -1);
 			float a = turning == 0 ? 1 : t * t;
 			c.drawTexture(RenderLayer::getGuiTextured, Arachnophobia.id("textures/gui/journal/page" + page + ".png"), 28, 40, 0, 0, 144, 144, 144, 144, net.minecraft.util.math.ColorHelper.getWhite(a));
@@ -126,9 +126,10 @@ public final class Pages {
 			for (OrderedText r : textRenderer.wrapLines(Text.translatable(KEY + page + ".goal"), 146)) { c.drawText(textRenderer, r, 210, y, ink(a, page < chapter ? 0x8C7A66 : 0x8A2A20), false); y += 9; }
 			String n = page + " / " + Story.LULLABY;
 			c.drawText(textRenderer, n, 100 - textRenderer.getWidth(n) / 2, 196, ink(.75f, 0x7A6450), false);
-			if (page > 1) c.drawText(textRenderer, "<", 30, 196, ink(.9f, 0x7A3428), false);
-			if (page < chapter) c.drawText(textRenderer, ">", 166, 196, ink(.9f, 0x7A3428), false);
+			Guide.button(textRenderer, c, 20, 100, "guide.back", page <= 1, mx, my, -1); Guide.button(textRenderer, c, W - 120, 100, "guide.next", page >= Math.max(1, chapter), mx, my, 1);
 			c.getMatrices().pop();
+			String tip = Text.translatable("guide." + Arachnophobia.ID + (page >= chapter && page < Story.LULLABY ? ".more" : ".hint2")).getString(); float small = Math.min(1, width / 420f);
+			c.getMatrices().push(); c.getMatrices().translate(width / 2f, Math.min(height - 9 * small - 1, (height - (H + 28) * k) / 2 + (H + 20) * k), 0); c.getMatrices().scale(small, small, 1); c.drawText(textRenderer, tip, -textRenderer.getWidth(tip) / 2, 0, 0xFFCBB99A, true); c.getMatrices().pop();
 		}
 	}
 }
