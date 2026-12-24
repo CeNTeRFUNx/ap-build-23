@@ -133,6 +133,7 @@ public final class Heavy {
 	public static boolean inHand(LivingEntity player, float delta, ItemStack stack, float equip, MatrixStack m, VertexConsumerProvider v, int light, boolean main) {
 		if (!(stack.getItem() instanceof Titan.Colossal c)) { Titan.Kind k = Titan.held(player); return k != null && !main; } // both hands are busy
 		if (!main) return true; Titan.Move[] mv = new Titan.Move[1]; float t = part(player.getId(), delta, mv); float[] q = t < 0 ? HAND.clone() : at(POSES.get(mv[0]).in, t); boolean left = player.getMainArm() == net.minecraft.util.Arm.LEFT; float side = left ? -1 : 1;
+		float rest = t < 0 ? 1 : MathHelper.clamp(Math.max(1 - t * 7, (t - .82f) / .18f), 0, 1); rest = rest * rest * (3 - 2 * rest); q[0] += .17f * rest; q[1] -= .10f * rest; // out of the way while nobody is being hit
 		if (t < 0) { q[1] += .012f * MathHelper.sin((player.age + delta) * .07f); q[3] += .8f * MathHelper.sin((player.age + delta) * .05f); }
 		m.push(); m.translate(q[0] * side, q[1] - equip * .8f, q[2]); m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(q[4] * side)); m.multiply(RotationAxis.POSITIVE_X.rotationDegrees(q[3])); m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(q[5] * side)); m.scale(-.46f, -.46f, .46f);
 		draw(c.kind.name(), m, v, light, stack.hasGlint()); m.pop(); return true;

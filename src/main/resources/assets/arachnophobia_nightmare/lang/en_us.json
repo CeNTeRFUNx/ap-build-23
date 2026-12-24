@@ -2168,6 +2168,10 @@
  "titan.arachnophobia_nightmare.queen_sting.special": "Piercing: a lunge through the ranks, venom spreads in a wave",
  "titan.arachnophobia_nightmare.how": "Left click: three blows in a row, each of its own",
  "titan.arachnophobia_nightmare.special": "Right click: ",
+ "menu.arachnophobia.sky": "Painted sky and clouds",
+ "item.arachnophobia_nightmare.giant_bristle": "Bristle of the Colossus",
+ "omen.arachnophobia_nightmare.colossus": "NIGHT OF THE COLOSSUS",
+ "omen.arachnophobia_nightmare.colossus.hint": "Someone walks in the fog. If you see a shadow on the ground, run. Where it trod, look for a bristle.",
  "subtitles.arachnophobia_nightmare.altar": "The altar wakes",
  "subtitles.arachnophobia_nightmare.bite": "Bite",
  "subtitles.arachnophobia_nightmare.bonehound_death": "Bonehound dies",
@@ -2360,9 +2364,5 @@
  "subtitles.arachnophobia_nightmare.webpriest_idle": "Webpriest calls",
  "subtitles.arachnophobia_nightmare.wing_death": "Spider dies",
  "subtitles.arachnophobia_nightmare.wing_hurt": "Spider hurts",
- "subtitles.arachnophobia_nightmare.wing_idle": "Wings drone",
- "menu.arachnophobia.sky": "Painted sky and clouds",
- "item.arachnophobia_nightmare.giant_bristle": "Bristle of the Colossus",
- "omen.arachnophobia_nightmare.colossus": "NIGHT OF THE COLOSSUS",
- "omen.arachnophobia_nightmare.colossus.hint": "Someone walks in the fog. If you see a shadow on the ground, run. Where it trod, look for a bristle."
+ "subtitles.arachnophobia_nightmare.wing_idle": "Wings drone"
 }

@@ -84,6 +84,7 @@ public class CritterRenderer extends MobEntityRenderer<Critter, CritterRenderer.
 
 	@Override protected float getShadowRadius(State s) { return s.gone ? 0 : super.getShadowRadius(s); }
 	@Override public State createRenderState() { return new State(); }
+	@Override public boolean shouldRender(Critter e, net.minecraft.client.render.Frustum f, double x, double y, double z) { return super.shouldRender(e, f, x, y, z) && Sight.of(e, x, y, z); }
 	@Override public Identifier getTexture(State state) { return texture; }
 	/** Under a ceiling the frame walks with its belly up. */
 	@Override protected void setupTransforms(State s, MatrixStack m, float yaw, float base) { super.setupTransforms(s, m, yaw, base); if (s.hang > .002f) { m.translate(0, s.height * .5f, 0); m.multiply(net.minecraft.util.math.RotationAxis.POSITIVE_Z.rotationDegrees(180 * MathHelper.clamp(s.hang, 0, 1))); m.translate(0, -s.height * .5f, 0); } }
@@ -396,10 +397,22 @@ public class CritterRenderer extends MobEntityRenderer<Critter, CritterRenderer.
 			if (four) tilt(root, 0, (hit * 1.25f - bounce)); else tilt(root, hit * 1.45f - bounce, 0);
 		}
 
+		private ModelPart[] crumbs; private float[] sizes;
+		/** Teeth and hairs nobody could make out from here are not sent to the card at all. */
+		private void crumbs(State s) {
+			if (crumbs == null) {
+				java.util.List<ModelPart> l = new java.util.ArrayList<>(); java.util.List<Float> z = new java.util.ArrayList<>(); MatrixStack m = new MatrixStack();
+				for (Map.Entry<String, ModelPart> e : parts.entrySet()) { if (e.getKey().isEmpty()) continue; float[] big = {0}; e.getValue().forEachCuboid(m, (at, path, i, c) -> { if (path.isEmpty()) { float a = c.maxX - c.minX, b = c.maxY - c.minY, d = c.maxZ - c.minZ, most = Math.max(a, Math.max(b, d)), least = Math.min(a, Math.min(b, d)), mid = a + b + d - most - least; big[0] = Math.max(big[0], (float) Math.sqrt(most * Math.max(mid, .2f))); } }); if (big[0] > 0 && big[0] < 6) { l.add(e.getValue()); z.add(big[0] / 16); } }
+				crumbs = l.toArray(new ModelPart[0]); sizes = new float[crumbs.length]; for (int i = 0; i < sizes.length; i++) sizes[i] = z.get(i);
+			}
+			double far = Math.sqrt(s.squaredDistanceToCamera); float see = far < 14 ? 0 : (float) far * .0052f / Math.max(.5f, s.baseScale); for (int i = 0; i < crumbs.length; i++) crumbs[i].hidden = sizes[i] < see;
+		}
+
 		@Override
 		public void setAngles(State s) {
 			super.setAngles(s); if (exo) for (Map.Entry<String, ModelPart> e : parts.entrySet()) { String n = e.getKey(); if (!n.isEmpty()) e.getValue().hidden = s.inside && !n.startsWith("leg") && !n.startsWith("shin"); } // from the seat one sees the legs working below and nothing in front of the eyes
 			if (s.species != null && s.species.arachnid()) for (int i = 0; i < 8; i++) { ModelPart p = parts.get("leg" + ((i >> 1) * 2 + ((i & 1) == 1 ? 0 : 1))); if (p != null) p.visible = (s.lost >> i & 1) == 0; }
+			if (!exo) crumbs(s);
 			if (data) { animate(s); body(s); plant(s); return; }
 			float walk = s.limbFrequency * .6662f, amp = Math.min(1, s.limbAmplitudeMultiplier), t = s.age;
 			boolean slow = s.species == Critter.Species.EMBERTORT;

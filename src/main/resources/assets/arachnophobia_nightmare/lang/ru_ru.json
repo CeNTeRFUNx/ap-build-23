@@ -2168,6 +2168,10 @@
  "titan.arachnophobia_nightmare.queen_sting.special": "Прокол: выпад сквозь ряды, яд расходится волной",
  "titan.arachnophobia_nightmare.how": "ЛКМ: три удара подряд, каждый свой",
  "titan.arachnophobia_nightmare.special": "ПКМ: ",
+ "menu.arachnophobia.sky": "Своё небо и облака",
+ "item.arachnophobia_nightmare.giant_bristle": "Волос Исполина",
+ "omen.arachnophobia_nightmare.colossus": "НОЧЬ ИСПОЛИНА",
+ "omen.arachnophobia_nightmare.colossus.hint": "В тумане кто-то идёт. Видишь тень на земле - беги. Где он ступил, ищи волос.",
  "subtitles.arachnophobia_nightmare.altar": "Алтарь пробуждается",
  "subtitles.arachnophobia_nightmare.bite": "Укус",
  "subtitles.arachnophobia_nightmare.bonehound_death": "Тварь: умирает",
@@ -2360,9 +2364,5 @@
  "subtitles.arachnophobia_nightmare.webpriest_idle": "Тварь: голос",
  "subtitles.arachnophobia_nightmare.wing_death": "Паук умирает",
  "subtitles.arachnophobia_nightmare.wing_hurt": "Паук ранен",
- "subtitles.arachnophobia_nightmare.wing_idle": "Гудят крылья",
- "menu.arachnophobia.sky": "Своё небо и облака",
- "item.arachnophobia_nightmare.giant_bristle": "Волос Исполина",
- "omen.arachnophobia_nightmare.colossus": "НОЧЬ ИСПОЛИНА",
- "omen.arachnophobia_nightmare.colossus.hint": "В тумане кто-то идёт. Видишь тень на земле - беги. Где он ступил, ищи волос."
+ "subtitles.arachnophobia_nightmare.wing_idle": "Гудят крылья"
 }

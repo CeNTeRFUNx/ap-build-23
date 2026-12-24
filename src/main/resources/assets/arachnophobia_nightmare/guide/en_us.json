@@ -2665,5 +2665,67 @@
     ]
    }
   ]
+ },
+ {
+  "i": "arachnophobia_nightmare:molt_axe",
+  "n": "The Giants",
+  "c": 4872786,
+  "l": [
+   {
+    "h": "Giants' Arms I",
+    "x": [
+     {
+      "t": "Held in both hands. Three blows in a row, each its own. Right click: a move of its own."
+     },
+     {
+      "w": "arachnophobia_nightmare:molt_axe",
+      "t": "Moltcleaver: a whirlwind. From the Emperor."
+     },
+     {
+      "w": "arachnophobia_nightmare:swarm_anvil",
+      "t": "Swarm Anvil: leap and cave-in. From the Ant Queen."
+     },
+     {
+      "w": "arachnophobia_nightmare:harvest_moon",
+      "t": "Harvest Moon: draws all in. From the Sky Queen."
+     }
+    ]
+   },
+   {
+    "h": "Giants' Arms II",
+    "x": [
+     {
+      "w": "arachnophobia_nightmare:hercules_shear",
+      "t": "Hercules Shears: a charge through the ranks."
+     },
+     {
+      "w": "arachnophobia_nightmare:pede_saw",
+      "t": "Arthropleura Spine: a wide meat grinder."
+     },
+     {
+      "w": "arachnophobia_nightmare:queen_sting",
+      "t": "Queen's Sting: a lunge and a wave of venom."
+     },
+     {
+      "g": "A low blow takes the legs. With fewer legs a spider is slower."
+     }
+    ]
+   },
+   {
+    "h": "Night of the Colossus",
+    "x": [
+     {
+      "t": "Some nights the sky turns green and someone walks along the horizon. Nobody has seen it whole."
+     },
+     {
+      "t": "A ring of shadow on the ground: in a second and a half a foot comes down here. Run."
+     },
+     {
+      "w": "arachnophobia_nightmare:giant_bristle",
+      "t": "A hair off its leg. Makes giants' arms without a trophy from a boss."
+     }
+    ]
+   }
+  ]
  }
 ]

@@ -77,6 +77,7 @@ public class SpiderRenderer extends EntityRenderer<SpiderMob, SpiderRenderer.Sta
 
 	@Override
 	public State createRenderState() { return new State(); }
+	@Override public boolean shouldRender(SpiderMob e, net.minecraft.client.render.Frustum f, double x, double y, double z) { return super.shouldRender(e, f, x, y, z) && Sight.of(e, x, y, z); }
 
 	@Override
 	protected Box getBoundingBox(SpiderMob entity) { return entity.getBoundingBox().expand(reach); }

@@ -44,7 +44,7 @@ public final class Heavens {
 		Fog f = RenderSystem.getShaderFog(); float fr = f.red(), fg = f.green(), fb = f.blue(); double sx = -Math.sin(a), sy = Math.cos(a);
 		RenderSystem.enableBlend(); RenderSystem.defaultBlendFunc(); RenderSystem.depthMask(false); RenderSystem.enableDepthTest(); RenderSystem.disableCull();
 		gradient(sx, sy, fr, fg, fb);
-		float night = (1 - day) * (1 - dread * .85f) * (1 - wet);
+		float night = (1 - day) * (1 - dusk * .8f) * (1 - smooth(dusk * 2)) * (1 - dread * .85f) * (1 - wet);
 		if (night > .02f) { RenderSystem.blendFunc(GlStateManager.SrcFactor.SRC_ALPHA, GlStateManager.DstFactor.ONE); dome(NIGHT, a / (2 * Math.PI) * .35, night * (.92f + .08f * (float) Math.sin(t * .05))); }
 		RenderSystem.blendFunc(GlStateManager.SrcFactor.SRC_ALPHA, GlStateManager.DstFactor.ONE);
 		float clear = 1 - wet * .92f; if (sy > -.32) disc(SUN, sx, sy, .52, 1, 1 - .34f * dusk, .92f - .62f * dusk, clear * smooth((float) (sy + .30) / .25f));
@@ -64,7 +64,7 @@ public final class Heavens {
 	private static void gradient(double sx, double sy, float fr, float fg, float fb) {
 		float[] top = mix(new float[] {.012f, .020f, .052f}, new float[] {.17f, .37f, .62f}, day), mid = mix(new float[] {.030f, .046f, .095f}, new float[] {.44f, .63f, .78f}, day);
 		top = mix(top, new float[] {.25f, .20f, .40f}, dusk * .55f); mid = mix(mid, new float[] {.72f, .46f, .42f}, dusk * .60f); float grey = .10f + .42f * day; top = mix(top, new float[] {grey * .72f, grey * .78f, grey * .88f}, wet * .9f); mid = mix(mid, new float[] {grey, grey * 1.04f, grey * 1.10f}, wet * .9f);
-		top = mix(top, new float[] {.020f, .028f, .026f}, dread * .9f); mid = mix(mid, new float[] {.050f, .066f, .058f}, dread * .9f);
+		top = mix(top, new float[] {.034f, .046f, .044f}, dread * .95f); mid = mix(mid, new float[] {.120f, .158f, .130f}, dread * .95f);
 		float[] low = {fr, fg, fb}; int n = 32; int[][] c = new int[BANDS.length][n + 1];
 		for (int j = 0; j < BANDS.length; j++) for (int i = 0; i <= n; i++) {
 			float u = (float) smooth((float) (BANDS[j] / 34)), v = smooth((float) ((BANDS[j] - 24) / 60)); float[] q = mix(mix(low, mid, u), top, v); double az = i * 2 * Math.PI / n, el = Math.toRadians(BANDS[j]), near = Math.max(0, Math.cos(az) * Math.signum(sx)) ; // the side the sun is on burns
@@ -91,23 +91,23 @@ public final class Heavens {
 	/** A flat sheet high above, bent down towards the horizon, coloured by where the light comes from. */
 	private static void sheet(Identifier tex, double size, double du, double dv, double r, float thick, double sx, double sy) {
 		RenderSystem.setShader(ShaderProgramKeys.POSITION_TEX_COLOR); RenderSystem.setShaderTexture(0, tex); BufferBuilder b = Tessellator.getInstance().begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_TEXTURE_COLOR); int n = 28; double R = reach * r; du -= Math.floor(du); dv -= Math.floor(dv);
-		float[] noon = {1, 1, 1}, dark = {.15f, .18f, .28f}, warm = {1.0f, .60f, .42f}, cold = {.58f, .47f, .60f}, storm = {.30f + .25f * day, .32f + .26f * day, .36f + .27f * day}, sick = {.085f, .105f, .090f};
+		float[] noon = {1, 1, 1}, dark = {.15f, .18f, .28f}, warm = {1.0f, .60f, .42f}, cold = {.58f, .47f, .60f}, storm = {.30f + .25f * day, .32f + .26f * day, .36f + .27f * day}, sick = {.20f, .245f, .20f};
 		for (int j = 0; j < RINGS.length - 1; j++) for (int i = 0; i < n; i++) for (int k = 0; k < 4; k++) {
 			int p = i + (k == 1 || k == 2 ? 1 : 0), e = j + (k > 1 ? 1 : 0); double az = p * 2 * Math.PI / n, el = Math.toRadians(RINGS[e]), far = Math.cos(el) / (Math.sin(el) + .10), u = Math.cos(az) * far * size + du, v = Math.sin(az) * far * size + dv; float side = (float) (Math.cos(az) * Math.cos(el) * Math.signum(sx) * .5 + .5);
 			float[] c = mix(dark, noon, day); c = mix(c, mix(cold, warm, side * side), dusk * .85f); c = mix(c, storm, wet * .85f); c = mix(c, sick, dread * .9f); if (day < .5f && dusk < .4f) { float m = (float) Math.max(0, -sx * Math.cos(az) * Math.cos(el) - sy * Math.sin(el)); c = mix(c, new float[] {.42f, .47f, .60f}, m * m * m * .55f * (1 - dread)); } // silver round the moon
-			b.vertex((float) (Math.cos(el) * Math.cos(az) * R), (float) (Math.sin(el) * R), (float) (Math.cos(el) * Math.sin(az) * R)).texture((float) u, (float) v).color(rgb(c[0], c[1], c[2], thick * smooth((float) ((RINGS[e] - 3) / 13))));
+			b.vertex((float) (Math.cos(el) * Math.cos(az) * R), (float) (Math.sin(el) * R), (float) (Math.cos(el) * Math.sin(az) * R)).texture((float) u, (float) v).color(rgb(c[0], c[1], c[2], thick * smooth((float) ((RINGS[e] - 3) / 8))));
 		}
 		BufferRenderer.drawWithGlobalProgram(b.end());
 	}
 
 	/** Legs higher than hills, no sound at all. Nobody has ever come near one. */
 	private static void giant(int no, double t, float strong, float fr, float fg, float fb) {
-		double way = no == 0 ? 1 : -1, az = no * 2.6 + 1.1 + way * t * .000045, big = no == 0 ? .20 : .13, step = t * (no == 0 ? .021 : .028); float in = strong * (.40f + .16f * (float) Math.sin(t * .0021 + no * 2)); if (in <= .02f) return;
-		int c = rgb(fr * .46f, fg * .48f, fb * .50f, in); RenderSystem.setShader(ShaderProgramKeys.POSITION_COLOR); BufferBuilder b = Tessellator.getInstance().begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR); double r = reach * .94, h = big * (.62 + .02 * Math.sin(step * 2));
+		double way = no == 0 ? 1 : -1, az = no * 2.6 + 1.1 + way * t * .000045, big = no == 0 ? .30 : .19, step = t * (no == 0 ? .021 : .028); float in = Math.min(.8f, strong * 1.25f) * (.52f + .16f * (float) Math.sin(t * .0021 + no * 2)); if (in <= .02f) return;
+		int c = rgb(fr * (1 - in), fg * (1 - in * .97f), fb * (1 - in * .94f), 1); RenderSystem.setShader(ShaderProgramKeys.POSITION_COLOR); BufferBuilder b = Tessellator.getInstance().begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR); double r = reach * .94, h = big * (.62 + .02 * Math.sin(step * 2));
 		for (int i = 0; i < 12; i++) { double q0 = i * Math.PI / 6, q1 = (i + 1) * Math.PI / 6; for (int k = 0; k < 2; k++) { double cx = az + way * (k == 0 ? -.11 : .06) * big / .2, w = (k == 0 ? .52 : .28) * big, v = (k == 0 ? .30 : .19) * big; point(b, cx, h, r, c); point(b, cx + Math.cos(q0) * w, h + Math.sin(q0) * v, r, c); point(b, cx + Math.cos(q1) * w, h + Math.sin(q1) * v, r, c); point(b, cx, h, r, c); } }
 		for (int i = 0; i < 8; i++) {
 			double ph = step + (i % 2) * Math.PI + (i / 2) * .7, sw = Math.sin(ph), up = Math.max(0, Math.cos(ph)) * .10 * big, root = az + way * (.10 - .05 * (i / 2)) * big / .2 * 1.2, foot = az + way * ((.95 - .62 * (i / 2)) + .16 * sw) * big * (i % 2 == 0 ? 1.12 : .92), knee = (root + foot) / 2 + (foot - root) * .18, high = big * (1.02 + .10 * (i % 2) + .05 * sw);
-			line(b, root, h, knee, high, .034 * big, .024 * big, r, c); line(b, knee, high, foot, up - .012, .024 * big, .008 * big, r, c);
+			line(b, root, h, knee, high, .052 * big, .034 * big, r, c); line(b, knee, high, foot, up - .012, .034 * big, .012 * big, r, c);
 		}
 		BufferRenderer.drawWithGlobalProgram(b.end());
 	}
