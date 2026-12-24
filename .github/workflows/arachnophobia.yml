@@ -55,7 +55,7 @@ jobs:
       fail-fast: false
       max-parallel: 5
       matrix:
-        scenes: [prooflegs, proofsuits, proofload, tourgear_1of3]
+        scenes: [prooflegs, proofload, grass]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4

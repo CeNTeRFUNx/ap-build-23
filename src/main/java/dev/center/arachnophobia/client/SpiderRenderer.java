@@ -95,8 +95,8 @@ public class SpiderRenderer extends EntityRenderer<SpiderMob, SpiderRenderer.Sta
 	private static long spent;
 	private static double pressure = 1;
 	/** What the spiders of the last frame cost the processor. */
-	static long nanos, thought; private static long took, mind; static final int[] LODS = new int[4], SEEN = new int[4];
-	static void newFrame() { double most = Config.I.detail, want = spent > most ? spent / most : 1; nanos = took; took = 0; thought = mind; mind = 0; for (int i = 0; i < 4; i++) { SEEN[i] = LODS[i]; LODS[i] = 0; } pressure += (want * pressure > 4 ? 4 : want > 1 ? want * pressure : Math.max(1, pressure * .97)) * .2 - pressure * .2; spent = 0; }
+	static long nanos, thought, drawn; private static long corners; private static long took, mind; static final int[] LODS = new int[4], SEEN = new int[4];
+	static void newFrame() { double most = Config.I.detail, want = spent > most ? spent / most : 1; nanos = took; took = 0; thought = mind; mind = 0; drawn = corners; corners = 0; for (int i = 0; i < 4; i++) { SEEN[i] = LODS[i]; LODS[i] = 0; } pressure += (want * pressure > 4 ? 4 : want > 1 ? want * pressure : Math.max(1, pressure * .97)) * .2 - pressure * .2; spent = 0; }
 
 	@Override
 	public void updateRenderState(SpiderMob entity, State state, float tickDelta) { long t = System.nanoTime(); think(entity, state, tickDelta); t = System.nanoTime() - t; took += t; mind += t; }
@@ -197,7 +197,7 @@ public class SpiderRenderer extends EntityRenderer<SpiderMob, SpiderRenderer.Sta
 			for (Gait.Bone b : state.bones) {
 				Mesh.Part p = parts[b.part];
 				float g = p.name.startsWith("eyes") ? state.eyes : p.glow > 0 ? Math.min(1, p.glow * 6) * state.pulse : 0;
-				if (g <= .01f) continue;
+				if (g <= .01f || state.lod == 3 && pressure > 1.6 && !kind.boss) continue;
 				if (glow == null) glow = consumers.getBuffer(RenderLayer.getEyes(texture));
 				draw(p, b, entry, glow, FULL_BRIGHT, OverlayTexture.DEFAULT_UV, g, true);
 			}
@@ -287,5 +287,5 @@ public class SpiderRenderer extends EntityRenderer<SpiderMob, SpiderRenderer.Sta
 		}
 	}
 
-	private void draw(Mesh.Part p, Gait.Bone b, MatrixStack.Entry entry, VertexConsumer out, int light, int overlay, float tint, boolean flat) { place(p, b, entry); emit(p, p.quads, out, light, overlay, tint, flat); }
+	private void draw(Mesh.Part p, Gait.Bone b, MatrixStack.Entry entry, VertexConsumer out, int light, int overlay, float tint, boolean flat) { long t = System.nanoTime(); place(p, b, entry); emit(p, p.quads, out, light, overlay, tint, flat); corners += System.nanoTime() - t; }
 }
