@@ -70,7 +70,7 @@ jobs:
           ( sleep 780; for k in 1 2; do for q in $(pgrep java); do jstack $q 2>/dev/null | grep -A28 '"Server thread"\|"Render thread"\|"Test thread"\|"Worker-Main-1"' ; done >> $D/stack.txt; sleep 40; done ) &
           P=""; T=runClientTest; case "${{ matrix.scenes }}" in *pack*) python3 tools/modpack.py $(grep -oP "loader_version=\K.*" gradle.properties); cp modpack.* $D/; P=-Ppack; T=runPackTest;; esac
           timeout 24m xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew $T --console=plain $P -Pscenes=${{ matrix.scenes }} > $D/test.log 2>&1 || true
-          cp run-test/logs/latest.log $D/game.log 2>/dev/null; cp -r run-test/crash-reports $D/ 2>/dev/null; cp build/libs/*.jar out/ 2>/dev/null || true
+          cp run-test/logs/latest.log $D/game.log 2>/dev/null || true; cp -r run-test/crash-reports $D/ 2>/dev/null || true; cp build/libs/*.jar out/ 2>/dev/null || true
           ls -v run-test/film > $D/frames.txt || true
           sed "s|.*|file '$PWD/run-test/film/&'|" $D/frames.txt > list.txt
           ffmpeg -loglevel error -y -r 60 -f concat -safe 0 -i list.txt -r 60 -c:v libx264 -preset faster -crf 22 -maxrate 14M -bufsize 28M -pix_fmt yuv420p film.mp4 || true
