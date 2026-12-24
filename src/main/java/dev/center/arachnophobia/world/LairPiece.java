@@ -151,7 +151,7 @@ public class LairPiece extends StructurePiece {
 		int near = Math.min(Math.abs(dx), Math.abs(dz));
 		if (up < 1 || near <= 1 && up < 5 || kind != ARENA && Math.abs(dx) <= 2 && Math.abs(dz) <= 2 && up < 4) return AIR;
 		int e = hx - 1; // chests of the room
-		if (kind != ARENA && up <= 2 && (Math.abs(dx) >= e - 1 && Math.abs(dz - 2) <= 1 || Math.abs(dz) >= e - 1 && Math.abs(dx + 2) <= 1 || kind == THRONE && dz < -hx + 4 || (kind == ARMORY || kind == BARRACKS) && Math.abs(Math.abs(dx) - 3) <= 1 && Math.abs(Math.abs(dz) - 3) <= 1)) return AIR;
+		if (kind != ARENA && up <= 2 && (Math.abs(dx) >= e - 1 && Math.abs(dz - 2) <= 1 || Math.abs(dz) >= e - 1 && Math.abs(dx + 2) <= 1 || kind == THRONE && dz < -hx + 6 || (kind == ARMORY || kind == BARRACKS) && Math.abs(Math.abs(dx) - 3) <= 1 && Math.abs(Math.abs(dz) - 3) <= 1)) return AIR;
 		if (kind == ARENA && up <= 2 && (Math.abs(Math.abs(dx) - hx + 6) <= 1 && Math.abs(dz) <= 1 || Math.abs(Math.abs(dz) - hx + 6) <= 1 && Math.abs(dx) <= 1)) return AIR;
 		String s = Dress.at((a, b, c) -> sketch(a, b, c, hx, hy, cx, y0, cz), dx, up, dz, zone(kind), seed);
 		return s == null ? AIR : Colossus.state(s);
@@ -596,8 +596,8 @@ public class LairPiece extends StructurePiece {
 				if (up == 1 && edge && h < .25) return h < .15 ? Blocks.BARREL.getDefaultState() : Blocks.LANTERN.getDefaultState();
 			}
 			case THRONE -> {
-				int back = H - 1 + dz; // 0 at the wall behind the throne
-				if (back <= 3 && ax <= 3) {
+				int back = H - 3 + dz; // the throne stands two steps from the wall: there may be a door behind it
+				if (back >= 0 && back <= 3 && ax <= 3) {
 					if (up == 1) return back == 3 ? l.stairs.getDefaultState().with(StairsBlock.FACING, Direction.NORTH) : l.tile2.getDefaultState();
 					if (ax <= 1 && back == 0 && up < 7) return up == 6 ? (ax == 0 ? lamp() : l.fence.getDefaultState()) : up > 1 && ax == 0 ? l.trim.getDefaultState() : l.pillar.getDefaultState();
 					if (ax == 0 && back == 1 && up == 2) return l.stairs.getDefaultState().with(StairsBlock.FACING, Direction.NORTH);
@@ -606,7 +606,7 @@ public class LairPiece extends StructurePiece {
 				}
 				if (ax <= 1 && up == 1 && back > 3) return Blocks.RED_CARPET.getDefaultState();
 				if (ax == 4 && dz % 3 == 0 && far < H) return up < hy - 1 ? up == 4 ? lamp() : l.pillar.getDefaultState() : l.trim.getDefaultState();
-				if (ax == H - 1 && near > 1 && up > 1 && up < 6 && az % 3 == 1) return b("black_silk").getDefaultState();
+				if (ax == H - 1 && near > 1 && up > 2 && up < 6 && az % 3 == 1) return b("black_silk").getDefaultState();
 			}
 			case ARMORY -> {
 				if (edge && up == 1) return h < .2 ? Blocks.SMITHING_TABLE.getDefaultState() : h < .32 ? facing(Blocks.GRINDSTONE, dx, dz).with(Properties.BLOCK_FACE, net.minecraft.block.enums.BlockFace.FLOOR) : h < .5 ? Blocks.BARREL.getDefaultState() : null;
@@ -691,7 +691,7 @@ public class LairPiece extends StructurePiece {
 		String loot = LOOT[kind];
 		if (loot == null) return;
 		int e = hx - 1; boolean flip = hash(seed, 7, 7, 7) < .5;
-		if (kind == THRONE) { chest(w, chunk, cx - 2, y + 1, cz - hx + 2, loot); chest(w, chunk, cx + 2, y + 1, cz - hx + 2, loot); return; }
+		if (kind == THRONE) { chest(w, chunk, cx - 2, y + 1, cz - hx + 4, loot); chest(w, chunk, cx + 2, y + 1, cz - hx + 4, loot); return; }
 		chest(w, chunk, cx + (flip ? e : -e), y, cz + 2, loot);
 		if (kind != TREASURY && hash(seed, 8, 8, 8) < .45) chest(w, chunk, cx - 2, y, cz + (flip ? e : -e), loot);
 	}
