@@ -17,6 +17,7 @@ public final class Halls {
 	public static String at(int kind, int dx, int up, int dz, int H, int hy, int depth, long seed) {
 		String s = raw(kind, dx, up, dz, H, hy, depth, seed);
 		if (!s.equals("air") || kind == HATCHERY || up < 1 || Math.min(Math.abs(dx), Math.abs(dz)) <= 1 && up < 5) return s;
+		if (kind == Chambers.ROOTHALL && up < 4 && Math.abs(Math.hypot(dx, dz) - 6.6) < 1.8) return s; // the way around the trunk
 		for (int[] c : chests(kind)) if (Math.abs(c[0] - dx) <= 1 && Math.abs(c[1] - up) <= 1 && Math.abs(c[2] - dz) <= 1) return s;
 		if (Math.abs(dx) == 3 && Math.abs(dz) == 1 && up < 4) return s; // somebody stands here
 		String zone = kind >= Chambers.FIRST ? Chambers.zone(kind) : switch (kind) { case GALLERY -> "vault"; case CHASM -> "jail"; case CISTERN -> "church"; case ROTUNDA -> "books"; case TEMPLE -> "altar"; case AVIARY -> "jail"; case MAUSOLEUM -> "crypt"; default -> "forge"; };
