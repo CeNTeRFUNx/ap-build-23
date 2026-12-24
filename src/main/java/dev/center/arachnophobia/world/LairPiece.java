@@ -198,10 +198,10 @@ public class LairPiece extends StructurePiece {
 		Look l = look(); int ax = Math.abs(dx), az = Math.abs(dz), far = Math.max(ax, az), near = Math.min(ax, az); double r = Math.hypot(dx, dz), R = H - 1.5; boolean axis = near <= 1;
 		if (r < 1 || up > 0 && up < 6 && r < 1.5) return dx == 0 && dz == 0 && up == 1 ? altar() : dx == 0 && dz == 0 && up == 0 ? l.trim.getDefaultState() : up == 0 ? l.tile2.getDefaultState() : up < 6 ? AIR : up < hy - 4 ? AIR : wall(x, y, z, 5);
 		if (up == 0 && r < 4.5 && r > 3) return lamp();
-		boolean gate = near <= 2 && up >= 1 && up <= 5;
+		boolean gate = near <= 2 && up >= 1 && up <= 5; if (near <= 1 && up >= 1 && up <= 4 && far > R - 6 && far < H) return AIR; // the way out stays open whatever is built around it
 		switch (form) {
 			case 1 -> {
-				double top = ax <= 7 ? hy - 1 - Math.pow(ax / 7.6, 2.2) * 5 : 9 - Math.max(0, ax - 13) * .9; boolean in = far < R && up < top; int bay = Math.floorMod(dz + 2, 5);
+				double top = ax <= 7 ? hy - 1 - Math.pow(ax / 7.6, 2.2) * 5 : Math.max(6.5, 9 - Math.max(0, ax - 13) * .5); boolean in = far < R && up < top; int bay = Math.floorMod(dz + 2, 5);
 				if (up == 0) return far > R + 1 ? null : ax <= 1 ? b("crimson_silk").getDefaultState() : (ax == 8 || ax == 14 || bay == 0 ? l.tile2 : l.tile).getDefaultState();
 				if (!in) return far > R + 1.6 || up > top + 2.2 ? null : far >= R && !gate && ax < 6 && up > 5 && up < 12 && dx % 2 == 0 ? b(ax == 2 ? "black_silk" : "crimson_silk").getDefaultState() : wall(x, y, z, up);
 				if (ax == 8 && bay == 0 && az > 2) return up == 1 ? l.plinth.getDefaultState() : up == 5 ? lamp() : up == 8 ? l.trim.getDefaultState() : l.pillar.getDefaultState();
