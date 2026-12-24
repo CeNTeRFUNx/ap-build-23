@@ -351,6 +351,21 @@
    "fileSize": 5376736
   },
   {
+   "path": "mods/Rescale-1.1.0-1.21.4-fabric.jar",
+   "hashes": {
+    "sha1": "3c06f5483ddef88942cb43e75602a87f461c2b7a",
+    "sha512": "ddd6a452b03718628fe2105fe14ca8b23a2633b59b3915383c4d53925a8381d3cbd30319d754a0a183710ad0497740a597a9262f88c480a2fb6303a5e5fd638a"
+   },
+   "env": {
+    "client": "required",
+    "server": "unsupported"
+   },
+   "downloads": [
+    "https://cdn.modrinth.com/data/iQzAOa0W/versions/cEq8mHSE/Rescale-1.1.0-1.21.4-fabric.jar"
+   ],
+   "fileSize": 26363
+  },
+  {
    "path": "mods/Essential_1-5-3_fabric_1-21-4.jar",
    "hashes": {
     "sha1": "5150c04d24b3cd9fdb05ed4d54a780f367aaf238",
