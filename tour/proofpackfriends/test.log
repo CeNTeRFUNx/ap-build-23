@@ -1,0 +1,770 @@
+Fetching distribution.
+Downloading https://services.gradle.org/distributions/gradle-9.9.4-bin.zip
+............10%.............20%.............30%.............40%.............50%.............60%.............70%.............80%............90%.............100%
+
+Welcome to Gradle 9.9.4!
+
+Here are the highlights of this release:
+ - Performance improvements for Kotlin DSL compilation
+ - Test filtering for non-method JUnit Platform tests
+ - Wrapper settings preserved on upgrade
+ - Predefined groups in the Problems API
+
+For more details see https://docs.gradle.org/9.9.4/release-notes.html
+
+Starting a Gradle Daemon (subsequent builds will be faster)
+
+> Configure project :
+Fabric Loom: 1.20.2
+
+> Task :downloadAssets
+
+> Task :compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :processResources
+> Task :classes
+> Task :jar
+> Task :processIncludeJars
+> Task :remapJar
+
+> Task :runPackTest
+[11:07:34] [main/INFO]: Loading Minecraft 1.21.4 with Fabric Loader 0.20.1
+[11:07:34] [main/INFO]: Fabric is preparing JARs on first launch, this may take a few seconds...
+[11:07:34] [main/INFO]: Loading 92 mods:
+	- appleskin 3.0.6+mc1.21.3
+	- arachnophobia_nightmare 1.6.0
+	- architectury 15.0.3
+	- badoptimizations 3.0.1
+	- cloth-config 17.0.144
+	   \-- cloth-basic-math 0.6.1
+	- dynamic_fps 3.11.8
+	   \-- net_lostluma_battery 2.1.0
+	- entityculling 1.12.3
+	   |-- transition 1.0.29
+	   \-- trender 1.0.18
+	- essential-container 1.0.0
+	   \-- essential-loader 1.3.3
+	- fabric-api 0.119.4+1.21.4
+	- fabric-api-base 0.4.54+b47eab6b04
+	- fabric-api-lookup-api-v1 1.6.86+b1caf1e904
+	- fabric-biome-api-v1 15.0.6+b1c29d8e04
+	- fabric-block-api-v1 1.0.31+7feeb73304
+	- fabric-block-view-api-v2 1.0.20+9c49cc8c04
+	- fabric-blockrenderlayer-v1 2.0.8+7feeb73304
+	- fabric-client-gametest-api-v1 4.1.1+6816ccd404
+	- fabric-client-tags-api-v1 1.1.29+20ea1e2304
+	- fabric-command-api-v1 1.2.62+f71b366f04
+	- fabric-command-api-v2 2.2.41+e496eb1504
+	- fabric-commands-v0 0.2.79+df3654b304
+	- fabric-content-registries-v0 9.1.19+25d1a67604
+	- fabric-convention-tags-v1 2.1.20+7f945d5b04
+	- fabric-convention-tags-v2 2.14.1+aebda09404
+	- fabric-crash-report-info-v1 0.3.6+7feeb73304
+	- fabric-data-attachment-api-v1 1.6.2+e99da0f704
+	- fabric-data-generation-api-v1 22.3.1+0f4e5f5504
+	- fabric-dimensions-v1 4.0.10+7feeb73304
+	- fabric-entity-events-v1 2.0.15+62245bef04
+	- fabric-events-interaction-v0 4.0.4+a4eebcf004
+	- fabric-game-rule-api-v1 1.0.63+7d48d43904
+	- fabric-gametest-api-v1 2.0.26+7feeb73304
+	- fabric-item-api-v1 11.4.0+189dd6fe04
+	- fabric-item-group-api-v1 4.2.2+fcb9601404
+	- fabric-key-binding-api-v1 1.0.57+7d48d43904
+	- fabric-keybindings-v0 0.2.55+df3654b304
+	- fabric-lifecycle-events-v1 2.5.4+bf2a60eb04
+	- fabric-loot-api-v2 3.0.38+3f89f5a504
+	- fabric-loot-api-v3 1.0.26+203e6b2304
+	- fabric-message-api-v1 6.0.26+238a33c004
+	- fabric-model-loading-api-v1 4.3.0+ae23723504
+	- fabric-networking-api-v1 4.4.0+db5e668204
+	- fabric-object-builder-api-v1 18.0.14+38b0d59804
+	- fabric-particles-v1 4.0.14+7feeb73304
+	- fabric-recipe-api-v1 8.1.1+640e77ae04
+	- fabric-registry-sync-v0 6.1.11+4a9c1ece04
+	- fabric-renderer-api-v1 5.0.3+50f0feb204
+	- fabric-renderer-indigo 2.0.3+50f0feb204
+	- fabric-rendering-data-attachment-v1 0.3.58+73761d2e04
+	- fabric-rendering-fluids-v1 3.1.19+7feeb73304
+	- fabric-rendering-v1 10.2.1+0d31b09f04
+	- fabric-resource-conditions-api-v1 5.0.13+203e6b2304
+	- fabric-resource-loader-v0 3.1.1+360374ac04
+	- fabric-screen-api-v1 2.0.38+7feeb73304
+	- fabric-screen-handler-api-v1 1.3.118+7feeb73304
+	- fabric-sound-api-v1 1.0.32+7feeb73304
+	- fabric-tag-api-v1 1.0.7+7d48d43904
+	- fabric-transfer-api-v1 5.4.9+efa825c904
+	- fabric-transitive-access-wideners-v1 6.3.2+56e78b9b04
+	- fabricloader 0.20.1
+	   \-- mixinextras 0.5.5
+	- ferritecore 7.1.3
+	- immediatelyfast 1.8.8+1.21.4
+	   \-- net_lenni0451_reflect 1.6.2
+	- iris 1.8.8+mc1.21.4
+	   |-- io_github_douira_glsl-transformer 2.0.1
+	   |-- org_anarres_jcpp 1.4.14
+	   \-- org_antlr_antlr4-runtime 4.13.1
+	- jade 17.2.2+fabric
+	- java 25
+	- krypton 0.2.8
+	   \-- com_velocitypowered_velocity-native 3.3.0-SNAPSHOT
+	- lithium 0.15.3+mc1.21.4
+	- minecraft 1.21.4
+	- modernfix 5.20.3+mc1.21.4
+	- modmenu 13.0.4
+	- moreculling 1.2.10
+	   |-- conditional-mixin 0.6.3
+	   \-- mixinsquared 0.2.0
+	- mousetweaks 2.27
+	- placeholder-api 2.5.2+1.21.3
+	- roughlyenoughitems 18.0.815
+	   \-- error_notifier 1.0.11
+	- sodium 0.6.13+mc1.21.4
+	- voicechat 1.21.4-2.6.22
+	   \-- voicechat_api 2.6.20
+	- xaerominimap 25.2.10
+	- xaeroworldmap 1.39.12
+[11:07:34] [main/INFO]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=file:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc/sponge-mixin/0.17.5+mixin.0.8.7/cef8519a91129d0c21fa03bb9378f0e8ca810e5/sponge-mixin-0.17.5+mixin.0.8.7.jar Service=Knot/Fabric Env=CLIENT
+[11:07:34] [main/INFO]: BadOptimizations config dump:
+[11:07:34] [main/INFO]: enable_toast_optimizations: true
+[11:07:34] [main/INFO]: ignore_mod_incompatibilities: false
+[11:07:34] [main/INFO]: lightmap_time_change_needed_for_update: 80
+[11:07:34] [main/INFO]: enable_lightmap_caching: true
+[11:07:34] [main/INFO]: enable_particle_manager_optimization: true
+[11:07:34] [main/INFO]: enable_entity_renderer_caching: true
+[11:07:34] [main/INFO]: log_config: true
+[11:07:34] [main/INFO]: enable_remove_redundant_fov_calculations: true
+[11:07:34] [main/INFO]: config_version: 6
+[11:07:34] [main/INFO]: enable_sky_angle_caching_in_worldrenderer: true
+[11:07:34] [main/INFO]: enable_block_entity_renderer_caching: true
+[11:07:34] [main/INFO]: skycolor_time_change_needed_for_update: 3
+[11:07:34] [main/INFO]: enable_entity_flag_caching: true
+[11:07:34] [main/INFO]: ignore_mod_cache_hooks: false
+[11:07:34] [main/INFO]: enable_debug_renderer_disable_if_not_needed: true
+[11:07:34] [main/INFO]: enable_sky_color_caching: true
+[11:07:34] [main/INFO]: enable_remove_tutorial_if_not_demo: true
+[11:07:34] [main/INFO]: show_f3_text: true
+[11:07:34] [main/INFO]: Saving config file with version 6
+[11:07:34] [main/WARN]: Reference map 'iris.refmap.json' for mixins.iris.json could not be read. If this is a development environment you can ignore this message
+[11:07:34] [main/WARN]: Reference map 'iris-fabric.refmap.json' for mixins.iris.fabric.json could not be read. If this is a development environment you can ignore this message
+[11:07:34] [main/WARN]: Reference map 'iris.refmap.json' for iris-batched-entity-rendering.mixins.json could not be read. If this is a development environment you can ignore this message
+[11:07:34] [main/WARN]: Reference map 'iris.refmap.json' for mixins.iris.fantastic.json could not be read. If this is a development environment you can ignore this message
+[11:07:34] [main/WARN]: Reference map 'iris.refmap.json' for mixins.iris.vertexformat.json could not be read. If this is a development environment you can ignore this message
+[11:07:34] [main/WARN]: Reference map 'iris.refmap.json' for mixins.iris.bettermipmaps.json could not be read. If this is a development environment you can ignore this message
+[11:07:34] [main/WARN]: Reference map 'iris.refmap.json' for mixins.iris.compat.sodium.json could not be read. If this is a development environment you can ignore this message
+[11:07:34] [main/WARN]: Reference map 'iris.refmap.json' for mixins.iris.fixes.maxfpscrash.json could not be read. If this is a development environment you can ignore this message
+[11:07:34] [main/INFO]: Loaded configuration file for Lithium: 158 options available, 0 override(s) found.
+[11:07:34] [main/INFO]: Loaded configuration file for ModernFix 5.20.3+mc1.21.4: 54 options available, 0 override(s) found
+[11:07:34] [main/INFO]: Applying Nashorn fix
+[11:07:34] [main/INFO]: Loaded configuration file for Sodium: 43 options available, 1 override(s) found
+[11:07:35] [main/WARN]: Force-disabling mixin 'features.render.world.sky.FogRendererMixin' as rule 'mixin.features.render.world.sky' (added by mods [iris]) disables it and children
+[11:07:35] [main/WARN]: Force-disabling mixin 'features.render.world.sky.ClientLevelMixin' as rule 'mixin.features.render.world.sky' (added by mods [iris]) disables it and children
+[11:07:35] [main/WARN]: Force-disabling mixin 'features.render.world.sky.LevelRendererMixin' as rule 'mixin.features.render.world.sky' (added by mods [iris]) disables it and children
+[11:07:35] [main/INFO]: Updating stage1 to version 14 from jar:file:/home/runner/work/ap-build-23/ap-build-23/run-test/.fabric/processedMods/essential-loader-1.3.3-653d14ac69fe66bd.jar!/gg/essential/loader/stage0/stage1.jar
+[11:07:35] [main/INFO]: Updating Essential Loader (stage2) version 1.8.3 (a62c75f125bc5516d21459ee29fcd752) from jar:file:/home/runner/.gradle/caches/modules-2/files-2.1/maven.modrinth/k2ZPuTBm/62DrYVka/5150c04d24b3cd9fdb05ed4d54a780f367aaf238/k2ZPuTBm-62DrYVka.jar!/essential-loader-stage2-fabric-1.8.3.jar
+[11:07:35] [main/INFO]: Starting Essential Loader (stage2) version 1.8.3 (a62c75f125bc5516d21459ee29fcd752) [stable]
+[11:07:36] [main/INFO]: Downloading 54047KB of updates...
+[11:07:36] [main/INFO]: 1KB / 54047KB (0%)
+[11:07:36] [main/INFO]: Starting Essential v1.5.3 (#2848f5972c) [stable]
+[11:07:36] [main/INFO]: Java: OpenJDK 64-Bit Server VM (v25.0.5.1) by Eclipse Adoptium (Eclipse Adoptium)
+[11:07:36] [main/INFO]: Java Path: /usr/lib/jvm/temurin-25-jdk-amd64/lib
+[11:07:36] [main/INFO]: Java Info: mixed mode, sharing
+[11:07:36] [main/INFO]: JVM Arguments: 
+  - -Dfabric.client.gametest
+  - -Dfabric.client.gametest.disableNetworkSynchronizer=true
+  - -Darachnophobia.test=proofpackfriends
+  - -Xmx3G
+  - -Dfabric.addMods=/home/runner/work/ap-build-23/ap-build-23/build/libs/arachnophobia-1.6.0.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-api/0.119.4+1.21.4/1c7871b6af04edc8b8f0dbad12606d67f6118a11/fabric-api-0.119.4+1.21.4.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-client-gametest-api-v1/4.1.1+6816ccd404/38f2255c48c94182a10ceb5554766ca53bd2b644/fabric-client-gametest-api-v1-4.1.1+6816ccd404.jar:/home/runner/.gradle/caches/modules-2/files-2.1/maven.modrinth/AANobbMI/c3YkZvne/c881d2db971207c396b5629632437f1520c0c478/AANobbMI-c3YkZvne.jar:/home/runner/.gradle/caches/modules-2/files-2.1/maven.modrinth/gvQqBUqZ/u8pHPXJl/b7100505d1178b0f9a1dac4a24472ad1293b890c/gvQqBUqZ-u8pHPXJl.jar:/home/runner/.gradle/caches/modules-2/files-2.1/maven.modrinth/YL57xq9U/Ca054sTe/54f7ab6450530bdca2ba44887b53458f78a256ef/YL57xq9U-Ca054sTe.jar:/home/runner/.gradle/caches/modules-2/files-2.1/maven.modrinth/uXXizFIs/7KqeXPRS/7b08d3c7242b18c9e15c11d365d368dde6955a9c/uXXizFIs-7KqeXPRS.jar:/home/runner/.gradle/caches/modules-2/files-2.1/maven.modrinth/mOgUt4GM/qEKKsTqd/b5d816f6df9ffb9af8f9c2b43dfb15d9bbfcf400/mOgUt4GM-qEKKsTqd.jar:/home/runner/.gradle/caches/modules-2/files-2.1/maven.modrinth/eXts2L7r/eeN3FuMY/841b1ef57880fc0f94a22ab268b737c3830b5595/eXts2L7r-eeN3FuMY.jar:/home/runner/.gradle/caches/modules-2/files-2.1/maven.modrinth/5ZwdcRci/CbY6NrjY/ffa26a51b9bcbc09587f4f2a8f7d7025214b7829/5ZwdcRci-CbY6NrjY.jar:/home/runner/.gradle/caches/modules-2/files-2.1/maven.modrinth/NNAgCjsB/9ZHqxyOt/2d0d5f2a25bb11039832374db3374dd012c6e659/NNAgCjsB-9ZHqxyOt.jar:/home/runner/.gradle/caches/modules-2/files-2.1/maven.modrinth/51shyZVL/gWgOJqk8/9caa2f4d72cf2f5a80ebafab54ae4ee73f1b6bb5/51shyZVL-gWgOJqk8.jar:/home/runner/.gradle/caches/modules-2/files-2.1/maven.modrinth/9s6osm5g/TJ6o2sr4/63a1a3b25c642f5a745dfcc9bdc0841660f560af/9s6osm5g-TJ6o2sr4.jar:/home/runner/.gradle/caches/modules-2/files-2.1/maven.modrinth/nmDcB62a/ZGxQddYr/46dabb966c9772daf5d3af20fbadc8f2fbcbeb18/nmDcB62a-ZGxQddYr.jar:/home/runner/.gradle/caches/modules-2/files-2.1/maven.modrinth/LQ3K71Q1/wMNsaKHd/59df2468ef923b95980b4c78709ab3c57d9528bf/LQ3K71Q1-wMNsaKHd.jar:/home/runner/.gradle/caches/modules-2/files-2.1/maven.modrinth/fQEb0iXm/Acz3ttTp/73e792eb5f120787becda4b87b6ff18b26caea50/fQEb0iXm-Acz3ttTp.jar:/home/runner/.gradle/caches/modules-2/files-2.1/maven.modrinth/g96Z4WVZ/vMfAKInY/80bcb46057b0f7b8c0e4995f5408d894af994257/g96Z4WVZ-vMfAKInY.jar:/home/runner/.gradle/caches/modules-2/files-2.1/maven.modrinth/nfn13YXA/rZEvtmwe/5de723bd3618b408e1e053b80d5d35283004241e/nfn13YXA-rZEvtmwe.jar:/home/runner/.gradle/caches/modules-2/files-2.1/maven.modrinth/lhGA9TYQ/73nlw3WM/caa5462498018160de9397dd2558f27922b85751/lhGA9TYQ-73nlw3WM.jar:/home/runner/.gradle/caches/modules-2/files-2.1/maven.modrinth/nvQzSEkH/sSHUBFoq/99d87c4f2913f52c2458415c4e37d019b65991d9/nvQzSEkH-sSHUBFoq.jar:/home/runner/.gradle/caches/modules-2/files-2.1/maven.modrinth/EsAfCjCV/cHQjeYVS/5bf91b0df04e27b94b8dff36aa782cc9f44fc2f6/EsAfCjCV-cHQjeYVS.jar:/home/runner/.gradle/caches/modules-2/files-2.1/maven.modrinth/aC3cM3Vq/m8rwZENW/8267df3b46152116a252d085da525fb84400a95a/aC3cM3Vq-m8rwZENW.jar:/home/runner/.gradle/caches/modules-2/files-2.1/maven.modrinth/1bokaNcj/TFfNbUts/282d85301ef34acd6dc3dec725e93b6f8bab2cb3/1bokaNcj-TFfNbUts.jar:/home/runner/.gradle/caches/modules-2/files-2.1/maven.modrinth/NcUtCpym/xF512qxI/b311d5104d954dd9bb6101588fac160d1aa71614/NcUtCpym-xF512qxI.jar:/home/runner/.gradle/caches/modules-2/files-2.1/maven.modrinth/9eGKb6K1/8kxVjTds/d6f07474d1e6ef4936299762cb83ce2aba6a965/9eGKb6K1-8kxVjTds.jar:/home/runner/.gradle/caches/modules-2/files-2.1/maven.modrinth/k2ZPuTBm/62DrYVka/5150c04d24b3cd9fdb05ed4d54a780f367aaf238/k2ZPuTBm-62DrYVka.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-transfer-api-v1/5.4.9+efa825c904/9e4860e24ac63c126ef1c3a814cb66dcbd7b6c80/fabric-transfer-api-v1-5.4.9+efa825c904.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-api-lookup-api-v1/1.6.86+b1caf1e904/28623c96aaa3f7ff03e0517f0ede8c843b3b44d1/fabric-api-lookup-api-v1-1.6.86+b1caf1e904.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-blockrenderlayer-v1/2.0.8+7feeb73304/b92a49453a56a9029f80355c4ec3ffbca89b6577/fabric-blockrenderlayer-v1-2.0.8+7feeb73304.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-client-tags-api-v1/1.1.29+20ea1e2304/48ead42dd3e7e11b31337e80c4b2864eda758e26/fabric-client-tags-api-v1-1.1.29+20ea1e2304.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-command-api-v1/1.2.62+f71b366f04/4958c9361f215ad8d063037adeb1c78b2cbf3741/fabric-command-api-v1-1.2.62+f71b366f04.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-commands-v0/0.2.79+df3654b304/e703ceb07f3e26ea9d65a66d57573ff51e9ac5e/fabric-commands-v0-0.2.79+df3654b304.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-command-api-v2/2.2.41+e496eb1504/b81375194925da9b7263bebf5d010944e48fead6/fabric-command-api-v2-2.2.41+e496eb1504.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-content-registries-v0/9.1.19+25d1a67604/6c8d2a3fac787662a2e56af0d01baaa8267b3c4b/fabric-content-registries-v0-9.1.19+25d1a67604.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-data-generation-api-v1/22.3.1+0f4e5f5504/2a6e540c8ddb6bb1106fff4f344d844c585f996e/fabric-data-generation-api-v1-22.3.1+0f4e5f5504.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-convention-tags-v1/2.1.20+7f945d5b04/46f0bf76826da30c4bdc0c24b6eb593e38f3516a/fabric-convention-tags-v1-2.1.20+7f945d5b04.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-convention-tags-v2/2.14.1+aebda09404/b6b730aba9b36cbf9f32219c9a4d7e3b5d4b0f3c/fabric-convention-tags-v2-2.14.1+aebda09404.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-data-attachment-api-v1/1.6.2+e99da0f704/57724e1ee726b14063a6aee04635fb5d9ad2e557/fabric-data-attachment-api-v1-1.6.2+e99da0f704.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-entity-events-v1/2.0.15+62245bef04/9f11ff450cd27f095085eb7c47dc7e0ac51767d5/fabric-entity-events-v1-2.0.15+62245bef04.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-events-interaction-v0/4.0.4+a4eebcf004/7f774a58efe6bc1b69488e56574df02a4fa41bed/fabric-events-interaction-v0-4.0.4+a4eebcf004.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-gametest-api-v1/2.0.26+7feeb73304/543c04669eb9b573e17ed636d9331828a8c619f4/fabric-gametest-api-v1-2.0.26+7feeb73304.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-item-api-v1/11.4.0+189dd6fe04/cb1784ed826516a058df46da4c2f8ff66e2eced5/fabric-item-api-v1-11.4.0+189dd6fe04.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-item-group-api-v1/4.2.2+fcb9601404/58e73b26ec08cbe9d28e8e6d7025ff1d987982ec/fabric-item-group-api-v1-4.2.2+fcb9601404.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-lifecycle-events-v1/2.5.4+bf2a60eb04/7d3d7462bf444df26fb88992d3c0c91c50e72c1b/fabric-lifecycle-events-v1-2.5.4+bf2a60eb04.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-loot-api-v2/3.0.38+3f89f5a504/55dd894bd96ddffbc1af4499ff4c20c40d6b22db/fabric-loot-api-v2-3.0.38+3f89f5a504.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-loot-api-v3/1.0.26+203e6b2304/9abec672f42f34d82038476f563bb22fcccb68a2/fabric-loot-api-v3-1.0.26+203e6b2304.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-message-api-v1/6.0.26+238a33c004/69db869068736bba9be42508c4e0529eda8a5819/fabric-message-api-v1-6.0.26+238a33c004.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-model-loading-api-v1/4.3.0+ae23723504/ff464ba0ff8c1316e440fccda2abfcdf57d9dd37/fabric-model-loading-api-v1-4.3.0+ae23723504.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-recipe-api-v1/8.1.1+640e77ae04/816ea9944af282364c8e8c7683ba0af02b95ff2d/fabric-recipe-api-v1-8.1.1+640e77ae04.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-screen-handler-api-v1/1.3.118+7feeb73304/3ce599400244151db5a43ad74b14fe07c54cca2d/fabric-screen-handler-api-v1-1.3.118+7feeb73304.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-registry-sync-v0/6.1.11+4a9c1ece04/9631a9226d10e251ebd25e032b07d87f2b323f5e/fabric-registry-sync-v0-6.1.11+4a9c1ece04.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-networking-api-v1/4.4.0+db5e668204/40d2200e26ba66d4d1669de2d6181bfca8b1b56/fabric-networking-api-v1-4.4.0+db5e668204.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-object-builder-api-v1/18.0.14+38b0d59804/2618dad568dd7400e6d2a32fec2fe0f3c5fca486/fabric-object-builder-api-v1-18.0.14+38b0d59804.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-particles-v1/4.0.14+7feeb73304/899b24fbfcd916c2b03d36bf1122988e2e06f65e/fabric-particles-v1-4.0.14+7feeb73304.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-renderer-indigo/2.0.3+50f0feb204/730c5a35c657b4ba6fd5bc57027f788a801950b0/fabric-renderer-indigo-2.0.3+50f0feb204.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-renderer-api-v1/5.0.3+50f0feb204/12f34bc29a8fe78c3152603ec27d6f5774be69c4/fabric-renderer-api-v1-5.0.3+50f0feb204.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-rendering-fluids-v1/3.1.19+7feeb73304/30d639908629095bf529e9c02c45cc504984148f/fabric-rendering-fluids-v1-3.1.19+7feeb73304.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-rendering-v1/10.2.1+0d31b09f04/7ef781e0ebc739733f21426a7ea55f7ed9161b2/fabric-rendering-v1-10.2.1+0d31b09f04.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-tag-api-v1/1.0.7+7d48d43904/7f0c7f9ff716d02421edfadccc74cf91c1149d30/fabric-tag-api-v1-1.0.7+7d48d43904.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-resource-loader-v0/3.1.1+360374ac04/37dede548214e182babb9f66cdb25b2b5871ccfb/fabric-resource-loader-v0-3.1.1+360374ac04.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-screen-api-v1/2.0.38+7feeb73304/deb7973c5032356fba3dae41f3ef206bb1325527/fabric-screen-api-v1-2.0.38+7feeb73304.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-api-base/0.4.54+b47eab6b04/9a6442f9cac7458cc1a8ae6f5e55e6e433abe0ff/fabric-api-base-0.4.54+b47eab6b04.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-biome-api-v1/15.0.6+b1c29d8e04/c6fc5b13cc989a7882525a1ca891ab30c2e42b01/fabric-biome-api-v1-15.0.6+b1c29d8e04.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-block-api-v1/1.0.31+7feeb73304/f3d2d54e86655bfb6c441e045c87de22652b2578/fabric-block-api-v1-1.0.31+7feeb73304.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-rendering-data-attachment-v1/0.3.58+73761d2e04/58538aa1a1d52a592bcf0257e495380fbeab6d08/fabric-rendering-data-attachment-v1-0.3.58+73761d2e04.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-block-view-api-v2/1.0.20+9c49cc8c04/570c9fe08b88a59cc1d4a28de0c3f3ec7148cc5b/fabric-block-view-api-v2-1.0.20+9c49cc8c04.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-crash-report-info-v1/0.3.6+7feeb73304/c23a449797d34c248293cc26d68ef7f8682dc089/fabric-crash-report-info-v1-0.3.6+7feeb73304.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-dimensions-v1/4.0.10+7feeb73304/d29f12d4d9834c26c619a819286d7793b5a19420/fabric-dimensions-v1-4.0.10+7feeb73304.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-game-rule-api-v1/1.0.63+7d48d43904/49720a131e9848513db8eb1f9c20ad57e425d551/fabric-game-rule-api-v1-1.0.63+7d48d43904.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-keybindings-v0/0.2.55+df3654b304/7f726b50264c3a22ada3fb51aae32d30d2e4ac70/fabric-keybindings-v0-0.2.55+df3654b304.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-key-binding-api-v1/1.0.57+7d48d43904/1df70a8e7116136f3fc648d96fe6d7a7a3a0c5f6/fabric-key-binding-api-v1-1.0.57+7d48d43904.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-resource-conditions-api-v1/5.0.13+203e6b2304/5b98faa98796d6c621645fb285463231c004860a/fabric-resource-conditions-api-v1-5.0.13+203e6b2304.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-sound-api-v1/1.0.32+7feeb73304/dd45da1cb6f5e690dc6e69493d893e37e0108b3c/fabric-sound-api-v1-1.0.32+7feeb73304.jar:/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-transitive-access-wideners-v1/6.3.2+56e78b9b04/9f63b8fa28879f785da3f10415a64a4f8cf7eabb/fabric-transitive-access-wideners-v1-6.3.2+56e78b9b04.jar
+[11:07:36] [main/INFO]: OS: Linux (v7.0.0-1024-azure) (Arch: amd64)
+[11:07:36] [main/INFO]: Searching for graphics cards...
+[11:07:36] [main/WARN]: Could not find any graphics adapters! Probably the device is not on a bus we can probe, or there are no devices supporting 3D acceleration.
+[11:07:36] [main/WARN]: Unable to determine desktop session type because the environment variable XDG_SESSION_TYPE is not set! Your user session may not be configured correctly.
+[11:07:36] [main/INFO]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::load has been called by com.sun.jna.Native in an unnamed module (file:/home/runner/.gradle/caches/modules-2/files-2.1/net.java.dev.jna/jna/5.15.0/1ee1d80ff44f08280188f7c0e740d57207841ac/jna-5.15.0.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+[11:07:37] [Datafixer Bootstrap/INFO]: 243 Datafixer optimizations took 240 milliseconds
+[11:07:38] [main/WARN]: Method overwrite conflict for method_21740 in modernfix-common.mixins.json:perf.remove_biome_temperature_cache.BiomeMixin from mod modernfix, previously written by net.caffeinemc.mods.lithium.mixin.world.temperature_cache.BiomeMixin. Skipping method.
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.joml.MemUtil$MemUtilUnsafe (file:/home/runner/.gradle/caches/modules-2/files-2.1/org.joml/joml/1.10.8/fc0a71dad90a2cf41d82a76156a0e700af8e4f8d/joml-1.10.8.jar)
+WARNING: Please consider reporting this to the maintainers of class org.joml.MemUtil$MemUtilUnsafe
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[11:07:40] [main/INFO]: Vanilla bootstrap took 2659 milliseconds
+[11:07:41] [Render thread/INFO]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, name=PROD]
+[11:07:41] [Render thread/INFO]: Setting user: Player811
+[11:07:41] [Render thread/INFO]: Starting DI!
+[11:07:41] [Render thread/INFO]: Waiting for Terms Of Service to be accepted before attempting connection
+[11:07:42] [Render thread/INFO]: Compression will use libdeflate (Linux x86_64), encryption will use OpenSSL 3.0.x (Linux x86_64)
+[11:07:42] [Render thread/INFO]: [REI] Config loaded
+[11:07:42] [Render thread/INFO]: Registering S2C receiver with id roughlyenoughitems:request_tags_s2c
+[11:07:42] [Render thread/INFO]: Registering C2S receiver with id roughlyenoughitems:request_tags_c2s
+[11:07:42] [Render thread/INFO]: [REI] Registered plugin provider DefaultPlugin [roughlyenoughitems] for REICommonPlugin
+[11:07:42] [Render thread/INFO]: [REI] Registered plugin provider DefaultRuntimePlugin [roughlyenoughitems] for REICommonPlugin
+[11:07:42] [Render thread/INFO]: [REI] Registered plugin provider FabricFluidAPISupportPlugin for REICommonPlugin
+[11:07:42] [Render thread/INFO]: Registering C2S receiver with id roughlyenoughitems:delete_item
+[11:07:42] [Render thread/INFO]: Registering C2S receiver with id roughlyenoughitems:create_item
+[11:07:42] [Render thread/INFO]: Registering C2S receiver with id roughlyenoughitems:create_item_grab
+[11:07:42] [Render thread/INFO]: Registering C2S receiver with id roughlyenoughitems:create_item_hotbar
+[11:07:42] [Render thread/INFO]: Registering C2S receiver with id roughlyenoughitems:move_items_new
+[11:07:42] [Render thread/INFO]: [voicechat] Compatibility version 20
+[11:07:42] [Render thread/INFO]: [voicechat] Loading plugins
+[11:07:42] [Render thread/INFO]: [voicechat] Loaded 0 plugin(s)
+[11:07:42] [Render thread/INFO]: [voicechat] Initializing plugins
+[11:07:42] [Render thread/INFO]: [voicechat] Initialized 0 plugin(s)
+[11:07:42] [Render thread/INFO]: Registering S2C receiver with id architectury:spawn_entity_packet
+[11:07:42] [Render thread/WARN]: Dynamic FPS config missing or corrupted! Using defaults.
+[11:07:42] [Render thread/INFO]: [Indigo] Different rendering plugin detected; not applying Indigo.
+[11:07:42] [Render thread/INFO]: Krypton is now accelerating your Minecraft client's networking stack 🚀
+[11:07:42] [Render thread/INFO]: Note that Krypton is most effective on servers, not the client.
+[11:07:43] [Render thread/INFO]: Checking mod updates...
+[11:07:43] [Render thread/INFO]: [STDOUT]: [Mouse Tweaks] Main.initialize()
+[11:07:43] [Render thread/INFO]: [STDOUT]: [Mouse Tweaks] Generating the config file at: /home/runner/work/ap-build-23/ap-build-23/run-test/config/MouseTweaks.cfg
+[11:07:43] [Render thread/INFO]: [STDOUT]: [Mouse Tweaks] Created the config file.
+[11:07:43] [Render thread/INFO]: [STDOUT]: [Mouse Tweaks] Initialized.
+[11:07:43] [Render thread/INFO]: [REI] Registered plugin provider REITooltipPlugin [appleskin] for REIClientPlugin
+[11:07:43] [Render thread/INFO]: [REI] Registered plugin provider DefaultClientPlugin [roughlyenoughitems] for REIClientPlugin
+[11:07:43] [Render thread/INFO]: [REI] Registered plugin provider DefaultClientRuntimePlugin [roughlyenoughitems] for REIClientPlugin
+[11:07:43] [Render thread/INFO]: [REI] Registered plugin provider HideIngredientsFromTagsPlugin [roughlyenoughitems] for REIClientPlugin
+[11:07:43] [Render thread/INFO]: Registering S2C receiver with id roughlyenoughitems:ci_msg
+[11:07:43] [Render thread/INFO]: Registering S2C receiver with id roughlyenoughitems:og_not_enough
+[11:07:43] [Render thread/INFO]: Registering S2C receiver with id roughlyenoughitems:sync_displays
+[11:07:43] [Render thread/INFO]: [STDOUT]: [TRender] Initializing Client...
+[11:07:43] [Render thread/INFO]: [voicechat] Initializing Opus
+[11:07:43] [Render thread/INFO]: [voicechat] Successfully initialized Opus
+[11:07:43] [Render thread/INFO]: [voicechat] Initializing RNNoise
+[11:07:43] [Render thread/INFO]: [voicechat] Successfully initialized RNNoise
+[11:07:43] [Render thread/INFO]: [voicechat] Initializing Speex
+[11:07:43] [Render thread/INFO]: [voicechat] Successfully initialized Speex
+[11:07:43] [Render thread/INFO]: [voicechat] Initializing LAME
+[11:07:43] [Render thread/INFO]: [voicechat] Successfully initialized LAME
+[11:07:43] [Render thread/INFO]: [voicechat] Using Cloth Config GUI
+[11:07:43] [Render thread/INFO]: Loading Xaero's Minimap - Stage 1/2
+[11:07:43] [Render thread/INFO]: Loading Xaero's World Map - Stage 1/2
+[11:07:43] [Render thread/WARN]: io exception while checking patreon: Online mod data expired! Date: Sun Dec 20 09:35:27 UTC 2026
+[11:07:43] [Worker-Main-1/INFO]: Update available for 'xaerominimap@25.2.10', (-> fabric-1.21.4-26.5.0)
+[11:07:43] [Worker-Main-1/INFO]: Update available for 'xaeroworldmap@1.39.12', (-> fabric-1.21.4-1.46.0)
+[11:07:43] [Render thread/ERROR]: io exception while checking versions: Online mod data expired! Date: Sun Dec 20 09:35:27 UTC 2026
+[11:07:43] [Render thread/INFO]: OptiFine not detected.
+[11:07:43] [Render thread/INFO]: Backend library: LWJGL version 3.3.3-snapshot
+[11:07:44] [ForkJoinPool.commonPool-worker-1/WARN]: [Iris Update Check] This version doesn't have an update index, skipping.
+[11:07:45] [Render thread/INFO]: [STDERR]: [LWJGL] [ThreadLocalUtil] Unsupported JNI version detected, this may result in a crash. Please inform LWJGL developers.
+[11:07:45] [Render thread/INFO]: OpenGL Vendor: Mesa
+[11:07:45] [Render thread/INFO]: OpenGL Renderer: llvmpipe (LLVM 22.1.2, 256 bits)
+[11:07:45] [Render thread/INFO]: OpenGL Version: 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1
+[11:07:45] [Render thread/INFO]: Initializing ImmediatelyFast 1.8.8+1.21.4 on llvmpipe (LLVM 22.1.2, 256 bits) (Mesa) with OpenGL 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1
+[11:07:45] [Render thread/INFO]: Found Iris 1.8.8+mc1.21.4. Enabling compatibility.
+[11:07:45] [Render thread/INFO]: Debug functionality is disabled.
+[11:07:45] [Render thread/INFO]: OpenGL 4.5 detected, enabling DSA.
+[11:07:45] [Render thread/INFO]: Shaders are disabled because no valid shaderpack is selected
+[11:07:45] [Render thread/WARN]: Removed resource pack appleskin from options because it is no longer compatible
+[11:07:45] [Render thread/WARN]: Removed resource pack essential from options because it is no longer compatible
+[11:07:45] [Render thread/WARN]: Removed resource pack jade from options because it is no longer compatible
+[11:07:45] [Render thread/WARN]: Removed resource pack modernfix from options because it is no longer compatible
+[11:07:45] [Render thread/WARN]: Removed resource pack xaerominimap from options because it is no longer compatible
+[11:07:45] [Render thread/WARN]: Removed resource pack xaeroworldmap from options because it is no longer compatible
+[W][11:07:45.826593] pw.conf      | [          conf.c: 1204 pw_conf_load_conf_for_context()] setting config.name to client-rt.conf is deprecated, using client.conf
+[W][11:07:45.826719] pw.conf      | [          conf.c: 1182 try_load_conf()] can't load config client.conf: No such file or directory
+[E][11:07:45.826729] pw.conf      | [          conf.c: 1215 pw_conf_load_conf_for_context()] can't load config client.conf: No such file or directory
+[ALSOFT] (EE) Failed to create PipeWire event context (errno: 2)
+[11:07:45] [Render thread/INFO]: Hardware information:
+[11:07:45] [Render thread/INFO]: CPU: 4x AMD EPYC 9V45 96-Core Processor
+[11:07:45] [Render thread/INFO]: GPU: llvmpipe (LLVM 22.1.2, 256 bits) (Supports OpenGL 4.6 (Core Profile) Mesa 26.2.4-1ubuntu1~26.04.1)
+[11:07:45] [Render thread/INFO]: OS: Linux (7.0.0-1024-azure)
+[11:07:46] [Render thread/INFO]: Invalidating pack caches
+[11:07:46] [Render thread/INFO]: Reloading ResourceManager: vanilla, fabric, appleskin, arachnophobia_nightmare, cloth-config, conditional-mixin, dynamic_fps, entityculling, essential, essential-container, essential-loader, fabric-api, fabric-api-base, fabric-api-lookup-api-v1, fabric-biome-api-v1, fabric-block-api-v1, fabric-block-view-api-v2, fabric-blockrenderlayer-v1, fabric-client-gametest-api-v1, fabric-client-tags-api-v1, fabric-command-api-v1, fabric-command-api-v2, fabric-commands-v0, fabric-content-registries-v0, fabric-convention-tags-v1, fabric-convention-tags-v2, fabric-crash-report-info-v1, fabric-data-attachment-api-v1, fabric-data-generation-api-v1, fabric-dimensions-v1, fabric-entity-events-v1, fabric-events-interaction-v0, fabric-game-rule-api-v1, fabric-gametest-api-v1, fabric-item-api-v1, fabric-item-group-api-v1, fabric-key-binding-api-v1, fabric-keybindings-v0, fabric-language-kotlin, fabric-lifecycle-events-v1, fabric-loot-api-v2, fabric-loot-api-v3, fabric-message-api-v1, fabric-model-loading-api-v1, fabric-networking-api-v1, fabric-object-builder-api-v1, fabric-particles-v1, fabric-recipe-api-v1, fabric-registry-sync-v0, fabric-renderer-api-v1, fabric-renderer-indigo, fabric-rendering-data-attachment-v1, fabric-rendering-fluids-v1, fabric-rendering-v1, fabric-resource-conditions-api-v1, fabric-resource-loader-v0, fabric-screen-api-v1, fabric-screen-handler-api-v1, fabric-sound-api-v1, fabric-tag-api-v1, fabric-transfer-api-v1, fabric-transitive-access-wideners-v1, fabricloader, immediatelyfast, iris, jade, krypton, lithium, modernfix, modmenu, moreculling, placeholder-api, roughlyenoughitems, sodium, trender, voicechat, xaerominimap, xaeroworldmap, Essential Assets, essential
+[11:07:46] [Render thread/INFO]: Cached all modded block culling states
+[11:07:46] [Render thread/INFO]: Start loading plugin from Jade: snownee.jade.addon.core.CorePlugin
+[11:07:46] [Worker-ResourceReload-1/INFO]: Found unifont_all_no_pua-16.0.01.hex, loading
+[11:07:46] [Render thread/INFO]: Start loading plugin from Jade: snownee.jade.addon.vanilla.VanillaPlugin
+[11:07:46] [Render thread/INFO]: Start loading plugin from Jade: snownee.jade.addon.universal.UniversalPlugin
+[11:07:46] [Render thread/INFO]: Start loading plugin from Jade: snownee.jade.addon.access.AccessibilityPlugin
+[11:07:46] [Render thread/INFO]: Start loading plugin from Jade: snownee.jade.addon.debug.DebugPlugin
+[11:07:46] [Render thread/INFO]: Loading Xaero's World Map - Stage 2/2
+[11:07:46] [Render thread/INFO]: New world map region cache hash code: 1167632209
+[11:07:46] [Render thread/INFO]: Registered player tracker system: map_synced
+[11:07:46] [Render thread/INFO]: Xaero's WorldMap Mod: Xaero's minimap found!
+[11:07:46] [Render thread/INFO]: Registered player tracker system: minimap_synced
+[11:07:46] [Render thread/INFO]: No Optifine!
+[11:07:46] [Render thread/INFO]: Xaero's World Map: No Vivecraft!
+[11:07:46] [Render thread/INFO]: Xaero's World Map: Iris found!
+[11:07:46] [Worker-ResourceReload-1/INFO]: Found unifont_jp_patch-16.0.01.hex, loading
+[11:07:46] [Render thread/INFO]: Loading Xaero's Minimap - Stage 2/2
+[11:07:47] [Render thread/WARN]: io exception while checking versions: Online mod data expired! Date: Sun Dec 20 09:35:27 UTC 2026
+[11:07:47] [Render thread/INFO]: Registered player tracker system: minimap_synced
+[11:07:47] [Render thread/INFO]: Xaero's Minimap: World Map found!
+[11:07:47] [Render thread/INFO]: No Optifine!
+[11:07:47] [Render thread/INFO]: Xaero's Minimap: No Vivecraft!
+[11:07:47] [Render thread/INFO]: Xaero's Minimap: Iris found!
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+[11:07:49] [Render thread/ERROR]: Error starting SoundSystem. Turning off sounds & music
+java.lang.IllegalStateException: Failed to open OpenAL device
+	at knot/net.minecraft.class_4225.method_38501(class_4225.java:302) ~[client-intermediary.jar:?]
+	at knot/net.minecraft.class_4225.method_19661(class_4225.java:154) ~[client-intermediary.jar:?]
+	at knot/net.minecraft.class_1140.method_4846(class_1140.java:116) [client-intermediary.jar:?]
+	at knot/net.minecraft.class_1140.method_4837(class_1140.java:106) [client-intermediary.jar:?]
+	at knot/net.minecraft.class_1144.method_18182(class_1144.java:125) [client-intermediary.jar:?]
+	at knot/net.minecraft.class_1144.method_18788(class_1144.java:43) [client-intermediary.jar:?]
+	at knot/net.minecraft.class_4080.method_18790(class_4080.java:14) [client-intermediary.jar:?]
+	at java.base/java.util.concurrent.CompletableFuture$UniAccept.tryFire(CompletableFuture.java:739) [?:?]
+	at java.base/java.util.concurrent.CompletableFuture$Completion.run(CompletableFuture.java:503) [?:?]
+	at knot/net.minecraft.class_4014.method_18365(class_4014.java:68) [client-intermediary.jar:?]
+	at knot/net.minecraft.class_1255.method_18859(class_1255.java:164) [client-intermediary.jar:?]
+	at knot/net.minecraft.class_4093.method_18859(class_4093.java:23) [client-intermediary.jar:?]
+	at knot/net.minecraft.class_1255.method_16075(class_1255.java:138) [client-intermediary.jar:?]
+	at knot/net.minecraft.class_1255.method_5383(class_1255.java:123) [client-intermediary.jar:?]
+	at knot/net.minecraft.class_310.method_1523(class_310.java:1296) [client-intermediary.jar:?]
+	at knot/net.minecraft.class_310.method_1514$mixinextras$wrapped$370(class_310.java:922) [client-intermediary.jar:?]
+	at knot/net.minecraft.class_310.mixinextras$bridge$method_1514$mixinextras$wrapped$370$371(class_310.java) [client-intermediary.jar:?]
+	at knot/net.minecraft.class_310.wrapMethod$zhf000$fabric-client-gametest-api-v1$onRun(class_310.java:7601) [client-intermediary.jar:?]
+	at knot/net.minecraft.class_310.method_1514(class_310.java) [client-intermediary.jar:?]
+	at knot/net.minecraft.client.main.Main.main(Main.java:267) [client-intermediary.jar:?]
+	at net.fabricmc.loader.impl.game.minecraft.MinecraftGameProvider.launch(MinecraftGameProvider.java:517) [fabric-loader-0.20.1.jar:?]
+	at net.fabricmc.loader.impl.launch.knot.Knot.launch(Knot.java:72) [fabric-loader-0.20.1.jar:?]
+	at net.fabricmc.loader.impl.launch.knot.KnotClient.main(KnotClient.java:23) [fabric-loader-0.20.1.jar:?]
+[11:07:49] [Render thread/INFO]: Created: 2048x2048x4 minecraft:textures/atlas/blocks.png-atlas
+[11:07:49] [Render thread/INFO]: Created: 256x256x4 minecraft:textures/atlas/signs.png-atlas
+[11:07:49] [Render thread/INFO]: Created: 512x512x4 minecraft:textures/atlas/shield_patterns.png-atlas
+[11:07:49] [Render thread/INFO]: Created: 512x512x4 minecraft:textures/atlas/banner_patterns.png-atlas
+[11:07:49] [Render thread/INFO]: Created: 2048x1024x4 minecraft:textures/atlas/armor_trims.png-atlas
+[11:07:49] [Render thread/INFO]: Created: 128x64x4 minecraft:textures/atlas/decorated_pot.png-atlas
+[11:07:49] [Render thread/INFO]: Created: 256x256x4 minecraft:textures/atlas/chest.png-atlas
+[11:07:49] [Render thread/INFO]: Created: 512x256x4 minecraft:textures/atlas/shulker_boxes.png-atlas
+[11:07:49] [Render thread/INFO]: Created: 512x256x4 minecraft:textures/atlas/beds.png-atlas
+[11:07:49] [Render thread/INFO]: Created: 64x64x0 minecraft:textures/atlas/map_decorations.png-atlas
+[11:07:49] [Render thread/INFO]: Created: 512x256x0 minecraft:textures/atlas/particles.png-atlas
+[11:07:49] [Render thread/INFO]: Created: 512x256x0 minecraft:textures/atlas/paintings.png-atlas
+[11:07:49] [Render thread/INFO]: Created: 256x128x0 minecraft:textures/atlas/mob_effects.png-atlas
+[11:07:49] [Render thread/INFO]: Created: 1024x512x0 minecraft:textures/atlas/gui.png-atlas
+[11:07:49] [Render thread/INFO]: Creating pipeline for dimension minecraft:overworld
+[11:07:52] [Render thread/WARN]: Game took 23.117 seconds to start
+[11:07:53] [Render thread/INFO]: Loaded 1942 recipes
+[11:07:53] [Render thread/INFO]: Loaded 1500 advancements
+[11:07:54] [Render thread/INFO]: Applied 1060 biome modifications to 67 of 108 new biomes in 19.77 ms
+[11:07:54] [Server thread/INFO]: Starting integrated minecraft server version 1.21.4
+[11:07:54] [Server thread/INFO]: Generating keypair
+[11:07:54] [Server thread/WARN]: Method overwrite conflict for removeIf in modernfix-common.mixins.json:bugfix.paper_chunk_patches.SortedArraySetMixin from mod modernfix, previously written by net.caffeinemc.mods.lithium.mixin.collections.chunk_tickets.SortedArraySetMixin. Skipping method.
+[11:07:54] [Server thread/INFO]: Preparing start region for dimension minecraft:overworld
+[11:07:54] [VoiceChatServerThread/INFO]: [voicechat] Voice chat server started at port 52626
+[11:07:54] [Server thread/INFO]: Changing view distance to 5, from 10
+[11:07:54] [Server thread/INFO]: Changing simulation distance to 12, from 0
+[11:07:55] [Render thread/INFO]: Preparing spawn area: 18%
+[11:07:55] [Render thread/INFO]: Time elapsed: 1 ms
+[11:07:55] [Server thread/INFO]: Player811[local:E:0d468676] logged in with entity id 1 at (10.5, -60.0, 9.5)
+[11:07:55] [Server thread/INFO]: Player811 joined the game
+[11:07:55] [Render thread/INFO]: New Xaero hud session initialized!
+[11:07:55] [Render thread/INFO]: New world map session initialized!
+[11:07:55] [Render thread/INFO]: Reloading pipeline on dimension change: minecraft:overworld => minecraft:overworld
+[11:07:55] [Render thread/INFO]: Destroying pipeline minecraft:overworld
+[11:07:55] [Render thread/INFO]: Creating pipeline for dimension minecraft:overworld
+[11:07:55] [Render thread/INFO]: Started 1 worker threads
+[11:07:55] [Render thread/INFO]: [voicechat] Sending secret request to the server
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+[11:07:55] [VoicechatSoundManagerThread/WARN]: [voicechat] Failed to open audio device '', falling back to default
+[11:07:55] [VoicechatSoundManagerThread/ERROR]: [voicechat] Failed to start sound manager
+de.maxhenkel.voicechat.voice.client.speaker.SpeakerException: Failed to open audio device: Audio device 'null' not found
+	at knot/de.maxhenkel.voicechat.voice.client.SoundManager.tryOpenSpeaker(SoundManager.java:170) ~[9eGKb6K1-8kxVjTds.jar:?]
+	at knot/de.maxhenkel.voicechat.voice.client.SoundManager.openSpeaker(SoundManager.java:163) ~[9eGKb6K1-8kxVjTds.jar:?]
+	at knot/de.maxhenkel.voicechat.voice.client.SoundManager.create(SoundManager.java:48) ~[9eGKb6K1-8kxVjTds.jar:?]
+	at knot/de.maxhenkel.voicechat.voice.client.SoundManager.create(SoundManager.java:41) ~[9eGKb6K1-8kxVjTds.jar:?]
+	at knot/de.maxhenkel.voicechat.voice.client.ClientVoicechat.lambda$reloadSoundManager$4(ClientVoicechat.java:107) [9eGKb6K1-8kxVjTds.jar:?]
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090) [?:?]
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614) [?:?]
+	at java.base/java.lang.Thread.run(Thread.java:1474) [?:?]
+[11:07:55] [Render thread/WARN]: [REI] Found 1 existing reload task(s) after trying to terminate them!
+[11:07:55] [Render thread/INFO]: [System] [CHAT] [Simple Voice Chat] Speaker unavailable
+[11:07:55] [REI-ReloadPlugins/INFO]: [REI] ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[11:07:55] [REI-ReloadPlugins/INFO]: [REI] REICommonPlugin starting main-reload for START.
+[11:07:55] [REI-ReloadPlugins/INFO]: [REI] Plugins (3):
+[11:07:55] [REI-ReloadPlugins/INFO]: [REI]  - (-100.00) DefaultPlugin of DefaultPlugin [roughlyenoughitems]
+[11:07:55] [REI-ReloadPlugins/INFO]: [REI]  - (0.00) FabricFluidAPISupportPlugin
+[11:07:55] [REI-ReloadPlugins/INFO]: [REI]  - (0.00) DefaultRuntimePlugin of DefaultRuntimePlugin [roughlyenoughitems]
+[11:07:55] [REI-ReloadPlugins/INFO]: [REI] ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[11:07:55] [Render thread/INFO]: Minimap updated server level id: 708896061 for world ResourceKey[minecraft:dimension / minecraft:overworld]
+[11:07:55] [REI-ReloadPlugins/INFO]: [REI] ****************************************
+[11:07:55] [REI-ReloadPlugins/INFO]: [REI] REIClientPlugin starting main-reload for START.
+[11:07:55] [REI-ReloadPlugins/INFO]: [REI] Plugins (4):
+[11:07:55] [REI-ReloadPlugins/INFO]: [REI]  - (-100.00) DefaultClientPlugin of DefaultClientPlugin [roughlyenoughitems]
+[11:07:55] [REI-ReloadPlugins/INFO]: [REI]  - (0.00) HideIngredientsFromTagsPlugin of HideIngredientsFromTagsPlugin [roughlyenoughitems]
+[11:07:55] [REI-ReloadPlugins/INFO]: [REI]  - (0.00) DefaultClientRuntimePlugin of DefaultClientRuntimePlugin [roughlyenoughitems]
+[11:07:55] [REI-ReloadPlugins/INFO]: [REI]  - (0.00) REITooltipPlugin of REITooltipPlugin [appleskin]
+[11:07:55] [REI-ReloadPlugins/INFO]: [REI] ****************************************
+[11:07:55] [Server thread/INFO]: [voicechat] Received secret request of Player811 (20)
+[11:07:55] [Server thread/INFO]: [voicechat] Sent secret to Player811
+[11:07:56] [REI-ReloadPlugins/INFO]: [REI] REICommonPlugin finished post-reload for START in 547.5 μs, totaling 81.64 ms.
+[11:07:56] [REI-ReloadPlugins/INFO]: [REI] REIClientPlugin finished post-reload for START in 1.736 ms, totaling 327.0 ms.
+[11:07:56] [REI-ReloadPlugins/INFO]: [REI] ----------------------------------------
+[11:07:56] [REI-ReloadPlugins/INFO]: [REI] REICommonPlugin starting main-reload for END.
+[11:07:56] [REI-ReloadPlugins/INFO]: [REI] Plugins (3):
+[11:07:56] [REI-ReloadPlugins/INFO]: [REI]  - (-100.00) DefaultPlugin of DefaultPlugin [roughlyenoughitems]
+[11:07:56] [REI-ReloadPlugins/INFO]: [REI]  - (0.00) FabricFluidAPISupportPlugin
+[11:07:56] [REI-ReloadPlugins/INFO]: [REI]  - (0.00) DefaultRuntimePlugin of DefaultRuntimePlugin [roughlyenoughitems]
+[11:07:56] [REI-ReloadPlugins/INFO]: [REI] ----------------------------------------
+[11:07:56] [REI-ReloadPlugins/INFO]: [REI] ++++++++++++++++++++++++++++++++++++++++
+[11:07:56] [REI-ReloadPlugins/INFO]: [REI] REIClientPlugin starting main-reload for END.
+[11:07:56] [REI-ReloadPlugins/INFO]: [REI] Plugins (4):
+[11:07:56] [REI-ReloadPlugins/INFO]: [REI]  - (-100.00) DefaultClientPlugin of DefaultClientPlugin [roughlyenoughitems]
+[11:07:56] [REI-ReloadPlugins/INFO]: [REI]  - (0.00) HideIngredientsFromTagsPlugin of HideIngredientsFromTagsPlugin [roughlyenoughitems]
+[11:07:56] [REI-ReloadPlugins/INFO]: [REI]  - (0.00) DefaultClientRuntimePlugin of DefaultClientRuntimePlugin [roughlyenoughitems]
+[11:07:56] [REI-ReloadPlugins/INFO]: [REI]  - (0.00) REITooltipPlugin of REITooltipPlugin [appleskin]
+[11:07:56] [REI-ReloadPlugins/INFO]: [REI] ++++++++++++++++++++++++++++++++++++++++
+[11:07:57] [Render thread/INFO]: Reloading radar icon resources...
+[11:07:57] [Render thread/INFO]: Reloaded radar icon resources!
+[11:07:57] [REI-ReloadPlugins/INFO]: [REI] REICommonPlugin finished post-reload for END in 217.5 μs, totaling 83.60 ms.
+[11:07:57] [REI-ReloadPlugins/INFO]: [REI] REIClientPlugin finished post-reload for END in 1.053 ms, totaling 820.4 ms.
+[11:07:57] [Render thread/INFO]: Loaded 2 advancements
+[11:07:57] [Render thread/INFO]: Received config from the server: {}
+[11:07:57] [Render thread/INFO]: [voicechat] Received secret
+[11:07:57] [Render thread/INFO]: [voicechat] Connecting to voice chat server: '127.0.0.1:52626'
+[11:07:57] [VoiceChatAuthenticationThread/INFO]: [voicechat] Trying to authenticate voice chat connection
+[11:07:57] [Render thread/INFO]: [System] [CHAT] [Simple Voice Chat] Press V to set up
+[11:07:57] [VoiceChatPacketProcessingThread/INFO]: [voicechat] Successfully authenticated player 004652a1-10cb-3d6a-84b1-92d0322911a0
+[11:07:57] [VoiceChatConnectionThread/INFO]: [voicechat] Server acknowledged authentication
+[11:07:58] [VoiceChatAuthenticationThread/INFO]: [voicechat] Trying to validate voice chat connection
+[11:07:58] [VoiceChatPacketProcessingThread/INFO]: [voicechat] Successfully validated connection of player 004652a1-10cb-3d6a-84b1-92d0322911a0
+[11:07:58] [VoiceChatPacketProcessingThread/INFO]: [voicechat] Player Player811 (004652a1-10cb-3d6a-84b1-92d0322911a0) successfully connected to voice chat
+[11:07:58] [VoiceChatConnectionThread/INFO]: [voicechat] Server acknowledged connection check
+[11:07:58] [MicrophoneThread/WARN]: [voicechat] Failed to open microphone '', falling back to default microphone
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+ALSA lib confmisc.c:855:(parse_card) [error.core] cannot find card '0'
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_card_inum returned error: No such file or directory
+ALSA lib confmisc.c:422:(snd_func_concat) [error.core] error evaluating strings
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_concat returned error: No such file or directory
+ALSA lib confmisc.c:1342:(snd_func_refer) [error.core] error evaluating name
+ALSA lib conf.c:5211:(_snd_config_evaluate) [error.core] function snd_func_refer returned error: No such file or directory
+ALSA lib conf.c:5734:(snd_config_expand) [error.core] Evaluate error: No such file or directory
+ALSA lib pcm.c:2722:(snd_pcm_open_noupdate) [error.pcm] Unknown PCM default
+[11:07:58] [MicrophoneThread/WARN]: [voicechat] Failed to use OpenAL microphone implementation
+de.maxhenkel.voicechat.voice.client.MicrophoneException: Failed to open microphone
+	at knot/de.maxhenkel.voicechat.voice.client.microphone.ALMicrophone.tryOpenMic(ALMicrophone.java:140) ~[9eGKb6K1-8kxVjTds.jar:?]
+	at knot/de.maxhenkel.voicechat.voice.client.microphone.ALMicrophone.openMic(ALMicrophone.java:133) ~[9eGKb6K1-8kxVjTds.jar:?]
+	at knot/de.maxhenkel.voicechat.voice.client.microphone.ALMicrophone.open(ALMicrophone.java:40) ~[9eGKb6K1-8kxVjTds.jar:?]
+	at knot/de.maxhenkel.voicechat.voice.client.microphone.MicrophoneManager.createALMicrophone(MicrophoneManager.java:40) ~[9eGKb6K1-8kxVjTds.jar:?]
+	at knot/de.maxhenkel.voicechat.voice.client.microphone.MicrophoneManager.createMicrophone(MicrophoneManager.java:21) [9eGKb6K1-8kxVjTds.jar:?]
+	at knot/de.maxhenkel.voicechat.voice.client.MicThread.getMic(MicThread.java:150) [9eGKb6K1-8kxVjTds.jar:?]
+	at knot/de.maxhenkel.voicechat.voice.client.MicThread.run(MicThread.java:71) [9eGKb6K1-8kxVjTds.jar:?]
+[11:07:58] [MicrophoneThread/WARN]: [voicechat] Falling back to Java microphone implementation
+[11:07:58] [MicrophoneThread/WARN]: [voicechat] Failed to open microphone '', falling back to default microphone
+[11:07:58] [MicrophoneThread/ERROR]: [voicechat] Failed to start microphone thread
+de.maxhenkel.voicechat.voice.client.MicrophoneException: java.lang.IllegalArgumentException: No line matching interface TargetDataLine supporting format PCM_SIGNED 48000.0 Hz, 16 bit, mono, 2 bytes/frame, little-endian is supported.
+	at knot/de.maxhenkel.voicechat.voice.client.microphone.JavaxMicrophone.getDefaultDevice(JavaxMicrophone.java:133) ~[9eGKb6K1-8kxVjTds.jar:?]
+	at knot/de.maxhenkel.voicechat.voice.client.microphone.JavaxMicrophone.getDefaultMicrophone(JavaxMicrophone.java:125) ~[9eGKb6K1-8kxVjTds.jar:?]
+	at knot/de.maxhenkel.voicechat.voice.client.microphone.JavaxMicrophone.open(JavaxMicrophone.java:41) ~[9eGKb6K1-8kxVjTds.jar:?]
+	at knot/de.maxhenkel.voicechat.voice.client.microphone.MicrophoneManager.createJavaMicrophone(MicrophoneManager.java:34) ~[9eGKb6K1-8kxVjTds.jar:?]
+	at knot/de.maxhenkel.voicechat.voice.client.microphone.MicrophoneManager.createMicrophone(MicrophoneManager.java:25) ~[9eGKb6K1-8kxVjTds.jar:?]
+	at knot/de.maxhenkel.voicechat.voice.client.MicThread.getMic(MicThread.java:150) [9eGKb6K1-8kxVjTds.jar:?]
+	at knot/de.maxhenkel.voicechat.voice.client.MicThread.run(MicThread.java:71) [9eGKb6K1-8kxVjTds.jar:?]
+Caused by: java.lang.IllegalArgumentException: No line matching interface TargetDataLine supporting format PCM_SIGNED 48000.0 Hz, 16 bit, mono, 2 bytes/frame, little-endian is supported.
+	at java.desktop/javax.sound.sampled.AudioSystem.getLine(AudioSystem.java:419) ~[?:?]
+	at knot/de.maxhenkel.voicechat.voice.client.microphone.JavaxMicrophone.getDefaultDevice(JavaxMicrophone.java:131) ~[9eGKb6K1-8kxVjTds.jar:?]
+	... 6 more
+[11:07:58] [MicrophoneThread/INFO]: [System] [CHAT] [Simple Voice Chat] Microphone unavailable
+[11:07:58] [Render thread/WARN]: Time from main menu to in-game was 5.018412 seconds
+[11:07:58] [Render thread/WARN]: Total time to load game and open world was 28.135412 seconds
+[11:08:00] [Render thread/INFO]: [REI] [REI Server Display Sync] Received server's request to set 2134 recipes.
+[11:08:01] [Render thread/WARN]: [REI] Detected runtime DisplayRegistry modification, this can be extremely dangerous!
+[11:08:01] [Server thread/INFO]: Gamerule doMobSpawning is now set to: false
+[11:08:01] [Server thread/INFO]: Gamerule doDaylightCycle is now set to: false
+[11:08:01] [Server thread/INFO]: Gamerule doWeatherCycle is now set to: false
+[11:08:01] [Server thread/INFO]: Gamerule sendCommandFeedback is now set to: false
+[11:08:01] [Server thread/INFO]: Gamerule commandModificationBlockLimit is now set to: 300000
+[11:08:01] [Server thread/INFO]: The difficulty has been set to Hard
+[11:08:01] [Server thread/INFO]: Set the time to 6000
+[11:08:01] [Server thread/INFO]: Set Player811's game mode to Spectator Mode
+[11:08:01] [Server thread/INFO]: Gamerule doMobSpawning is now set to: false
+[11:08:01] [Server thread/INFO]: Gamerule doDaylightCycle is now set to: false
+[11:08:01] [Server thread/INFO]: Gamerule keepInventory is now set to: true
+[11:08:01] [Server thread/INFO]: The difficulty has been set to Hard
+[11:08:01] [Server thread/INFO]: Set the time to 18000
+[11:08:01] [Server thread/INFO]: Set Player811's game mode to Survival Mode
+[11:08:01] [Server thread/INFO]: No blocks were filled
+[11:08:01] [Server thread/INFO]: Successfully filled 841 block(s)
+[11:08:01] [Test thread/INFO]: [STDOUT]: [Proof] mods [appleskin=3.0.6+mc1.21.3, arachnophobia_nightmare=1.6.0, architectury=15.0.3, badoptimizations=3.0.1, cloth-basic-math=0.6.1, cloth-config=17.0.144, com_velocitypowered_velocity-native=3.3.0-SNAPSHOT, conditional-mixin=0.6.3, dynamic_fps=3.11.8, entityculling=1.12.3, error_notifier=1.0.11, essential-container=1.0.0, essential-loader=1.3.3, fabricloader=0.20.1, ferritecore=7.1.3, immediatelyfast=1.8.8+1.21.4, io_github_douira_glsl-transformer=2.0.1, iris=1.8.8+mc1.21.4, jade=17.2.2+fabric, java=25, krypton=0.2.8, lithium=0.15.3+mc1.21.4, minecraft=1.21.4, mixinextras=0.5.5, mixinsquared=0.2.0, modernfix=5.20.3+mc1.21.4, modmenu=13.0.4, moreculling=1.2.10, mousetweaks=2.27, net_lenni0451_reflect=1.6.2, net_lostluma_battery=2.1.0, org_anarres_jcpp=1.4.14, org_antlr_antlr4-runtime=4.13.1, placeholder-api=2.5.2+1.21.3, roughlyenoughitems=18.0.815, sodium=0.6.13+mc1.21.4, transition=1.0.29, trender=1.0.18, voicechat=1.21.4-2.6.22, voicechat_api=2.6.20, xaerominimap=25.2.10, xaeroworldmap=1.39.12, essential=1.5.3, vigilance=314, universalcraft=554, org_jetbrains_kotlinx_atomicfu-jvm=0.33.0, org_jetbrains_kotlin_kotlin-reflect=2.4.21, org_jetbrains_kotlin_kotlin-stdlib=2.4.21, org_jetbrains_kotlin_kotlin-stdlib-jdk7=2.4.21, org_jetbrains_kotlin_kotlin-stdlib-jdk8=2.4.21, org_jetbrains_kotlinx_kotlinx-coroutines-core-jvm=1.11.0, org_jetbrains_kotlinx_kotlinx-coroutines-jdk8=1.11.0, org_jetbrains_kotlinx_kotlinx-datetime-jvm=0.8.0, org_jetbrains_kotlinx_kotlinx-io-bytestring-jvm=0.9.1, org_jetbrains_kotlinx_kotlinx-io-core-jvm=0.9.1, org_jetbrains_kotlinx_kotlinx-serialization-cbor-jvm=1.11.0, org_jetbrains_kotlinx_kotlinx-serialization-core-jvm=1.11.0, org_jetbrains_kotlinx_kotlinx-serialization-json-jvm=1.11.0, elementa=787, org_jetbrains_annotations=13.0]
+[11:08:01] [Server thread/INFO]: Set the time to 3000
+[11:08:01] [Server thread/INFO]: Changing view distance to 7, from 5
+[11:08:01] [Render thread/INFO]: Stopping worker threads
+[11:08:01] [Render thread/INFO]: Started 1 worker threads
+[11:08:04] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 5338ms or 106 ticks behind
+[11:08:15] [Test thread/INFO]: [STDOUT]: [Proof] PASS the game runs with every companion 
+[11:08:15] [Test thread/INFO]: [STDOUT]: [Proof] TOTAL proofpackfriends good 1 bad 0
+[11:08:15] [Render thread/INFO]: [voicechat] Clearing audio channels
+[11:08:15] [Server thread/INFO]: Player811 lost connection: Disconnected
+[11:08:15] [Render thread/INFO]: [voicechat] Stopping microphone thread
+[11:08:15] [Server thread/INFO]: Player811 left the game
+[11:08:15] [Render thread/INFO]: [voicechat] Disconnecting voicechat
+[11:08:15] [Render thread/INFO]: Xaero hud session finalized.
+[11:08:15] [Render thread/INFO]: Finalizing world map session...
+[11:08:15] [Server thread/INFO]: [voicechat] Disconnecting client Player811
+[11:08:15] [Thread-14/INFO]: World map force-cleaned!
+[11:08:15] [Server thread/INFO]: Stopping singleplayer server as player logged out
+[11:08:15] [Render thread/INFO]: World map session finalized.
+[11:08:15] [Server thread/INFO]: Stopping server
+[11:08:15] [Server thread/INFO]: Saving players
+[11:08:15] [Server thread/INFO]: Saving worlds
+[11:08:15] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[11:08:15] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/arachnophobia_nightmare:undergrowth
+[11:08:15] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/arachnophobia_nightmare:womb
+[11:08:15] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[11:08:15] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/arachnophobia_nightmare:cinder_wilds
+[11:08:15] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/arachnophobia_nightmare:web_world
+[11:08:15] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[11:08:15] [Server thread/INFO]: ThreadedAnvilChunkStorage (New World): All chunks are saved
+[11:08:15] [Server thread/INFO]: ThreadedAnvilChunkStorage (undergrowth): All chunks are saved
+[11:08:15] [Server thread/INFO]: ThreadedAnvilChunkStorage (womb): All chunks are saved
+[11:08:15] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[11:08:15] [Server thread/INFO]: ThreadedAnvilChunkStorage (cinder_wilds): All chunks are saved
+[11:08:15] [Server thread/INFO]: ThreadedAnvilChunkStorage (web_world): All chunks are saved
+[11:08:15] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[11:08:15] [Server thread/INFO]: ThreadedAnvilChunkStorage: All dimensions are saved
+[11:08:15] [Render thread/INFO]: Stopping worker threads
+[11:08:16] [Render thread/INFO]: Loaded 1942 recipes
+[11:08:16] [Render thread/INFO]: Loaded 1500 advancements
+[11:08:16] [Render thread/INFO]: Applied 2455 biome modifications to 74 of 108 new biomes in 12.12 ms
+[11:08:16] [Server thread/INFO]: Starting integrated minecraft server version 1.21.4
+[11:08:16] [Server thread/INFO]: Generating keypair
+[11:08:20] [Server thread/INFO]: Preparing start region for dimension minecraft:overworld
+[11:08:23] [VoiceChatServerThread/INFO]: [voicechat] Voice chat server started at port 51096
+[11:08:23] [Server thread/INFO]: Changing view distance to 7, from 10
+[11:08:23] [Server thread/INFO]: Changing simulation distance to 12, from 0
+[11:08:23] [Render thread/INFO]: Time elapsed: 0 ms
+[11:08:23] [Server thread/INFO]: Player811[local:E:bc36db0c] logged in with entity id 19 at (-610.5, 64.0, 105.5)
+[11:08:23] [Server thread/INFO]: Player811 joined the game
+[11:08:23] [Render thread/INFO]: New Xaero hud session initialized!
+[11:08:23] [Render thread/INFO]: New world map session initialized!
+[11:08:24] [Render thread/INFO]: Reloading pipeline on dimension change: minecraft:overworld => minecraft:overworld
+[11:08:24] [Render thread/INFO]: Destroying pipeline minecraft:overworld
+[11:08:24] [Render thread/INFO]: Creating pipeline for dimension minecraft:overworld
+[11:08:24] [Render thread/INFO]: Started 1 worker threads
+[11:08:24] [Render thread/INFO]: [voicechat] Sending secret request to the server
+[11:08:24] [VoicechatSoundManagerThread/WARN]: [voicechat] Failed to open audio device '', falling back to default
+[11:08:24] [VoicechatSoundManagerThread/ERROR]: [voicechat] Failed to start sound manager
+de.maxhenkel.voicechat.voice.client.speaker.SpeakerException: Failed to open audio device: Audio device 'null' not found
+	at knot/de.maxhenkel.voicechat.voice.client.SoundManager.tryOpenSpeaker(SoundManager.java:170) ~[9eGKb6K1-8kxVjTds.jar:?]
+	at knot/de.maxhenkel.voicechat.voice.client.SoundManager.openSpeaker(SoundManager.java:163) ~[9eGKb6K1-8kxVjTds.jar:?]
+	at knot/de.maxhenkel.voicechat.voice.client.SoundManager.create(SoundManager.java:48) ~[9eGKb6K1-8kxVjTds.jar:?]
+	at knot/de.maxhenkel.voicechat.voice.client.SoundManager.create(SoundManager.java:41) ~[9eGKb6K1-8kxVjTds.jar:?]
+	at knot/de.maxhenkel.voicechat.voice.client.ClientVoicechat.lambda$reloadSoundManager$4(ClientVoicechat.java:107) [9eGKb6K1-8kxVjTds.jar:?]
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1090) [?:?]
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:614) [?:?]
+	at java.base/java.lang.Thread.run(Thread.java:1474) [?:?]
+[11:08:24] [Render thread/WARN]: [REI] Found 1 existing reload task(s) after trying to terminate them!
+[11:08:24] [Render thread/INFO]: [System] [CHAT] [Simple Voice Chat] Speaker unavailable
+[11:08:24] [Render thread/INFO]: Minimap updated server level id: 1846072786 for world ResourceKey[minecraft:dimension / minecraft:overworld]
+[11:08:24] [REI-ReloadPlugins/INFO]: [REI] ++++++++++++++++++++++++++++++++++++++++
+[11:08:24] [REI-ReloadPlugins/INFO]: [REI] REICommonPlugin starting main-reload for START.
+[11:08:24] [REI-ReloadPlugins/INFO]: [REI] Plugins (3):
+[11:08:24] [REI-ReloadPlugins/INFO]: [REI]  - (-100.00) DefaultPlugin of DefaultPlugin [roughlyenoughitems]
+[11:08:24] [REI-ReloadPlugins/INFO]: [REI]  - (0.00) FabricFluidAPISupportPlugin
+[11:08:24] [REI-ReloadPlugins/INFO]: [REI]  - (0.00) DefaultRuntimePlugin of DefaultRuntimePlugin [roughlyenoughitems]
+[11:08:24] [REI-ReloadPlugins/INFO]: [REI] ++++++++++++++++++++++++++++++++++++++++
+[11:08:24] [Server thread/INFO]: Gamerule doMobSpawning is now set to: false
+[11:08:24] [REI-ReloadPlugins/INFO]: [REI] ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[11:08:24] [REI-ReloadPlugins/INFO]: [REI] REIClientPlugin starting main-reload for START.
+[11:08:24] [REI-ReloadPlugins/INFO]: [REI] Plugins (4):
+[11:08:24] [REI-ReloadPlugins/INFO]: [REI]  - (-100.00) DefaultClientPlugin of DefaultClientPlugin [roughlyenoughitems]
+[11:08:24] [REI-ReloadPlugins/INFO]: [REI]  - (0.00) HideIngredientsFromTagsPlugin of HideIngredientsFromTagsPlugin [roughlyenoughitems]
+[11:08:24] [REI-ReloadPlugins/INFO]: [REI]  - (0.00) DefaultClientRuntimePlugin of DefaultClientRuntimePlugin [roughlyenoughitems]
+[11:08:24] [REI-ReloadPlugins/INFO]: [REI]  - (0.00) REITooltipPlugin of REITooltipPlugin [appleskin]
+[11:08:24] [REI-ReloadPlugins/INFO]: [REI] ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+[11:08:24] [Server thread/INFO]: Gamerule doDaylightCycle is now set to: false
+[11:08:24] [Server thread/INFO]: Gamerule doWeatherCycle is now set to: false
+[11:08:24] [Server thread/INFO]: Gamerule sendCommandFeedback is now set to: false
+[11:08:24] [Server thread/INFO]: Gamerule commandModificationBlockLimit is now set to: 300000
+[11:08:24] [Server thread/INFO]: The difficulty has been set to Hard
+[11:08:24] [Server thread/INFO]: Set the time to 6000
+[11:08:24] [Server thread/INFO]: Set Player811's game mode to Spectator Mode
+[11:08:24] [Server thread/INFO]: Applied effect Resistance to Player811
+[11:08:24] [Server thread/INFO]: Player811 has made the advancement [The End?]
+[11:08:24] [Server thread/INFO]: Teleported Player811 to 20.500000, 80.000000, -29.500000
+[11:08:24] [Server thread/INFO]: Changing view distance to 8, from 7
+[11:08:24] [Server thread/INFO]: Changing simulation distance to 5, from 12
+[11:08:24] [Server thread/INFO]: [voicechat] Received secret request of Player811 (20)
+[11:08:24] [Server thread/INFO]: [voicechat] Sent secret to Player811
+[11:08:24] [REI-ReloadPlugins/INFO]: [REI] REICommonPlugin finished post-reload for START in 230.4 μs, totaling 5.934 ms.
+[11:08:24] [REI-ReloadPlugins/INFO]: [REI] REIClientPlugin finished post-reload for START in 347.1 μs, totaling 323.3 ms.
+[11:08:24] [REI-ReloadPlugins/INFO]: [REI] ++++++++++++++++++++++++++++++++++++++++
+[11:08:24] [REI-ReloadPlugins/INFO]: [REI] REICommonPlugin starting main-reload for END.
+[11:08:24] [REI-ReloadPlugins/INFO]: [REI] Plugins (3):
+[11:08:24] [REI-ReloadPlugins/INFO]: [REI]  - (-100.00) DefaultPlugin of DefaultPlugin [roughlyenoughitems]
+[11:08:24] [REI-ReloadPlugins/INFO]: [REI]  - (0.00) FabricFluidAPISupportPlugin
+[11:08:24] [REI-ReloadPlugins/INFO]: [REI]  - (0.00) DefaultRuntimePlugin of DefaultRuntimePlugin [roughlyenoughitems]
+[11:08:24] [REI-ReloadPlugins/INFO]: [REI] ++++++++++++++++++++++++++++++++++++++++
+[11:08:24] [REI-ReloadPlugins/INFO]: [REI] %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+[11:08:24] [REI-ReloadPlugins/INFO]: [REI] REIClientPlugin starting main-reload for END.
+[11:08:24] [REI-ReloadPlugins/INFO]: [REI] Plugins (4):
+[11:08:24] [REI-ReloadPlugins/INFO]: [REI]  - (-100.00) DefaultClientPlugin of DefaultClientPlugin [roughlyenoughitems]
+[11:08:24] [REI-ReloadPlugins/INFO]: [REI]  - (0.00) HideIngredientsFromTagsPlugin of HideIngredientsFromTagsPlugin [roughlyenoughitems]
+[11:08:24] [REI-ReloadPlugins/INFO]: [REI]  - (0.00) DefaultClientRuntimePlugin of DefaultClientRuntimePlugin [roughlyenoughitems]
+[11:08:24] [REI-ReloadPlugins/INFO]: [REI]  - (0.00) REITooltipPlugin of REITooltipPlugin [appleskin]
+[11:08:24] [REI-ReloadPlugins/INFO]: [REI] %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+[11:08:24] [Render thread/INFO]: Reloading pipeline on dimension change: minecraft:overworld => minecraft:the_end
+[11:08:24] [Render thread/INFO]: Destroying pipeline minecraft:overworld
+[11:08:24] [Render thread/INFO]: Creating pipeline for dimension minecraft:the_end
+[11:08:24] [Render thread/INFO]: Stopping worker threads
+[11:08:24] [Render thread/INFO]: Started 1 worker threads
+[11:08:24] [Render thread/INFO]: Stopping worker threads
+[11:08:24] [Render thread/INFO]: Started 1 worker threads
+[11:08:24] [Render thread/INFO]: [System] [CHAT] Player811 has made the advancement [The End?]
+[11:08:24] [Render thread/INFO]: Loaded 17 advancements
+[11:08:24] [Render thread/INFO]: Minimap updated server level id: 1846072786 for world ResourceKey[minecraft:dimension / minecraft:the_end]
+[11:08:24] [Render thread/INFO]: Received config from the server: {}
+[11:08:24] [Render thread/INFO]: [voicechat] Received secret
+[11:08:24] [Render thread/INFO]: [voicechat] Connecting to voice chat server: '127.0.0.1:51096'
+[11:08:24] [VoiceChatAuthenticationThread/INFO]: [voicechat] Trying to authenticate voice chat connection
+[11:08:24] [Render thread/INFO]: [System] [CHAT] [Simple Voice Chat] Press V to set up
+[11:08:24] [VoiceChatPacketProcessingThread/INFO]: [voicechat] Successfully authenticated player 004652a1-10cb-3d6a-84b1-92d0322911a0
+[11:08:24] [VoiceChatConnectionThread/INFO]: [voicechat] Server acknowledged authentication
+[11:08:24] [Render thread/INFO]: Stopping worker threads
+[11:08:24] [Render thread/INFO]: Started 1 worker threads
+[11:08:24] [REI-ReloadPlugins/INFO]: [REI] REICommonPlugin finished post-reload for END in 196.5 μs, totaling 29.23 ms.
+[11:08:24] [REI-ReloadPlugins/INFO]: [REI] REIClientPlugin finished post-reload for END in 516.7 μs, totaling 491.0 ms.
+[11:08:25] [VoiceChatAuthenticationThread/INFO]: [voicechat] Trying to validate voice chat connection
+[11:08:25] [VoiceChatPacketProcessingThread/INFO]: [voicechat] Successfully validated connection of player 004652a1-10cb-3d6a-84b1-92d0322911a0
+[11:08:25] [VoiceChatPacketProcessingThread/INFO]: [voicechat] Player Player811 (004652a1-10cb-3d6a-84b1-92d0322911a0) successfully connected to voice chat
+[11:08:25] [VoiceChatConnectionThread/INFO]: [voicechat] Server acknowledged connection check
+[11:08:25] [MicrophoneThread/WARN]: [voicechat] Failed to open microphone '', falling back to default microphone
+[11:08:25] [MicrophoneThread/WARN]: [voicechat] Failed to use OpenAL microphone implementation
+de.maxhenkel.voicechat.voice.client.MicrophoneException: Failed to open microphone
+	at knot/de.maxhenkel.voicechat.voice.client.microphone.ALMicrophone.tryOpenMic(ALMicrophone.java:140) ~[9eGKb6K1-8kxVjTds.jar:?]
+	at knot/de.maxhenkel.voicechat.voice.client.microphone.ALMicrophone.openMic(ALMicrophone.java:133) ~[9eGKb6K1-8kxVjTds.jar:?]
+	at knot/de.maxhenkel.voicechat.voice.client.microphone.ALMicrophone.open(ALMicrophone.java:40) ~[9eGKb6K1-8kxVjTds.jar:?]
+	at knot/de.maxhenkel.voicechat.voice.client.microphone.MicrophoneManager.createALMicrophone(MicrophoneManager.java:40) ~[9eGKb6K1-8kxVjTds.jar:?]
+	at knot/de.maxhenkel.voicechat.voice.client.microphone.MicrophoneManager.createMicrophone(MicrophoneManager.java:21) [9eGKb6K1-8kxVjTds.jar:?]
+	at knot/de.maxhenkel.voicechat.voice.client.MicThread.getMic(MicThread.java:150) [9eGKb6K1-8kxVjTds.jar:?]
+	at knot/de.maxhenkel.voicechat.voice.client.MicThread.run(MicThread.java:71) [9eGKb6K1-8kxVjTds.jar:?]
+[11:08:25] [MicrophoneThread/WARN]: [voicechat] Falling back to Java microphone implementation
+[11:08:25] [MicrophoneThread/WARN]: [voicechat] Failed to open microphone '', falling back to default microphone
+[11:08:25] [MicrophoneThread/ERROR]: [voicechat] Failed to start microphone thread
+de.maxhenkel.voicechat.voice.client.MicrophoneException: java.lang.IllegalArgumentException: No line matching interface TargetDataLine supporting format PCM_SIGNED 48000.0 Hz, 16 bit, mono, 2 bytes/frame, little-endian is supported.
+	at knot/de.maxhenkel.voicechat.voice.client.microphone.JavaxMicrophone.getDefaultDevice(JavaxMicrophone.java:133) ~[9eGKb6K1-8kxVjTds.jar:?]
+	at knot/de.maxhenkel.voicechat.voice.client.microphone.JavaxMicrophone.getDefaultMicrophone(JavaxMicrophone.java:125) ~[9eGKb6K1-8kxVjTds.jar:?]
+	at knot/de.maxhenkel.voicechat.voice.client.microphone.JavaxMicrophone.open(JavaxMicrophone.java:41) ~[9eGKb6K1-8kxVjTds.jar:?]
+	at knot/de.maxhenkel.voicechat.voice.client.microphone.MicrophoneManager.createJavaMicrophone(MicrophoneManager.java:34) ~[9eGKb6K1-8kxVjTds.jar:?]
+	at knot/de.maxhenkel.voicechat.voice.client.microphone.MicrophoneManager.createMicrophone(MicrophoneManager.java:25) ~[9eGKb6K1-8kxVjTds.jar:?]
+	at knot/de.maxhenkel.voicechat.voice.client.MicThread.getMic(MicThread.java:150) [9eGKb6K1-8kxVjTds.jar:?]
+	at knot/de.maxhenkel.voicechat.voice.client.MicThread.run(MicThread.java:71) [9eGKb6K1-8kxVjTds.jar:?]
+Caused by: java.lang.IllegalArgumentException: No line matching interface TargetDataLine supporting format PCM_SIGNED 48000.0 Hz, 16 bit, mono, 2 bytes/frame, little-endian is supported.
+	at java.desktop/javax.sound.sampled.AudioSystem.getLine(AudioSystem.java:419) ~[?:?]
+	at knot/de.maxhenkel.voicechat.voice.client.microphone.JavaxMicrophone.getDefaultDevice(JavaxMicrophone.java:131) ~[9eGKb6K1-8kxVjTds.jar:?]
+	... 6 more
+[11:08:25] [MicrophoneThread/INFO]: [System] [CHAT] [Simple Voice Chat] Microphone unavailable
+[11:08:25] [Render thread/WARN]: Time from main menu to in-game was 8.916371 seconds
+[11:08:25] [Render thread/WARN]: Total time to load game and open world was 32.03337 seconds
+[11:08:26] [Server thread/INFO]: Scanning for legacy world dragon fight...
+[11:08:26] [Server thread/INFO]: Found that the dragon has not yet been killed in this world.
+[11:08:26] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 2195ms or 43 ticks behind
+[11:08:26] [Render thread/INFO]: [REI] [REI Server Display Sync] Received server's request to append 2134 recipes.
+[11:08:26] [Render thread/WARN]: [REI] Detected runtime DisplayRegistry modification, this can be extremely dangerous!
+[11:08:31] [Server thread/INFO]: Set Player811's game mode to Survival Mode
+[11:08:31] [Server thread/INFO]: Applied effect Slow Falling to Player811
+[11:08:31] [Server thread/INFO]: Successfully filled 25 block(s)
+[11:08:31] [Server thread/INFO]: Teleported Player811 to 20.500000, 77.000000, -29.500000
+[11:08:34] [Test thread/INFO]: [STDOUT]: [Arachnophobia] end: dragon ok
+[11:09:21] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 40541ms or 810 ticks behind
+[11:11:16] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 99367ms or 1987 ticks behind
+[11:11:56] [Test thread/INFO]: [STDOUT]: [Arachnophobia] end result: mothers 1, dragons 0, killed true
+[11:11:56] [Server thread/INFO]: Applied effect Regeneration to Player811
+[11:11:56] [Server thread/INFO]: Spread 1 entity/entities around 21.730717, 1.1156785 with an average distance of 0.00 block(s) apart
+[11:11:57] [Server thread/INFO]: Teleported Player811 to 21.500000, 61.000000, 1.500000
+[11:12:13] [Server thread/INFO]: Spread 1 entity/entities around 21.730717, 1.1156785 with an average distance of 0.00 block(s) apart
+[11:12:13] [Server thread/INFO]: Teleported Player811 to 23.500000, 61.000000, 1.500000
+[11:12:32] [Server thread/INFO]: Spread 1 entity/entities around 21.842829, 0.34172606 with an average distance of 0.00 block(s) apart
+[11:12:33] [Server thread/INFO]: Teleported Player811 to 22.500000, 61.000000, 0.500000
+[11:12:53] [Server thread/INFO]: Spread 1 entity/entities around 21.842829, 0.34172606 with an average distance of 0.00 block(s) apart
+[11:12:53] [Server thread/INFO]: Teleported Player811 to 23.500000, 61.000000, -0.500000
+[11:13:14] [Server thread/INFO]: Spread 1 entity/entities around 21.842829, 0.34172606 with an average distance of 0.00 block(s) apart
+[11:13:14] [Server thread/INFO]: Teleported Player811 to 20.500000, 61.000000, 1.500000
+[11:13:34] [Server thread/INFO]: Spread 1 entity/entities around 20.891954, 1.7309468 with an average distance of 0.00 block(s) apart
+[11:13:34] [Server thread/INFO]: Teleported Player811 to 21.500000, 61.000000, 2.500000
+[11:13:36] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 125612ms or 2512 ticks behind
+[11:13:51] [Server thread/INFO]: Spread 1 entity/entities around 20.891954, 1.7309468 with an average distance of 0.00 block(s) apart
+[11:13:52] [Server thread/INFO]: Teleported Player811 to 19.500000, 61.000000, 2.500000
+[11:14:11] [Server thread/INFO]: Spread 1 entity/entities around 19.803432, 2.655445 with an average distance of 0.00 block(s) apart
+[11:14:12] [Server thread/INFO]: Teleported Player811 to 17.500000, 61.000000, 4.500000
+[11:14:31] [Server thread/INFO]: Spread 1 entity/entities around 19.803432, 2.655445 with an average distance of 0.00 block(s) apart
+[11:14:32] [Server thread/INFO]: Teleported Player811 to 21.500000, 61.000000, 2.500000
+[11:14:48] [Server thread/INFO]: Spread 1 entity/entities around 19.803432, 2.655445 with an average distance of 0.00 block(s) apart
+[11:14:49] [Server thread/INFO]: Teleported Player811 to 18.500000, 61.000000, 2.500000
+[11:15:05] [Render thread/INFO]: [voicechat] Clearing audio channels
+[11:15:05] [Render thread/INFO]: [voicechat] Stopping microphone thread
+[11:15:05] [Render thread/INFO]: [voicechat] Disconnecting voicechat
+[11:15:05] [Render thread/INFO]: Xaero hud session finalized.
+[11:15:05] [Render thread/INFO]: Finalizing world map session...
+[11:15:05] [Server thread/INFO]: Player811 lost connection: Disconnected
+[11:15:05] [Server thread/INFO]: Player811 left the game
+[11:15:05] [Thread-14/INFO]: World map force-cleaned!
+[11:15:05] [Server thread/INFO]: [voicechat] Disconnecting client Player811
+[11:15:05] [Server thread/INFO]: Stopping singleplayer server as player logged out
+[11:15:05] [Render thread/INFO]: World map session finalized.
+[11:15:05] [Server thread/INFO]: Stopping server
+[11:15:05] [Server thread/INFO]: Saving players
+[11:15:05] [Server thread/INFO]: Saving worlds
+[11:15:06] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:overworld
+[11:15:06] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/arachnophobia_nightmare:undergrowth
+[11:15:06] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/arachnophobia_nightmare:womb
+[11:15:06] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_end
+[11:15:06] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/arachnophobia_nightmare:cinder_wilds
+[11:15:06] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/arachnophobia_nightmare:web_world
+[11:15:06] [Server thread/INFO]: Saving chunks for level 'ServerLevel[New World]'/minecraft:the_nether
+[11:15:06] [Server thread/INFO]: ThreadedAnvilChunkStorage (New World (1)): All chunks are saved
+[11:15:06] [Server thread/INFO]: ThreadedAnvilChunkStorage (undergrowth): All chunks are saved
+[11:15:06] [Server thread/INFO]: ThreadedAnvilChunkStorage (womb): All chunks are saved
+[11:15:06] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[11:15:06] [Server thread/INFO]: ThreadedAnvilChunkStorage (cinder_wilds): All chunks are saved
+[11:15:06] [Server thread/INFO]: ThreadedAnvilChunkStorage (web_world): All chunks are saved
+[11:15:06] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[11:15:06] [Server thread/INFO]: ThreadedAnvilChunkStorage: All dimensions are saved
+[11:15:06] [Render thread/INFO]: Stopping worker threads
+[11:15:06] [Test thread/INFO]: [STDOUT]: [Arachnophobia] SHOWCASE FINISHED
+[11:15:06] [Render thread/INFO]: Stopping!
+
+[Incubating] Problems report is available at: file:///home/runner/work/ap-build-23/ap-build-23/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.9.4/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 8m 51s
+7 actionable tasks: 7 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.4/userguide/configuration_cache_enabling.html
