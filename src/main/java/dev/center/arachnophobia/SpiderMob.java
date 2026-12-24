@@ -54,7 +54,7 @@ public class SpiderMob extends SpiderEntity implements Combat.Limbed, Plague.Hos
 
 	public final Kind kind;
 	/** Client only: gait and pose solver owned by the renderer. */
-	public Object clientAnim, farBones;
+	public Object clientAnim, farBones; public float farAge;
 	/** Client only: entity age when the last attack, fuse, skill or awakening began. */
 	public int attackAge = -1000, fuseAge = -1, skillAge = -1000, wakeAge = -1000;
 	public Skill clientSkill;

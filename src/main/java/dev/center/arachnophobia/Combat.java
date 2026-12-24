@@ -51,7 +51,7 @@ public final class Combat {
 		double w = e.getWidth(), yaw = Math.toRadians(e.bodyYaw), fx = -Math.sin(yaw), fz = Math.cos(yaw);
 		Vec3d in = near.subtract(way.multiply(w * .35)).subtract(e.getPos()); // the side that was hit, not the far one
 		double ahead = in.x * fx + in.z * fz, left = in.x * fz - in.z * fx, turn = Math.toDegrees(Math.atan2(Math.abs(left), ahead));
-		if (limbs != null && limbs.pairs() != null && (Math.hypot(off.x, off.z) > w * .24 || off.y < -e.getHeight() * .30)) {
+		if (limbs != null && limbs.pairs() != null && (Math.hypot(off.x, off.z) > w * .24 || off.y < -e.getHeight() * .27)) {
 			float[] p = limbs.pairs(); int best = -1; double d = 999;
 			for (int i = limbs.arms(); i < p.length; i++) { int bit = i * 2 + (left > 0 ? 1 : 0); if ((limbs.lost() >> bit & 1) != 0) continue; double q = Math.abs(p[i] - turn); if (q < d) { d = q; best = bit; } }
 			if (best >= 0) return new Aim(Spot.LEG, best);

@@ -44,7 +44,7 @@ final class Proof {
 
 	static void run(ClientGameTestContext c, TestServerContext t, String scene) {
 		t.runCommand("gamerule doMobSpawning false"); t.runCommand("gamerule doDaylightCycle false"); t.runCommand("gamerule keepInventory true"); t.runCommand("difficulty hard"); t.runCommand("time set 18000"); reset(t);
-		if (scene.contains("legs")) { legs(c, t); plague(c, t); }
+		if (scene.contains("legs")) { legs(c, t); plague(c, t); for (String id : new String[] {"harpy", "lantern"}) chase(c, t, id); }
 		if (scene.contains("mobs")) { int k = scene.indexOf("mobs") + 4; mobs(c, t, scene.charAt(k) - '1', 4); }
 		if (scene.contains("suits")) { suits(c, t); traps(c, t); }
 		if (scene.contains("arms")) arms(c, t);
@@ -77,7 +77,7 @@ final class Proof {
 				MobEntity m = put(s, e.getValue(), .5, .5, true); if (m == null) { deaf.add(e.getKey()); continue; }
 				if (m instanceof SpiderMob q) q.setDormant(false); double w = m.getWidth(), h = m.getHeight();
 				if (m instanceof Combat.Limbed l && l.pairs() != null) {
-					limbed++; double fast = m.getAttributeValue(EntityAttributes.MOVEMENT_SPEED); stand(p, .5 + w * .5 + 2.2, Y, .5 + w * .1, new Vec3d(.5 + w * .42, Y + h * .4, .5 + w * .1));
+					limbed++; double fast = m.getAttributeValue(EntityAttributes.MOVEMENT_SPEED); stand(p, .5 + w * .5 + 2.2, Y, .5 + w * .1, new Vec3d(.5 + w * .42, Y + Math.min(h * .4, .9), .5 + w * .1));
 					int n = 0; for (; n < 60 && l.lost() == 0; n++) { m.setHealth(m.getMaxHealth()); hit(m, p, Math.max(4, m.getMaxHealth() * .06f)); }
 					if (l.lost() == 0) whole.add(e.getKey()); else if (!(m.getAttributeValue(EntityAttributes.MOVEMENT_SPEED) < fast)) same.add(e.getKey());
 				}
@@ -113,11 +113,17 @@ final class Proof {
 			}
 			say(no.isEmpty(), "a sick wolf's bite carries it to " + (k.length - no.size()) + " of " + k.length + ", not " + no); say(dead.isEmpty(), "the bitten rise again, not " + dead);
 			var p = me(s); MobEntity a = put(s, Arachnophobia.CRITTERS.get(Critter.Species.DIREWOLF), 2.5, .5, true); ((Plague.Host) a).sicken(); boolean took = false; for (int i = 0; i < 60 && !took; i++) { p.setHealth(20); p.timeUntilRegen = 0; p.damage(w, w.getDamageSources().mobAttack(a), 1); took = p.hasStatusEffect(Plague.ROT); } p.setHealth(20); boolean ill = p.hasStatusEffect(Plague.ROT);
-			new ItemStack(Items.MILK_BUCKET).finishUsing(w, p); say(ill && !p.hasStatusEffect(Plague.ROT), "a player falls ill and milk cures him");
+			new ItemStack(Items.MILK_BUCKET).finishUsing(w, p); say(ill && !p.hasStatusEffect(Plague.ROT), "bitten " + took + " ill " + ill + " health " + p.getHealth() + " mode " + p.interactionManager.getGameMode() + " now " + marks(p) + ": a player falls ill and milk cures him");
 		});
 		reset(t);
 		t.runOnServer(s -> { s.getOverworld().setBlockState(new BlockPos(0, Y, 0), Plague.HEART.getDefaultState()); for (int i = 0; i < 12; i++) { MobEntity m = put(s, Arachnophobia.CRITTERS.get(Critter.Species.MOONSTAG), Math.cos(i * .52) * 6, Math.sin(i * .52) * 6, false); m.getAttributeInstance(EntityAttributes.MOVEMENT_SPEED).setBaseValue(0); } me(s).requestTeleport(.5, Y, 3.2); });
 		c.waitTicks(900); t.runOnServer(s -> { int n = 0; for (Entity e : s.getOverworld().iterateEntities()) if (e instanceof Plague.Host h && h.sick()) n++; say(n >= 5, "the heart, player " + me(s).interactionManager.getGameMode() + " alive " + me(s).isAlive() + ", turned " + n + " of 12 stags"); say(me(s).hasStatusEffect(Plague.ROT), "and the player beside it"); }); reset(t);
+	}
+
+	private static void chase(ClientGameTestContext c, TestServerContext t, String id) {
+		reset(t); int n = t.computeOnServer(s -> put(s, all().get(id), .5, .5, false).getId()); int[] r = new int[3]; StringBuilder b = new StringBuilder();
+		for (int k = 0; k < 100; k++) { c.waitTicks(8); int q = k; t.runOnServer(s -> { var p = me(s); if (p.hurtTime > 0 || p.getHealth() < 20) r[0]++; p.setHealth(20); if (s.getOverworld().getEntityById(n) instanceof MobEntity m) { if (m.getTarget() == p) r[1]++; if (q % 10 == 0) b.append(String.format(java.util.Locale.ROOT, "%.0f/%.0f ", m.distanceTo(p), m.getY() - Y)); } }); }
+		say(r[0] > 0, id + " in forty seconds: hits " + r[0] + ", hunts " + r[1] + " of 100, distance/height " + b);
 	}
 
 	// ---- every creature by itself
@@ -194,11 +200,11 @@ final class Proof {
 		for (int turn = 0; turn < 5; turn++) {
 			reset(t); int kind = turn; System.gc(); t.runCommand("tp @a 0.5 -52 34 180 14"); t.runCommand("gamemode creative @a");
 			t.runOnServer(s -> { var l = new ArrayList<>(all().values()); for (int i = 0; i < (kind == 0 ? 0 : 120); i++) { EntityType<?> y = kind == 1 ? i % 2 == 0 ? EntityType.SPIDER : EntityType.ZOMBIE : kind == 2 ? new ArrayList<>(Arachnophobia.TYPES.values()).get(1 + i % 18) : kind == 4 ? new ArrayList<>(Arachnophobia.CRITTERS.values()).get(i * 3 % Arachnophobia.CRITTERS.size()) : l.get(i * 7 % l.size()); MobEntity m = put(s, y, (i % 15 - 7) * 3.2, -(i / 15) * 3.2 + 14, false); if (m instanceof SpiderMob q) q.setDormant(false); } });
-			c.waitTicks(200); int[] fps = {0}; long[] cost = {0}; for (int k = 0; k < 10; k++) { c.waitTicks(10); fps[0] += c.computeOnClient(q -> q.getCurrentFps()); cost[0] += c.computeOnClient(q -> SpiderRenderer.nanos); }
+			c.waitTicks(200); int[] fps = {0}; long[] cost = {0, 0}; for (int k = 0; k < 10; k++) { c.waitTicks(10); fps[0] += c.computeOnClient(q -> q.getCurrentFps()); cost[0] += c.computeOnClient(q -> SpiderRenderer.nanos); cost[1] += c.computeOnClient(q -> SpiderRenderer.thought); }
 			ShowcaseTest.frames(c, "load" + turn, 2);
 			String what = new String[] {"nobody", "120 vanilla spiders and zombies", "120 spiders of the mod", "120 of everybody", "120 beasts of the mod"}[turn];
 			double ms = t.computeOnServer(s -> { double q = 0; for (long n : s.getTickTimes()) q += n; return q / s.getTickTimes().length / 1e6; }); System.gc(); long mem = (Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory()) >> 20;
-			System.out.println(String.format(java.util.Locale.ROOT, "[Proof] load %s: server tick %.2f ms, frames %d a second (software), spiders %.2f ms of a frame, memory %d MB", what, ms, fps[0] / 10, cost[0] / 1e7, mem)); if (turn > 0) say(ms < 30, what + " fit in the tick");
+			System.out.println(String.format(java.util.Locale.ROOT, "[Proof] load %s: server tick %.2f ms, frames %d a second (software), spiders %.2f ms of a frame (poses %.2f) at distances %s, memory %d MB", what, ms, fps[0] / 10, cost[0] / 1e7, cost[1] / 1e7, c.computeOnClient(q -> java.util.Arrays.toString(SpiderRenderer.SEEN)), mem)); if (turn > 0) say(ms < 30, what + " fit in the tick");
 		}
 		t.runCommand("gamemode spectator @a"); t.runOnServer(s -> { wipe(s); int i = 0; for (var e : Arachnophobia.TYPES.entrySet()) { put(s, e.getValue(), (i % 6 - 2.5) * 7, -(i / 6) * 9 - 14, true); i++; } }); t.runCommand("time set 5000");
 		for (int k = 0; k < 4; k++) { t.runCommand("tp @a 0.5 " + (-54 + k * 3) + " " + (-4 + k * 14) + " 180 " + (18 + k)); c.waitTicks(20); ShowcaseTest.frames(c, "ranks" + k, 2); }

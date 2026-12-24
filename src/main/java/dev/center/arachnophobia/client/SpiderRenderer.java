@@ -95,11 +95,11 @@ public class SpiderRenderer extends EntityRenderer<SpiderMob, SpiderRenderer.Sta
 	private static long spent;
 	private static double pressure = 1;
 	/** What the spiders of the last frame cost the processor. */
-	static long nanos; private static long took;
-	static void newFrame() { double most = Config.I.detail, want = spent > most ? spent / most : 1; nanos = took; took = 0; pressure += (want * pressure > 4 ? 4 : want > 1 ? want * pressure : Math.max(1, pressure * .97)) * .2 - pressure * .2; spent = 0; }
+	static long nanos, thought; private static long took, mind; static final int[] LODS = new int[4], SEEN = new int[4];
+	static void newFrame() { double most = Config.I.detail, want = spent > most ? spent / most : 1; nanos = took; took = 0; thought = mind; mind = 0; for (int i = 0; i < 4; i++) { SEEN[i] = LODS[i]; LODS[i] = 0; } pressure += (want * pressure > 4 ? 4 : want > 1 ? want * pressure : Math.max(1, pressure * .97)) * .2 - pressure * .2; spent = 0; }
 
 	@Override
-	public void updateRenderState(SpiderMob entity, State state, float tickDelta) { long t = System.nanoTime(); think(entity, state, tickDelta); took += System.nanoTime() - t; }
+	public void updateRenderState(SpiderMob entity, State state, float tickDelta) { long t = System.nanoTime(); think(entity, state, tickDelta); t = System.nanoTime() - t; took += t; mind += t; }
 	private void think(SpiderMob entity, State state, float tickDelta) {
 		super.updateRenderState(entity, state, tickDelta);
 		if (!(entity.clientAnim instanceof Gait)) entity.clientAnim = new Gait(mesh, kind);
@@ -107,7 +107,7 @@ public class SpiderRenderer extends EntityRenderer<SpiderMob, SpiderRenderer.Sta
 		double distance = Math.sqrt(state.squaredDistanceToCamera) * pressure, size = mesh.scale;
 		state.lod = distance < 6 + size * 3.4 ? 0 : distance < 20 + size * 8 ? 1 : distance < 38 + size * 14 ? 2 : 3;
 		spent += quads[state.lod];
-		if (state.lod >= 2 && distance > 36 + size * 10 && entity.farBones != null && entity.age % 2 == 1 && entity.deathTime == 0) { state.bones = cast(entity.farBones); state.hurt = false; return; }
+		LODS[state.lod]++; if (state.lod >= 2 && entity.farBones != null && entity.deathTime == 0 && !entity.hangs() && Float.isNaN(entity.poseThread)) { float old = entity.age + tickDelta - entity.farAge; if (old >= 0 && old < (state.lod == 3 ? 1.9f : .95f)) { state.bones = cast(entity.farBones); state.hurt = entity.hurtTime > 0; state.age = entity.age + tickDelta; state.top = 0; state.thread = Float.NaN; return; } } // far away twenty or ten poses a second are enough, the body itself still glides
 
 		Gait.Input in = new Gait.Input();
 		float age = entity.age + tickDelta;
@@ -138,12 +138,13 @@ public class SpiderRenderer extends EntityRenderer<SpiderMob, SpiderRenderer.Sta
 		if (entity.fuseAge >= 0) in.fuse = Math.min(1.1, (age - entity.fuseAge) / SpiderMob.FUSE_TICKS);
 		if (entity.deathTime > 0) in.death = (entity.deathTime + tickDelta) / 20.0;
 		World world = entity.getWorld();
-		state.bones = gait.update(in, (a, b) -> ray(world, a, b), state.lod);
+		double floor = pos.y; boolean plain = state.lod >= 2 && entity.isOnGround() && !in.climbing && in.hang == 0; // from afar nobody sees which pebble the foot stands on
+		state.bones = gait.update(in, plain ? (a, b) -> a[1] < floor || b[1] > floor ? null : new double[] {a[0] + (b[0] - a[0]) * (a[1] - floor) / Math.max(1e-6, a[1] - b[1]), floor, a[2] + (b[2] - a[2]) * (a[1] - floor) / Math.max(1e-6, a[1] - b[1]), 0, 1, 0} : (a, b) -> ray(world, a, b), state.lod);
 		if (!entity.stage) remains(entity, gait, state, pos);
 		state.top = (float) (state.thread - pos.y);
 		entity.seenAge = entity.age;
 		if (kind.heavy() && entity.isAlive()) steps(entity, gait, world); else gait.landed.clear();
-		entity.farBones = state.lod >= 2 ? state.bones : null;
+		entity.farBones = state.lod >= 2 ? state.bones : null; entity.farAge = age;
 		state.hurt = entity.hurtTime > 0 && entity.deathTime == 0;
 		float alive = entity.isDormant() ? .12f : entity.deathTime > 0 ? Math.max(0, 1 - entity.deathTime / 30f) : 1;
 		state.pulse = alive * (.75f + .25f * MathHelper.sin(age * .17f));
