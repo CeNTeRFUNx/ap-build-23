@@ -94,6 +94,17 @@ public final class Net {
 		@Override public Id<Aimed> getId() { return ID; }
 	}
 
+	/** Client to server: heave the great weapon. */
+	public record Heave(int what) implements CustomPayload {
+		public static final Id<Heave> ID = new Id<>(Arachnophobia.id("heave")); public static final PacketCodec<RegistryByteBuf, Heave> CODEC = PacketCodec.of((v, buf) -> buf.writeVarInt(v.what), buf -> new Heave(buf.readVarInt()));
+		@Override public Id<Heave> getId() { return ID; }
+	}
+	/** Somebody has begun such a blow. */
+	public record Swing(int entity, int move) implements CustomPayload {
+		public static final Id<Swing> ID = new Id<>(Arachnophobia.id("swing")); public static final PacketCodec<RegistryByteBuf, Swing> CODEC = PacketCodec.of((v, buf) -> { buf.writeVarInt(v.entity); buf.writeVarInt(v.move); }, buf -> new Swing(buf.readVarInt(), buf.readVarInt()));
+		@Override public Id<Swing> getId() { return ID; }
+	}
+
 	/** What the insects are up to tonight. */
 	public record Omen(int what) implements CustomPayload {
 		public static final Id<Omen> ID = new Id<>(Arachnophobia.id("omen")); public static final PacketCodec<RegistryByteBuf, Omen> CODEC = PacketCodec.of((v, buf) -> buf.writeVarInt(v.what), buf -> new Omen(buf.readVarInt()));
@@ -107,7 +118,7 @@ public final class Net {
 
 	static void register() {
 		PayloadTypeRegistry.playS2C().register(Omen.ID, Omen.CODEC); PayloadTypeRegistry.playS2C().register(Tally.ID, Tally.CODEC);
-		PayloadTypeRegistry.playC2S().register(Open.ID, Open.CODEC); PayloadTypeRegistry.playC2S().register(Aimed.ID, Aimed.CODEC);
+		PayloadTypeRegistry.playC2S().register(Open.ID, Open.CODEC); PayloadTypeRegistry.playC2S().register(Aimed.ID, Aimed.CODEC); PayloadTypeRegistry.playC2S().register(Heave.ID, Heave.CODEC); PayloadTypeRegistry.playS2C().register(Swing.ID, Swing.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Aimed.ID, (a, c) -> Combat.aimed(c.player(), a));
 		PayloadTypeRegistry.playS2C().register(Scare.ID, Scare.CODEC);
 		PayloadTypeRegistry.playS2C().register(Fear.ID, Fear.CODEC);

@@ -53,6 +53,12 @@ public final class Combat {
 		if (!p.canInteractWithEntityIn(e.getBoundingBox(), 3) && e.getBoundingBox().squaredMagnitude(p.getEyePos()) < far * far && p.canSee(e)) p.attack(e);
 	}
 
+	/** A low, wide blow takes the legs. */
+	static void trip(PlayerEntity p, LivingEntity e) {
+		if (!(e instanceof Limbed l) || l.pairs() == null || e.getRandom().nextInt(3) == 0) return; int n = l.pairs().length - l.arms(); if (n <= 0) return;
+		for (int i = 0; i < 6; i++) { int leg = (l.arms() + e.getRandom().nextInt(n)) * 2 + e.getRandom().nextInt(2); if ((l.lost() >> leg & 1) == 0) { MEANT.put(p, new Meant(e.getId(), new Aim(Spot.LEG, leg), e.getWorld().getTime())); return; } }
+	}
+
 	public static Aim aim(MobEntity e, DamageSource source, Limbed limbs) {
 		Entity by = source.getSource();
 		if (by instanceof PlayerEntity p) { Meant m = MEANT.get(p); if (m != null && m.entity == e.getId() && Math.abs(e.getWorld().getTime() - m.at) <= 3) return m.aim.leg >= 0 && limbs != null && (limbs.lost() >> m.aim.leg & 1) != 0 ? new Aim(Spot.BODY, -1) : m.aim; }

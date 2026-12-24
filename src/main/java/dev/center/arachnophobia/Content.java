@@ -220,7 +220,7 @@ public final class Content {
 		BLOCK_ITEMS.subList(plain, BLOCK_ITEMS.size()).clear();
 		Materials.register();
 		Props.register(); Ware.register(); Plague.register();
-		Arsenal.register(); Jewels.register(); Bench.register(); Exo.register(); Stands.register(); Colony.register();
+		Arsenal.register(); Titan.register(); Jewels.register(); Bench.register(); Exo.register(); Stands.register(); Colony.register();
 		net.fabricmc.fabric.api.registry.StrippableBlockRegistry.register(BONEWOOD_LOG, STRIPPED_BONEWOOD_LOG);
 		net.fabricmc.fabric.api.registry.StrippableBlockRegistry.register(GLOAMWOOD_LOG, STRIPPED_GLOAMWOOD_LOG);
 		for (Kind kind : Kind.values()) {

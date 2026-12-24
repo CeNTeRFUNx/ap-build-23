@@ -672,6 +672,40 @@
   ],
   "subtitle": "subtitles.arachnophobia_nightmare.heartroot_idle"
  },
+ "heavy_hit": {
+  "sounds": [
+   "arachnophobia_nightmare:heavy_hit1",
+   "arachnophobia_nightmare:heavy_hit2",
+   "arachnophobia_nightmare:heavy_hit3",
+   "arachnophobia_nightmare:heavy_hit4"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.heavy_hit"
+ },
+ "heavy_lift": {
+  "sounds": [
+   "arachnophobia_nightmare:heavy_lift1",
+   "arachnophobia_nightmare:heavy_lift2",
+   "arachnophobia_nightmare:heavy_lift3"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.heavy_lift"
+ },
+ "heavy_slam": {
+  "sounds": [
+   "arachnophobia_nightmare:heavy_slam1",
+   "arachnophobia_nightmare:heavy_slam2",
+   "arachnophobia_nightmare:heavy_slam3"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.heavy_slam"
+ },
+ "heavy_swing": {
+  "sounds": [
+   "arachnophobia_nightmare:heavy_swing1",
+   "arachnophobia_nightmare:heavy_swing2",
+   "arachnophobia_nightmare:heavy_swing3",
+   "arachnophobia_nightmare:heavy_swing4"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.heavy_swing"
+ },
  "hoodsnake_death": {
   "sounds": [
    "arachnophobia_nightmare:hoodsnake_death"

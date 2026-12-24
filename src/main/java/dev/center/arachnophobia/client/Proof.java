@@ -50,6 +50,7 @@ final class Proof {
 		if (scene.contains("arms")) arms(c, t);
 		if (scene.contains("aim")) aim(c, t);
 		if (scene.contains("gait")) gait(c, t, scene);
+		if (scene.contains("titan")) titans(c, t, scene);
 		if (scene.contains("load")) load(c, t);
 		System.out.println("[Proof] TOTAL " + scene + " good " + good + " bad " + bad);
 	}
@@ -130,11 +131,12 @@ final class Proof {
 		say(r[0] > 0, id + " in forty seconds: hits " + r[0] + ", hunts " + r[1] + " of 100, distance/height " + b);
 	}
 
+	private static void face(ClientGameTestContext c, int n) { c.runOnClient(q -> { Entity e = q.world.getEntityById(n); if (e == null) return; Vec3d d = e.getPos().add(0, e.getHeight() * .4, 0).subtract(q.player.getEyePos()); q.player.setYaw((float) Math.toDegrees(Math.atan2(-d.x, d.z))); q.player.setPitch((float) -Math.toDegrees(Math.atan2(d.y, Math.hypot(d.x, d.z)))); }); }
 	// ---- the crosshair against what is drawn
 	private static void aim(ClientGameTestContext c, TestServerContext t) {
 		c.runOnClient(q -> q.options.setPerspective(net.minecraft.client.option.Perspective.FIRST_PERSON));
 		for (String id : new String[] {"tarantula", "widow", "harvester", "stalker", "wolfspider", "ant", "amethyst_spider", "karakurt", "harvestman", "titan_spider", "centipede", "azure_pede"}) {
-			reset(t); int n = t.computeOnServer(s -> { MobEntity m = put(s, all().get(id), .5, .5, true); if (m instanceof SpiderMob q) q.setDormant(false); m.getAttributeInstance(EntityAttributes.MAX_HEALTH).setBaseValue(900); m.setHealth(900); stand(me(s), .5 + m.getWidth() * .5 + 2.1, Y, .5, new Vec3d(.5, Y + m.getHeight() * .4, .5)); return m.getId(); }); c.waitTicks(30);
+			reset(t); int n = t.computeOnServer(s -> { MobEntity m = put(s, all().get(id), .5, .5, true); if (m instanceof SpiderMob q) q.setDormant(false); m.getAttributeInstance(EntityAttributes.MAX_HEALTH).setBaseValue(900); m.setHealth(900); me(s).requestTeleport(.5 + m.getWidth() * .5 + 1.9, Y, .5); return m.getId(); }); c.waitTicks(6); face(c, n); c.waitTicks(20);
 			int tried = 0, seen = 0, right = 0; StringBuilder b = new StringBuilder(); boolean limbs = t.computeOnServer(s -> s.getOverworld().getEntityById(n) instanceof Combat.Limbed l && l.pairs() != null);
 			for (int k = 0; k < 6; k++) {
 				int turn = k; int want = c.computeOnClient(q -> { // to a leg on this side, along the middle of one of its parts
@@ -146,7 +148,7 @@ final class Proof {
 				boolean good_ = t.computeOnServer(s -> { if (!(s.getOverworld().getEntityById(n) instanceof MobEntity m)) return false; if (limb < 0) return m.getHealth() < 900; float[] w = ((Combat.Limbed) m).wounds(); for (int i = 0; i < w.length; i++) if (w[i] > 0 != (i == limb)) return false; return true; }); if (good_) right++; b.append(want).append("->").append(on ? limb : "none").append(good_ ? "+ " : "- ");
 			}
 			say(tried > 2 && seen == tried && right == tried, "aim at " + id + ": under the crosshair " + seen + ", the blow lands there " + right + " of " + tried + "  " + b);
-			c.runOnClient(q -> q.getEntityRenderDispatcher().setRenderHitboxes(true)); t.runOnServer(s -> { if (s.getOverworld().getEntityById(n) instanceof MobEntity m) stand(me(s), .5 + m.getWidth() * .5 + 2.6, Y, 2.6, new Vec3d(.5, Y + m.getHeight() * .4, .5)); }); c.waitTicks(4); c.takeScreenshot("aim_" + id); c.runOnClient(q -> q.getEntityRenderDispatcher().setRenderHitboxes(false));
+			c.runOnClient(q -> q.getEntityRenderDispatcher().setRenderHitboxes(true)); t.runOnServer(s -> { if (s.getOverworld().getEntityById(n) instanceof MobEntity m) me(s).requestTeleport(.5 + m.getWidth() * .5 + 2.6, Y, 2.6); }); c.waitTicks(6); face(c, n); c.waitTicks(5); c.takeScreenshot("aim_" + id); c.runOnClient(q -> q.getEntityRenderDispatcher().setRenderHitboxes(false));
 		}
 		reset(t);
 	}
@@ -161,6 +163,25 @@ final class Proof {
 			c.runOnClient(q -> { Cinema.stop(); Cinema.tour = false; });
 		}
 		reset(t);
+	}
+
+	// ---- the giant weapons: every blow must land and look like something
+	private static void titans(ClientGameTestContext c, TestServerContext t, String scene) {
+		int part = scene.charAt(scene.length() - 1) - '1', at = -1;
+		for (var e : dev.center.arachnophobia.Titan.ITEMS.entrySet()) {
+			if (++at / 2 != part) continue; String id = e.getKey(); StringBuilder b = new StringBuilder(); boolean all = true;
+			for (int k = 0; k < 5; k++) {
+				reset(t); int kk = k; t.runCommand("time set 6000"); t.runOnServer(s -> { var p = me(s); p.getInventory().setStack(p.getInventory().selectedSlot, new ItemStack(e.getValue())); for (int i = 0; i < 5; i++) { MobEntity m = put(s, EntityType.HUSK, .5 + (i - 2) * 1.5, 5.6 - Math.abs(i - 2) * .5 + (i == 2 ? 0 : 0), true); m.getAttributeInstance(EntityAttributes.MAX_HEALTH).setBaseValue(900); m.setHealth(900); m.addCommandTag("dummy"); } p.requestTeleport(.5, Y, 8.8); });
+				c.runOnClient(q -> { q.player.setYaw(180); q.player.setPitch(kk < 3 ? 6 : 12); q.options.setPerspective(kk == 4 ? net.minecraft.client.option.Perspective.FIRST_PERSON : kk == 1 ? net.minecraft.client.option.Perspective.THIRD_PERSON_FRONT : net.minecraft.client.option.Perspective.THIRD_PERSON_BACK); }); c.waitTicks(12);
+				if (k < 3) { // the first, second and third blow of a row
+					for (int j = 0; j <= k; j++) { t.runOnServer(s -> { for (Entity q : s.getOverworld().iterateEntities()) if (q instanceof MobEntity m) { m.setHealth(900); m.refreshPositionAndAngles(m.getX(), Y, Math.min(m.getZ(), 6), 0, 0); m.setVelocity(0, 0, 0); } }); c.getInput().pressKey(o -> o.attackKey); for (int i = 0; i < 24; i++) { c.waitTick(); if (j == k) ShowcaseTest.frames(c, "t_" + id + "_" + kk, 2); } }
+				} else { c.getInput().pressKey(o -> o.useKey); for (int i = 0; i < 46; i++) { c.waitTick(); ShowcaseTest.frames(c, "t_" + id + (kk == 3 ? "_special" : "_eyes"), 2); } }
+				if (k == 4) { c.waitTicks(4); c.getInput().pressKey(o -> o.attackKey); for (int i = 0; i < 26; i++) { c.waitTick(); ShowcaseTest.frames(c, "t_" + id + "_eyes2", 2); } }
+				String r = t.computeOnServer(s -> { int hit = 0; float d = 0; for (Entity q : s.getOverworld().iterateEntities()) if (q instanceof MobEntity m && m.getHealth() < 900) { hit++; d += 900 - m.getHealth(); } return hit + "x" + (int) (hit == 0 ? 0 : d / hit); }); all &= !r.startsWith("0"); b.append(k < 3 ? "blow" + (k + 1) : k == 3 ? "special" : "eyes").append(' ').append(r).append(", ");
+			}
+			say(all, "titan " + id + ": " + b);
+		}
+		c.runOnClient(q -> q.options.setPerspective(net.minecraft.client.option.Perspective.FIRST_PERSON)); reset(t);
 	}
 
 	// ---- every creature by itself
