@@ -13,9 +13,9 @@ float grain(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.
 
 // How thick the cloud is over a point of the map. Two maps run against each other, so shapes are born and melt.
 float body(vec2 p, vec2 q, float level) {
-    vec2 wind = vec2(Time * 0.0100, Time * 0.0042);
+    vec2 wind = vec2(Time * 0.0260, Time * 0.0110);
     vec4 a = texture(Sampler0, (p + wind) * 0.150);
-    vec4 b = texture(Sampler0, (p * 1.9 + wind * 2.3 + vec2(-Time * 0.0060, Time * 0.0050)) * 0.190 + 0.37);
+    vec4 b = texture(Sampler0, (p * 1.9 + wind * 2.3 + vec2(-Time * 0.0120, Time * 0.0110)) * 0.190 + 0.37);
     float big = a.r * 0.62 + a.g * 0.24 + b.r * 0.14, small = b.g * 0.5 + b.b * 0.32 + a.a * 0.18;
     vec4 c = texture(Sampler0, (q * 3.7 + p * 0.5 + wind * 3.4) * 0.31 + b.rg * 0.05); // rags on the edges
     return big + (small - 0.5) * (0.20 + 0.20 * level) + (c.g * 0.6 + c.a * 0.4 - 0.5) * (0.10 + 0.10 * level);
@@ -65,7 +65,7 @@ void main() {
             float see = exp(-over * 1.9) * (0.62 + 0.38 * k) ; float edge = 1.0 - m; vec3 col = mix(shade * (0.72 + 0.36 * k), lit, clamp(see * 1.12, 0.0, 1.0)); col += lit * (ring * 0.55 + rim * 1.2) * edge * (0.35 + 0.65 * day + 0.3 * dusk) * (1.0 - wet * 0.8);
             float a = 1.0 - exp(-m * 9.5 / float(n) * (1.0 + 0.5 * wet)); c.rgb += col * a * go; go *= 1.0 - a; if (go < 0.02) break;
         }
-        c.a = 1.0 - go; vec2 hp = d.xz / (d.y + 0.05) * vec2(0.060, 0.034) + vec2(Time * 0.00055, Time * 0.0002); // thin ice far above
+        c.a = 1.0 - go; vec2 hp = d.xz / (d.y + 0.05) * vec2(0.060, 0.034) + vec2(Time * 0.0014, Time * 0.0005); // thin ice far above
         float ice = smoothstep(0.50, 0.82, texture(Sampler0, hp).r * 0.6 + texture(Sampler0, hp * 3.1 + 0.2).g * 0.4 + (texture(Sampler0, hp * vec2(7.0, 3.0)).b - 0.5) * 0.18) * 0.42 * (1.0 - wet) * (1.0 - dread * 0.7); vec4 up = vec4(lit * ice, ice);
         c += up * (1.0 - c.a); c.rgb = mix(c.rgb, Haze * c.a, (1.0 - smoothstep(0.02, 0.30, d.y)) * 0.72); c *= far; sum = c + sum * (1.0 - c.a);
     }
