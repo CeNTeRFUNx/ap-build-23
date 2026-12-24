@@ -21,7 +21,7 @@ def add(slug,must,want=None,vid=None):
     s=lambda k:'unsupported' if pr[k]=='unsupported' else 'required' if must else 'optional'
     F.append(dict(path='mods/'+f['filename'],hashes=dict(sha1=f['hashes']['sha1'],sha512=f['hashes']['sha512']),env=dict(client='required' if must else 'optional',server=s('server_side')),downloads=[f['url']],fileSize=f['size']))
     T.append(f"{slug} | {pr['title']} | {x['version_number']} | {x['version_type']} | {x['date_published'][:10]} | {pr['license']['id']} | {f['filename']} | {f['size']}")
-    if must and slug!='fabric-api':L.append(f"{pr['id']}:{x['id']}")
+    if (must or len(sys.argv)>2) and slug!='fabric-api':L.append(f"{pr['id']}:{x['id']}")
     for d in x['dependencies']:
         if d['dependency_type']=='required' and d['project_id'] not in seen:add(d['project_id'],must)
 add('fabric-api',1,'0.119.4+1.21.4')
