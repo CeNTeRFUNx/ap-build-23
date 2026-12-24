@@ -290,7 +290,7 @@ public class LairPiece extends StructurePiece {
 		BlockState air = r < 9.4 && up < 9 ? AIR : null; if (far == 4 && up == 1 && !(dx == 4 && az < 2)) return l.fence.getDefaultState(); if (far == 4 && ax == az && up == 2) return lamp();
 		switch (kind) {
 			case 0 -> { // a ring of columns under a roof of stone
-				if (Math.abs(r - 7.4) < 1.0 && part > 17 && part < 28) return up == 1 ? l.plinth.getDefaultState() : up < 7 ? l.pillar.getDefaultState() : l.trim.getDefaultState();
+				if (up < 8 && Math.abs(r - 7.4) < 1.0 && part > 17 && part < 28) return up == 1 ? l.plinth.getDefaultState() : up < 7 ? l.pillar.getDefaultState() : l.trim.getDefaultState();
 				double cone = 9.2 - (up - 8) * 1.05; if (up == 7) return r > 6.2 && r < 9 ? l.trim.getDefaultState() : r <= 6.2 ? AIR : null; if (up >= 8 && cone > -.6) return r < cone && r > cone - 1.7 ? (h < .06 ? l.worn : l.base).getDefaultState() : r < cone ? r < .6 && up > 9 ? Blocks.CHAIN.getDefaultState() : AIR : null;
 				if (up > 16 && r < .6) return up < 20 ? l.fence.getDefaultState() : up == 20 ? lamp() : null; return air;
 			}
