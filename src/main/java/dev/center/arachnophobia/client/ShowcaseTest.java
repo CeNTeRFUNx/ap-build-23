@@ -69,7 +69,7 @@ public class ShowcaseTest implements FabricClientGameTest {
 		for (int i = 0; i < ticks; i++) { context.waitTick(); frames(context, name, 3); }
 	}
 	/** Honest frames between two ticks: mobs and camera are both moved to the same moment. */
-	private static void frames(ClientGameTestContext context, String name, int n) {
+	static void frames(ClientGameTestContext context, String name, int n) {
 		for (int k = 0; k < n; k++) { float d = k / (float) n; context.runOnClient(c -> Cinema.testDelta = d); context.takeScreenshot(TestScreenshotOptions.of(name).withTickDelta(d).withDestinationDir(Path.of("film"))); }
 		context.runOnClient(c -> Cinema.testDelta = -1);
 	}

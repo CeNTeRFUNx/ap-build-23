@@ -195,10 +195,13 @@ final class Proof {
 			reset(t); int kind = turn; System.gc(); t.runCommand("tp @a 0.5 -52 34 180 14"); t.runCommand("gamemode creative @a");
 			t.runOnServer(s -> { var l = new ArrayList<>(all().values()); for (int i = 0; i < (kind == 0 ? 0 : 120); i++) { EntityType<?> y = kind == 1 ? i % 2 == 0 ? EntityType.SPIDER : EntityType.ZOMBIE : kind == 2 ? new ArrayList<>(Arachnophobia.TYPES.values()).get(1 + i % 18) : kind == 4 ? new ArrayList<>(Arachnophobia.CRITTERS.values()).get(i * 3 % Arachnophobia.CRITTERS.size()) : l.get(i * 7 % l.size()); MobEntity m = put(s, y, (i % 15 - 7) * 3.2, -(i / 15) * 3.2 + 14, false); if (m instanceof SpiderMob q) q.setDormant(false); } });
 			c.waitTicks(200); int[] fps = {0}; long[] cost = {0}; for (int k = 0; k < 10; k++) { c.waitTicks(10); fps[0] += c.computeOnClient(q -> q.getCurrentFps()); cost[0] += c.computeOnClient(q -> SpiderRenderer.nanos); }
+			ShowcaseTest.frames(c, "load" + turn, 2);
 			String what = new String[] {"nobody", "120 vanilla spiders and zombies", "120 spiders of the mod", "120 of everybody", "120 beasts of the mod"}[turn];
 			double ms = t.computeOnServer(s -> { double q = 0; for (long n : s.getTickTimes()) q += n; return q / s.getTickTimes().length / 1e6; }); System.gc(); long mem = (Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory()) >> 20;
 			System.out.println(String.format(java.util.Locale.ROOT, "[Proof] load %s: server tick %.2f ms, frames %d a second (software), spiders %.2f ms of a frame, memory %d MB", what, ms, fps[0] / 10, cost[0] / 1e7, mem)); if (turn > 0) say(ms < 30, what + " fit in the tick");
 		}
-		reset(t);
+		t.runCommand("gamemode spectator @a"); t.runOnServer(s -> { wipe(s); int i = 0; for (var e : Arachnophobia.TYPES.entrySet()) { put(s, e.getValue(), (i % 6 - 2.5) * 7, -(i / 6) * 9 - 14, true); i++; } }); t.runCommand("time set 5000");
+		for (int k = 0; k < 4; k++) { t.runCommand("tp @a 0.5 " + (-54 + k * 3) + " " + (-4 + k * 14) + " 180 " + (18 + k)); c.waitTicks(20); ShowcaseTest.frames(c, "ranks" + k, 2); }
+		reset(t); c.setScreen(() -> new net.minecraft.client.gui.screen.GameMenuScreen(true)); c.waitTicks(10); ShowcaseTest.frames(c, "pause", 2); c.setScreen(() -> new ArachnoMenu.Settings(null)); c.waitTicks(10); ShowcaseTest.frames(c, "settings", 2); c.setScreen(() -> null); c.waitTicks(5);
 	}
 }
