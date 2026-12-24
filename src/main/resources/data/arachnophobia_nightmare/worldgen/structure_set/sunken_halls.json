@@ -1,1 +1,1 @@
-{"structures":[{"structure":"arachnophobia_nightmare:sunken","weight":1}],"placement":{"type":"minecraft:random_spread","spacing":20,"separation":9,"salt":91300477,"exclusion_zone":{"other_set":"minecraft:ocean_monuments","chunk_count":8}}}
+{"structures":[{"structure":"arachnophobia_nightmare:sunken","weight":1}],"placement":{"type":"minecraft:random_spread","spacing":13,"separation":7,"salt":91300477,"exclusion_zone":{"other_set":"minecraft:ocean_monuments","chunk_count":8}}}

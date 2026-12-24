@@ -41,9 +41,11 @@ def apart():
     mc=lambda *q:['minecraft:'+x for x in q]
     more=dict(lanternmine=mc('dark_forest','forest','birch_forest','old_growth_birch_forest','meadow','grove','snowy_slopes'),viaduct=mc('desert','plains','sunflower_plains','sparse_jungle'),mastaba=mc('savanna_plateau','wooded_badlands'),apiary=mc('savanna','old_growth_birch_forest')+[N('fern_lowland')],hamlet=[N('bone_steppe'),N('fungus_wood')],organ=[N('crystal_web'),N('star_hive')])
     for n,q in more.items():p=D+f'tags/worldgen/biome/has_structure/{n}.json';o=json.load(open(p));o['values']=sorted(set(o['values'])|set(q));J(p,o)
-    j=g('hamlets');j['placement'].update(spacing=20,separation=9);J(P+'hamlets.json',j)
-    j=g('sunken_halls');j['placement'].update(spacing=20,separation=9);J(P+'sunken_halls.json',j)
-    j=g('ember_catacombs');j['structures']=[{'structure':N('ember_catacombs'),'weight':3},{'structure':N('pyrefort'),'weight':2}];j['placement'].update(spacing=20,separation=10,exclusion_zone={'other_set':'minecraft:nether_complexes','chunk_count':7});J(P+'ember_catacombs.json',j)
+    j=g('hamlets');j['placement'].update(spacing=20,separation=9)
+    for q in j['structures']:q['weight']={N('hamlet'):3,N('mastaba'):6}.get(q['structure'],2)
+    J(P+'hamlets.json',j)
+    j=g('sunken_halls');j['placement'].update(spacing=13,separation=7);J(P+'sunken_halls.json',j)
+    j=g('ember_catacombs');j['structures']=[{'structure':N('ember_catacombs'),'weight':3},{'structure':N('pyrefort'),'weight':2}];j['placement'].update(spacing=16,separation=10,exclusion_zone={'other_set':'minecraft:nether_complexes','chunk_count':11});J(P+'ember_catacombs.json',j)
     if os.path.exists(P+'ember_bastions.json'):os.remove(P+'ember_bastions.json')
 if __name__=='__main__':
     RU.clear();EN.clear();go();apart()
