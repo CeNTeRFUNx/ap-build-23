@@ -50,6 +50,7 @@ final class Proof {
 		if (scene.contains("arms")) arms(c, t);
 		if (scene.contains("aim")) aim(c, t);
 		if (scene.contains("gait")) gait(c, t, scene);
+		if (scene.contains("sky")) sky(c, t);
 		if (scene.contains("titan")) titans(c, t, scene);
 		if (scene.contains("load")) load(c, t);
 		System.out.println("[Proof] TOTAL " + scene + " good " + good + " bad " + bad);
@@ -163,6 +164,15 @@ final class Proof {
 			c.runOnClient(q -> { Cinema.stop(); Cinema.tour = false; });
 		}
 		reset(t);
+	}
+
+	// ---- the sky at every hour
+	private static void sky(ClientGameTestContext c, TestServerContext t) {
+		reset(t); t.runCommand("gamemode spectator @a"); t.runOnServer(s -> me(s).requestTeleport(.5, Y + 22, .5)); int[][] at = {{1000, -90}, {6000, 0}, {6000, 90}, {12300, 90}, {12900, 90}, {13100, 0}, {15500, -90}, {18000, 0}, {18000, 90}}; int n = 0;
+		for (int[] h : at) for (int up = 0; up < 2; up++) { if (up == 1 && n % 4 > 1) { n++; continue; } int u = up; t.runCommand("time set " + h[0]); c.runOnClient(q -> { q.options.hudHidden = true; q.player.setYaw(h[1]); q.player.setPitch(u == 0 ? -8 : -46); }); c.waitTicks(130); c.takeScreenshot("sky_" + (n++) + "_" + h[0] + "_" + h[1] + (up == 1 ? "_up" : "")); }
+		t.runCommand("weather rain"); t.runCommand("time set 5000"); c.waitTicks(200); c.runOnClient(q -> q.player.setPitch(-10)); c.takeScreenshot("sky_rain"); t.runCommand("weather clear"); c.waitTicks(160);
+		int bad = c.computeOnClient(q -> { for (int d = 2; d < 40; d++) if ((d * 2654435761L >>> 9 & 3) == 0) return d; return -1; }); t.runCommand("time set " + (bad * 24000L - 6000 + 0 + 0)); c.waitTicks(700); c.runOnClient(q -> { q.player.setYaw(0); q.player.setPitch(-10); }); c.waitTicks(3); c.takeScreenshot("sky_bad_0"); c.runOnClient(q -> { q.player.setYaw(-60); q.player.setPitch(-14); }); c.waitTicks(3); c.takeScreenshot("sky_bad_1"); c.runOnClient(q -> { q.player.setYaw(120); q.player.setPitch(-14); }); c.waitTicks(3); c.takeScreenshot("sky_bad_2");
+		say(true, "sky: day, dusk, night, rain and a bad night photographed (bad night in day " + bad + ")"); c.runOnClient(q -> q.options.hudHidden = false); t.runCommand("gamemode survival @a");
 	}
 
 	// ---- the giant weapons: every blow must land and look like something

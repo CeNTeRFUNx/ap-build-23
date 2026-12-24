@@ -126,6 +126,7 @@ public class ArachnoMenu extends TitleScreen {
 			toggle(z, y, "menu", g.menu, v -> g.menu = v); toggle(z, y + 27, "gibs", g.gibs, v -> g.gibs = v);
 			strip(z, y + 54, Text.translatable("menu.arachnophobia.effects").append(": " + g.maxEffects), () -> { g.maxEffects = g.maxEffects >= 400 ? 60 : g.maxEffects >= 200 ? 400 : g.maxEffects >= 120 ? 200 : 120; g.save(); clearAndInit(); });
 			strip(z, y + 81, Text.translatable("menu.arachnophobia.detail").append(": ").append(Text.translatable("menu.arachnophobia.detail." + (g.detail < 100_000 ? "low" : g.detail < 200_000 ? "mid" : "high"))), () -> { g.detail = g.detail < 100_000 ? 110_000 : g.detail < 200_000 ? 240_000 : 45_000; g.save(); clearAndInit(); });
+			toggle(z, y + 135, "sky", g.sky, v -> g.sky = v);
 			var server = client.getServer(); // rules of the world: only its host may touch them
 			if (server != null) { rule(server, z, y + 108, "events", dev.center.arachnophobia.Omens.EVENTS); rule(server, x, y + 135, "caves", dev.center.arachnophobia.Omens.CAVES); }
 			strip(width / 2 - wide / 2, y + 170, Text.translatable("gui.done"), this::close);
