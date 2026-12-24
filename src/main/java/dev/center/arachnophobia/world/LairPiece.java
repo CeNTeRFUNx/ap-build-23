@@ -349,7 +349,8 @@ public class LairPiece extends StructurePiece {
 		boolean ax = kind == HALL_X;
 		int side = Math.abs(ax ? dz : dx), along = ax ? x : z, from = along - (ax ? b.getMinX() : b.getMinZ()), len = ax ? b.getMaxX() - b.getMinX() : b.getMaxZ() - b.getMinZ();
 		int drop = top >= WAYS ? 0 : Math.abs(top), start = Math.max(1, (len - drop) / 2), t = Math.max(0, Math.min(drop, from - start)); // how many steps are behind
-		int level = top >= 0 ? drop - t : t, up = y - b.getMinY() - level - below(top);
+		int level = top >= 0 ? drop - t : t > 0 && from <= start + drop ? t - 1 : t, // going up, the first step lies on the floor and not above it
+				up = y - b.getMinY() - level - below(top);
 		if (top >= WAYS && from > 2 && from < len - 2) return way(w, p, x, y, z, side, ax ? dz : dx, ax, from, len, up, h, n);
 		boolean step = drop > 0 && from > start && from <= start + drop;
 		BlockState s = null;
