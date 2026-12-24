@@ -644,7 +644,7 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 			if (l.size() > 2) setTarget(l.get(random.nextInt(l.size()))); else hunger = 400; // the last ones are left alone
 		}
 		if (!species.flies || species.hostile || world.getRegistryKey() != World.OVERWORLD || hurtTime > 0) return false;
-		boolean moth = switch (species) { case DEATHHEAD, SOULMOTH, FROSTMOTH, MOONMOTH, FIREFLY, EMBERWING, VOIDMOTH -> true; default -> false; };
+		boolean moth = switch (species) { case DEATHHEAD, SOULMOTH, FROSTMOTH, MOONMOTH, FIREFLY, EMBERWING, VOIDMOTH, DREADBAT -> true; default -> false; };
 		if (world.isNight() == moth || world.isRaining() && moth || world.getClosestPlayer(this, 4) != null) return false;
 		getNavigation().stop(); goal = Vec3d.ZERO; setVelocity(isOnGround() ? new Vec3d(0, -.04, 0) : getVelocity().multiply(.8, 0, .8).add(0, -.09, 0)); return true; // down it glides, and there it stays
 	}

@@ -106,6 +106,13 @@ public class ArachnoMenu extends TitleScreen {
 		}
 	}
 
+	/** The same switches from the pause screen. */
+	static void inGame() {
+		net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.AFTER_INIT.register((c, screen, w, h) -> {
+			if (screen instanceof net.minecraft.client.gui.screen.GameMenuScreen m && m.shouldShowMenu()) net.fabricmc.fabric.api.client.screen.v1.Screens.getButtons(screen).add(new SilkButton(8, h - 32, 170, 24, Text.translatable("menu.arachnophobia.settings"), () -> c.setScreen(new Settings(screen))));
+		});
+	}
+
 	/** Switches of the mod itself. */
 	static class Settings extends Screen {
 		private final Screen parent;
@@ -113,16 +120,22 @@ public class ArachnoMenu extends TitleScreen {
 		@Override
 		protected void init() {
 			Config g = Config.I;
-			int x = width / 2 - 130, y = height / 2 - 92;
+			int x = width / 2 - 246, z = width / 2 + 6, y = height / 2 - 84;
 			toggle(x, y, "scares", g.scares, v -> g.scares = v); toggle(x, y + 27, "fog", g.fog, v -> g.fog = v); toggle(x, y + 54, "shake", g.shake, v -> g.shake = v);
-			toggle(x, y + 81, "bossbars", g.bossBars, v -> g.bossBars = v); toggle(x, y + 108, "menu", g.menu, v -> g.menu = v); toggle(x, y + 135, "music", g.music, v -> g.music = v);
-			addDrawableChild(new SilkButton(x, y + 162, 260, 24, Text.translatable("menu.arachnophobia.effects").append(": " + g.maxEffects), () -> { g.maxEffects = g.maxEffects >= 400 ? 60 : g.maxEffects >= 200 ? 400 : g.maxEffects >= 120 ? 200 : 120; g.save(); clearAndInit(); }));
-			addDrawableChild(new SilkButton(x, y + 192, 260, 24, Text.translatable("gui.done"), this::close));
+			toggle(x, y + 81, "bossbars", g.bossBars, v -> g.bossBars = v); toggle(x, y + 108, "music", g.music, v -> g.music = v);
+			toggle(z, y, "menu", g.menu, v -> g.menu = v); toggle(z, y + 27, "gibs", g.gibs, v -> g.gibs = v);
+			strip(z, y + 54, Text.translatable("menu.arachnophobia.effects").append(": " + g.maxEffects), () -> { g.maxEffects = g.maxEffects >= 400 ? 60 : g.maxEffects >= 200 ? 400 : g.maxEffects >= 120 ? 200 : 120; g.save(); clearAndInit(); });
+			strip(z, y + 81, Text.translatable("menu.arachnophobia.detail").append(": ").append(Text.translatable("menu.arachnophobia.detail." + (g.detail < 100_000 ? "low" : g.detail < 200_000 ? "mid" : "high"))), () -> { g.detail = g.detail < 100_000 ? 110_000 : g.detail < 200_000 ? 240_000 : 45_000; g.save(); clearAndInit(); });
+			var server = client.getServer(); // rules of the world: only its host may touch them
+			if (server != null) { rule(server, z, y + 108, "events", dev.center.arachnophobia.Omens.EVENTS); rule(server, x, y + 135, "caves", dev.center.arachnophobia.Omens.CAVES); }
+			strip(width / 2 - 120, y + 170, Text.translatable("gui.done"), this::close);
 		}
+		private void rule(net.minecraft.server.MinecraftServer server, int x, int y, String key, net.minecraft.world.GameRules.Key<net.minecraft.world.GameRules.BooleanRule> rule) { toggle(x, y, key, server.getGameRules().getBoolean(rule), v -> server.execute(() -> server.getGameRules().get(rule).set(v, server))); }
+		private void strip(int x, int y, Text text, Runnable run) { addDrawableChild(new SilkButton(x, y, 240, 24, text, run)); }
 		private void toggle(int x, int y, String key, boolean now, Consumer<Boolean> set) {
-			addDrawableChild(new SilkButton(x, y, 260, 24, Text.translatable("menu.arachnophobia." + key).append(": ").append(Text.translatable(now ? "options.on" : "options.off")), () -> { set.accept(!now); Config.I.save(); clearAndInit(); }));
+			addDrawableChild(new SilkButton(x, y, 240, 24, Text.translatable("menu.arachnophobia." + key).append(": ").append(Text.translatable(now ? "options.on" : "options.off")), () -> { set.accept(!now); Config.I.save(); clearAndInit(); }));
 		}
 		@Override public void render(DrawContext c, int mouseX, int mouseY, float delta) { super.render(c, mouseX, mouseY, delta); c.drawCenteredTextWithShadow(textRenderer, title, width / 2, height / 2 - 112, 0xFFE6DDD2); }
-		@Override public void close() { client.setScreen(Config.I.menu ? parent : new TitleScreen()); }
+		@Override public void close() { client.setScreen(client.world != null || Config.I.menu ? parent : new TitleScreen()); }
 	}
 }

@@ -95,7 +95,7 @@ final class Suits {
 	private static void tick(ServerWorld w, ServerPlayerEntity p, String suit, boolean slow) {
 		switch (suit) {
 			case "moon" -> { if (slow && (w.isNight() || w.getLightLevel(p.getBlockPos()) < 5)) give(p, StatusEffects.SPEED, 60, 0); if (slow) Fear.add(p, .008f); }
-			case "venom" -> p.removeStatusEffect(StatusEffects.POISON);
+			case "venom", "chitin" -> p.removeStatusEffect(StatusEffects.POISON);
 			case "wolf" -> { if (!slow) return; give(p, StatusEffects.SPEED, 60, 0); var pack = w.getEntitiesByClass(Critter.class, p.getBoundingBox().expand(20), c -> c.isTame() && p.getUuid().equals(c.owner())); if (!pack.isEmpty()) give(p, StatusEffects.STRENGTH, 60, 0); for (Critter c : pack) { c.addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, 60, 1)); c.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 60, 0)); } }
 			case "gargoyle" -> { if (p.isSneaking() && p.isOnGround()) { give(p, StatusEffects.RESISTANCE, 15, 2); give(p, StatusEffects.SLOWNESS, 15, 3); } }
 			case "bride" -> { if (p.fallDistance > 3) give(p, StatusEffects.SLOW_FALLING, 15, 0); }

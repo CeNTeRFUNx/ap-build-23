@@ -94,17 +94,20 @@ public class SpiderRenderer extends EntityRenderer<SpiderMob, SpiderRenderer.Sta
 	/** Crowds share one polygon budget: the more of them on screen, the sooner the lighter meshes take over. */
 	private static long spent;
 	private static double pressure = 1;
-	static void newFrame() { double want = spent > 110_000 ? spent / 110_000.0 : 1; pressure += (want * pressure > 4 ? 4 : want > 1 ? want * pressure : Math.max(1, pressure * .97)) * .2 - pressure * .2; spent = 0; }
+	/** What the spiders of the last frame cost the processor. */
+	static long nanos; private static long took;
+	static void newFrame() { double most = Config.I.detail, want = spent > most ? spent / most : 1; nanos = took; took = 0; pressure += (want * pressure > 4 ? 4 : want > 1 ? want * pressure : Math.max(1, pressure * .97)) * .2 - pressure * .2; spent = 0; }
 
 	@Override
-	public void updateRenderState(SpiderMob entity, State state, float tickDelta) {
+	public void updateRenderState(SpiderMob entity, State state, float tickDelta) { long t = System.nanoTime(); think(entity, state, tickDelta); took += System.nanoTime() - t; }
+	private void think(SpiderMob entity, State state, float tickDelta) {
 		super.updateRenderState(entity, state, tickDelta);
 		if (!(entity.clientAnim instanceof Gait)) entity.clientAnim = new Gait(mesh, kind);
 		Gait gait = (Gait) entity.clientAnim;
 		double distance = Math.sqrt(state.squaredDistanceToCamera) * pressure, size = mesh.scale;
-		state.lod = distance < 6 + size * 3.4 ? 0 : distance < 20 + size * 8 ? 1 : 2;
+		state.lod = distance < 6 + size * 3.4 ? 0 : distance < 20 + size * 8 ? 1 : distance < 38 + size * 14 ? 2 : 3;
 		spent += quads[state.lod];
-		if (state.lod == 2 && distance > 44 + size * 10 && entity.farBones != null && entity.age % 2 == 1 && entity.deathTime == 0) { state.bones = cast(entity.farBones); state.hurt = false; return; }
+		if (state.lod >= 2 && distance > 36 + size * 10 && entity.farBones != null && entity.age % 2 == 1 && entity.deathTime == 0) { state.bones = cast(entity.farBones); state.hurt = false; return; }
 
 		Gait.Input in = new Gait.Input();
 		float age = entity.age + tickDelta;
@@ -140,7 +143,7 @@ public class SpiderRenderer extends EntityRenderer<SpiderMob, SpiderRenderer.Sta
 		state.top = (float) (state.thread - pos.y);
 		entity.seenAge = entity.age;
 		if (kind.heavy() && entity.isAlive()) steps(entity, gait, world); else gait.landed.clear();
-		entity.farBones = state.lod == 2 ? state.bones : null;
+		entity.farBones = state.lod >= 2 ? state.bones : null;
 		state.hurt = entity.hurtTime > 0 && entity.deathTime == 0;
 		float alive = entity.isDormant() ? .12f : entity.deathTime > 0 ? Math.max(0, 1 - entity.deathTime / 30f) : 1;
 		state.pulse = alive * (.75f + .25f * MathHelper.sin(age * .17f));
@@ -178,7 +181,8 @@ public class SpiderRenderer extends EntityRenderer<SpiderMob, SpiderRenderer.Sta
 	}
 
 	@Override
-	public void render(State state, MatrixStack matrices, VertexConsumerProvider consumers, int light) {
+	public void render(State state, MatrixStack matrices, VertexConsumerProvider consumers, int light) { long t = System.nanoTime(); paint(state, matrices, consumers, light); took += System.nanoTime() - t; }
+	private void paint(State state, MatrixStack matrices, VertexConsumerProvider consumers, int light) {
 		if (!state.invisible) {
 			Mesh.Part[] parts = mesh.lods[state.lod];
 			MatrixStack.Entry entry = matrices.peek();

@@ -299,8 +299,12 @@ public final class Ware {
 		@Override protected boolean canPlaceAt(BlockState s, net.minecraft.world.WorldView w, BlockPos p) { return Block.sideCoversSmallSquare(w, p.down(), Direction.UP); }
 		@Override protected void onEntityCollision(BlockState s, World world, BlockPos p, Entity e) {
 			if (spider(e) || !(e instanceof LivingEntity)) return;
-			double fell = e.fallDistance; e.slowMovement(s, new Vec3d(.55, .9, .55));
-			if (world instanceof ServerWorld w && prey(e) && (fell > 1.2 || e.getMovement().horizontalLengthSquared() > 1e-5)) e.damage(w, w.getDamageSources().sweetBerryBush(), fell > 1.2 ? (float) Math.min(18, 4 + fell * 2) : 2);
+			e.slowMovement(s, new Vec3d(.55, .9, .55));
+			if (world instanceof ServerWorld w && prey(e) && e.getMovement().horizontalLengthSquared() > 1e-5) e.damage(w, w.getDamageSources().sweetBerryBush(), 2);
+		}
+		/** The fall is over by the time the points are felt, so it is counted here. */
+		@Override public void onLandedUpon(World world, BlockState s, BlockPos p, Entity e, float fell) {
+			if (world instanceof ServerWorld w && e instanceof LivingEntity && !spider(e) && prey(e) && fell > 1.2f) e.damage(w, w.getDamageSources().stalagmite(), Math.min(24, 4 + fell * 2)); else super.onLandedUpon(world, s, p, e, spider(e) ? 0 : fell);
 		}
 	}
 

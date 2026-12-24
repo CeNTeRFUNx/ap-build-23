@@ -1109,8 +1109,8 @@ public class ShowcaseTest implements FabricClientGameTest {
 			clear(server);
 			for (int i = 0; i < suits.length; i++) { String q = Arachnophobia.ID + ":" + suits[i]; server.runCommand(String.format(Locale.ROOT, "summon armor_stand %.1f -60 0.5 {Rotation:[%df,0f],ShowArms:1b,NoBasePlate:1b,Pose:{RightArm:[-20f,0f,8f],LeftArm:[-12f,0f,-8f]},ArmorItems:[{id:'%s_boots',count:1},{id:'%s_leggings',count:1},{id:'%s_chestplate',count:1},{id:'%s_helmet',count:1}]}", i * 1.7 - 14, side * 180, q, q, q, q)); }
 			context.waitTicks(10);
-			int t = side == 0 ? 270 : 130;
-			camera(context, -1, eye(0, -15, -58.5, 3.7, -14, -59.0, .5, 48), eye(t + 4, 16, -58.5, 3.7, 15, -59.0, .5, 48));
+			int t = side == 0 ? 400 : 200;
+			camera(context, -1, eye(0, -15, -58.5, 3.7, -14, -59.0, .5, 48), eye(t + 4, 33, -58.5, 3.7, 32, -59.0, .5, 48));
 			for (int i = 0; i < t; i++) { context.waitTick(); frames(context, side == 0 ? "g0_armour" : "g1_armour_back", 3); }
 		}
 		if (mine("tourgear", 0, 3)) {
