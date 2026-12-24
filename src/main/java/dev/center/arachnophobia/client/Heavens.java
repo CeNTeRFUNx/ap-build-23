@@ -51,7 +51,7 @@ public final class Heavens {
 		RenderSystem.defaultBlendFunc(); float full = .62f + .38f * Math.abs(4 - w.getMoonPhase()) / 4f; // the thinner the moon, the paler
 		if (sy < .34) disc(MOON, -sx, -sy, .27, full, full * (1 - .16f * dread), full * (1 - .34f * dread), clear * smooth((float) (.34 - sy) / .4f) * (1 - .30f * dread));
 		sheet(HIGH, .11, t * .0000070, t * .0000022, .97, .62f * (1 - .5f * wet), sx, sy); sheet(LOW, .15, t * .0000210, t * .0000090, .955, .94f, sx, sy);
-		float giants = Math.max(dread, Math.max(wet * .6f, (1 - day) * .45f)); if (giants > .05f) for (int i = 0; i < 2; i++) giant(i, t, giants, fr, fg, fb);
+		float giants = Math.max(dread, Math.max(wet * .6f, (1 - day) * .22f)); if (giants > .05f) for (int i = 0; i < 2; i++) giant(i, t, giants, fr, fg, fb);
 		haze(fr, fg, fb);
 		RenderSystem.enableCull(); RenderSystem.depthMask(true); RenderSystem.disableBlend();
 	}

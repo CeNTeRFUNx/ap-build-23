@@ -99,7 +99,7 @@ final class Chambers {
 				if (up == 0) return ax % 3 == 0 && az % 3 == 0 ? "@trim" : (ax + az) % 2 == 0 ? "@tile" : "@tile2";
 				if (up >= 6) return up == 6 && ax % 3 == 0 && az % 3 == 0 && far < H - 1 && far > 0 ? "crusher[facing=north]" : up == 6 ? far % 3 == 0 ? "@trim" : "@base" : "@base";
 				if (edge && up < 6 && near % 3 == 2) return up == 4 ? "@lamp" : "@pillar";
-				if (up == 1 && h < .05 && far > 1) return h < .025 ? "minecraft:skeleton_skull" : "minecraft:bone_block";
+				if (up == 1 && h < .05 && near > 1) return h < .025 ? "minecraft:skeleton_skull" : "minecraft:bone_block";
 			}
 			case VENTS -> {
 				if (up == 0) return far < H - 1 && far > 1 && Math.floorMod(dx + 2 * dz, 5) == 0 ? "flame_vent[facing=north]" : edge ? h < .6 ? "minecraft:magma_block" : "@rock" : Math.floorMod(dx + 2 * dz, 5) == 2 ? "@tile2" : "@tile";

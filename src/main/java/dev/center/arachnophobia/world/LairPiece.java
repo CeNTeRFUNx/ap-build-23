@@ -65,6 +65,7 @@ public class LairPiece extends StructurePiece {
 
 	@Override protected void writeNbt(StructureContext context, NbtCompound nbt) { nbt.putString("Theme", theme); nbt.putInt("Room", kind); nbt.putLong("Seed", seed); nbt.putInt("Top", top); }
 
+	public String what() { return kind + "/" + top; }
 	private static double hash(long s, int x, int y, int z) {
 		long h = s ^ x * 0x9E3779B97F4A7C15L ^ y * 0xC2B2AE3D27D4EB4FL ^ z * 0x165667B19E3779F9L;
 		h ^= h >>> 32; h *= 0xD6E8FEB86659FD93L; h ^= h >>> 32; h *= 0xD6E8FEB86659FD93L; h ^= h >>> 32;
