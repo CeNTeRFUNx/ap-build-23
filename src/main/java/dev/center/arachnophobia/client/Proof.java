@@ -136,7 +136,7 @@ final class Proof {
 	private static TreeSet<String> marks(LivingEntity e) { TreeSet<String> m = new TreeSet<>(); for (var q : e.getStatusEffects()) m.add(q.getEffectType().getKey().get().getValue().getPath() + (q.getAmplifier() + 1)); return m; }
 	private static TreeMap<String, String> probe(ClientGameTestContext c, TestServerContext t, Item[] suit) {
 		TreeMap<String, String> r = new TreeMap<>(); reset(t);
-		java.util.function.Consumer<MinecraftServer> dress = s -> { if (suit == null) return; var p = me(s); EquipmentSlot[] o = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}; for (Item i : suit) for (EquipmentSlot q : o) { var w = i.getDefaultStack().get(net.minecraft.component.DataComponentTypes.EQUIPPABLE); if (w != null && w.slot() == q) p.equipStack(q, new ItemStack(i)); } };
+		java.util.function.Consumer<MinecraftServer> dress = s -> { if (suit == null) return; var p = me(s); EquipmentSlot[] o = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}; for (int i = 0; i < 4; i++) p.equipStack(o[i], new ItemStack(suit[i])); };
 		t.runOnServer(s -> { dress.accept(s); MobEntity z = put(s, EntityType.HUSK, .5, 5.5, true); z.getAttributeInstance(EntityAttributes.MAX_HEALTH).setBaseValue(200); z.setHealth(200); z.addCommandTag("near"); r.put("armour", me(s).getArmor() + ""); if (suit != null) r.put("whole", Content.suited(me(s), suit) + ""); });
 		c.waitTicks(60);
 		t.runOnServer(s -> { var p = me(s); r.put("wears", marks(p).toString()); for (Entity e : s.getOverworld().iterateEntities()) if (e instanceof MobEntity z && z.getCommandTags().contains("near")) { r.put("near", (200 - z.getHealth() > 0 ? "hurt " + (int) (200 - z.getHealth()) : "-") + marks(z)); }
@@ -172,7 +172,7 @@ final class Proof {
 	// ---- weapons
 	private static void arms(ClientGameTestContext c, TestServerContext t) {
 		for (var a : Arsenal.WEAPONS.entrySet()) {
-			if (a.getKey().endsWith("pickaxe")) continue; reset(t); double[] r = new double[8]; TreeSet<String> foe = new TreeSet<>(), own = new TreeSet<>(), born = new TreeSet<>(); 
+			if (a.getKey().endsWith("pickaxe")) continue; reset(t); double[] r = new double[8]; TreeSet<String> foe = new TreeSet<>(), own = new TreeSet<>(), born = new TreeSet<>();
 			t.runCommand("effect give @a resistance 900 2 true"); t.runOnServer(s -> { var p = me(s); p.equipStack(EquipmentSlot.MAINHAND, new ItemStack(a.getValue())); for (int i = -1; i <= 1; i++) { MobEntity z = put(s, EntityType.PIGLIN_BRUTE, .5 + i * 1.6, 2.5, false); z.getAttributeInstance(EntityAttributes.MAX_HEALTH).setBaseValue(300); z.setHealth(300); z.getAttributeInstance(EntityAttributes.MOVEMENT_SPEED).setBaseValue(0); z.addCommandTag("foe"); ((net.minecraft.entity.mob.AbstractPiglinEntity) z).setImmuneToZombification(true); } });
 			t.runCommand("tp @a 0.5 -60 5.5 180 8"); c.waitTicks(8); t.runOnServer(s -> r[1] = me(s).getAttributeValue(EntityAttributes.ATTACK_DAMAGE)); c.getInput().holdKey(o -> o.useKey);
 			for (int k = 0; k < 24; k++) { c.waitTicks(4); if (k == 12) c.getInput().releaseKey(o -> o.useKey); int q = k; t.runOnServer(s -> { var p = me(s); if (q == 2 || q == 5) for (Entity e : s.getOverworld().iterateEntities()) if (e instanceof net.minecraft.entity.mob.PiglinBruteEntity z) { p.timeUntilRegen = 0; p.damage(s.getOverworld(), s.getOverworld().getDamageSources().mobAttack(z), 2); break; }
@@ -185,7 +185,7 @@ final class Proof {
 
 	// ---- a crowd
 	private static void load(ClientGameTestContext c, TestServerContext t) {
-		long[] base = null; for (int turn = 0; turn < 4; turn++) {
+		for (int turn = 0; turn < 4; turn++) {
 			reset(t); int kind = turn; System.gc(); t.runCommand("tp @a 0.5 -52 34 180 14"); t.runCommand("gamemode creative @a");
 			t.runOnServer(s -> { var l = new ArrayList<>(all().values()); for (int i = 0; i < (kind == 0 ? 0 : 120); i++) { EntityType<?> y = kind == 1 ? i % 2 == 0 ? EntityType.SPIDER : EntityType.ZOMBIE : kind == 2 ? new ArrayList<>(Arachnophobia.TYPES.values()).get(1 + i % 18) : l.get(i * 7 % l.size()); MobEntity m = put(s, y, (i % 15 - 7) * 3.2, -(i / 15) * 3.2 + 14, false); if (m instanceof SpiderMob q) q.setDormant(false); } });
 			c.waitTicks(200); int[] fps = {0}; for (int k = 0; k < 10; k++) { c.waitTicks(10); fps[0] += c.computeOnClient(q -> q.getCurrentFps()); }

@@ -47,7 +47,7 @@ public class ShowcaseTest implements FabricClientGameTest {
 			context.runOnClient(c -> c.setScreen(new TitleScreen()));
 			context.waitTicks(5);
 		}
-		if (want("fx") || want("ware") || want("horde") || want("kinds") || want("blocky") || want("wings") || want("combat") || want("flesh") || want("props") || want("tourmobs") || want("tourgear") || want("halls") || want("guide") || want("duel") || want("models") || want("fight") || want("flora") || want("beasts") || want("arsenal") || want("rooms") || want("tiles") || want("riding") || want("marvels") || want("biofolk") || want("panels") || want("exo") || want("kingarms") || want("paths") || want("moves") || want("haunt") || want("climb")) try (TestSingleplayerContext game = context.worldBuilder().create()) { flat(context, game); }
+		if (SCENES.contains("proof") || want("fx") || want("ware") || want("horde") || want("kinds") || want("blocky") || want("wings") || want("combat") || want("flesh") || want("props") || want("tourmobs") || want("tourgear") || want("halls") || want("guide") || want("duel") || want("models") || want("fight") || want("flora") || want("beasts") || want("arsenal") || want("rooms") || want("tiles") || want("riding") || want("marvels") || want("biofolk") || want("panels") || want("exo") || want("kingarms") || want("paths") || want("moves") || want("haunt") || want("climb")) try (TestSingleplayerContext game = context.worldBuilder().create()) { flat(context, game); }
 		if (want("world") || want("end") || want("gen") || want("wilds") || want("newland") || want("grass") || want("tourworld") || want("vast") || want("lands") || want("alive") || want("tourdepths") || want("tourapart") || want("tourfix")) try (TestSingleplayerContext game = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(w -> w.setSeed("8812")).create()) { real(context, game); }
 		System.out.println("[Arachnophobia] SHOWCASE FINISHED");
 	}
@@ -78,6 +78,7 @@ public class ShowcaseTest implements FabricClientGameTest {
 		TestServerContext server = game.getServer();
 		game.getClientWorld().waitForChunksRender();
 		setup(context, server);
+		if (SCENES.contains("proof")) { Proof.run(context, server, SCENES); return; }
 		if (want("models")) {
 			for (Kind kind : Kind.values()) {
 				double size = Math.max(kind.width * 1.5, kind.height) + .5;
