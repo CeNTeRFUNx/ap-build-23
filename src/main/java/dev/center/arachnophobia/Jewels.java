@@ -67,7 +67,9 @@ public final class Jewels {
 		SNAKE_RING(Place.RING, "serpentine"), SNAKE_AMULET(Place.AMULET, "serpentine"), SNAKE_BELT(Place.BELT, "serpentine", add(EntityAttributes.KNOCKBACK_RESISTANCE, .35), mul(EntityAttributes.BURNING_TIME, -.5)),
 		ANTLER_CROWN(Place.CROWN, "wild", add(EntityAttributes.MAX_HEALTH, 6), add(EntityAttributes.ARMOR, 2)), IVORY_CROWN(Place.CROWN, "wild", add(EntityAttributes.ARMOR, 5), add(EntityAttributes.ARMOR_TOUGHNESS, 3)), SAURIAN_CROWN(Place.CROWN, "wild", mul(EntityAttributes.ATTACK_DAMAGE, .20)),
 		BEAR_GLOVES(Place.GLOVES, "wild", mul(EntityAttributes.ATTACK_DAMAGE, .12), add(EntityAttributes.ATTACK_KNOCKBACK, .8)), RAPTOR_GLOVES(Place.GLOVES, "wild", mul(EntityAttributes.ATTACK_SPEED, .20)), FEATHER_CLOAK(Place.CLOAK, "wild", mul(EntityAttributes.MOVEMENT_SPEED, .10), add(EntityAttributes.SAFE_FALL_DISTANCE, 12)),
-		CROC_BELT(Place.BELT, "wild", add(EntityAttributes.ARMOR, 4), add(EntityAttributes.OXYGEN_BONUS, 4)), FANG_AMULET(Place.AMULET, "wild", mul(EntityAttributes.ATTACK_DAMAGE, .10), add(EntityAttributes.MAX_HEALTH, 2)), FROST_RING(Place.RING, "wild", add(EntityAttributes.ARMOR, 2), add(EntityAttributes.MAX_HEALTH, 2)), DINO_BRACERS(Place.LIMB, "wild", add(EntityAttributes.ARMOR, 3), mul(EntityAttributes.BLOCK_BREAK_SPEED, .20));
+		CROC_BELT(Place.BELT, "wild", add(EntityAttributes.ARMOR, 4), add(EntityAttributes.OXYGEN_BONUS, 4)), FANG_AMULET(Place.AMULET, "wild", mul(EntityAttributes.ATTACK_DAMAGE, .10), add(EntityAttributes.MAX_HEALTH, 2)), FROST_RING(Place.RING, "wild", add(EntityAttributes.ARMOR, 2), add(EntityAttributes.MAX_HEALTH, 2)), DINO_BRACERS(Place.LIMB, "wild", add(EntityAttributes.ARMOR, 3), mul(EntityAttributes.BLOCK_BREAK_SPEED, .20)),
+		SHARK_AMULET(Place.AMULET, "sea", mul(EntityAttributes.ATTACK_DAMAGE, .12)), CORAL_CROWN(Place.CROWN, "sea", add(EntityAttributes.MAX_HEALTH, 4), add(EntityAttributes.OXYGEN_BONUS, 5)), MANTA_CLOAK(Place.CLOAK, "sea", add(EntityAttributes.WATER_MOVEMENT_EFFICIENCY, .6), mul(EntityAttributes.GRAVITY, -.10)),
+		PEARL_RING(Place.RING, "sea", add(EntityAttributes.LUCK, 1), add(EntityAttributes.SUBMERGED_MINING_SPEED, .8)), MEGA_BELT(Place.BELT, "sea", add(EntityAttributes.ARMOR, 4), add(EntityAttributes.ARMOR_TOUGHNESS, 3)), KRAKEN_BRACERS(Place.LIMB, "sea", add(EntityAttributes.ENTITY_INTERACTION_RANGE, .8), mul(EntityAttributes.ATTACK_DAMAGE, .08)), SEAL_GLOVES(Place.GLOVES, "sea", add(EntityAttributes.ARMOR, 2), add(EntityAttributes.KNOCKBACK_RESISTANCE, .2));
 		public final Place place; public final String kin; private final Mod[] mods;
 		Jewel(Place p, String kin, Mod... m) { place = p; this.kin = kin; mods = m; }
 		public String id() { return "jewel_" + name().toLowerCase(java.util.Locale.ROOT); }
@@ -104,6 +106,7 @@ public final class Jewels {
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((t, source, base, taken, blocked) -> {
 			if (!(source.getAttacker() instanceof ServerPlayerEntity p) || t == p || taken <= 0 || source.getSource() != p || worn(p).isEmpty()) return;
 			ServerWorld w = p.getServerWorld();
+			if (has(p, Jewel.SHARK_AMULET) && p.isTouchingWaterOrRain()) Arsenal.extra(w, t, p, 3);
 			if (has(p, Jewel.SNAKE_RING)) t.addStatusEffect(new StatusEffectInstance(StatusEffects.POISON, 80, 0), p);
 			if (has(p, Jewel.SNAKE_AMULET)) p.heal(Math.min(3, taken * .08f));
 			if (favour(p, "mantid") && t.getHealth() + taken >= t.getMaxHealth() - .5f) { Arsenal.extra(w, t, p, taken * .5f); Fx.at(w, Fx.Kind.SLASH, Fx.JADE, Fx.middle(t), p.getRotationVec(1), 1.2 + t.getWidth(), 9); }
@@ -132,6 +135,7 @@ public final class Jewels {
 		if (!slow) return;
 		if (favour(p, "formic")) { give(p, StatusEffects.STRENGTH, 60, 0); if (p.getHungerManager().isNotFull() && w.getTime() % 200 == 0) p.getHungerManager().add(1, .4f); }
 		if (favour(p, "wild")) { give(p, StatusEffects.SPEED, 60, 0); give(p, StatusEffects.STRENGTH, 60, 0); if (w.getTime() % 80 == 0 && p.getHealth() < p.getMaxHealth()) p.heal(1); }
+		if (favour(p, "sea")) { give(p, StatusEffects.WATER_BREATHING, 100, 0); if (p.isTouchingWater()) give(p, StatusEffects.DOLPHINS_GRACE, 60, 0); if (p.isTouchingWaterOrRain() && w.getTime() % 80 == 0 && p.getHealth() < p.getMaxHealth()) p.heal(2); }
 		if (favour(p, "lunamoth")) { if (w.getLightLevel(p.getBlockPos()) < 6) give(p, StatusEffects.NIGHT_VISION, 260, 0); if (w.getTime() % 80 == 0 && p.getHealth() < p.getMaxHealth()) p.heal(1); }
 		if (favour(p, "scolo") && p.getHealth() < p.getMaxHealth() * .5f) { give(p, StatusEffects.SPEED, 60, 2); give(p, StatusEffects.RESISTANCE, 60, 0); }
 	}

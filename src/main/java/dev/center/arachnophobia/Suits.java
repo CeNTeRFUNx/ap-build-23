@@ -56,6 +56,7 @@ final class Suits {
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
 			if (!(entity.getWorld() instanceof ServerWorld w) || !(source.getAttacker() instanceof LivingEntity by) || by == entity || source.getSource() != by || !by.isAlive()) return;
 			if (by instanceof ServerPlayerEntity hitter && taken > 0) switch (String.valueOf(worn(hitter))) {
+				case "orca" -> { if (ready(hitter, "wave", 60)) { entity.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 40, 4), by); Fx.at(w, Fx.Kind.RING, 0x9AE0F0, Fx.middle(entity), 2.4, 10); } }
 				case "kraken" -> { entity.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 60, 3), by); if (ready(hitter, "ink", 80)) near(w, hitter, 5, e -> e.addStatusEffect(new StatusEffectInstance(StatusEffects.BLINDNESS, 60, 0), by)); }
 				case "raptor", "tyrant", "shark", "mega" -> { if (entity.isAlive() && ready(hitter, "rip", 16)) { entity.timeUntilRegen = 0; entity.damage(w, w.getDamageSources().indirectMagic(by, by), taken * .35f); Fx.at(w, Fx.Kind.CLAWS, Fx.SCARLET, Fx.middle(entity), by.getRotationVec(1), entity.getWidth() + 1, 9); } }
 				case "croc", "nile" -> { entity.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 50, 2), by); hitter.heal(Math.min(2, taken * .08f)); }
@@ -123,6 +124,7 @@ final class Suits {
 			case "guardian" -> { if (slow && p.isTouchingWater()) { give(p, StatusEffects.CONDUIT_POWER, 100, 0); give(p, StatusEffects.WATER_BREATHING, 100, 0); } }
 			case "blaze" -> { if (slow) { give(p, StatusEffects.FIRE_RESISTANCE, 100, 0); near(w, p, 3.6, e -> e.setOnFireFor(4)); } }
 			case "winter" -> { p.setFrozenTicks(0); if (slow) { give(p, StatusEffects.RESISTANCE, 60, 0); near(w, p, 5, e -> { e.setFrozenTicks(260); e.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 60, 1), p); }); w.spawnParticles(ParticleTypes.SNOWFLAKE, p.getX(), p.getY() + 1, p.getZ(), 10, 2, 1, 2, .02); } }
+			case "orca" -> { p.setFrozenTicks(0); if (slow) { give(p, StatusEffects.WATER_BREATHING, 100, 0); if (p.isTouchingWater()) { give(p, StatusEffects.DOLPHINS_GRACE, 60, 0); give(p, StatusEffects.REGENERATION, 60, 0); } } }
 			case "shark", "mega", "kraken" -> { if (slow) { give(p, StatusEffects.WATER_BREATHING, 100, 0); if (!suit.equals("shark")) { give(p, StatusEffects.NIGHT_VISION, 300, 0); give(p, StatusEffects.RESISTANCE, 60, 0); } if (p.isTouchingWater()) { give(p, StatusEffects.DOLPHINS_GRACE, 60, 0); give(p, StatusEffects.CONDUIT_POWER, 100, 0); } give(p, StatusEffects.STRENGTH, 60, suit.equals("shark") ? p.isTouchingWater() ? 1 : 0 : p.isTouchingWater() ? 2 : 1); } }
 			case "nile" -> { p.removeStatusEffect(StatusEffects.POISON); if (slow) { give(p, StatusEffects.STRENGTH, 60, p.isTouchingWater() ? 2 : 1); give(p, StatusEffects.WATER_BREATHING, 100, 0); give(p, StatusEffects.DOLPHINS_GRACE, 60, 0); } }
 			case "tyrant" -> { if (slow) { give(p, StatusEffects.STRENGTH, 60, 1); give(p, StatusEffects.SPEED, 60, 0); } if (w.getTime() % 100 == 0) near(w, p, 7, e -> e.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 80, 0), p)); }

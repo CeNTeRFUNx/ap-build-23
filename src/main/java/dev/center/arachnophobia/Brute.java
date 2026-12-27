@@ -30,7 +30,7 @@ import net.minecraft.world.World;
 
 /** Mini-bosses built from boxes. Each has a handful of moves with a readable wind-up, a blow and an opening afterwards. */
 public class Brute extends Critter {
-	private enum Act { ARC, SLAM, LEAP, TONGUE, SPIT, SUMMON, SPIKES, CHARGE, GUARD, SPIN, PULL, BLINK, BREATH, METEOR, BOMB, HOURS, VORTEX, BEAM, ROOTS, SHARDS, CLONE, DUST, DARK, ROAR, COIL }
+	private enum Act { ARC, SLAM, LEAP, TONGUE, SPIT, SUMMON, SPIKES, CHARGE, GUARD, SPIN, PULL, BLINK, BREATH, METEOR, BOMB, HOURS, VORTEX, BEAM, ROOTS, SHARDS, CLONE, DUST, DARK, ROAR, COIL, ARMS, RAM }
 	/** hit: tick of the blow, len: whole clip. The numbers match the clips in assets/.../fauna. */
 	private record Move(Act act, int hit, int until, int len, double min, double max, int cooldown, float power) { }
 
@@ -65,8 +65,8 @@ public class Brute extends Critter {
 			case SNOW_MOOSE -> List.of(new Move(Act.ARC, 13, 13, 28, 0, 7.6, 36, 1.1f), new Move(Act.CHARGE, 14, 44, 56, 6, 30, 120, 1.4f), new Move(Act.SLAM, 17, 17, 38, 0, 9, 100, 1.3f), new Move(Act.SHARDS, 17, 38, 48, 0, 15, 150, .9f), new Move(Act.ROAR, 18, 18, 48, 0, 16, 240, .4f), new Move(Act.BREATH, 18, 34, 46, 0, 14, 150, .4f), new Move(Act.SUMMON, 12, 12, 44, 0, 28, 620, 0));
 			case CROC_KING -> List.of(new Move(Act.ARC, 13, 13, 28, 0, 7.6, 34, 1.2f), new Move(Act.LEAP, 22, 22, 34, 4, 16, 100, 1.3f), new Move(Act.SPIN, 8, 21, 30, 0, 7.6, 110, .8f), new Move(Act.SLAM, 17, 17, 38, 0, 9, 100, 1.3f), new Move(Act.VORTEX, 12, 52, 60, 3, 24, 210, 1.2f), new Move(Act.SUMMON, 12, 12, 44, 0, 28, 620, 0));
 			case TYRANT_REX -> List.of(new Move(Act.ARC, 13, 13, 28, 0, 8, 32, 1.2f), new Move(Act.CHARGE, 13, 36, 48, 6, 30, 110, 1.4f), new Move(Act.ROAR, 18, 18, 48, 0, 18, 230, .5f), new Move(Act.SPIN, 13, 21, 30, 0, 8.6, 110, 1f), new Move(Act.SLAM, 17, 17, 38, 0, 10, 100, 1.4f), new Move(Act.SUMMON, 12, 12, 44, 0, 28, 620, 0));
-			case MEGALODON -> List.of(new Move(Act.ARC, 13, 13, 28, 0, 8.5, 34, 1.2f), new Move(Act.LEAP, 22, 22, 34, 5, 26, 120, 1.5f), new Move(Act.CHARGE, 14, 34, 46, 5, 28, 110, 1.4f), new Move(Act.SPIN, 13, 21, 30, 0, 9, 110, 1f), new Move(Act.VORTEX, 12, 52, 60, 4, 28, 220, 1.2f), new Move(Act.SUMMON, 12, 12, 44, 0, 30, 640, 0));
-			case KRAKEN -> List.of(new Move(Act.ARC, 13, 13, 28, 0, 11, 38, 1f), new Move(Act.SLAM, 17, 17, 38, 0, 12, 90, 1.3f), new Move(Act.TONGUE, 14, 14, 38, 5, 26, 120, 1f), new Move(Act.ROOTS, 17, 17, 50, 4, 30, 140, 1.1f), new Move(Act.VORTEX, 12, 52, 60, 4, 28, 220, 1.2f), new Move(Act.DUST, 18, 34, 44, 0, 18, 190, .5f), new Move(Act.SUMMON, 12, 12, 44, 0, 30, 660, 0));
+			case MEGALODON -> List.of(new Move(Act.ARC, 13, 13, 28, 0, 8.5, 34, 1.2f), new Move(Act.LEAP, 22, 22, 34, 5, 26, 120, 1.5f), new Move(Act.CHARGE, 14, 34, 46, 5, 28, 110, 1.4f), new Move(Act.SPIN, 13, 21, 30, 0, 9, 110, 1f), new Move(Act.VORTEX, 12, 52, 60, 4, 28, 220, 1.2f), new Move(Act.SUMMON, 12, 12, 44, 0, 30, 640, 0), new Move(Act.RAM, 17, 17, 40, 0, 32, 150, 1.3f));
+			case KRAKEN -> List.of(new Move(Act.ARC, 13, 13, 28, 0, 11, 38, 1f), new Move(Act.SLAM, 17, 17, 38, 0, 12, 90, 1.3f), new Move(Act.TONGUE, 14, 14, 38, 5, 26, 120, 1f), new Move(Act.ARMS, 17, 17, 50, 0, 34, 170, 1.1f), new Move(Act.VORTEX, 12, 52, 60, 4, 28, 220, 1.2f), new Move(Act.DUST, 18, 34, 44, 0, 18, 190, .5f), new Move(Act.SUMMON, 12, 12, 44, 0, 30, 660, 0));
 			case TITANOBOA -> List.of(new Move(Act.ARC, 13, 13, 28, 0, 7.4, 36, 1.1f), new Move(Act.CHARGE, 18, 40, 50, 6, 28, 120, 1.2f), new Move(Act.SPIN, 13, 21, 30, 0, 7.6, 110, .9f), new Move(Act.SPIT, 16, 34, 44, 6, 26, 100, .5f), new Move(Act.COIL, 13, 33, 40, 0, 9, 170, .4f), new Move(Act.SUMMON, 12, 12, 44, 0, 28, 620, 0), new Move(Act.SLAM, 17, 17, 38, 0, 9, 100, 1.3f));
 			default -> List.of(new Move(Act.ARC, 13, 13, 28, 0, 5.2, 46, 1), new Move(Act.CHARGE, 16, 46, 56, 5, 26, 130, 1.5f), new Move(Act.SLAM, 19, 19, 30, 0, 7, 100, 1), new Move(Act.BREATH, 16, 36, 46, 2, 11, 150, .35f));
 		};
@@ -132,12 +132,15 @@ public class Brute extends Critter {
 			if (f.length < 5 || f[4] == 0) { Fx.at(world, Fx.Kind.RUNE, tone(), new Vec3d(f[0], f[1], f[2]), 2.6, (int) f[3]); if (f.length < 6 || f[5] == 0) Fx.at(world, Fx.Kind.COMET, tone(), soul ? getPos().add(0, 3, 0) : new Vec3d(f[0] + 3, f[1] + 15, f[2] + 2), new Vec3d(f[0], f[1] + .3, f[2]), soul ? .7 : 1.1, (int) f[3]); f[4] = 1; }
 			if (--f[3] > 0) continue;
 			i.remove(); int how = f.length > 5 ? (int) f[5] : 0; if (how == 0) Fx.at(world, Fx.Kind.BURST, tone(), new Vec3d(f[0], f[1] + .6, f[2]), 3, 14); else Fx.at(world, how == 1 ? Fx.Kind.PILLAR : Fx.Kind.SHARDS, tone(), new Vec3d(f[0], f[1], f[2]), how == 1 ? 1 : 1.8, 16); Fx.at(world, Fx.Kind.CRACK, tone(), new Vec3d(f[0], f[1], f[2]), 2.2, 60); world.playSound(null, f[0], f[1], f[2], SoundEvents.ENTITY_GENERIC_EXPLODE.value(), net.minecraft.sound.SoundCategory.HOSTILE, 1.1f, 1.1f);
-			for (LivingEntity e : world.getEntitiesByClass(LivingEntity.class, new net.minecraft.util.math.Box(f[0] - 2.6, f[1] - 1, f[2] - 2.6, f[0] + 2.6, f[1] + 2.5, f[2] + 2.6), e -> e != this && !(e instanceof Critter c && c.species.hostile) && !(e instanceof SpiderMob))) { hit(world, e, .9f); if (how == 2) { e.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 60, 5), this); continue; } if (tone() == Fx.CINDER) e.setOnFireFor(4); push(e, .5, .4); }
+			if (how == 3) { sprout(world, f[0], f[1], f[2]); }
+			if (how == 4) { world.spawnParticles(ParticleTypes.SPLASH, f[0], f[1] + .3, f[2], 120, 1.6, .6, 1.6, .4); world.spawnParticles(ParticleTypes.CLOUD, f[0], f[1] + .4, f[2], 20, 1.2, .3, 1.2, .1); shake(world, .9f); }
+			for (LivingEntity e : world.getEntitiesByClass(LivingEntity.class, new net.minecraft.util.math.Box(f[0] - 2.6, f[1] - 1, f[2] - 2.6, f[0] + 2.6, f[1] + 2.5, f[2] + 2.6), e -> e != this && !(e instanceof Critter c && c.species.hostile) && !(e instanceof SpiderMob))) { hit(world, e, .9f); if (how == 4) { push(e, .3, 1.05); continue; } if (how == 2) { e.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 60, 5), this); continue; } if (tone() == Fx.CINDER) e.setOnFireFor(4); push(e, .5, .4); }
 		}
 		if (species == Species.PROGENITOR) { // at two thirds and one third it feeds from its hearts until they are torn out
 			float part = getHealth() / getMaxHealth(); if (phase < 1 && part < .66f || phase < 2 && part < .33f) { phase++; Womb.hearts(world, true); Fx.at(world, Fx.Kind.RUNE, tone(), getPos(), 9, 40); shake(world, 1); playSound(roar(), 4, .6f); for (ServerPlayerEntity p : world.getPlayers(p -> p.squaredDistanceTo(this) < 4096)) p.sendMessage(net.minecraft.text.Text.translatable("message.arachnophobia_nightmare.womb.hearts").formatted(net.minecraft.util.Formatting.RED), true); }
 			if (age % 20 == 0) { fed = Womb.beating(world); if (fed > 0) { heal(2.5f * fed); for (BlockPos h : Womb.HEARTS) if (world.getBlockState(h).isOf(Plague.HEART) && age % 40 == 0) Fx.at(world, Fx.Kind.THREAD, tone(), h.toCenterPos(), Fx.middle(this).subtract(h.toCenterPos()), 1, 20); } }
 		}
+		if (enraged && t != null && t.isAlive() && ghost == 0 && age % 130 == 0) fury(world, t);
 		if (move != null) { getNavigation().stop(); perform(world, t); return; }
 		if (t == null || !t.isAlive()) { if (sea() && !isTouchingWater()) flop(); return; }
 		getLookControl().lookAt(t, 30f, 30f);
@@ -156,6 +159,8 @@ public class Brute extends Critter {
 		if (age % 8 == 0) { if (d > 1.6) getNavigation().startMovingTo(t, enraged ? 1.2 : 1); else getNavigation().stop(); }
 	}
 
+	/** How much of it stays under. */
+	private double draught() { return species == Species.KRAKEN ? .30 : .46; }
 	boolean sea() { return species.is(Traits.Habit.SWIM); }
 	/** Where it was last at home. */
 	private Vec3d deep;
@@ -167,7 +172,7 @@ public class Brute extends Critter {
 		getNavigation().stop(); LivingEntity t = getTarget(); double top = surface(world, getX(), getY() + getHeight() * .4, getZ());
 		if (Double.isNaN(top)) return; if (wet(world, BlockPos.ofFloored(getX(), top - 4, getZ())) && !roofed(world, getX(), top, getZ())) deep = new Vec3d(getX(), top - 3, getZ());
 		if (move != null && move.act == Act.LEAP) return;
-		boolean under = t != null && t.isSubmergedInWater(); double want = under ? Math.min(top - getHeight() * .62, t.getY() - getHeight() * .3) : top - getHeight() * .62;
+		boolean under = t != null && t.isSubmergedInWater(); double want = under ? Math.min(top - getHeight() * draught(), t.getY() - getHeight() * .3) : top - getHeight() * draught();
 		double vy = MathHelper.clamp((want - getY()) * .05, -.08, .08); Vec3d go = Vec3d.ZERO;
 		if (move == null) { Vec3d to = t != null ? t.getPos() : deep; if (to != null) { Vec3d d = to.subtract(getPos()).multiply(1, 0, 1); double far = d.length();
 			if (far > .5) { float yaw = MathHelper.stepUnwrappedAngleTowards(getYaw(), (float) Math.toDegrees(Math.atan2(-d.x, d.z)), 9); setYaw(yaw); bodyYaw = yaw; }
@@ -181,16 +186,36 @@ public class Brute extends Critter {
 		if (!isOnGround() || age % 16 != 0 || deep == null) return; Vec3d d = deep.subtract(getPos()).multiply(1, 0, 1); double l = Math.max(1, d.length()); d = d.normalize().multiply(Math.min(.75, .2 + l * .06)); setVelocity(d.x, .55, d.z); velocityModified = true; setYaw((float) Math.toDegrees(Math.atan2(-d.x, d.z))); bodyYaw = getYaw(); playSound(SoundEvents.ENTITY_GUARDIAN_FLOP, 3, .5f);
 	}
 
+	/** Arms through whatever the prey stands on. */
+	private void arms(ServerWorld world, LivingEntity t, int n) {
+		int have = world.getEntitiesByClass(Critter.class, getBoundingBox().expand(40), c -> c.species == Species.KRAKEN_ARM && c.isAlive()).size();
+		for (int i = 0; i < 24 && have < 6 && n > 0; i++) { double a = random.nextDouble() * 6.28, r = 2.6 + random.nextDouble() * 1.8; BlockPos b = ground(world, BlockPos.ofFloored(t.getX() + Math.cos(a) * r, t.getY() + 1, t.getZ() + Math.sin(a) * r)); if (b == null || Math.abs(b.getY() - t.getY()) > 2 || world.getFluidState(b).isIn(net.minecraft.registry.tag.FluidTags.WATER)) continue; falls.add(new double[] {b.getX() + .5, b.getY(), b.getZ() + .5, 18 + n * 4, 0, 3}); n--; have++; }
+	}
+	private void sprout(ServerWorld world, double x, double y, double z) {
+		Critter c = Arachnophobia.CRITTERS.get(Species.KRAKEN_ARM).create(world, SpawnReason.MOB_SUMMONED); if (c == null) return; c.refreshPositionAndAngles(x, y, z, random.nextFloat() * 360, 0); c.leaveAfter(420); c.addCommandTag(RETINUE); c.setTarget(getTarget()); world.spawnEntity(c); world.playSound(null, x, y, z, SoundEvents.BLOCK_WOOD_BREAK, net.minecraft.sound.SoundCategory.HOSTILE, 2, .6f);
+	}
+	/** What the second half of the fight adds, over and above the blows. */
+	private void fury(ServerWorld world, LivingEntity t) {
+		switch (species) {
+			case SNOW_MOOSE -> { for (int i = 0; i < 6; i++) { double a = i * 1.05, r = 2 + random.nextDouble() * 5; BlockPos b = ground(world, BlockPos.ofFloored(t.getX() + Math.cos(a) * r, t.getY() + 2, t.getZ() + Math.sin(a) * r)); if (b != null) falls.add(new double[] {b.getX() + .5, b.getY(), b.getZ() + .5, 22 + i * 5, 0, 2}); } world.spawnParticles(ParticleTypes.SNOWFLAKE, t.getX(), t.getY() + 4, t.getZ(), 200, 8, 3, 8, .05); }
+			case CROC_KING -> { Vec3d d = flat(t.getPos().subtract(getPos())); for (int i = 0; i < 7; i++) { Vec3d q = getPos().add(d.multiply(3 + i * 2.2)); BlockPos b = ground(world, BlockPos.ofFloored(q.x, getY() + 2, q.z)); if (b != null) falls.add(new double[] {q.x, b.getY(), q.z, 14 + i * 3, 0, 1}); } }
+			case TYRANT_REX -> { playSound(roar(), 3, 1.1f); shake(world, 1); for (int i = 0; i < 5; i++) { double a = random.nextDouble() * 6.28, r = i == 0 ? 0 : 2 + random.nextDouble() * 6; BlockPos b = ground(world, BlockPos.ofFloored(t.getX() + Math.cos(a) * r, t.getY() + 2, t.getZ() + Math.sin(a) * r)); if (b != null) falls.add(new double[] {b.getX() + .5, b.getY(), b.getZ() + .5, 24 + i * 5, 0}); } }
+			case MEGALODON -> falls.add(new double[] {t.getX(), t.getY(), t.getZ(), 26, 0, 4});
+			case KRAKEN -> arms(world, t, 1);
+			default -> { }
+		}
+	}
+
 	private void start(ServerWorld world, int i, LivingEntity t) {
 		move = moves.get(i); tick = 0;
 		ready[i] = (int) (move.cooldown * (enraged ? .65 : 1));
 		world.sendEntityStatus(this, (byte) (101 + i));
 		face(t);
 		dash = flat(t.getPos().subtract(getPos()));
-		playSound(move.act == Act.SUMMON ? roar() : Arachnophobia.sound(species.voice() + "_idle"), 1.8f, .8f + random.nextFloat() * .15f);
+		playSound(move.act == Act.SUMMON ? roar() : Arachnophobia.sound((species.own() != null ? species.own() : species.voice()) + "_idle"), 1.8f, .8f + random.nextFloat() * .15f);
 	}
 
-	private net.minecraft.sound.SoundEvent roar() { return Arachnophobia.sound("roar_" + switch (species) { case TIDELORD -> "leviathan"; case DEADLAMP -> "reaper"; case ELDERPEDE -> "scolomother"; case TITANOBOA -> "serpentmother"; case SNOW_MOOSE -> "colossus"; case CROC_KING, MEGALODON, KRAKEN -> "leviathan"; case TYRANT_REX -> "skullback"; default -> species.voice(); }); }
+	private net.minecraft.sound.SoundEvent roar() { return Arachnophobia.sound("roar_" + switch (species) { case TIDELORD -> "leviathan"; case DEADLAMP -> "reaper"; case ELDERPEDE -> "scolomother"; case TITANOBOA -> "serpentmother"; case SNOW_MOOSE, CROC_KING, MEGALODON, KRAKEN, TYRANT_REX -> species.own(); default -> species.voice(); }); }
 	private int phase, fed;
 	private int walled; private Vec3d spot = Vec3d.ZERO;
 	private static Vec3d flat(Vec3d v) { Vec3d f = v.multiply(1, 0, 1); return f.lengthSquared() < 1e-4 ? new Vec3d(0, 0, 1) : f.normalize(); }
@@ -283,6 +308,10 @@ public class Brute extends Critter {
 			case COIL -> { // the ring closes: get out of it before it does
 				if (now) { playSound(Arachnophobia.sound("hoodsnake_idle"), 2, .5f); Fx.at(world, Fx.Kind.RING, tone(), getPos(), m.max, 14); }
 				if (during && t != null && distanceTo(t) - getWidth() * .5 < m.max && canSee(t)) { Vec3d d = getPos().subtract(t.getPos()).multiply(1, 0, 1); if (d.length() > getWidth() * .7) { t.addVelocity(d.x * .035, .01, d.z * .035); t.velocityModified = true; } t.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 20, 4), this); if ((tick - m.hit) % 7 == 0) { hit(world, t, m.power); Fx.at(world, Fx.Kind.RUNE, tone(), t.getPos(), 1.8, 10); } }
+			}
+			case ARMS -> { if (now && t != null) arms(world, t, enraged ? 3 : 2); }
+			case RAM -> { // down, under the planks, and up through them where you stand
+				if (now && t != null) { playSound(SoundEvents.ENTITY_GENERIC_SPLASH, 2, .5f); falls.add(new double[] {t.getX(), t.getY(), t.getZ(), 20, 0, 4}); if (enraged) for (int i = 0; i < 2; i++) { double a = random.nextDouble() * 6.28; falls.add(new double[] {t.getX() + Math.cos(a) * 4, t.getY(), t.getZ() + Math.sin(a) * 4, 26 + i * 6, 0, 4}); } }
 			}
 			case GUARD -> { if (now) playSound(SoundEvents.ITEM_SHIELD_BLOCK, 1.5f, .6f); }
 			case SUMMON -> { if (now) summon(world, t); }

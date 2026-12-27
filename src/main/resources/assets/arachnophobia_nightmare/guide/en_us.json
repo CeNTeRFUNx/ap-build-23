@@ -814,6 +814,15 @@
       "t": "Strength ii, iii in water; blows hold, ink blinds foes."
      }
     ]
+   },
+   {
+    "h": "Of the sea II",
+    "x": [
+     {
+      "s": "orca",
+      "t": "You breathe under water, never freeze and heal in water; blows stun with a wave."
+     }
+    ]
    }
   ]
  },
@@ -1030,7 +1039,7 @@
      },
      {
       "m": "arachnophobia_nightmare:kraken",
-      "t": "Arms break through the planks where you stand: keep moving."
+      "t": "Arms break through the planks. Cut them: each one costs him health."
      }
     ]
    }
@@ -3305,6 +3314,39 @@
      },
      {
       "t": "From lords: winter, Nile, tyrant. Up to 42 points, two rows."
+     }
+    ]
+   },
+   {
+    "h": "Jewels of the sea",
+    "x": [
+     {
+      "w": "arachnophobia_nightmare:jewel_shark_amulet",
+      "t": "Shark tooth and string. Damage, more in water."
+     },
+     {
+      "w": "arachnophobia_nightmare:jewel_coral_crown",
+      "t": "Coral and gold. Breath and health."
+     },
+     {
+      "t": "Three of the Sea: you breathe and swim fast, and heal in water and rain."
+     }
+    ]
+   },
+   {
+    "h": "Blubber",
+    "x": [
+     {
+      "w": "arachnophobia_nightmare:blubber",
+      "t": "Burns longer than coal. Makes candles and torches."
+     },
+     {
+      "w": "arachnophobia_nightmare:sailor_stew",
+      "t": "Bowl, blubber, cod, potato."
+     },
+     {
+      "w": "arachnophobia_nightmare:raw_tentacle",
+      "t": "From octopuses, squids and the Kraken's arms. Cook it."
      }
     ]
    },

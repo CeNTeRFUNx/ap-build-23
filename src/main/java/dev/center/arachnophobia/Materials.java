@@ -63,6 +63,11 @@ public final class Materials {
 	public static Item get(String name) { return ITEMS.get(name); }
 
 	private static void plain(Rarity r, String... names) { for (String n : names) ITEMS.put(n, Content.item(n, Item::new, new Item.Settings().rarity(r))); }
+	private static void food(String n, int hunger, float sat, StatusEffectInstance with) {
+		var f = new net.minecraft.component.type.FoodComponent.Builder().nutrition(hunger).saturationModifier(sat).build(); var s = new Item.Settings();
+		if (with == null) s.food(f); else s.food(f, net.minecraft.component.type.ConsumableComponents.food().consumeEffect(new net.minecraft.item.consume.ApplyEffectsConsumeEffect(with, 1)).build()).useRemainder(net.minecraft.item.Items.BOWL).maxCount(16);
+		ITEMS.put(n, Content.item(n, Item::new, s));
+	}
 	private static void ore(String name, MapColor c, float hard, int light, BlockSoundGroup s) { BLOCKS.put(name, Content.block(name, q -> new ExperienceDroppingBlock(UniformIntProvider.create(2, 6), q), AbstractBlock.Settings.create().mapColor(c).requiresTool().strength(hard, 5).sounds(s).luminance(q -> light))); }
 	private static void bulk(String name, MapColor c, BlockSoundGroup s, int light) { BLOCKS.put(name, Content.block(name, Block::new, AbstractBlock.Settings.create().mapColor(c).requiresTool().strength(5, 8).sounds(s).luminance(q -> light))); }
 
@@ -79,7 +84,8 @@ public final class Materials {
 		SEALED_CHEST = Content.block("sealed_chest", SealedChest::new, AbstractBlock.Settings.create().mapColor(MapColor.DARK_RED).strength(-1, 3600000).sounds(BlockSoundGroup.VAULT).nonOpaque().luminance(s -> s.get(SealedChest.OPEN) ? 0 : 8).dropsNothing());
 
 		plain(Rarity.COMMON, "raw_moonsilver", "raw_arachnite", "raw_venomite", "raw_cinderite"); plain(Rarity.UNCOMMON, "raw_voidsteel", "moonsilver_ingot", "arachnite_ingot", "bloodstone", "venomite_ingot"); plain(Rarity.RARE, "prismite", "cinderite_ingot", "voidsteel_ingot");
-		plain(Rarity.COMMON, "grave_cloth", "powder_hide", "great_feather", "antler"); plain(Rarity.UNCOMMON, "bear_pelt", "croc_hide", "ivory_tusk", "dino_scale", "ender_hide", "guardian_scale", "blaze_plate"); plain(Rarity.EPIC, "winter_antler", "king_scale", "tyrant_bone", "mega_tooth", "kraken_hide"); plain(Rarity.UNCOMMON, "shark_tooth", "blubber"); plain(Rarity.UNCOMMON, "diver_brass", "plague_cloth", "puppet_porcelain", "royal_wax", "beast_pelt", "soul_dust", "grave_stone"); plain(Rarity.RARE, "bride_veil", "lich_ember", "butcher_steel"); plain(Rarity.EPIC, "mother_bone", "lord_seal"); plain(Rarity.RARE, "queen_amber", "mantis_blade", "scolo_plate", "serpent_scale", "moth_silk");
+		plain(Rarity.COMMON, "grave_cloth", "powder_hide", "great_feather", "antler"); plain(Rarity.UNCOMMON, "bear_pelt", "croc_hide", "ivory_tusk", "dino_scale", "ender_hide", "guardian_scale", "blaze_plate"); plain(Rarity.EPIC, "winter_antler", "king_scale", "tyrant_bone", "mega_tooth", "kraken_hide"); plain(Rarity.UNCOMMON, "shark_tooth", "blubber"); food("raw_tentacle", 2, .2f, null); food("grilled_tentacle", 7, .8f, null); food("fried_blubber", 6, 1.1f, null); food("sailor_stew", 11, 1f, new StatusEffectInstance(StatusEffects.DOLPHINS_GRACE, 600, 0));
+		net.fabricmc.fabric.api.registry.FuelRegistryEvents.BUILD.register((b, c) -> b.add(ITEMS.get("blubber"), 2400)); plain(Rarity.UNCOMMON, "diver_brass", "plague_cloth", "puppet_porcelain", "royal_wax", "beast_pelt", "soul_dust", "grave_stone"); plain(Rarity.RARE, "bride_veil", "lich_ember", "butcher_steel"); plain(Rarity.EPIC, "mother_bone", "lord_seal"); plain(Rarity.RARE, "queen_amber", "mantis_blade", "scolo_plate", "serpent_scale", "moth_silk");
 		for (Charm c : Charm.values()) ITEMS.put(c.id(), Content.item(c.id(), s -> new SpiderItems.Tipped(s), new Item.Settings().maxCount(1).rarity(c.ordinal() > 6 ? Rarity.EPIC : Rarity.RARE)));
 		KEY = Content.item("lair_key", s -> new SpiderItems.Tipped(s), new Item.Settings().maxCount(16).rarity(Rarity.UNCOMMON)); ITEMS.put("lair_key", KEY);
 		SADDLE = Content.item("beast_saddle", s -> new SpiderItems.Tipped(s), new Item.Settings().maxCount(1).rarity(Rarity.UNCOMMON)); ITEMS.put("beast_saddle", SADDLE);
