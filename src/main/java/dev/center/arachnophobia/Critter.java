@@ -747,6 +747,7 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 		boolean owl = species == Species.BARN_OWL || species == Species.SNOWY_OWL, water = isTouchingWater(); PlayerEntity p = world.getClosestPlayer(this, 4.5);
 		if (hurtTime > 0 || p != null && !p.isSneaking() && !p.isSpectator() || water && !species.floats()) { if (rest > 0 || isOnGround() || water) { goal = getPos().add(random.nextGaussian() * 6, 6, random.nextGaussian() * 6); setVelocity(getVelocity().add(0, .22, 0)); } rest = 0; return false; }
 		if (rest <= 0) { if (random.nextInt(world.isNight() != owl ? 40 : 420) != 0) return false; rest = 260 + random.nextInt(420); }
+		if (rest < 3 && world.isNight() != owl) rest = 200; // the whole night through
 		if (--rest == 0) { goal = getPos().add(random.nextGaussian() * 8, 5, random.nextGaussian() * 8); setVelocity(getVelocity().add(0, .3, 0)); return false; }
 		getNavigation().stop(); Vec3d v = getVelocity();
 		if (water) setVelocity(v.x * .9, getFluidHeight(net.minecraft.registry.tag.FluidTags.WATER) > getHeight() * .3 ? .05 : -.02, v.z * .9); else setVelocity(isOnGround() ? new Vec3d(0, -.06, 0) : new Vec3d(v.x * .94, Math.max(-.16, v.y - .03), v.z * .94));
