@@ -6,12 +6,12 @@ package dev.center.arachnophobia.world;
  */
 final class Realm {
 	static final String[] SHAPES = {"anthill", "garden", "pagoda", "bed", "pit", "nautilus", "chrysalis", "hamlet", "womb", "mastaba", "apiary", "sunken", "lanternmine", "viaduct", "pyrefort", "clockwork", "organ", "pride", "coil"};
-	static boolean is(String s) { if (Town.is(s)) return true; for (String q : SHAPES) if (q.equals(s)) return true; return false; }
+	static boolean is(String s) { if (Town.is(s) || Lair.is(s)) return true; for (String q : SHAPES) if (q.equals(s)) return true; return false; }
 	private static final String AIR = "air";
 	static int[] box(String s) { if (Keep.is(s)) return Keep.box(s); return switch (s) { case "anthill" -> new int[] {44, -30, 58, -44, 50}; case "garden" -> new int[] {42, -4, 46, -42, 48}; case "pagoda" -> new int[] {38, -4, 85, -52, 50}; case "bed" -> new int[] {46, -28, 26, -50, 56}; case "nautilus" -> new int[] {42, -5, 26, -38, 44}; case "chrysalis" -> new int[] {28, -6, 74, -26, 34}; default -> new int[] {42, -40, 42, -42, 54}; }; }
 	static int[] door(String s) { if (Keep.is(s)) return Keep.door(s); return switch (s) { case "anthill" -> new int[] {0, 1, 46}; case "garden" -> new int[] {0, 1, 45}; case "pagoda" -> new int[] {0, 1, 38}; case "bed" -> new int[] {0, 1, 46}; case "nautilus" -> new int[] {-3, 1, 27}; case "chrysalis" -> new int[] {0, 1, 22}; default -> new int[] {0, 1, 49}; }; }
 	static Object[][] chests(String s) {
-		if (Town.is(s)) return new Object[0][];
+		if (Town.is(s) || Lair.is(s)) return new Object[0][];
 		return switch (s) {
 			case "anthill" -> new Object[][] {{14, 1, -14, "larder"}, {-14, 1, -14, "barracks"}, {5, 8, -30, "nest"}, {-5, 8, -30, "garden"}, {5, 15, -30, "armory"}, {-5, 15, -14, "shrine"}, {30, 1, 28, "treasury"}, {-7, -17, -16, "realm_anthill"}, {7, -17, -16, "treasury"}};
 			case "garden" -> new Object[][] {{23, 1, -8, "garden"}, {-23, 1, -8, "alchemy"}, {23, 7, 4, "library"}, {-23, 7, 4, "shrine"}, {16, 13, 34, "nest"}, {-22, 13, 30, "crypt"}, {7, 4, -36, "realm_garden"}, {-7, 4, -36, "treasury"}};
@@ -35,7 +35,7 @@ final class Realm {
 		};
 	}
 	static int[][] folk(String s) {
-		if (Town.is(s)) return new int[0][];
+		if (Town.is(s) || Lair.is(s)) return new int[0][];
 		return switch (s) {
 			case "anthill" -> new int[][] {{6, 1, 20, 0}, {-6, 1, 16, 0}, {14, 1, 4, 2}, {-14, 1, 6, 2}, {28, 1, 0, 1}, {0, 1, -18, 1}, {6, 8, -18, 0}, {-6, 15, -18, 0}, {6, -17, 10, 0}, {-6, -17, 10, 0}, {0, -17, -5, 3}};
 			case "garden" -> new int[][] {{0, 1, 34, 0}, {10, 1, 30, 1}, {22, 1, 6, 0}, {-22, 1, 6, 0}, {22, 7, 0, 0}, {-22, 13, 0, 0}, {0, 1, 12, 0}, {0, 4, -24, 3}};
@@ -60,7 +60,7 @@ final class Realm {
 	}
 	/** Which furniture belongs here: every room of a kingdom has its own. */
 	static String zone(String s, int x, int y, int z) {
-		if (Town.is(s)) return "bare";
+		if (Town.is(s) || Lair.is(s)) return "bare";
 		switch (s) {
 			case "anthill": return y < -3 ? "ant_queen" : y > 21 || z > -11 && Math.abs(x) < 31 ? "bare" : z > -11 ? "ant_way" : y < 8 ? x > 0 ? "ant_store" : "ant_guard" : y < 15 ? "ant_nurse" : x > 0 ? "ant_guard" : "ant_farm";
 			case "garden": return y > 23 || z > 40 ? "bare" : z < -13 ? "moth_throne" : z > 25 ? "moth_lawn" : Math.hypot(x, z - 4) < 19 ? "bare" : y < 6 ? "moth_lawn" : x > 0 ? "moth_loom" : "moth_books";
@@ -85,7 +85,7 @@ final class Realm {
 
 	private final String shape; private final long seed; private final Keep keep;
 	Realm(String shape, long seed) { this.shape = shape; this.seed = seed; keep = Keep.of(Town.is(shape) ? shape + "#" + Math.floorMod(seed / 3, Town.VARIANTS) : shape); }
-	Object[][] chests() { return keep.town == null ? chests(shape) : keep.town.chests.toArray(new Object[0][]); }
-	int[][] folk() { return keep.town == null ? folk(shape) : keep.town.folk.toArray(new int[0][]); }
+	Object[][] chests() { return keep.lair != null ? keep.lair.chests.toArray(new Object[0][]) : keep.town == null ? chests(shape) : keep.town.chests.toArray(new Object[0][]); }
+	int[][] folk() { return keep.lair != null ? keep.lair.folk.toArray(new int[0][]) : keep.town == null ? folk(shape) : keep.town.folk.toArray(new int[0][]); }
 	String at(int x, int y, int z) { return keep.at(x, y, z); }
 }

@@ -61,7 +61,7 @@ public class Colossus extends Structure {
 			int lo = h[3], hi = h[21]; long sum = 0; for (int k = 3; k < 22; k++) sum += h[k]; // a single pit or crag does not count
 			int even = (int) (sum / 19);
 			if (shape.equals("sunken")) { if (hi > 43 || hi - lo > 18) return Optional.empty(); return found(c, x, Math.min(even, 40), z); }
-			int dry = switch (shape) { case "hamlet", "cattown", "oasis", "longhouses", "croft", "camp", "lodge", "burrows", "burgh", "bazaar" -> 62; case "piles" -> 54; case "mastaba", "apiary", "lanternmine", "viaduct" -> 63; case "pride" -> 62; case "coil" -> 56; default -> 58; }, slope = switch (shape) { case "croft", "camp", "lodge", "burrows" -> 10; case "hamlet", "cattown", "longhouses" -> 11; case "oasis", "burgh" -> 13; case "bazaar" -> 16; case "piles" -> 12; case "mastaba", "apiary" -> 17; case "lanternmine" -> 18; case "viaduct" -> 22; case "coil" -> 12; case "pride" -> 26; default -> 24; };
+			int dry = switch (shape) { case "hamlet", "cattown", "oasis", "longhouses", "croft", "camp", "lodge", "burrows", "burgh", "bazaar" -> 62; case "piles" -> 54; case "mastaba", "apiary", "lanternmine", "viaduct" -> 63; case "pride", "icering", "crater" -> 62; case "drowned" -> 62; case "coil" -> 56; default -> 58; }, slope = switch (shape) { case "croft", "camp", "lodge", "burrows" -> 10; case "hamlet", "cattown", "longhouses" -> 11; case "oasis", "burgh" -> 13; case "bazaar" -> 16; case "piles" -> 12; case "mastaba", "apiary" -> 17; case "lanternmine" -> 18; case "viaduct" -> 22; case "coil" -> 12; case "pride" -> 26; default -> 24; };
 			if (lo < dry || hi - lo > slope || h[0] < dry - 6) return Optional.empty();
 			at = shape.equals("piles") ? Math.max(even, 62) + 3 : shape.equals("coil") ? Math.max(even, 62) : even;
 		}
@@ -161,6 +161,9 @@ public class Colossus extends Structure {
 					case "mastaba" -> rank == 2 ? c.apply(Critter.Species.EMPTYARMOR) : k.apply(rank == 1 ? Kind.STAGBEETLE : Kind.SCARAB);
 					case "sunken" -> c.apply(rank == 1 ? Critter.Species.WATERSCORPION : i % 2 == 0 ? Critter.Species.BUBBLE_SPIDER : Critter.Species.WATERSCORPION);
 					case "lanternmine" -> rank == 1 ? c.apply(Critter.Species.WHIPSPIDER) : i % 3 == 0 ? c.apply(Critter.Species.SCULKROACH) : c.apply(i % 3 == 1 ? Critter.Species.TAIL_SPIDER : Critter.Species.BONE_SNAKE);
+					case "icering" -> c.apply(rank == 1 ? Critter.Species.FROSTWIGHT : i % 3 == 0 ? Critter.Species.FROSTWIGHT : Critter.Species.REINDEER);
+					case "drowned" -> c.apply(rank == 1 ? Critter.Species.EMPTYARMOR : i % 2 == 0 ? Critter.Species.CROCODILE : Critter.Species.KOMODO);
+					case "crater" -> c.apply(rank == 1 ? Critter.Species.DILOPHOSAURUS : rank == 2 ? Critter.Species.TRICERATOPS : rank == 3 ? Critter.Species.COMPSOGNATHUS : Critter.Species.VELOCIRAPTOR);
 					case "pride" -> c.apply(rank == 1 ? Critter.Species.GORILLA : i % 3 == 0 ? Critter.Species.TIGER : Critter.Species.LIONESS);
 					case "coil" -> rank == 1 ? c.apply(Critter.Species.TWOHEAD_SNAKE) : i % 3 == 0 ? k.apply(Kind.COBRA) : c.apply(Critter.Species.ANACONDA);
 					case "viaduct" -> rank == 1 ? c.apply(Critter.Species.BONE_MANTIS) : c.apply(i % 3 == 0 ? Critter.Species.BONE_SNAKE : i % 3 == 1 ? Critter.Species.RIBCRAWLER : Critter.Species.SIXEYE_SPIDER);

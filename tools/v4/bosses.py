@@ -1,8 +1,8 @@
 from sculpt import *
 from concurrent.futures import ProcessPoolExecutor as PE
 G='/home/claude/work/mod/src/main/resources/assets/arachnophobia_nightmare/textures/gui/bossbar/'
-E_=dict(**{q:75 for q in 'clockmaker mothqueen icegiant hydra mirrorknight rottree voidherald organist'.split()},emperor=75,colossus=75,reaper=75,thousand=75,hive=75,skullback=75,broodmother=91,twin=91,abyss=91,boneking=91,antqueen=91,mantisdragon=91,scolomother=91,serpentmother=91,skyqueen=91,mawking=91,leviathan=110,sleeper=110,voidmother=110,mirequeen=75,gravewarden=75,chitinknight=75,puppeteer=75,cinderbull=75,butcher=75,bride=75,headsman=75,ashlich=75,progenitor=110,pharaoh=75,swarmqueen=75,tidelord=75,deadlamp=75,elderpede=75,pyremarshal=75,jungle_king=75,titanoboa=75)
-FILL=dict(clockmaker='gold',mothqueen='pink',icegiant='frost',hydra='venom',mirrorknight='ghost',rottree='moss',voidherald='vio',organist='gold',broodmother='blood',twin='purple',abyss='teal',boneking='fire',antqueen='fire',mantisdragon='venom',scolomother='gore',serpentmother='amber',skyqueen='teal',mawking='gore',hive='amber',skullback='gore',colossus='moss',reaper='gore',thousand='fire',leviathan='ghost',sleeper='teal',voidmother='vio',emperor='venom',mirequeen='venom',gravewarden='gore',chitinknight='blood',puppeteer='gold',cinderbull='fire',butcher='gore',bride='silk',headsman='ghost',ashlich='fire',progenitor='gore',pharaoh='gold',swarmqueen='amber',tidelord='teal',deadlamp='fire',elderpede='gold',pyremarshal='fire',jungle_king='gold',titanoboa='venom')
+E_=dict(**{q:75 for q in 'clockmaker mothqueen icegiant hydra mirrorknight rottree voidherald organist'.split()},emperor=75,colossus=75,reaper=75,thousand=75,hive=75,skullback=75,broodmother=91,twin=91,abyss=91,boneking=91,antqueen=91,mantisdragon=91,scolomother=91,serpentmother=91,skyqueen=91,mawking=91,leviathan=110,sleeper=110,voidmother=110,mirequeen=75,gravewarden=75,chitinknight=75,puppeteer=75,cinderbull=75,butcher=75,bride=75,headsman=75,ashlich=75,progenitor=110,pharaoh=75,swarmqueen=75,tidelord=75,deadlamp=75,elderpede=75,pyremarshal=75,jungle_king=75,titanoboa=75,snow_moose=75,croc_king=75,tyrant_rex=75)
+FILL=dict(clockmaker='gold',mothqueen='pink',icegiant='frost',hydra='venom',mirrorknight='ghost',rottree='moss',voidherald='vio',organist='gold',broodmother='blood',twin='purple',abyss='teal',boneking='fire',antqueen='fire',mantisdragon='venom',scolomother='gore',serpentmother='amber',skyqueen='teal',mawking='gore',hive='amber',skullback='gore',colossus='moss',reaper='gore',thousand='fire',leviathan='ghost',sleeper='teal',voidmother='vio',emperor='venom',mirequeen='venom',gravewarden='gore',chitinknight='blood',puppeteer='gold',cinderbull='fire',butcher='gore',bride='silk',headsman='ghost',ashlich='fire',progenitor='gore',pharaoh='gold',swarmqueen='amber',tidelord='teal',deadlamp='fire',elderpede='gold',pyremarshal='fire',jungle_king='gold',titanoboa='venom',snow_moose='frost',croc_king='venom',tyrant_rex='gore')
 RP['mane_']=RP['rust'] if 'rust' in RP else RP['chitin']
 S=np.sin;C=np.cos;pit=mat('pit',0,spec=0)
 def eye(r,b=.45):return mat(r,0,kind=1,glow=1,bias=b)
@@ -577,6 +577,31 @@ def titanoboa(s,t,E): # the bar lies in her coils
     s.ell((0,8,z+3),(11,7.6,7),c,1.);s.ell((0,4.6,z+9),(8,4.6,6.4),c,1.);s.ell((0,-.6,z+7),(7.4,2.,6),mat('gore',.1,.3),.3);s.ell((0,-4.4+S(t),z+7),(7.,2.4,6),d,.6)
     s.both(lambda X,q:(s.ell(X(7,9.6,z+7),(2.3,2.,2),eye('gold',.75+.12*S(t)),.1),s.ell(X(7.2,9.6,z+8.8),(.6,1.7,.7),pit,0),s.tube([X(4.6,2,z+13),X(5.,-4,z+13.4)],[1.3,.25],b,.2,n=4),s.tube([X(7,14,z+1),X(12,19,z-1),X(15,25,z-3)],[2,1.4,.3],b,.5),s.tube([X(5.6,-3.4,z+11),X(5.4,0,z+12)],[.9,.2],b,.2,n=3)))
     s.tube([(0,-3,z+12),(1.4*S(t*2),-8,z+15)],[.9,.7],mat('gore',.05,bias=.1),.2,n=4);s.both(lambda X,q:s.tube([(1.4*S(t*2),-8,z+15),(1.4*S(t*2)+q*2.4,-11.4,z+15)],[.6,.2],mat('gore',.05,bias=.1),.2,n=3))
+def snow_moose(s,t,E): # a skull between two broad antlers, icicles all along the bar
+    b=mat('bone',.3,.4,crack=.6);h=mat('horn',.25,.5,ring=.4,rfreq=1.9,bias=.04);ic=mat('frost',.1,.4,spec=1.,bias=.12);sn=mat('silk',.4,.7,bias=.1);z=7;rail(s,E,ic,1.5)
+    for i in range(9):
+        x=22+i*6.4;l=[7,11,5,9,13,6,10,7,12][i];s.both(lambda X,q:(s.tube([X(x,-4,1),X(x+.4,-4-l*.6,1),X(x,-4-l-.6*S(t+i),1)],[1.7,1.,.2],ic,.3,n=4),s.ell(X(x,4.6,0),(3.8,1.8,2.4),sn,.8)))
+    def ant(X,q):
+        s.tube([X(6,12,z-2),X(14,17,z-3),X(22,17,z-3)],[2.6,2.4,2.8],h,.6,n=8);s.tri(X(18,13,z-3),X(44,15,z-4),X(28,24,z-4),h,.7,1.4);s.tri(X(18,13,z-3),X(24,8,z-3),X(44,15,z-4),h,.7,1.4)
+        for a,c,d,e in((20,18,19,29),(26,22,27,33),(33,21,36,31),(40,17,46,26),(43,14,52,18)):s.tube([X(a,c,z-3),X((a+d)/2+1,(c+e)/2,z-3),X(d,e+.5*S(t+a),z-3)],[2.,1.5,.4],h,.3,n=5);s.ell(X(d,e+.5*S(t+a),z-2.6),(.9,1.4,.9),eye('frost',.6),0)
+    s.both(ant);s.ell((0,9,z),(8.6,7.6,7),b,1.);s.ell((0,0,z+4),(5.8,9.4,6),b,.8);s.ell((0,-8,z+6),(5.6,4.6,5),b,.8);s.ell((0,14,z-1),(10,3.6,6),sn,1.)
+    s.both(lambda X,q:(s.ell(X(5.2,7.4,z+6),(2.6,2.4,3),pit,.3),s.ell(X(5.2,7.4,z+7.4),(1.3,1.3,1.4),eye('frost',.85+.15*S(t)),0),s.ell(X(2.4,-7,z+11),(1.1,1.8,2),pit,.2),[s.tube([X(1+i*1.7,-11,z+8),X(1+i*1.7,-14.4,z+8)],[.9,.3],b,.1,n=3) for i in range(3)]))
+def croc_king(s,t,E): # long jaws open over the middle, a crown, ridged plates for a rail
+    c=mat('moss',.4,.55,ring=.3,rfreq=2.,bias=-.04);b=mat('bone',.12,.4,bias=.05);g=mat('gold',.2,.5,spec=1.);y=mat('amber' if 'amber' in RP else 'gold',.25,.5,bias=-.06);z=7;rail(s,E,c,2.2,y=4.,wob=.5)
+    for i in range(11):x=20+i*5.4;s.both(lambda X,q:(s.tube([X(x,4.4,0),X(x+1,9-(i%2)*1.6,0),X(x+3,10.4-(i%2)*1.6,-1)],[2.2,1.5,.3],c,.4,n=4),s.ell(X(x,-5,0),(2.2,1.6,2),y,.3)))
+    s.both(lambda X,q:s.tube([X(E+1,0,0),X(E+10,-3+S(t),0),X(E+17,2+2*S(t),0),X(E+16,9+2*S(t),0)],[3.8,3.,2.,.3],c,.6))
+    s.ell((0,7,z),(13,7.4,7),c,1.);s.ell((0,3,z+7),(8.6,5,7),c,1.);s.ell((0,1,z+12),(7,3.6,4),c,.8);s.ell((0,-3.4,z+6),(8,3.2,7),mat('gore',.1,.3,bias=.04),.3);s.ell((0,-9.4+S(t),z+6),(8.6,3.6,7),y,.7)
+    s.both(lambda X,q:(s.ell(X(7.6,12.6,z+4),(3.4,3.2,3),c,.6),s.ell(X(7.8,12.6,z+7),(1.9,1.7,1.4),eye('gold',.8+.12*S(t)),0),s.ell(X(7.8,12.6,z+8.4),(.5,1.6,.6),pit,0),s.ell(X(2.6,3.4,z+16),(1.1,.9,.8),pit,.1),[s.tube([X(1.6+i*2.3,-.8,z+13-i*1.5),X(1.8+i*2.4,-5.4+(i%2)*1.4,z+13.4-i*1.5)],[1.2,.25],b,.1,n=3) for i in range(4)],[s.tube([X(2.6+i*2.2,-7.4+S(t),z+11-i),X(2.6+i*2.2,-3.8+S(t),z+11-i)],[1.,.2],b,.1,n=3) for i in range(3)]))
+    s.tube([(-8,15,z+1),(0,16.4,z+3),(8,15,z+1)],[1.7,1.9,1.7],g,.3);[s.tube([(x,16,z+2),(x*1.15,22+(3-abs(x)*.4),z+1)],[1.6,.3],g,.3,n=3) for x in(-7,-3.5,0,3.5,7)];s.ell((0,16.8,z+5),(1.6,1.6,1.3),eye('venom',.8),0)
+def tyrant_rex(s,t,E): # the great head in profile, twice: they roar away from each other; ribs for a rail
+    c=mat('rust' if 'rust' in RP else 'chitin',.45,.6,ring=.2,rfreq=2.,bias=-.10);b=mat('bone',.2,.45);g=mat('gore',.1,.3,bias=.05);z=6;rail(s,E,b,1.7,wob=.5)
+    for i in range(8):x=38+i*4.8;s.both(lambda X,q:(s.tube([X(x,4,0),X(x+2,9,1),X(x+6,11,0)],[1.7,1.2,.3],b,.3,n=5),s.tube([X(x,-4,0),X(x+2,-8,1),X(x+6,-10,0)],[1.5,1.1,.3],b,.3,n=5)))
+    def head(X,q):
+        j=1.4*S(t);s.ell(X(8,7,z),(10.5,9,7),c,1.);s.ell(X(20,9,z+1),(10,6.4,6),c,.9);s.ell(X(29,8,z+1),(5.4,5.2,5),c,.7);s.tube([X(5,-5-j*.4,z),X(18,-9-j,z+1),X(28,-9.6-j*1.4,z+1)],[4.6,3.8,2.6],c,.7,n=9);s.tri(X(10,2,z+3),X(29,2.6,z+3),X(18,-6-j,z+3),g,.4,.8)
+        for i in range(6):s.tube([X(14+i*3.4,3.6,z+5),X(14.6+i*3.4,-1.4+(i%2)*1.6,z+5)],[1.3,.25],b,.1,n=3)
+        for i in range(5):s.tube([X(14+i*3.4,-6.4-j-i*.2,z+4),X(14.4+i*3.4,-2.6-j+(i%2),z+4)],[1.,.2],b,.1,n=3)
+        s.ell(X(12.4,11,z+6),(2.4,1.9,1.4),eye('fire',.85+.1*S(t)),0);s.ell(X(12.4,11,z+7.4),(.55,1.6,.5),pit,0);s.tube([X(8,14,z+4),X(13,14.6,z+5),X(17,12.6,z+4)],[1.9,2.2,1.2],c,.6);s.ell(X(31,10,z+5),(.9,1,.7),pit,0);[s.tube([X(3+i*4.4,14.4-i*.4,z),X(1+i*4.4,19-i,z-1)],[1.7,.3],b,.3,n=3) for i in range(3)]
+    s.both(head)
 NF=8
 def frame(a):
     n,k=a;s=Sculpt();globals()[n](s,k*2*np.pi/NF,E_[n]);o,z=s.render();E=E_[n];h=4 if E<110 else 5;y0=44-h//2;w=o[y0:y0+h,160-E:160+E];zz=z[y0:y0+h,160-E:160+E];w[zz<4.5]=0;return o

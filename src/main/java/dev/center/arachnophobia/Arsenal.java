@@ -52,7 +52,8 @@ public final class Arsenal {
 	/** Seven materials: name, durability, speed, bonus damage, enchantability. */
 	public enum Ore {
 		MOONSILVER("moon", 1100, 8, 3, 22), ARACHNITE("arachnite", 1300, 8, 3.2f, 14), BLOODSTONE("blood", 1200, 7.5f, 3.6f, 18), VENOMITE("venom", 1000, 8.5f, 3, 16), PRISMITE("prism", 1500, 11, 3.8f, 26), CINDERITE("cinder", 2000, 8.5f, 4.2f, 10), VOIDSTEEL("void", 2600, 10, 5, 18),
-		/** what the five kingdoms forge */ FORMIC("formic", 2200, 9, 4.4f, 14), JADE("mantid", 1900, 9, 4.2f, 24), SCOLO("scolo", 2100, 9, 4.4f, 12), SERPENT("serpentine", 1900, 9, 4, 22), MOTH("lunamoth", 1700, 9, 3.6f, 30);
+		/** what the five kingdoms forge */ FORMIC("formic", 2200, 9, 4.4f, 14), JADE("mantid", 1900, 9, 4.2f, 24), SCOLO("scolo", 2100, 9, 4.4f, 12), SERPENT("serpentine", 1900, 9, 4, 22), MOTH("lunamoth", 1700, 9, 3.6f, 30),
+		/** what beasts and monsters leave */ TYRANT("tyrant", 2800, 9, 6, 14), WINTER("winter", 2600, 9, 5.4f, 20), NILE("nile", 2600, 9, 5.4f, 18), RAPTOR("raptor", 1600, 9, 4, 18), IVORY("ivory", 2000, 8, 4.6f, 10), POWDER("powder", 1100, 8, 3.6f, 12), ENDER("ender", 1700, 9, 4.4f, 26), BLAZE("blaze", 1600, 9, 4.2f, 20), GUARDIAN("guardian", 1700, 9, 4.2f, 14);
 		public final String set; public final ToolMaterial tool; public final TagKey<Item> repair;
 		Ore(String set, int uses, float speed, float bonus, int ench) {
 			this.set = set; repair = TagKey.of(RegistryKeys.ITEM, Arachnophobia.id("repairs_" + set));
@@ -65,13 +66,14 @@ public final class Arsenal {
 		CRESCENT(60), WHIRL(70), WELL(260), VOLLEY(24), SNARE(110), LUNGE(50), CHAKRAM(36), YANK(120), GLIDE(100), PULSE(120), SIPHON(80), CLOUD(160), STING(40), SUMMON(600), CUT(60), BEAM(44), FLAME(80), QUAKE(110), RAGE(400), METEOR(90), BLINK(50), HOLE(240), BEHIND(70),
 		BALLISTA(26), PARRY(34), STANCE(12), COMBO(46), SOULS(60), EGGS(90), HARPOON(80), WHIP(26), TURRET(420), KNIVES(7), SAW(24),
 		/** guns and what came with them */ MUSKET(56), SHOTGUN(9), REPEATER(20), RICOCHET(38), DRAGON(40), BOMBER(44), RIFT(12), NET(70), ORBIT(160), MINES(14),
-		/** the kingdoms */ LEGION(700), CLAMP(70), IAI(64), PETALS(80), CHAIN(110), BURROW(150), GAZE(200), RAIN(170), GUST(60), SWARM(130);
+		/** the kingdoms */ LEGION(700), CLAMP(70), IAI(64), PETALS(80), CHAIN(110), BURROW(150), GAZE(200), RAIN(170), GUST(60), SWARM(130),
+		/** the wild */ BLIZZARD(90), BLAST(70), TIDE(90), STAMPEDE(120);
 		final int rest;
 		Power(int rest) { this.rest = rest; }
 	}
 
 	/** Name, ore, damage, speed, extra reach, power. */
-	private record Arm(String name, Ore ore, float damage, float speed, float reach, Power power) { }
+	private record Arm(String name, Ore ore, float damage, float speed, float reach, Power power) { Arm { damage *= 1.6f; } }
 	private static final Arm[] ARMS = {
 		new Arm("moon_sabre", Ore.MOONSILVER, 7, -2.2f, 0, Power.CRESCENT), new Arm("moon_axe", Ore.MOONSILVER, 9.5f, -2.9f, .5f, Power.WHIRL), new Arm("moon_staff", Ore.MOONSILVER, 4, -2.4f, .5f, Power.WELL), new Arm("moon_bow", Ore.MOONSILVER, 3, -2.4f, 0, Power.VOLLEY),
 		new Arm("web_greatsword", Ore.ARACHNITE, 10, -2.9f, 1, Power.SNARE), new Arm("web_spear", Ore.ARACHNITE, 7.5f, -2.5f, 2, Power.LUNGE), new Arm("web_chakram", Ore.ARACHNITE, 6, -2.0f, 0, Power.CHAKRAM), new Arm("web_flail", Ore.ARACHNITE, 9, -2.8f, 1, Power.YANK),
@@ -86,7 +88,9 @@ public final class Arsenal {
 		new Arm("void_pistol", Ore.VOIDSTEEL, 5, -2.2f, 0, Power.RIFT), new Arm("web_netgun", Ore.ARACHNITE, 4, -2.7f, 0, Power.NET), new Arm("moon_shards", Ore.MOONSILVER, 7, -2.0f, 1, Power.ORBIT), new Arm("web_grimoire", Ore.ARACHNITE, 4, -2.4f, 0, Power.MINES),
 		new Arm("formic_mace", Ore.FORMIC, 12, -3.1f, .3f, Power.LEGION), new Arm("formic_shears", Ore.FORMIC, 10, -2.6f, 0, Power.CLAMP), new Arm("mantid_katana", Ore.JADE, 10, -2.0f, .8f, Power.IAI), new Arm("mantid_fans", Ore.JADE, 7, -1.5f, 0, Power.PETALS),
 		new Arm("scolo_chain", Ore.SCOLO, 9, -2.5f, 2.5f, Power.CHAIN), new Arm("scolo_spear", Ore.SCOLO, 10, -2.6f, 2, Power.BURROW), new Arm("serpentine_staff", Ore.SERPENT, 6, -2.4f, .5f, Power.GAZE), new Arm("serpentine_bow", Ore.SERPENT, 5, -2.4f, 0, Power.RAIN),
-		new Arm("lunamoth_fan", Ore.MOTH, 7, -1.9f, 0, Power.GUST), new Arm("lunamoth_staff", Ore.MOTH, 6, -2.4f, .5f, Power.SWARM)
+		new Arm("lunamoth_fan", Ore.MOTH, 7, -1.9f, 0, Power.GUST), new Arm("lunamoth_staff", Ore.MOTH, 6, -2.4f, .5f, Power.SWARM),
+		new Arm("tyrant_cleaver", Ore.TYRANT, 15, -2.8f, 1, Power.RAGE), new Arm("tyrant_hammer", Ore.TYRANT, 18, -3.3f, .5f, Power.STAMPEDE), new Arm("winter_glaive", Ore.WINTER, 12, -2.6f, 1.8f, Power.CRESCENT), new Arm("winter_staff", Ore.WINTER, 8, -2.4f, .5f, Power.BLIZZARD), new Arm("nile_khopesh", Ore.NILE, 12, -2.2f, .5f, Power.TIDE), new Arm("nile_trident", Ore.NILE, 11, -2.5f, 2, Power.LUNGE),
+		new Arm("raptor_claws", Ore.RAPTOR, 7, -1.1f, 0, Power.BEHIND), new Arm("ivory_spear", Ore.IVORY, 10, -2.6f, 2.2f, Power.LUNGE), new Arm("powder_mace", Ore.POWDER, 10, -3f, 0, Power.BLAST), new Arm("ender_blade", Ore.ENDER, 10, -2.3f, .8f, Power.BLINK), new Arm("blaze_rods", Ore.BLAZE, 8, -2.2f, .5f, Power.METEOR), new Arm("guardian_harpoon", Ore.GUARDIAN, 9, -2.5f, 1.5f, Power.BEAM)
 	};
 	public static final Map<String, Item> WEAPONS = new LinkedHashMap<>();
 	private static final String[] PICKS = {"moon_pickaxe", "arachnite_pickaxe", "blood_pickaxe", "venom_pickaxe", "prism_pickaxe", "cinder_pickaxe", "void_pickaxe"};
@@ -151,6 +155,15 @@ public final class Arsenal {
 			case VENOMITE -> give(t, t.hasInvertedHealingAndHarm() || t.getType().isIn(EntityTypeTags.ARTHROPOD) ? StatusEffects.WEAKNESS : StatusEffects.POISON, 90, 1, by);
 			case PRISMITE -> { if (w.random.nextInt(4) == 0) { extra(w, t, by, 6); w.spawnParticles(ParticleTypes.ENCHANTED_HIT, t.getX(), t.getBodyY(.6), t.getZ(), 16, .3, .5, .3, .2); } }
 			case CINDERITE -> { t.setOnFireFor(5); if (t.isOnFire()) t.takeKnockback(.3, by.getX() - t.getX(), by.getZ() - t.getZ()); }
+			case TYRANT -> { give(t, StatusEffects.WEAKNESS, 80, 1, by); extra(w, t, by, Math.min(12, t.getMaxHealth() * .04f)); }
+			case WINTER -> { t.setFrozenTicks(300); give(t, StatusEffects.SLOWNESS, 70, 2, by); w.spawnParticles(ParticleTypes.SNOWFLAKE, t.getX(), t.getBodyY(.6), t.getZ(), 10, .3, .5, .3, .05); }
+			case NILE -> { by.heal(1.5f); give(t, StatusEffects.SLOWNESS, 40, 3, by); if (by.isTouchingWaterOrRain()) extra(w, t, by, 6); }
+			case RAPTOR -> { t.timeUntilRegen = Math.min(t.timeUntilRegen, 10); extra(w, t, by, 3); }
+			case IVORY -> { t.takeKnockback(.7, by.getX() - t.getX(), by.getZ() - t.getZ()); extra(w, t, by, Math.min(6, (float) t.getAttributeValue(net.minecraft.entity.attribute.EntityAttributes.ARMOR) * .4f)); }
+			case POWDER -> { if (w.random.nextInt(3) == 0) { Fx.at(w, Fx.Kind.BURST, Fx.CINDER, Fx.middle(t), 2.2, 10); sound(w, by, SoundEvents.ENTITY_GENERIC_EXPLODE.value(), .6f, 1.5f); for (LivingEntity e : around(w, by, t.getPos(), 2.6)) extra(w, e, by, 6); } }
+			case ENDER -> { extra(w, t, by, 3); if (w.random.nextInt(4) == 0) give(t, StatusEffects.BLINDNESS, 40, 0, by); w.spawnParticles(ParticleTypes.REVERSE_PORTAL, t.getX(), t.getBodyY(.5), t.getZ(), 10, .3, .5, .3, .05); }
+			case BLAZE -> { t.setOnFireFor(6); extra(w, t, by, 2); }
+			case GUARDIAN -> { extra(w, t, by, t.isTouchingWater() ? 9 : 3); give(t, StatusEffects.MINING_FATIGUE, 80, 1, by); }
 			case FORMIC -> { int crowd = Math.min(5, around(w, by, t.getPos(), 5).size()); if (crowd > 1) extra(w, t, by, crowd * 1.4f); }
 			case JADE -> { if (by.fallDistance > 0 || by.isSprinting()) { extra(w, t, by, 5); Fx.at(w, Fx.Kind.CLAWS, Fx.JADE, Fx.middle(t), by.getRotationVec(1), 1.2, 7); } }
 			case SCOLO -> { give(t, StatusEffects.POISON, 70, 1, by); if (w.random.nextInt(4) == 0) give(t, StatusEffects.SLOWNESS, 40, 2, by); }

@@ -147,15 +147,15 @@ public final class Content {
 
 	// ---- weapons and tools
 	public static final Item
-		CHITIN_SWORD = item("chitin_sword", s -> new SwordItem(CHITIN_TOOL, 3, -2.4f, s), new Item.Settings()),
+		CHITIN_SWORD = item("chitin_sword", s -> new SwordItem(CHITIN_TOOL, 6, -2.4f, s), new Item.Settings()),
 		CHITIN_PICKAXE = item("chitin_pickaxe", s -> new PickaxeItem(CHITIN_TOOL, 1, -2.8f, s), new Item.Settings()),
-		CHITIN_AXE = item("chitin_axe", s -> new AxeItem(CHITIN_TOOL, 5.5f, -3.0f, s), new Item.Settings()),
+		CHITIN_AXE = item("chitin_axe", s -> new AxeItem(CHITIN_TOOL, 9, -3.0f, s), new Item.Settings()),
 		CHITIN_SHOVEL = item("chitin_shovel", s -> new ShovelItem(CHITIN_TOOL, 1.5f, -3.0f, s), new Item.Settings()),
-		FANG_DAGGER = item("fang_dagger", s -> new SpiderItems.Dagger(CHITIN_TOOL.applySwordSettings(s, 1, -1.6f)), new Item.Settings()),
-		REAPER_SCYTHE = item("reaper_scythe", s -> new SpiderItems.Scythe(ROYAL_TOOL.applySwordSettings(s, 4, -2.8f)), new Item.Settings().rarity(Rarity.RARE)),
-		BONE_LANCE = item("bone_lance", s -> new SpiderItems.Lance(ROYAL_TOOL.applySwordSettings(s, 3, -2.6f).attributeModifiers(reach(7.5, -2.6, 2.0))), new Item.Settings().rarity(Rarity.RARE)),
-		ROYAL_BLADE = item("royal_blade", s -> new SwordItem(ROYAL_TOOL, 4, -2.4f, s), new Item.Settings().rarity(Rarity.RARE)),
-		COLOSSUS_BANE = item("colossus_bane", s -> new SpiderItems.Bane(ROYAL_TOOL.applySwordSettings(s, 7, -2.7f).attributeModifiers(reach(12.5, -2.7, 1.0))), new Item.Settings().rarity(Rarity.EPIC)),
+		FANG_DAGGER = item("fang_dagger", s -> new SpiderItems.Dagger(CHITIN_TOOL.applySwordSettings(s, 4, -1.6f)), new Item.Settings()),
+		REAPER_SCYTHE = item("reaper_scythe", s -> new SpiderItems.Scythe(ROYAL_TOOL.applySwordSettings(s, 11, -2.8f)), new Item.Settings().rarity(Rarity.RARE)),
+		BONE_LANCE = item("bone_lance", s -> new SpiderItems.Lance(ROYAL_TOOL.applySwordSettings(s, 3, -2.6f).attributeModifiers(reach(14, -2.6, 2.0))), new Item.Settings().rarity(Rarity.RARE)),
+		ROYAL_BLADE = item("royal_blade", s -> new SwordItem(ROYAL_TOOL, 10, -2.4f, s), new Item.Settings().rarity(Rarity.RARE)),
+		COLOSSUS_BANE = item("colossus_bane", s -> new SpiderItems.Bane(ROYAL_TOOL.applySwordSettings(s, 7, -2.7f).attributeModifiers(reach(21, -2.7, 1.0))), new Item.Settings().rarity(Rarity.EPIC)),
 		WEB_CASTER = item("web_caster", s -> new SpiderItems.Caster(s, WebShot.Type.WEB, 14, 2), new Item.Settings().maxDamage(320)),
 		VENOM_CASTER = item("venom_caster", s -> new SpiderItems.Caster(s, WebShot.Type.VENOM, 12, 7), new Item.Settings().maxDamage(420).rarity(Rarity.RARE)),
 		SILK_GRAPPLE = item("silk_grapple", s -> new SpiderItems.Grapple(s), new Item.Settings().maxDamage(480).rarity(Rarity.UNCOMMON));
@@ -167,6 +167,9 @@ public final class Content {
 				.add(EntityAttributes.ENTITY_INTERACTION_RANGE, new EntityAttributeModifier(Arachnophobia.id("reach"), reach, EntityAttributeModifier.Operation.ADD_VALUE), AttributeModifierSlot.MAINHAND).build();
 	}
 
+	/** What a whole suit is worth by its rarity: 22, 27, 34, 42 points; the shape of its four numbers stays. */
+	private static int[] worth(int[] def, Rarity r) { int sum = 0; for (int q : def) sum += q; double k = switch (r) { case COMMON -> 22; case UNCOMMON -> 27; case RARE -> 34; default -> 42; } * (.8 + .2 * sum / 20.) / sum; int[] out = new int[4]; for (int i = 0; i < 4; i++) out[i] = (int) Math.round(def[i] * k); return out; }
+	private static ArmorMaterial strong(String name, int durability, int[] def, int ench, float tough, float knock, TagKey<Item> repair, Rarity r) { int up = r.ordinal(); return armor(name, durability * 2, worth(def, r), ench, tough * 1.5f + up, knock + up * .03f, repair); }
 	private static ArmorMaterial armor(String name, int durability, int[] def, int ench, float tough, float knock, TagKey<Item> repair) {
 		return new ArmorMaterial(durability, Map.of(EquipmentType.HELMET, def[0], EquipmentType.CHESTPLATE, def[1], EquipmentType.LEGGINGS, def[2], EquipmentType.BOOTS, def[3], EquipmentType.BODY, def[1]),
 				ench, SoundEvents.ITEM_ARMOR_EQUIP_TURTLE, tough, knock, repair, RegistryKey.of(EquipmentAssetKeys.REGISTRY_KEY, Arachnophobia.id(name)));
@@ -179,23 +182,27 @@ public final class Content {
 		return out;
 	}
 	/** Chitin: webs and spat venom do not hold you. Royal: that, and walls become ladders. */
-	public static final Item[] CHITIN_SET = set("chitin", armor("chitin", 24, new int[] {3, 7, 6, 3}, 12, 1, 0, CHITIN_REPAIR), Rarity.COMMON);
-	public static final Item[] ROYAL_SET = set("royal", armor("royal", 38, new int[] {3, 8, 6, 3}, 16, 3.5f, .1f, ROYAL_REPAIR), Rarity.RARE);
+	public static final Item[] CHITIN_SET = set("chitin", strong("chitin", 24, new int[] {3, 7, 6, 3}, 12, 1, 0, CHITIN_REPAIR, Rarity.COMMON), Rarity.COMMON);
+	public static final Item[] ROYAL_SET = set("royal", strong("royal", 38, new int[] {3, 8, 6, 3}, 16, 3.5f, .1f, ROYAL_REPAIR, Rarity.RARE), Rarity.RARE);
 
 	private static TagKey<Item> repairs(String name) { return TagKey.of(RegistryKeys.ITEM, Arachnophobia.id("repairs_" + name)); }
 	public static final Item[]
-		SILK_SET = set("silk", armor("silk", 20, new int[] {2, 6, 5, 2}, 24, 0, 0, repairs("silk")), Rarity.UNCOMMON),
-		BONE_SET = set("bone", armor("bone", 28, new int[] {3, 7, 6, 3}, 10, 1.5f, 0, repairs("bone")), Rarity.UNCOMMON),
-		EMBER_SET = set("ember", armor("ember", 34, new int[] {3, 8, 6, 3}, 10, 2.5f, .05f, repairs("ember")), Rarity.RARE),
-		CRYSTAL_SET = set("crystal", armor("crystal", 32, new int[] {3, 8, 6, 3}, 20, 2, 0, repairs("crystal")), Rarity.RARE);
+		SILK_SET = set("silk", strong("silk", 20, new int[] {2, 6, 5, 2}, 24, 0, 0, repairs("silk"), Rarity.UNCOMMON), Rarity.UNCOMMON),
+		BONE_SET = set("bone", strong("bone", 28, new int[] {3, 7, 6, 3}, 10, 1.5f, 0, repairs("bone"), Rarity.UNCOMMON), Rarity.UNCOMMON),
+		EMBER_SET = set("ember", strong("ember", 34, new int[] {3, 8, 6, 3}, 10, 2.5f, .05f, repairs("ember"), Rarity.RARE), Rarity.RARE),
+		CRYSTAL_SET = set("crystal", strong("crystal", 32, new int[] {3, 8, 6, 3}, 20, 2, 0, repairs("crystal"), Rarity.RARE), Rarity.RARE);
 	public static final java.util.Map<String, Item[]> SETS = new LinkedHashMap<>(java.util.Map.of("chitin", CHITIN_SET, "royal", ROYAL_SET, "silk", SILK_SET, "bone", BONE_SET, "ember", EMBER_SET, "crystal", CRYSTAL_SET));
 	/** Name, durability, four defences, enchantability, toughness, knockback resistance. */
-	private static void more(String name, int uses, int a, int b, int c, int d, int ench, float tough, float knock, Rarity r) { SETS.put(name, set(name, armor(name, uses, new int[] {a, b, c, d}, ench, tough, knock, repairs(name)), r)); }
+	private static void more(String name, int uses, int a, int b, int c, int d, int ench, float tough, float knock, Rarity r) { SETS.put(name, set(name, strong(name, uses, new int[] {a, b, c, d}, ench, tough, knock, repairs(name), r), r)); }
 	static {
 		more("moon", 30, 3, 7, 6, 3, 22, 1, 0, Rarity.UNCOMMON); more("arachnite", 32, 3, 8, 6, 3, 14, 1.5f, 0, Rarity.UNCOMMON); more("blood", 31, 3, 7, 6, 3, 18, 1.5f, 0, Rarity.RARE); more("venom", 30, 3, 7, 6, 3, 15, 1, 0, Rarity.UNCOMMON);
 		more("prism", 36, 3, 8, 6, 3, 26, 2.5f, 0, Rarity.RARE); more("cinder", 44, 4, 9, 7, 4, 9, 3.5f, .15f, Rarity.RARE); more("void", 48, 4, 9, 7, 4, 18, 4, .1f, Rarity.EPIC);
 		more("diver", 30, 3, 7, 5, 3, 10, 1.5f, .05f, Rarity.RARE); more("plague", 26, 2, 6, 5, 2, 20, 0, 0, Rarity.RARE); more("puppet", 27, 3, 7, 5, 3, 20, 1, 0, Rarity.RARE); more("wasp", 28, 3, 7, 6, 3, 16, 1, 0, Rarity.RARE); more("mother", 52, 4, 9, 7, 4, 22, 4.5f, .15f, Rarity.EPIC);
 		more("wolf", 26, 2, 6, 5, 2, 18, .5f, 0, Rarity.UNCOMMON); more("gargoyle", 40, 4, 8, 6, 4, 8, 3, .2f, Rarity.RARE); more("bride", 28, 3, 7, 5, 3, 24, 1, 0, Rarity.RARE); more("lich", 36, 3, 8, 6, 3, 28, 2, 0, Rarity.EPIC); more("headsman", 42, 4, 9, 7, 3, 14, 3, .1f, Rarity.EPIC);
+		// ---- 1.9: off the backs of beasts and monsters, and of three lords
+		more("grave", 22, 2, 6, 5, 2, 14, 0, 0, Rarity.UNCOMMON); more("powder", 24, 2, 7, 5, 2, 12, .5f, .05f, Rarity.UNCOMMON); more("eagle", 26, 3, 6, 5, 3, 22, .5f, 0, Rarity.UNCOMMON); more("bear", 30, 3, 8, 6, 3, 10, 2, .1f, Rarity.UNCOMMON); more("stag", 28, 3, 7, 6, 3, 24, 1, 0, Rarity.UNCOMMON);
+		more("croc", 36, 3, 8, 6, 3, 10, 2.5f, .08f, Rarity.RARE); more("ivory", 42, 4, 9, 7, 3, 9, 3, .15f, Rarity.RARE); more("raptor", 32, 3, 7, 6, 4, 18, 1.5f, 0, Rarity.RARE); more("ender", 34, 3, 8, 6, 3, 26, 1.5f, 0, Rarity.RARE); more("guardian", 36, 3, 8, 6, 3, 14, 2.5f, .05f, Rarity.RARE); more("blaze", 34, 3, 8, 6, 3, 20, 2, 0, Rarity.RARE);
+		more("winter", 50, 4, 9, 7, 4, 20, 3.5f, .12f, Rarity.EPIC); more("nile", 52, 4, 10, 7, 4, 18, 4, .15f, Rarity.EPIC); more("tyrant", 56, 5, 10, 8, 4, 14, 4.5f, .2f, Rarity.EPIC);
 		more("formic", 44, 4, 9, 7, 4, 16, 3, .1f, Rarity.EPIC); more("mantid", 38, 3, 8, 6, 3, 24, 2.5f, 0, Rarity.EPIC); more("scolo", 46, 4, 9, 7, 4, 14, 3.5f, .1f, Rarity.EPIC); more("serpentine", 36, 3, 8, 6, 3, 28, 2.5f, 0, Rarity.EPIC); more("lunamoth", 32, 3, 7, 6, 3, 30, 1.5f, 0, Rarity.EPIC);
 	}
 

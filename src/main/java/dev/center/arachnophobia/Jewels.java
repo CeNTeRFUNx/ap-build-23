@@ -47,9 +47,12 @@ import net.minecraft.util.Rarity;
 public final class Jewels {
 	private Jewels() { }
 
-	public enum Place { AMULET, CLOAK, BELT, RING, LIMB }
+	public enum Place { AMULET, CLOAK, BELT, RING, LIMB, CROWN, GLOVES }
 	/** The places in the order of the panel. */
-	public static final Place[] PANEL = {Place.AMULET, Place.CLOAK, Place.BELT, Place.RING, Place.RING, Place.LIMB};
+	public static final Place[] PANEL = {Place.AMULET, Place.CLOAK, Place.BELT, Place.RING, Place.RING, Place.LIMB, Place.CROWN, Place.GLOVES, Place.AMULET, Place.RING, Place.RING, Place.LIMB};
+	/** Two columns beside the figure, and a row beneath it. */
+	public static int slotX(int i) { return i < 3 ? 8 : i < 6 ? 80 : 8 + (i - 6) * 22; }
+	public static int slotY(int i) { return i < 6 ? 20 + i % 3 * 22 : 90; }
 
 	/** What an item changes in its wearer's numbers. */
 	private record Mod(RegistryEntry<EntityAttribute> what, double v, boolean share) { }
@@ -61,7 +64,10 @@ public final class Jewels {
 		MOTH_AMULET(Place.AMULET, "lunamoth", add(EntityAttributes.SAFE_FALL_DISTANCE, 8), mul(EntityAttributes.JUMP_STRENGTH, .22)), MOTH_CLOAK(Place.CLOAK, "lunamoth", mul(EntityAttributes.GRAVITY, -.18)), MOTH_RING(Place.RING, "lunamoth", add(EntityAttributes.LUCK, 1.5)),
 		MANTIS_BLADES(Place.LIMB, "mantid", add(EntityAttributes.ENTITY_INTERACTION_RANGE, .6), mul(EntityAttributes.ATTACK_DAMAGE, .08)), MANTIS_CLOAK(Place.CLOAK, "mantid", add(EntityAttributes.SNEAKING_SPEED, .35)), MANTIS_RING(Place.RING, "mantid", mul(EntityAttributes.ATTACK_SPEED, .12)),
 		SCOLO_BELT(Place.BELT, "scolo", mul(EntityAttributes.MOVEMENT_SPEED, .12), add(EntityAttributes.STEP_HEIGHT, .5)), SCOLO_LEGS(Place.LIMB, "scolo"), SCOLO_AMULET(Place.AMULET, "scolo", add(EntityAttributes.MAX_HEALTH, 4)),
-		SNAKE_RING(Place.RING, "serpentine"), SNAKE_AMULET(Place.AMULET, "serpentine"), SNAKE_BELT(Place.BELT, "serpentine", add(EntityAttributes.KNOCKBACK_RESISTANCE, .35), mul(EntityAttributes.BURNING_TIME, -.5));
+		SNAKE_RING(Place.RING, "serpentine"), SNAKE_AMULET(Place.AMULET, "serpentine"), SNAKE_BELT(Place.BELT, "serpentine", add(EntityAttributes.KNOCKBACK_RESISTANCE, .35), mul(EntityAttributes.BURNING_TIME, -.5)),
+		ANTLER_CROWN(Place.CROWN, "wild", add(EntityAttributes.MAX_HEALTH, 6), add(EntityAttributes.ARMOR, 2)), IVORY_CROWN(Place.CROWN, "wild", add(EntityAttributes.ARMOR, 5), add(EntityAttributes.ARMOR_TOUGHNESS, 3)), SAURIAN_CROWN(Place.CROWN, "wild", mul(EntityAttributes.ATTACK_DAMAGE, .20)),
+		BEAR_GLOVES(Place.GLOVES, "wild", mul(EntityAttributes.ATTACK_DAMAGE, .12), add(EntityAttributes.ATTACK_KNOCKBACK, .8)), RAPTOR_GLOVES(Place.GLOVES, "wild", mul(EntityAttributes.ATTACK_SPEED, .20)), FEATHER_CLOAK(Place.CLOAK, "wild", mul(EntityAttributes.MOVEMENT_SPEED, .10), add(EntityAttributes.SAFE_FALL_DISTANCE, 12)),
+		CROC_BELT(Place.BELT, "wild", add(EntityAttributes.ARMOR, 4), add(EntityAttributes.OXYGEN_BONUS, 4)), FANG_AMULET(Place.AMULET, "wild", mul(EntityAttributes.ATTACK_DAMAGE, .10), add(EntityAttributes.MAX_HEALTH, 2)), FROST_RING(Place.RING, "wild", add(EntityAttributes.ARMOR, 2), add(EntityAttributes.MAX_HEALTH, 2)), DINO_BRACERS(Place.LIMB, "wild", add(EntityAttributes.ARMOR, 3), mul(EntityAttributes.BLOCK_BREAK_SPEED, .20));
 		public final Place place; public final String kin; private final Mod[] mods;
 		Jewel(Place p, String kin, Mod... m) { place = p; this.kin = kin; mods = m; }
 		public String id() { return "jewel_" + name().toLowerCase(java.util.Locale.ROOT); }
@@ -125,6 +131,7 @@ public final class Jewels {
 		if (has(p, Jewel.MOTH_AMULET) && slow) Fear.add(p, .008f);
 		if (!slow) return;
 		if (favour(p, "formic")) { give(p, StatusEffects.STRENGTH, 60, 0); if (p.getHungerManager().isNotFull() && w.getTime() % 200 == 0) p.getHungerManager().add(1, .4f); }
+		if (favour(p, "wild")) { give(p, StatusEffects.SPEED, 60, 0); give(p, StatusEffects.STRENGTH, 60, 0); if (w.getTime() % 80 == 0 && p.getHealth() < p.getMaxHealth()) p.heal(1); }
 		if (favour(p, "lunamoth")) { if (w.getLightLevel(p.getBlockPos()) < 6) give(p, StatusEffects.NIGHT_VISION, 260, 0); if (w.getTime() % 80 == 0 && p.getHealth() < p.getMaxHealth()) p.heal(1); }
 		if (favour(p, "scolo") && p.getHealth() < p.getMaxHealth() * .5f) { give(p, StatusEffects.SPEED, 60, 2); give(p, StatusEffects.RESISTANCE, 60, 0); }
 	}
@@ -156,8 +163,8 @@ public final class Jewels {
 		Panel(int id, PlayerInventory inv) { this(id, inv, new SimpleInventory(PANEL.length)); }
 		Panel(int id, PlayerInventory inv, net.minecraft.inventory.Inventory box) {
 			super(PANEL_TYPE, id); this.box = box;
-			for (int i = 0; i < PANEL.length; i++) { Place place = PANEL[i]; addSlot(new Slot(box, i, i < 3 ? 8 : 80, 20 + i % 3 * 22) { @Override public boolean canInsert(ItemStack s) { return place(s) == place; } @Override public int getMaxItemCount() { return 1; } }); }
-			addPlayerSlots(inv, 8, 104);
+			for (int i = 0; i < PANEL.length; i++) { Place place = PANEL[i]; addSlot(new Slot(box, i, slotX(i), slotY(i)) { @Override public boolean canInsert(ItemStack s) { return place(s) == place; } @Override public int getMaxItemCount() { return 1; } }); }
+			addPlayerSlots(inv, 8, 128);
 		}
 		@Override public boolean canUse(PlayerEntity p) { return box.canPlayerUse(p); }
 		@Override public ItemStack quickMove(PlayerEntity p, int n) {

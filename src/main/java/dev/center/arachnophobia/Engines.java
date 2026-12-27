@@ -132,6 +132,22 @@ final class Engines {
 	static boolean cast(Arsenal.Power power, ServerWorld w, PlayerEntity a, float force, Arsenal.Ore ore, ItemStack stack) {
 		Vec3d eye = a.getEyePos(), look = a.getRotationVec(1), dir = Arsenal.flat(a);
 		switch (power) {
+			case BLIZZARD -> { // three walls of ice one behind another
+				Arsenal.sound(w, a, SoundEvents.BLOCK_GLASS_BREAK, 1.6f, .6f); Vec3d from = a.getPos().add(0, .1, 0);
+				Arsenal.later(t -> { if (a.isRemoved() || t > 24) return false; if (t % 4 != 0) return true; Vec3d c = from.add(dir.multiply(2.4 + t * .55)); double y = Arsenal.ground(w, c.x, from.y, c.z); c = new Vec3d(c.x, y, c.z); Fx.at(w, Fx.Kind.SHARDS, Fx.ICE, c, 1.8, 16); w.spawnParticles(ParticleTypes.SNOWFLAKE, c.x, c.y + 1, c.z, 24, 1.4, .8, 1.4, .08); w.playSound(null, c.x, c.y, c.z, SoundEvents.BLOCK_GLASS_BREAK, SoundCategory.PLAYERS, .8f, 1.2f); for (LivingEntity e : Arsenal.around(w, a, c.add(0, .8, 0), 2.2)) { if (Arsenal.hurt(w, a, e, force * .9f)) Arsenal.touch(ore, w, e, a); Arsenal.push(e, dir.multiply(.25), .3); } return true; });
+			}
+			case BLAST -> { // it goes off in your hand and only they feel it
+				Vec3d c = a.getPos().add(dir.multiply(1.6)).add(0, .8, 0); w.spawnParticles(ParticleTypes.EXPLOSION, c.x, c.y, c.z, 5, 1.4, .4, 1.4, 0); Fx.at(w, Fx.Kind.BURST, Fx.CINDER, c, 5, 16); Fx.at(w, Fx.Kind.RING, Fx.CINDER, a.getPos(), 5.5, 14); Arsenal.sound(w, a, SoundEvents.ENTITY_GENERIC_EXPLODE.value(), 1.4f, 1);
+				for (LivingEntity e : Arsenal.around(w, a, c, 5)) { Arsenal.hurt(w, a, e, force * 1.4f); e.setOnFireFor(4); Arsenal.push(e, e.getPos().subtract(a.getPos()).multiply(1, 0, 1).normalize().multiply(1.1), .5); } if (!a.isOnGround() || a.getPitch() > 50) { a.setVelocity(a.getVelocity().x, 1.15, a.getVelocity().z); a.velocityModified = true; a.fallDistance = 0; Arsenal.give(a, StatusEffects.SLOW_FALLING, 40, 0, a); }
+			}
+			case TIDE -> { // a wave that carries them off and leaves you whole
+				Arsenal.sound(w, a, SoundEvents.ITEM_TRIDENT_RIPTIDE_2.value(), 1.4f, .8f); Vec3d from = a.getPos(); List<LivingEntity> hit = new ArrayList<>(); Vec3d side = new Vec3d(-dir.z, 0, dir.x);
+				Arsenal.later(t -> { if (a.isRemoved() || t > 18) return false; Vec3d c = from.add(dir.multiply(1 + t * .8)).add(0, .6, 0); for (int i = -3; i <= 3; i++) { Vec3d q = c.add(side.multiply(i * .8)); w.spawnParticles(ParticleTypes.SPLASH, q.x, q.y, q.z, 5, .3, .5, .3, .1); w.spawnParticles(ParticleTypes.FALLING_WATER, q.x, q.y + 1, q.z, 2, .3, .2, .3, 0); } if (t % 5 == 0) Fx.at(w, Fx.Kind.SPLASH, 0x66C8E8, c, 2.4, 12); for (LivingEntity e : Arsenal.around(w, a, c, 2.8)) { Arsenal.push(e, dir.multiply(.22), .05); if (!hit.contains(e)) { hit.add(e); e.extinguish(); if (Arsenal.hurt(w, a, e, force * 1.2f)) { Arsenal.touch(ore, w, e, a); a.heal(1); } } } return true; });
+			}
+			case STAMPEDE -> { // the ground remembers eight tons
+				Arsenal.sound(w, a, Arachnophobia.sound("slam"), 2, .7f); Vec3d from = a.getPos();
+				Arsenal.later(t -> { if (a.isRemoved() || t > 24) return false; if (t % 6 != 0) return true; double r = 2.5 + t / 6 * 2.2; Vec3d c = from.add(dir.multiply(t / 6 * 2.4)); Fx.at(w, Fx.Kind.CRACK, Fx.BONE, c, 3, 60); Fx.at(w, Fx.Kind.RING, Fx.BONE, c, r, 12); w.playSound(null, c.x, c.y, c.z, Arachnophobia.sound("slam"), SoundCategory.PLAYERS, 1.2f, .8f + t * .02f); for (LivingEntity e : Arsenal.around(w, a, c, 3.6)) { e.timeUntilRegen = 0; if (Arsenal.hurt(w, a, e, force * .7f)) Arsenal.touch(ore, w, e, a); Arsenal.push(e, dir.multiply(.2), .45); } return true; });
+			}
 			case STANCE -> { boolean thrust = THRUST.add(a.getUuid()) || !THRUST.remove(a.getUuid()); tell(a, thrust ? "thrust" : "sweep"); Arsenal.sound(w, a, SoundEvents.ITEM_ARMOR_EQUIP_CHAIN.value(), 1, thrust ? 1.5f : .9f); if (thrust) Arsenal.push(a, dir.multiply(.9), .15); else { Arsenal.circle(w, a.getPos().add(0, 1, 0), 2.6, ParticleTypes.ITEM_SLIME, 30); for (LivingEntity e : Arsenal.around(w, a, a.getPos().add(0, 1, 0), 3)) { Arsenal.hurt(w, a, e, force * .7f); Arsenal.touch(ore, w, e, a); } } }
 			case COMBO -> { // a rush with the shoulder; keeps the count going
 				Arsenal.push(a, dir.multiply(1.15), .12); LAST.put(a.getUuid(), w.getTime()); List<LivingEntity> hit = new ArrayList<>(); Arsenal.sound(w, a, SoundEvents.ENTITY_PLAYER_ATTACK_KNOCKBACK, 1, .7f);

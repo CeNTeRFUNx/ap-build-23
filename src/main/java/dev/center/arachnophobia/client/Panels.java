@@ -52,26 +52,27 @@ final class Panels {
 		@Override protected void renderWidget(DrawContext d, int mx, int my, float delta) { place(); d.drawTexture(RenderLayer::getGuiTextured, art("door"), getX(), getY(), 0, isSelected() ? 18 : 0, 18, 18, 18, 36); }
 	}
 
+	private static final String[] KIN = {"formic", "lunamoth", "mantid", "scolo", "serpentine", "wild"};
 	private static final class Worn extends HandledScreen<Jewels.Panel> {
-		Worn(Jewels.Panel h, PlayerInventory inv, Text title) { super(h, inv, title); backgroundWidth = 236; backgroundHeight = 186; titleX = 8; titleY = 6; playerInventoryTitleY = 93; }
+		Worn(Jewels.Panel h, PlayerInventory inv, Text title) { super(h, inv, title); backgroundWidth = 236; backgroundHeight = 210; titleX = 8; titleY = 6; playerInventoryTitleY = 117; }
 		@Override protected void drawBackground(DrawContext d, float delta, int mx, int my) {
 			d.drawTexture(RenderLayer::getGuiTextured, art("jewels"), x, y, 0, 0, backgroundWidth, backgroundHeight, 256, 256);
-			for (int i = 0; i < 6; i++) if (!handler.getSlot(i).hasStack()) d.drawTexture(RenderLayer::getGuiTextured, art("jewels"), x + (i < 3 ? 8 : 80), y + 20 + i % 3 * 22, i * 16, 190, 16, 16, 256, 256);
+			for (int i = 0; i < Jewels.PANEL.length; i++) if (!handler.getSlot(i).hasStack()) d.drawTexture(RenderLayer::getGuiTextured, art("jewels"), x + Jewels.slotX(i), y + Jewels.slotY(i), i * 16, 214, 16, 16, 256, 256);
 			InventoryScreen.drawEntity(d, x + 27, y + 19, x + 77, y + 87, 30, .0625f, mx, my, client.player);
 		}
 		@Override protected void drawForeground(DrawContext d, int mx, int my) {
 			d.drawText(textRenderer, title, titleX, titleY, 0xE8D6B0, false); d.drawText(textRenderer, playerInventoryTitle, 8, playerInventoryTitleY, 0xB8A488, false);
 			int line = 20; // who favours you
-			for (String kin : new String[] {"formic", "lunamoth", "mantid", "scolo", "serpentine"}) {
-				int n = 0; for (int i = 0; i < 6; i++) { ItemStack s = handler.getSlot(i).getStack(); for (Jewels.Jewel j : Jewels.Jewel.values()) if (j.kin.equals(kin) && s.isOf(Jewels.get(j))) n++; }
+			for (String kin : KIN) {
+				int n = 0; for (int i = 0; i < Jewels.PANEL.length; i++) { ItemStack s = handler.getSlot(i).getStack(); for (Jewels.Jewel j : Jewels.Jewel.values()) if (j.kin.equals(kin) && s.isOf(Jewels.get(j))) n++; }
 				boolean on = n >= 3; d.drawText(textRenderer, Text.translatable("kin." + Arachnophobia.ID + "." + kin), 104, line, on ? 0xFFD68A : n > 0 ? 0xD8C8B0 : 0x7A6A62, false);
 				for (int k = 0; k < 3; k++) d.fill(206 + k * 8, line + 1, 212 + k * 8, line + 7, k < n ? on ? 0xFFFFC85A : 0xFFB48A4A : 0xFF33262A); line += 13;
 			}
 		}
 		@Override public void render(DrawContext d, int mx, int my, float delta) {
 			super.render(d, mx, my, delta); drawMouseoverTooltip(d, mx, my);
-			if (mx >= x + 104 && mx < x + 232 && my >= y + 19 && my < y + 84) { String[] kin = {"formic", "lunamoth", "mantid", "scolo", "serpentine"}; int i = (my - y - 19) / 13; if (i < 5) d.drawOrderedTooltip(textRenderer, textRenderer.wrapLines(Text.translatable("favour." + Arachnophobia.ID + "." + kin[i]), 180), mx, my); }
-			else for (int i = 0; i < 6; i++) if (handler.getCursorStack().isEmpty() && !handler.getSlot(i).hasStack() && isPointWithinBounds(i < 3 ? 8 : 80, 20 + i % 3 * 22, 16, 16, mx, my)) d.drawTooltip(textRenderer, Text.translatable("place." + Arachnophobia.ID + "." + Jewels.PANEL[i].name().toLowerCase(java.util.Locale.ROOT)), mx, my);
+			if (mx >= x + 104 && mx < x + 232 && my >= y + 19 && my < y + 97) { String[] kin = KIN; int i = (my - y - 19) / 13; if (i < KIN.length) d.drawOrderedTooltip(textRenderer, textRenderer.wrapLines(Text.translatable("favour." + Arachnophobia.ID + "." + kin[i]), 180), mx, my); }
+			else for (int i = 0; i < Jewels.PANEL.length; i++) if (handler.getCursorStack().isEmpty() && !handler.getSlot(i).hasStack() && isPointWithinBounds(Jewels.slotX(i), Jewels.slotY(i), 16, 16, mx, my)) d.drawTooltip(textRenderer, Text.translatable("place." + Arachnophobia.ID + "." + Jewels.PANEL[i].name().toLowerCase(java.util.Locale.ROOT)), mx, my);
 		}
 	}
 

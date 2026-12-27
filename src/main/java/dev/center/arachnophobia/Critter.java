@@ -235,7 +235,19 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 		SEAGULL(false, true, 8, 0, 0.2, 0.6f, 0.6f, t -> t.size(.5).tone(1).eats(() -> Items.COD)), PELICAN(false, true, 16, 0, 0.16, 0.9f, 1.1f, t -> t.size(.5).tone(0.6).eats(() -> Items.COD)), TOUCAN(false, true, 10, 0, 0.18, 0.55f, 0.6f, t -> t.size(.5).tone(0.9).eats(() -> Items.MELON_SLICE)),
 		MACAW(false, true, 10, 0, 0.2, 0.55f, 0.7f, t -> t.size(.5).tone(1).eats(() -> Items.MELON_SEEDS)), HUMMINGBIRD(false, true, 2, 0, 0.24, 0.25f, 0.25f, t -> t.size(.5).tone(2).eats(() -> Items.SUGAR)), KINGFISHER(false, true, 6, 0, 0.24, 0.4f, 0.4f, t -> t.size(.5).tone(1.6).eats(() -> Items.TROPICAL_FISH)),
 		STORK(false, true, 16, 0, 0.17, 0.9f, 1.5f, t -> t.size(.5).tone(0.6).eats(() -> Items.COD)), CRANE(false, true, 16, 0, 0.17, 0.9f, 1.6f, t -> t.size(.5).tone(0.6).eats(() -> Items.WHEAT_SEEDS)), HERON(false, true, 14, 0, 0.17, 0.7f, 1.4f, t -> t.size(.5).tone(0.7).eats(() -> Items.SALMON)),
-		SWAN(false, true, 18, 0, 0.17, 1f, 1.2f, t -> t.size(.5).tone(0.7).eats(() -> Items.KELP)), MALLARD(false, true, 8, 0, 0.2, 0.6f, 0.6f, t -> t.size(.5).tone(1).eats(() -> Items.WHEAT_SEEDS)), GOOSE(false, true, 16, 0, 0.18, 0.8f, 1f, t -> t.size(.5).tone(0.8).eats(() -> Items.WHEAT));
+		SWAN(false, true, 18, 0, 0.17, 1f, 1.2f, t -> t.size(.5).tone(0.7).eats(() -> Items.KELP)), MALLARD(false, true, 8, 0, 0.2, 0.6f, 0.6f, t -> t.size(.5).tone(1).eats(() -> Items.WHEAT_SEEDS)), GOOSE(false, true, 16, 0, 0.18, 0.8f, 1f, t -> t.size(.5).tone(0.8).eats(() -> Items.WHEAT)),
+		// ======== 1.9: deep time, and three lords
+		VELOCIRAPTOR(true, 30, 8, .37, .9f, 1.5f, t -> t.size(.75).like("splitjaw", 1.5).wind(5).eats(() -> Items.BEEF).be(Habit.PACK, Habit.POUNCE)),
+		DILOPHOSAURUS(true, 44, 8, .32, 1.1f, 1.9f, t -> t.size(.72).like("hoodsnake", .7).wind(7).touch(StatusEffects.POISON, 90, 1).eats(() -> Items.CHICKEN).be(Habit.SPIT)),
+		SPINOSAURUS(true, 190, 15, .28, 2.4f, 3.4f, t -> t.size(1.05).like("cinderbull", .7).armor(8).wind(9).eats(() -> Items.SALMON).ride(.32, .6, 2.1).be(Habit.SLAM)),
+		COMPSOGNATHUS(false, 10, 3, .38, .45f, .6f, t -> t.size(.55).like("gnawer", 1.9).wind(4).eats(() -> Items.CHICKEN).be(Habit.CALM, Habit.PACK, Habit.POUNCE)),
+		PARASAUROLOPHUS(false, 70, 6, .30, 1.4f, 2.4f, t -> t.size(.85).like("moonstag", .5).wind(7).eats(() -> Items.MELON_SLICE).ride(.36, .75, 1.5).be(Habit.CALM)),
+		TRICERATOPS(false, 150, 14, .25, 2.2f, 2.3f, t -> t.size(1.0).like("thornboar", .55).armor(10).wind(8).eats(() -> Items.WHEAT).ride(.30, .5, 1.6).be(Habit.CALM, Habit.SLAM)),
+		STEGOSAURUS(false, 130, 12, .20, 2.0f, 2.4f, t -> t.size(.9).like("sporeback", .5).armor(8).wind(9).eats(() -> Items.FERN).be(Habit.CALM, Habit.THORNS)),
+		ANKYLOSAURUS(false, 140, 16, .19, 2.2f, 1.5f, t -> t.size(.95).like("crystalback", .7).armor(20).wind(11).eats(() -> Items.BEETROOT).ride(.22, .4, 1.2).be(Habit.CALM, Habit.SLAM, Habit.THORNS)),
+		BRACHIOSAURUS(false, 320, 18, .17, 3.4f, 5.4f, t -> t.size(1.15).like("sporeback", .32).armor(6).wind(13).eats(() -> Items.HAY_BLOCK).ride(.22, .4, 3.4).be(Habit.CALM, Habit.SLAM)),
+		PTERANODON(false, true, 48, 7, .24, 1.6f, 1.2f, t -> t.size(.85).like("shrieker", .6).eats(() -> Items.COD).ride(.85, 0, 1.0).be(Habit.CALM)),
+		SNOW_MOOSE(860, 17, .28, 2.6f, 4.9f, t -> t.like("moonstag", .35).armor(8).chills(160).size(1.15).aura(5, () -> ParticleTypes.SNOWFLAKE)), CROC_KING(920, 18, .27, 3.4f, 2.6f, t -> t.like("mawking", .7).armor(14).size(1.25)), TYRANT_REX(980, 21, .31, 3.0f, 4.8f, t -> t.like("cinderbull", .5).armor(10).size(1.35));
 
 		public final boolean hostile, flies, mini;
 		public final double health, damage, speed;
@@ -278,7 +290,7 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 		public boolean bird() { return ordinal() >= SPARROW.ordinal() && ordinal() <= GOOSE.ordinal(); }
 		boolean floats() { return switch (this) { case SWAN, MALLARD, GOOSE, PELICAN, SEAGULL -> true; default -> false; }; }
 		/** How near it lets a stranger come before it loses its temper, squared; 0: it never does. */
-		double temper() { return switch (this) { case CROCODILE, LIONESS -> 49; case TIGER -> 64; case LION, SNOW_LEOPARD, ANACONDA -> 30; case RHINO, HIPPO -> 20; case GORILLA -> 8; default -> 0; }; }
+		double temper() { return switch (this) { case TRICERATOPS, ANKYLOSAURUS -> 9; case CROCODILE, LIONESS -> 49; case TIGER -> 64; case LION, SNOW_LEOPARD, ANACONDA -> 30; case RHINO, HIPPO -> 20; case GORILLA -> 8; default -> 0; }; }
 		/** Throats the game itself has. */
 		SoundEvent[] throat() {
 			if (cat()) return this == NEKOMATA || this == GHOST_CAT ? new SoundEvent[] {SoundEvents.ENTITY_CAT_STRAY_AMBIENT, SoundEvents.ENTITY_CAT_HISS, SoundEvents.ENTITY_CAT_DEATH} : new SoundEvent[] {SoundEvents.ENTITY_CAT_AMBIENT, SoundEvents.ENTITY_CAT_HURT, SoundEvents.ENTITY_CAT_DEATH};

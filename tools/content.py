@@ -247,7 +247,7 @@ for n in hand.FLAT:J(A_+f'items/{n}.json',{'model':{'type':'minecraft:model','mo
 hand.save_icons();import armor;armor.go()
 # boss bars: v4/bosses.py
 LR=json.load(open(A_+'lang/ru_ru.json'));LE=json.load(open(A_+'lang/en_us.json'))
-import beasts17 as BE,warnings;warnings.filterwarnings('ignore')
+import beasts18 as BE,warnings;warnings.filterwarnings('ignore')
 for q_ in [q for q in BE.MOB if q.startswith('gear_') or q=='tmp_']:BE.MOB.pop(q_)
 FA=[n for n in fauna.MOB if n not in BE.MOB]
 for n in FA+list(BE.MOB):

@@ -716,6 +716,87 @@
       "t": "High jumps and gliding; dust blinds attackers."
      }
     ]
+   },
+   {
+    "h": "From monsters I",
+    "x": [
+     {
+      "s": "grave",
+      "t": "You heal at night and in the dark; no hunger."
+     },
+     {
+      "s": "powder",
+      "t": "Explosions do nothing to you; every 3 s a blow goes off."
+     },
+     {
+      "s": "ender",
+      "t": "Every fourth blow finds you gone."
+     }
+    ]
+   },
+   {
+    "h": "From monsters II",
+    "x": [
+     {
+      "s": "bear",
+      "t": "Never cold; below half health strength ii and resistance."
+     },
+     {
+      "s": "guardian",
+      "t": "You see, breathe and dig under water."
+     },
+     {
+      "s": "blaze",
+      "t": "Fireproof; foes nearby catch fire."
+     }
+    ]
+   },
+   {
+    "h": "From beasts II",
+    "x": [
+     {
+      "s": "stag",
+      "t": "Speed and jumps; woods heal you."
+     },
+     {
+      "s": "eagle",
+      "t": "Speed and gliding: sneak to fall."
+     },
+     {
+      "s": "croc",
+      "t": "Strength ii and swift swimming in water; blows grip and heal."
+     }
+    ]
+   },
+   {
+    "h": "Giants",
+    "x": [
+     {
+      "s": "ivory",
+      "t": "Resistance never leaves you."
+     },
+     {
+      "s": "raptor",
+      "t": "Speed ii; every blow tears twice."
+     }
+    ]
+   },
+   {
+    "h": "New lords",
+    "x": [
+     {
+      "s": "winter",
+      "t": "Resistance; foes around you freeze."
+     },
+     {
+      "s": "nile",
+      "t": "Strength ii, iii in water; blows grip and heal."
+     },
+     {
+      "s": "tyrant",
+      "t": "Strength ii and speed; foes weaken; every blow tears twice."
+     }
+    ]
    }
   ]
  },
@@ -873,6 +954,42 @@
      {
       "m": "arachnophobia_nightmare:titanoboa",
       "t": "When she closes the ring run away from her, not around."
+     }
+    ]
+   },
+   {
+    "h": "The Snow Moose",
+    "x": [
+     {
+      "t": "Snowy lands and taiga. A ring of stones on a frozen lake, the altar in the middle."
+     },
+     {
+      "m": "arachnophobia_nightmare:snow_moose",
+      "t": "Jump over the rings of ice. Step aside from the charge."
+     }
+    ]
+   },
+   {
+    "h": "King of Crocodiles",
+    "x": [
+     {
+      "t": "Desert, savanna, swamps. A drowned temple with two towers at its gate."
+     },
+     {
+      "m": "arachnophobia_nightmare:croc_king",
+      "t": "When he spins the water run from its middle."
+     }
+    ]
+   },
+   {
+    "h": "The Tyrant",
+    "x": [
+     {
+      "t": "Jungle and savanna. A crater with a gate of logs, nests inside."
+     },
+     {
+      "m": "arachnophobia_nightmare:tyrant_rex",
+      "t": "The roar takes your legs. The tail goes full circle: step back after the wind-up."
      }
     ]
    }
@@ -1450,6 +1567,40 @@
      {
       "m": "arachnophobia_nightmare:eagle",
       "t": "Each can be tamed with its food: seeds, fish, berries."
+     }
+    ]
+   },
+   {
+    "h": "Dinosaurs",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:triceratops",
+      "t": "Triceratops: savanna. Wheat, then a saddle."
+     },
+     {
+      "m": "arachnophobia_nightmare:velociraptor",
+      "t": "Raptor: jungle and savanna, in packs. Attacks first."
+     },
+     {
+      "m": "arachnophobia_nightmare:pteranodon",
+      "t": "Pteranodon: shores and cliffs. Cod. You can fly it."
+     }
+    ]
+   },
+   {
+    "h": "The giants",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:brachiosaurus",
+      "t": "Brachiosaurus: jungle. Hay. The tallest."
+     },
+     {
+      "m": "arachnophobia_nightmare:spinosaurus",
+      "t": "Spinosaurus: swamps. Attacks first, yet salmon tames it."
+     },
+     {
+      "m": "arachnophobia_nightmare:ankylosaurus",
+      "t": "Ankylosaurus: its tail hits all around."
      }
     ]
    }
@@ -3048,6 +3199,36 @@
      },
      {
       "t": "The arrow button puts away everything the chest already has."
+     }
+    ]
+   },
+   {
+    "h": "Beast armour",
+    "x": [
+     {
+      "t": "From ordinary mobs: grave, powder, ender, bear, guardian, blaze."
+     },
+     {
+      "t": "From beasts: stag, eagle, crocodile, ivory, raptor."
+     },
+     {
+      "t": "From lords: winter, Nile, tyrant. Up to 42 points, two rows."
+     }
+    ]
+   },
+   {
+    "h": "More jewels",
+    "x": [
+     {
+      "t": "Now 12 places: a crown, gloves, a second amulet, two more rings and a second limb piece."
+     },
+     {
+      "w": "arachnophobia_nightmare:jewel_antler_crown",
+      "t": "Antler and gold. Crafting table."
+     },
+     {
+      "w": "arachnophobia_nightmare:jewel_raptor_gloves",
+      "t": "Saurian scale and fang. Crafting table."
      }
     ]
    }

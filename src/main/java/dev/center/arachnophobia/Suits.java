@@ -31,6 +31,8 @@ final class Suits {
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> {
 			if (!(entity instanceof ServerPlayerEntity p) || !(p.getWorld() instanceof ServerWorld w)) return true;
 			String own = worn(p);
+			if ("powder".equals(own) && source.isIn(net.minecraft.registry.tag.DamageTypeTags.IS_EXPLOSION)) return false;
+			if ("ender".equals(own) && source.getAttacker() != null && p.getRandom().nextInt(4) == 0) { for (int i = 0; i < 12; i++) { double a = p.getRandom().nextDouble() * 6.28, r = 3 + p.getRandom().nextDouble() * 4; if (p.teleport(p.getX() + Math.cos(a) * r, p.getY(), p.getZ() + Math.sin(a) * r, true)) { w.playSound(null, p.getBlockPos(), Arachnophobia.sound("void_blink"), net.minecraft.sound.SoundCategory.PLAYERS, 1, 1.2f); return false; } } }
 			if ("prism".equals(own) && source.getAttacker() != null && p.getRandom().nextInt(5) == 0) { w.spawnParticles(ParticleTypes.GLOW, p.getX(), p.getBodyY(.5), p.getZ(), 24, .5, .8, .5, .2); w.playSound(null, p.getBlockPos(), net.minecraft.sound.SoundEvents.BLOCK_AMETHYST_BLOCK_RESONATE, net.minecraft.sound.SoundCategory.PLAYERS, 1, 1.4f); return false; }
 			if ("gargoyle".equals(own) && source.isIn(net.minecraft.registry.tag.DamageTypeTags.IS_FALL)) { // comes down like the stone it is
 				w.playSound(null, p.getBlockPos(), Arachnophobia.sound("slam"), net.minecraft.sound.SoundCategory.PLAYERS, 1.2f, 1.1f); w.spawnParticles(ParticleTypes.EXPLOSION, p.getX(), p.getY() + .2, p.getZ(), 3, 1, .1, 1, 0);
@@ -44,6 +46,7 @@ final class Suits {
 			if ("void".equals(own) && source.isOf(net.minecraft.entity.damage.DamageTypes.OUT_OF_WORLD) && ready(p, "void", 20 * 60)) { p.requestTeleport(p.getX(), w.getTopYInclusive() - 40, p.getZ()); p.fallDistance = 0; give(p, StatusEffects.SLOW_FALLING, 20 * 25, 0); return false; }
 			return true;
 		});
+		ServerLivingEntityEvents.AFTER_DEATH.register(Suits::spoils);
 		ServerLivingEntityEvents.ALLOW_DEATH.register((entity, source, amount) -> { // the strings hold it up once more
 			if (!(entity instanceof ServerPlayerEntity p) || !"puppet".equals(worn(p)) || source.isOf(net.minecraft.entity.damage.DamageTypes.OUT_OF_WORLD) || !ready(p, "puppet", 20 * 60 * 10)) return true;
 			p.setHealth(6); give(p, StatusEffects.REGENERATION, 160, 1); give(p, StatusEffects.INVISIBILITY, 100, 0); give(p, StatusEffects.SPEED, 160, 1);
@@ -53,6 +56,9 @@ final class Suits {
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, base, taken, blocked) -> {
 			if (!(entity.getWorld() instanceof ServerWorld w) || !(source.getAttacker() instanceof LivingEntity by) || by == entity || source.getSource() != by || !by.isAlive()) return;
 			if (by instanceof ServerPlayerEntity hitter && taken > 0) switch (String.valueOf(worn(hitter))) {
+				case "raptor", "tyrant" -> { if (entity.isAlive() && ready(hitter, "rip", 16)) { entity.timeUntilRegen = 0; entity.damage(w, w.getDamageSources().indirectMagic(by, by), taken * .35f); Fx.at(w, Fx.Kind.CLAWS, Fx.SCARLET, Fx.middle(entity), by.getRotationVec(1), entity.getWidth() + 1, 9); } }
+				case "croc", "nile" -> { entity.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 50, 2), by); hitter.heal(Math.min(2, taken * .08f)); }
+				case "powder" -> { if (ready(hitter, "powder", 60)) { Fx.at(w, Fx.Kind.BURST, Fx.CINDER, Fx.middle(entity), 2.4, 12); w.playSound(null, entity.getBlockPos(), net.minecraft.sound.SoundEvents.ENTITY_GENERIC_EXPLODE.value(), net.minecraft.sound.SoundCategory.PLAYERS, .7f, 1.4f); near(w, hitter, 7, e -> { if (e.squaredDistanceTo(entity) < 9) { e.timeUntilRegen = 0; e.damage(w, w.getDamageSources().indirectMagic(by, by), 7); } }); } }
 				case "moon" -> { if (entity.getType().isIn(net.minecraft.registry.tag.EntityTypeTags.ARTHROPOD) && entity.isAlive()) { int was = entity.timeUntilRegen; entity.timeUntilRegen = 0; entity.damage(w, w.getDamageSources().indirectMagic(by, by), taken * .3f); entity.timeUntilRegen = was; } }
 				case "mantid" -> { // a mantis waits, then strikes once
 					if (!ready(hitter, "mantid", 80)) break;
@@ -92,8 +98,32 @@ final class Suits {
 	private static final java.util.Map<String, Long> REST = new java.util.HashMap<>();
 	private static boolean ready(ServerPlayerEntity p, String what, int ticks) { long now = p.server.getTicks(); String k = p.getUuidAsString() + what; if (REST.getOrDefault(k, 0L) > now) return false; REST.put(k, now + ticks); return true; }
 
+	private static void near(ServerWorld w, ServerPlayerEntity p, double r, java.util.function.Consumer<LivingEntity> what) { for (LivingEntity e : w.getEntitiesByClass(LivingEntity.class, p.getBoundingBox().expand(r), e -> Arsenal.foe(p).test(e) && (e instanceof net.minecraft.entity.mob.Monster || e instanceof Critter c && c.species.hostile))) what.accept(e); }
+	/** What ordinary monsters leave behind for a suit. */
+	static void spoils(LivingEntity dead, net.minecraft.entity.damage.DamageSource source) {
+		if (!(dead.getWorld() instanceof ServerWorld w) || !(source.getAttacker() instanceof ServerPlayerEntity p) || !w.getGameRules().getBoolean(net.minecraft.world.GameRules.DO_MOB_LOOT) || dead.isBaby()) return;
+		var t = dead.getType(); String what = null; float chance = 0; int most = 1;
+		if (t == net.minecraft.entity.EntityType.CREEPER) { what = "powder_hide"; chance = .6f; most = 2; } else if (t == net.minecraft.entity.EntityType.ENDERMAN) { what = "ender_hide"; chance = .5f; most = 2; }
+		else if (t == net.minecraft.entity.EntityType.ZOMBIE || t == net.minecraft.entity.EntityType.HUSK || t == net.minecraft.entity.EntityType.DROWNED || t == net.minecraft.entity.EntityType.ZOMBIE_VILLAGER) { what = "grave_cloth"; chance = .45f; most = 2; }
+		else if (t == net.minecraft.entity.EntityType.POLAR_BEAR) { what = "bear_pelt"; chance = 1; most = 4; } else if (t == net.minecraft.entity.EntityType.GUARDIAN) { what = "guardian_scale"; chance = .7f; most = 2; } else if (t == net.minecraft.entity.EntityType.ELDER_GUARDIAN) { what = "guardian_scale"; chance = 1; most = 12; } else if (t == net.minecraft.entity.EntityType.BLAZE) { what = "blaze_plate"; chance = .6f; most = 2; }
+		if (what != null && w.random.nextFloat() < chance) dead.dropStack(w, new net.minecraft.item.ItemStack(Materials.get(what), 1 + w.random.nextInt(most)));
+	}
+
 	private static void tick(ServerWorld w, ServerPlayerEntity p, String suit, boolean slow) {
 		switch (suit) {
+			case "ivory" -> { if (slow) give(p, StatusEffects.RESISTANCE, 60, 0); }
+			case "stag" -> { if (!slow) return; give(p, StatusEffects.SPEED, 60, 0); give(p, StatusEffects.JUMP_BOOST, 60, 1); if (w.getBiome(p.getBlockPos()).isIn(net.minecraft.registry.tag.BiomeTags.IS_FOREST) || w.getBiome(p.getBlockPos()).isIn(net.minecraft.registry.tag.BiomeTags.IS_TAIGA)) give(p, StatusEffects.REGENERATION, 60, 0); }
+			case "croc" -> { if (slow && p.isTouchingWater()) { give(p, StatusEffects.WATER_BREATHING, 100, 0); give(p, StatusEffects.DOLPHINS_GRACE, 60, 0); give(p, StatusEffects.STRENGTH, 60, 1); } }
+			case "eagle" -> { if (slow) give(p, StatusEffects.SPEED, 60, 0); if (p.fallDistance > 1.5f && !p.isSneaking()) give(p, StatusEffects.SLOW_FALLING, 12, 0); }
+			case "raptor" -> { if (slow) { give(p, StatusEffects.SPEED, 60, 1); give(p, StatusEffects.HASTE, 60, 0); } }
+			case "ender" -> { if (slow) { give(p, StatusEffects.NIGHT_VISION, 300, 0); Fear.add(p, .006f); } if (p.fallDistance > 5) give(p, StatusEffects.SLOW_FALLING, 15, 0); }
+			case "grave" -> { p.removeStatusEffect(StatusEffects.HUNGER); p.removeStatusEffect(StatusEffects.WITHER); if (slow && w.getTime() % 80 == 0 && p.getHealth() < p.getMaxHealth() && (w.isNight() || w.getLightLevel(p.getBlockPos()) < 7)) p.heal(1); }
+			case "bear" -> { p.setFrozenTicks(0); p.removeStatusEffect(StatusEffects.SLOWNESS); if (slow && p.getHealth() < p.getMaxHealth() * .5f) { give(p, StatusEffects.STRENGTH, 60, 1); give(p, StatusEffects.RESISTANCE, 60, 0); } }
+			case "guardian" -> { if (slow && p.isTouchingWater()) { give(p, StatusEffects.CONDUIT_POWER, 100, 0); give(p, StatusEffects.WATER_BREATHING, 100, 0); } }
+			case "blaze" -> { if (slow) { give(p, StatusEffects.FIRE_RESISTANCE, 100, 0); near(w, p, 3.6, e -> e.setOnFireFor(4)); } }
+			case "winter" -> { p.setFrozenTicks(0); if (slow) { give(p, StatusEffects.RESISTANCE, 60, 0); near(w, p, 5, e -> { e.setFrozenTicks(260); e.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 60, 1), p); }); w.spawnParticles(ParticleTypes.SNOWFLAKE, p.getX(), p.getY() + 1, p.getZ(), 10, 2, 1, 2, .02); } }
+			case "nile" -> { p.removeStatusEffect(StatusEffects.POISON); if (slow) { give(p, StatusEffects.STRENGTH, 60, p.isTouchingWater() ? 2 : 1); give(p, StatusEffects.WATER_BREATHING, 100, 0); give(p, StatusEffects.DOLPHINS_GRACE, 60, 0); } }
+			case "tyrant" -> { if (slow) { give(p, StatusEffects.STRENGTH, 60, 1); give(p, StatusEffects.SPEED, 60, 0); } if (w.getTime() % 100 == 0) near(w, p, 7, e -> e.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 80, 0), p)); }
 			case "moon" -> { if (slow && (w.isNight() || w.getLightLevel(p.getBlockPos()) < 5)) give(p, StatusEffects.SPEED, 60, 0); if (slow) Fear.add(p, .008f); }
 			case "venom", "chitin" -> p.removeStatusEffect(StatusEffects.POISON);
 			case "wolf" -> { if (!slow) return; give(p, StatusEffects.SPEED, 60, 0); var pack = w.getEntitiesByClass(Critter.class, p.getBoundingBox().expand(20), c -> c.isTame() && p.getUuid().equals(c.owner())); if (!pack.isEmpty()) give(p, StatusEffects.STRENGTH, 60, 0); for (Critter c : pack) { c.addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, 60, 1)); c.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 60, 0)); } }
