@@ -460,11 +460,11 @@ public final class WorldGen {
 		critter(BiomeSelectors.includeByKey(BiomeKeys.SOUL_SAND_VALLEY), dev.center.arachnophobia.Critter.Species.BONE_MANTIS, 12, 1, 1);
 		critter(BiomeSelectors.foundInTheNether(), dev.center.arachnophobia.Critter.Species.EMBER_PEDE, 12, 1, 2);
 		critter(fresh, dev.center.arachnophobia.Critter.Species.DIVINGBEETLE, 22, 1, 2);
-		critter(fresh, dev.center.arachnophobia.Critter.Species.BACKSWIMMER, 24, 2, 5);
+		critter(fresh, dev.center.arachnophobia.Critter.Species.BACKSWIMMER, 8, 2, 4);
 		critter(fresh, dev.center.arachnophobia.Critter.Species.WATERSCORPION, 26, 1, 2);
 		critter(sea, dev.center.arachnophobia.Critter.Species.SEASTRIDER, 10, 1, 2);
-		critter(sea, dev.center.arachnophobia.Critter.Species.BACKSWIMMER, 10, 2, 4);
-		critter(BiomeSelectors.includeByKey(BiomeKeys.DEEP_OCEAN, BiomeKeys.DEEP_COLD_OCEAN, BiomeKeys.DEEP_FROZEN_OCEAN, BiomeKeys.DEEP_LUKEWARM_OCEAN, BiomeKeys.COLD_OCEAN), dev.center.arachnophobia.Critter.Species.ISOPOD, 24, 1, 3);
+		critter(sea, dev.center.arachnophobia.Critter.Species.BACKSWIMMER, 3, 1, 3);
+		critter(BiomeSelectors.includeByKey(BiomeKeys.DEEP_OCEAN, BiomeKeys.DEEP_COLD_OCEAN, BiomeKeys.DEEP_FROZEN_OCEAN, BiomeKeys.DEEP_LUKEWARM_OCEAN, BiomeKeys.COLD_OCEAN), dev.center.arachnophobia.Critter.Species.ISOPOD, 7, 1, 2);
 		critter(BiomeSelectors.includeByKey(BiomeKeys.COLD_OCEAN, BiomeKeys.DEEP_COLD_OCEAN, BiomeKeys.FROZEN_OCEAN, BiomeKeys.DEEP_FROZEN_OCEAN, BiomeKeys.OCEAN, BiomeKeys.DEEP_OCEAN), dev.center.arachnophobia.Critter.Species.SEASPIDER, 14, 1, 2);
 		critter(BiomeSelectors.includeByKey(BiomeKeys.WARM_OCEAN, BiomeKeys.LUKEWARM_OCEAN, BiomeKeys.DEEP_LUKEWARM_OCEAN), dev.center.arachnophobia.Critter.Species.MANTISSHRIMP, 18, 1, 2);
 		critter(shore, dev.center.arachnophobia.Critter.Species.SANDHOPPER, 40, 4, 8);
