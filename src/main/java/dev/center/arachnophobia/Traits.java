@@ -41,6 +41,8 @@ public final class Traits {
 	Traits armor(double a) { armor = a; return this; }
 	Traits like(String who, double p) { voice = who; pitch = (float) p; return this; }
 	Traits pitch(double p) { pitch = (float) p; return this; }
+	/** The pitch of a throat the game itself lends. */
+	Traits tone(double p) { return pitch(p); }
 	Traits eats(Supplier<Item> f) { food = f; return this; }
 	Traits ride(double speed, double jump, double seat) { mount = true; ride = (float) speed; leap = (float) jump; this.seat = seat; return this; }
 	Traits touch(RegistryEntry<StatusEffect> what, int ticks, int level) { touch.add(new Touch(what, ticks, level)); return this; }

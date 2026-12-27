@@ -80,9 +80,9 @@ public final class Net {
 		@Override public Id<Stage> getId() { return ID; }
 	}
 
-	/** Client to server: show me my jewels. */
+	/** Client to server: show me my jewels or my backpack; from SORT on: put this box in order. */
 	public record Open(int what) implements CustomPayload {
-		public static final int JEWELS = 0;
+		public static final int JEWELS = 0, PACK = 1, SORT = 2;
 		public static final Id<Open> ID = new Id<>(Arachnophobia.id("open"));
 		public static final PacketCodec<RegistryByteBuf, Open> CODEC = PacketCodec.of((v, buf) -> buf.writeVarInt(v.what), buf -> new Open(buf.readVarInt()));
 		@Override public Id<Open> getId() { return ID; }

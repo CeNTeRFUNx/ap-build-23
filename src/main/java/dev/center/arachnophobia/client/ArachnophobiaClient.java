@@ -19,7 +19,7 @@ public class ArachnophobiaClient implements ClientModInitializer {
 		Arachnophobia.TYPES.forEach((kind, type) -> EntityRendererRegistry.register(type, context -> new SpiderRenderer(context, kind)));
 		Arachnophobia.CRITTERS.forEach((species, type) -> EntityRendererRegistry.register(type, context -> new CritterRenderer(context, species)));
 		EntityRendererRegistry.register(Arachnophobia.WEB_SHOT, context -> new FlyingItemEntityRenderer<>(context, 1.3f, true));
-		Gear.register(); Heavy.register(); Heavens.register(); Giant.register(); ArachnoMenu.inGame(); Bench.register();
+		Gear.register(); Heavy.register(); Handy.register(); Cuddle.register(); Heavens.register(); Giant.register(); ArachnoMenu.inGame(); Bench.register();
 		net.fabricmc.fabric.api.event.player.AttackEntityCallback.EVENT.register((p, w, hand, t, hit) -> { if (w.isClient) Shape.swing(t); return net.minecraft.util.ActionResult.PASS; });
 		net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer(Arachnophobia.ID).ifPresent(c -> net.fabricmc.fabric.api.resource.ResourceManagerHelper.registerBuiltinResourcePack(Arachnophobia.id("modern_blocks"), c, net.minecraft.text.Text.translatable("pack.arachnophobia_nightmare.modern_blocks"), net.fabricmc.fabric.api.resource.ResourcePackActivationType.NORMAL));
 		BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getCutout(), Content.COCOON, Content.EGG_SAC, Content.ALTAR, Content.BONEWOOD_SAPLING, Content.GLOAMWOOD_SAPLING, Content.GLOOM_GRASS, Content.TALL_GLOOM_GRASS, Content.WEB_FERN, Content.THORN_BUSH, Content.BONE_STALK, Content.WIDOW_ROSE, Content.MOON_BELLS, Content.EMBER_BLOOM, Content.DIMPLECUP, Content.PLUMPHELM, Content.CRYSTAL_ROOTS, Content.GLOW_SPROUTS, Content.SILK_REED, Content.EMBER_VINE, Content.SILK_VINES);
@@ -49,7 +49,7 @@ public class ArachnophobiaClient implements ClientModInitializer {
 		WorldRenderEvents.AFTER_TRANSLUCENT.register(FxDraw::draw);
 		WorldRenderEvents.AFTER_ENTITIES.register(Stagecraft::draw);
 		WorldRenderEvents.AFTER_ENTITIES.register(Scares::draw); WorldRenderEvents.AFTER_ENTITIES.register(Gibs::draw);
-		ClientPlayConnectionEvents.DISCONNECT.register((h, c) -> { Cinema.stop(); FxDraw.stop(); Gibs.clear(); Scares.stop(); Audio.stop(); Pages.stop(); Atmosphere.sanity = 1; Atmosphere.threat = 0; });
+		ClientPlayConnectionEvents.DISCONNECT.register((h, c) -> { Cinema.stop(); FxDraw.stop(); Gibs.clear(); Cuddle.clear(); Scares.stop(); Audio.stop(); Pages.stop(); Atmosphere.sanity = 1; Atmosphere.threat = 0; });
 		ClientTickEvents.END_CLIENT_TICK.register(c -> { Cinema.tick(); Atmosphere.tick(c); Stagecraft.tick(c); Scares.tick(c); Audio.tick(c); Pages.tick(c); Gibs.tick(c); });
 		EmberSky.register(); Panels.register();
 		WorldRenderEvents.START.register(c -> SpiderRenderer.newFrame());

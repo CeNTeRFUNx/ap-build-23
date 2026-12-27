@@ -1,0 +1,1 @@
+{"structures":[{"structure":"arachnophobia_nightmare:pride","weight":1},{"structure":"arachnophobia_nightmare:coil","weight":1}],"placement":{"type":"minecraft:random_spread","spacing":20,"separation":9,"salt":91300503,"exclusion_zone":{"other_set":"arachnophobia_nightmare:hamlets","chunk_count":8}}}

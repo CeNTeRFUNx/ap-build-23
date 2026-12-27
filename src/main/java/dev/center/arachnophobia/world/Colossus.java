@@ -61,9 +61,9 @@ public class Colossus extends Structure {
 			int lo = h[3], hi = h[21]; long sum = 0; for (int k = 3; k < 22; k++) sum += h[k]; // a single pit or crag does not count
 			int even = (int) (sum / 19);
 			if (shape.equals("sunken")) { if (hi > 43 || hi - lo > 18) return Optional.empty(); return found(c, x, Math.min(even, 40), z); }
-			int dry = switch (shape) { case "hamlet" -> 62; case "mastaba", "apiary", "lanternmine", "viaduct" -> 63; default -> 58; }, slope = switch (shape) { case "hamlet" -> 11; case "mastaba", "apiary" -> 17; case "lanternmine" -> 18; case "viaduct" -> 22; default -> 24; };
+			int dry = switch (shape) { case "hamlet" -> 62; case "mastaba", "apiary", "lanternmine", "viaduct" -> 63; case "pride" -> 62; case "coil" -> 56; default -> 58; }, slope = switch (shape) { case "hamlet" -> 11; case "mastaba", "apiary" -> 17; case "lanternmine" -> 18; case "viaduct" -> 22; case "coil" -> 12; case "pride" -> 26; default -> 24; };
 			if (lo < dry || hi - lo > slope || h[0] < dry - 6) return Optional.empty();
-			at = even;
+			at = shape.equals("coil") ? Math.max(even, 62) : even;
 		}
 		return found(c, x, at, z);
 	}
@@ -154,6 +154,8 @@ public class Colossus extends Structure {
 					case "mastaba" -> rank == 2 ? c.apply(Critter.Species.EMPTYARMOR) : k.apply(rank == 1 ? Kind.STAGBEETLE : Kind.SCARAB);
 					case "sunken" -> c.apply(rank == 1 ? Critter.Species.WATERSCORPION : i % 2 == 0 ? Critter.Species.BUBBLE_SPIDER : Critter.Species.WATERSCORPION);
 					case "lanternmine" -> rank == 1 ? c.apply(Critter.Species.WHIPSPIDER) : i % 3 == 0 ? c.apply(Critter.Species.SCULKROACH) : c.apply(i % 3 == 1 ? Critter.Species.TAIL_SPIDER : Critter.Species.BONE_SNAKE);
+					case "pride" -> c.apply(rank == 1 ? Critter.Species.GORILLA : i % 3 == 0 ? Critter.Species.TIGER : Critter.Species.LIONESS);
+					case "coil" -> rank == 1 ? c.apply(Critter.Species.TWOHEAD_SNAKE) : i % 3 == 0 ? k.apply(Kind.COBRA) : c.apply(Critter.Species.ANACONDA);
 					case "viaduct" -> rank == 1 ? c.apply(Critter.Species.BONE_MANTIS) : c.apply(i % 3 == 0 ? Critter.Species.BONE_SNAKE : i % 3 == 1 ? Critter.Species.RIBCRAWLER : Critter.Species.SIXEYE_SPIDER);
 					case "pyrefort" -> rank == 1 ? c.apply(Critter.Species.EMBER_PEDE) : i % 4 == 3 ? c.apply(Critter.Species.MAGMAROACH) : k.apply(Kind.FIREANT);
 					case "apiary" -> k.apply(rank == 1 ? Kind.HONEYGUARD : i % 3 == 0 ? Kind.HORNET : Kind.HONEYGUARD);

@@ -80,6 +80,26 @@ def face(w,h,b,side,rs):
         for _ in range(w*h//30+1):x,y=rs.integers(w),rs.integers(h);al.setdefault(k,np.zeros((h,w),bool))[y,x]=True;G[y,x]=True
     if 'cracks' in p:
         m=q[(yy+oy+5)%16,(xx+ox+3)%16]<-.95;k=b.get('sp',('fire',4));al[k]=m;G|=m;m2=q[(yy+oy+5)%16,(xx+ox+3)%16]<-1.6;al[(k[0],min(7,k[1]+2))]=m2
+    if 'tabby' in p and side!='down': # ragged stripes across the body, rings round a leg
+        q2=(yy if h>w*1.6 and side!='top' else xx if side in('side',) else yy) if side!='front' else xx;m=((q2*1.+np.round(.9*np.sin((yy if q2 is xx else xx)*.8+ox)))%b.get('gap',4)==0)&(rs.random((h,w))>.10);al[b.get('sp',('black',3))]=m
+    if 'patch' in p: # big blots of other colours
+        for r2 in b['sps']:
+            for _ in range(max(1,round(w*h/55))):
+                px_,py_,rr=rs.uniform(0,w),rs.uniform(0,h),rs.uniform(1.6,3.2);al[r2]=al.get(r2,np.zeros((h,w),bool))|(np.hypot(xx-px_,(yy-py_)*1.15)<rr)
+    if 'rosette' in p and side not in('down',):
+        m=np.zeros((h,w),bool)
+        for gx_ in range(-1,w//4+1):
+            for gy_ in range(-1,h//4+1):
+                cx_,cy_=gx_*4+1+2*(gy_%2)+rs.integers(2),gy_*4+1+rs.integers(2)
+                for dx_,dy_ in((0,0),(1,0),(0,1),(2,1)):
+                    if rs.random()<.82 and 0<=cx_+dx_<w and 0<=cy_+dy_<h:m[cy_+dy_,cx_+dx_]=True
+        al[b.get('sp',('black',2))]=m
+    if 'net' in p: # brown fields, pale lines between them
+        sx_,sy_=[rs.uniform(-1,w+1,max(4,w*h//13)),rs.uniform(-1,h+1,max(4,w*h//13))];D2=np.sort(np.hypot(xx[...,None]-sx_,yy[...,None]-sy_),-1);al[b.get('sp',('cream',5))]=(D2[...,1]-D2[...,0]<.85)
+    if 'diamond' in p and side in('top','side','front'): # the back of a great snake
+        u_=xx if side!='side' else yy;v_=yy if side!='side' else xx;W2=w if side!='side' else h;k_=np.abs((v_+ox)%10-5)/5.;c_=np.abs(u_-(W2-1)/2)/max(1,(W2-1)/2) if side!='side' else np.where(u_<W2*.5,1-u_/max(1,W2*.5),2)
+        al[('boa',1)]=np.abs(c_-(1-k_))<.22;al[('boay',5)]=(c_<(1-k_)-.22)
+        if side=='side':al[('boay',6)]=(yy>=h-2)
     if 'glow' in p:G[:]=True;f=f*.4+3.4
     if 'fringe' in p and side not in('top','down'):A&=~((yy==h-1)&((xx*5+ox)%3!=0)|(yy==h-2)&((xx*5+ox)%5==0))
     if 'mem' in p: # membrane with fingers and a scalloped rim; flat boxes only

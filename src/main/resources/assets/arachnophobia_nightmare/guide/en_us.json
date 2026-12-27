@@ -837,6 +837,30 @@
       "t": "The hole pulls, then bursts. Run sideways."
      }
     ]
+   },
+   {
+    "h": "The Jungle King",
+    "x": [
+     {
+      "t": "Jungle. A yard with a sun on its floor before a stepped mountain. The altar is in the middle."
+     },
+     {
+      "m": "arachnophobia_nightmare:jungle_king",
+      "t": "His roar takes your legs: keep away. The leap lands where you stood."
+     }
+    ]
+   },
+   {
+    "h": "Titanoboa",
+    "x": [
+     {
+      "t": "Swamp. A well with a road down its wall, a hall below. Three stores behind the wall."
+     },
+     {
+      "m": "arachnophobia_nightmare:titanoboa",
+      "t": "When she closes the ring run away from her, not around."
+     }
+    ]
    }
   ]
  },
@@ -1314,6 +1338,53 @@
      {
       "m": "arachnophobia_nightmare:dragonfly",
       "t": "Giant Dragonfly. Slime. The fastest."
+     }
+    ]
+   },
+   {
+    "h": "Giants",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:elephant",
+      "t": "Elephant. Melon slices. Tramples foes."
+     },
+     {
+      "m": "arachnophobia_nightmare:giraffe",
+      "t": "Giraffe. Apples."
+     },
+     {
+      "m": "arachnophobia_nightmare:rhino",
+      "t": "Rhinoceros. Hay. Keep your distance."
+     }
+    ]
+   },
+   {
+    "h": "Savanna and jungle",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:zebra",
+      "t": "Zebra. Wheat."
+     },
+     {
+      "m": "arachnophobia_nightmare:ostrich",
+      "t": "Ostrich. Seeds. Outruns them all."
+     },
+     {
+      "m": "arachnophobia_nightmare:tiger",
+      "t": "Tiger. Beef. Attacks first."
+     }
+    ]
+   },
+   {
+    "h": "The lion",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:lion_cub",
+      "t": "The cub comes from the Jungle King. Beef makes it grow faster."
+     },
+     {
+      "m": "arachnophobia_nightmare:lion",
+      "t": "In half an hour it is a lion. Takes a beast saddle."
      }
     ]
    }
@@ -2723,6 +2794,137 @@
      {
       "w": "arachnophobia_nightmare:giant_bristle",
       "t": "A hair off its leg. Makes giants' arms without a trophy from a boss."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "i": "arachnophobia_nightmare:tabby_cat_spawn_egg",
+  "n": "Cats",
+  "c": 11036730,
+  "l": [
+   {
+    "h": "Making friends",
+    "x": [
+     {
+      "t": "Fish, three to five times. Use: sit or come. Sneak + use with an empty hand: pick up. On a block: put down."
+     },
+     {
+      "t": "In your arms a cat survives any portal, teleport and even your death. She calms your nerves. Ordinary cats can be carried too."
+     }
+    ]
+   },
+   {
+    "h": "At home",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:tabby_cat",
+      "t": "Tabby, ginger, calico, fold and munchkin live in meadows."
+     },
+     {
+      "m": "arachnophobia_nightmare:maine_coon",
+      "t": "Maine Coon. Taiga. The largest at home."
+     },
+     {
+      "m": "arachnophobia_nightmare:sphynx_cat",
+      "t": "Sphynx. Desert."
+     }
+    ]
+   },
+   {
+    "h": "In the wild",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:forest_lynx",
+      "t": "Lynx. Woods and taiga."
+     },
+     {
+      "m": "arachnophobia_nightmare:serval",
+      "t": "Serval and caracal. Savanna."
+     },
+     {
+      "m": "arachnophobia_nightmare:snow_leopard",
+      "t": "Snow Leopard. Snow. Too big to carry."
+     }
+    ]
+   },
+   {
+    "h": "Not quite cats",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:spider_cat",
+      "t": "Spider Cat. Woods and web lands. Walks on walls."
+     },
+     {
+      "m": "arachnophobia_nightmare:nekomata",
+      "t": "Nekomata. Cherry grove. Sets foes on fire."
+     },
+     {
+      "m": "arachnophobia_nightmare:ghost_cat",
+      "t": "Ghost Cat. Dark forest."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "i": "arachnophobia_nightmare:pack_leather",
+  "n": "Packs and Order",
+  "c": 5925444,
+  "l": [
+   {
+    "h": "Backpack",
+    "x": [
+     {
+      "t": "G: open. Seen on your back. A pack does not go into a pack."
+     },
+     {
+      "r": [
+       "minecraft:leather",
+       "minecraft:string",
+       "minecraft:leather",
+       "minecraft:leather",
+       "minecraft:chest",
+       "minecraft:leather",
+       "minecraft:leather",
+       "minecraft:leather",
+       "minecraft:leather"
+      ],
+      "o": "arachnophobia_nightmare:pack_leather",
+      "n": 1,
+      "l": "Leather: 18 slots"
+     }
+    ]
+   },
+   {
+    "h": "More room",
+    "x": [
+     {
+      "w": "arachnophobia_nightmare:pack_silk",
+      "t": "Leather pack + silk block. 27 slots."
+     },
+     {
+      "w": "arachnophobia_nightmare:pack_chitin",
+      "t": "Silk + royal chitin. 45 slots."
+     },
+     {
+      "w": "arachnophobia_nightmare:pack_lord",
+      "t": "Shell + lord seal. 54 slots."
+     },
+     {
+      "g": "What is inside stays when you upgrade."
+     }
+    ]
+   },
+   {
+    "h": "Sorting",
+    "x": [
+     {
+      "t": "Middle click on a slot sorts the chest or your own things. The button with stripes does the same."
+     },
+     {
+      "t": "The arrow button puts away everything the chest already has."
      }
     ]
    }

@@ -106,7 +106,7 @@ public final class Jewels {
 			if (source.getAttacker() instanceof ServerPlayerEntity p && favour(p, "serpentine")) p.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 60, 1, true, false, true));
 			if (dead instanceof ServerPlayerEntity p && !p.getServerWorld().getGameRules().getBoolean(net.minecraft.world.GameRules.KEEP_INVENTORY) && !worn(p).isEmpty()) { for (ItemStack s : worn(p)) if (!s.isEmpty()) p.dropItem(s.copy(), true, false); p.setAttached(WORN, List.of()); }
 		});
-		net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.registerGlobalReceiver(Net.Open.ID, (m, c) -> { if (m.what() == Net.Open.JEWELS && c.player().isAlive() && !c.player().isSpectator()) open(c.player()); });
+		net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.registerGlobalReceiver(Net.Open.ID, (m, c) -> { if (m.what() == Net.Open.PACK) Satchel.open(c.player()); else if (m.what() >= Net.Open.SORT) Sorter.run(c.player(), m.what() - Net.Open.SORT); else if (m.what() == Net.Open.JEWELS && c.player().isAlive() && !c.player().isSpectator()) open(c.player()); });
 	}
 	public static void open(ServerPlayerEntity p) { p.openHandledScreen(new SimpleNamedScreenHandlerFactory((id, inv, who) -> new Panel(id, inv, new Case(p)), Text.translatable("container." + Arachnophobia.ID + ".jewels"))); }
 

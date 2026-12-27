@@ -1,8 +1,9 @@
 from sculpt import *
 from concurrent.futures import ProcessPoolExecutor as PE
 G='/home/claude/work/mod/src/main/resources/assets/arachnophobia_nightmare/textures/gui/bossbar/'
-E_=dict(**{q:75 for q in 'clockmaker mothqueen icegiant hydra mirrorknight rottree voidherald organist'.split()},emperor=75,colossus=75,reaper=75,thousand=75,hive=75,skullback=75,broodmother=91,twin=91,abyss=91,boneking=91,antqueen=91,mantisdragon=91,scolomother=91,serpentmother=91,skyqueen=91,mawking=91,leviathan=110,sleeper=110,voidmother=110,mirequeen=75,gravewarden=75,chitinknight=75,puppeteer=75,cinderbull=75,butcher=75,bride=75,headsman=75,ashlich=75,progenitor=110,pharaoh=75,swarmqueen=75,tidelord=75,deadlamp=75,elderpede=75,pyremarshal=75)
-FILL=dict(clockmaker='gold',mothqueen='pink',icegiant='frost',hydra='venom',mirrorknight='ghost',rottree='moss',voidherald='vio',organist='gold',broodmother='blood',twin='purple',abyss='teal',boneking='fire',antqueen='fire',mantisdragon='venom',scolomother='gore',serpentmother='amber',skyqueen='teal',mawking='gore',hive='amber',skullback='gore',colossus='moss',reaper='gore',thousand='fire',leviathan='ghost',sleeper='teal',voidmother='vio',emperor='venom',mirequeen='venom',gravewarden='gore',chitinknight='blood',puppeteer='gold',cinderbull='fire',butcher='gore',bride='silk',headsman='ghost',ashlich='fire',progenitor='gore',pharaoh='gold',swarmqueen='amber',tidelord='teal',deadlamp='fire',elderpede='gold',pyremarshal='fire')
+E_=dict(**{q:75 for q in 'clockmaker mothqueen icegiant hydra mirrorknight rottree voidherald organist'.split()},emperor=75,colossus=75,reaper=75,thousand=75,hive=75,skullback=75,broodmother=91,twin=91,abyss=91,boneking=91,antqueen=91,mantisdragon=91,scolomother=91,serpentmother=91,skyqueen=91,mawking=91,leviathan=110,sleeper=110,voidmother=110,mirequeen=75,gravewarden=75,chitinknight=75,puppeteer=75,cinderbull=75,butcher=75,bride=75,headsman=75,ashlich=75,progenitor=110,pharaoh=75,swarmqueen=75,tidelord=75,deadlamp=75,elderpede=75,pyremarshal=75,jungle_king=75,titanoboa=75)
+FILL=dict(clockmaker='gold',mothqueen='pink',icegiant='frost',hydra='venom',mirrorknight='ghost',rottree='moss',voidherald='vio',organist='gold',broodmother='blood',twin='purple',abyss='teal',boneking='fire',antqueen='fire',mantisdragon='venom',scolomother='gore',serpentmother='amber',skyqueen='teal',mawking='gore',hive='amber',skullback='gore',colossus='moss',reaper='gore',thousand='fire',leviathan='ghost',sleeper='teal',voidmother='vio',emperor='venom',mirequeen='venom',gravewarden='gore',chitinknight='blood',puppeteer='gold',cinderbull='fire',butcher='gore',bride='silk',headsman='ghost',ashlich='fire',progenitor='gore',pharaoh='gold',swarmqueen='amber',tidelord='teal',deadlamp='fire',elderpede='gold',pyremarshal='fire',jungle_king='gold',titanoboa='venom')
+RP['mane_']=RP['rust'] if 'rust' in RP else RP['chitin']
 S=np.sin;C=np.cos;pit=mat('pit',0,spec=0)
 def eye(r,b=.45):return mat(r,0,kind=1,glow=1,bias=b)
 def rail(s,E,m,th=1.35,y=3.7,wob=.35,seed=1,gap=0):
@@ -555,6 +556,27 @@ def pyremarshal(s,t,E): # a crested helm, crossed halberds, coals along the bar
     for q in(-1,1):s.tube([(q*-24,-20,z-3),(q*24,22,z-3)],[1.1,1.1],mat('wood' if 'wood' in RP else 'chitin',.2),.2,n=8);s.tri((q*22,14,z-1),(q*36,17,z-1),(q*28,29,z-1),k,.5,.5);s.tube([(q*24,22,z-2),(q*30,31,z-2)],[1.4,.2],g,.2,n=4)
     s.ell((0,1,z),(11.6,10.6,7),r,1.);s.ell((0,7,z+1),(12.6,6.4,7),k,.8);s.tube([(-11.6,3,z+5),(0,1.6,z+8.4),(11.6,3,z+5)],[1.4,1.8,1.4],g,.3);[flame(s,x,11,9+4*(x==0),'fire',t+x,.72,z+1) for x in(-5,0,5)]
     s.both(lambda X,q:(s.ell(X(5.4,-1.6,z+7),(2.6,1.5,1.4),eye('fire',.85),.1),s.tube([X(5,-7,z+5),X(10,-12-S(t),z+7),X(3.6,-17-S(t),z+8)],[2.8,2.2,.3],k,.4),s.tube([X(8,11,z),X(15,19,z),X(24,18+1.6*S(t),z)],[1.4,1.1,.3],r,.3)))
+def jungle_king(s,t,E): # a crowned head in its mane, paws upon the bar
+    m=mat('mane_',.4,.75,bias=-.04);g=mat('gold',.2,.5,spec=.9);f=mat('amber',.3,.6,bias=.06);b=mat('bone',.12,.4);v=mat('moss',.4,.7);z=7;rail(s,E,g,1.4)
+    for i in range(7):s.both(lambda X,q:(s.tube([X(E+1-i*7.2,4,0),X(E+2-i*7.2,8+S(t+i),0)],[1.7,.3],v,.4,n=3),s.tube([X(E-2-i*7.2,-4,0),X(E-1-i*7.2,-8-1.4*(i%2)+.5*S(t+i),0)],[1.6,.3],v,.4,n=3)))
+    for k,(R1,n,bb) in enumerate(((21,17,-3),(17.5,14,0),(14,12,2))):
+        for i in range(n):
+            a=2*np.pi*i/n+k*.2;r=R1*(1+.05*S(t+i*1.7));s.tube([(C(a)*7,2+S(a)*6,z+bb-4),(C(a)*r*.66,2+S(a)*r*.62,z+bb-2),(C(a+.12)*r,2+S(a+.12)*r*.9,z+bb-4)],[4.6,3.8,.4],m,.7,n=5)
+    s.ell((0,3,z+4),(9.4,9,7),f,1.);s.ell((0,-3,z+10),(5.2,4.4,5),b,1.2);s.ell((0,-.4,z+14.6),(2.2,1.4,1.4),pit,.3);s.tube([(0,-1.6,z+14.4),(0,-4.4,z+14)],[.5,.5],pit,.1,n=3)
+    s.both(lambda X,q:(s.ell(X(4.6,4.6,z+9.4),(2.2,1.5,1.6),eye('gold',.7+.15*S(t)),.1),s.tube([X(1.6,8,z+9),X(4.6,7.4,z+10),X(7.8,8.6,z+8)],[1,1.5,.6],m,.4),s.ell(X(8.6,12,z+2),(3,3.2,2),f,.6),s.tube([X(2.4,-6,z+13),X(2.6,-10.4,z+13)],[1.1,.25],b,.2,n=3)))
+    for i in range(5):x=(i-2)*3.6;s.tube([(x,12.4,z+6),(x*1.12,18+(2-abs(i-2))*1.8,z+6)],[1.5,.4],g,.4,n=3)
+    s.tube([(-8.4,12,z+6),(0,13.4,z+8),(8.4,12,z+6)],[1.5,1.7,1.5],g,.4);s.ell((0,14,z+9.4),(1.6,1.6,1.4),eye('gore',.8),.1)
+    s.both(lambda X,q:(s.ell(X(31,-1+.5*S(t+q),z-2),(7,5.4,5),f,1.),[s.tube([X(27+i*3.6,-4.4+.5*S(t+q),z+2),X(27+i*3.6,-9+.5*S(t+q),z+3)],[1.2,.25],b,.2,n=3) for i in range(3)]))
+def titanoboa(s,t,E): # the bar lies in her coils
+    c=mat('moss',.35,.55,ring=.35,rfreq=1.6,bias=-.06);d=mat('gold',.25,.5,bias=-.12);b=mat('bone',.12,.4);z=7;rail(s,E,mat('moss',.4,.7,bias=-.14),1.2)
+    for k in range(5):
+        for q in(-1,1):
+            x=q*(22+k*12.4);a=8.6-k*.7;s.tube([(x-6,-a*.72,-4),(x-3,a*.62,3),(x+1+S(t+k)*.4,a,4),(x+4,a*.2,3),(x+6,-a*.74,-4)],[3.6-k*.35]*5,c,.7,n=9);s.ell((x-.6,a*.86,6.4),(1.8-k*.15,1.,1),d,.2)
+    s.tube([(E+4,2,0),(E+12,6+S(t),0),(E+20,2+2*S(t),0)],[2.4,1.6,.3],c,.6)
+    s.tube([(-14,-6,0),(-10,-12,2),(0,-13,3),(9,-8,3),(8,3,3),(0,8,4)],[5.4,6,6.4,6.6,6.6,6.4],c,1.,n=14)
+    s.ell((0,8,z+3),(11,7.6,7),c,1.);s.ell((0,4.6,z+9),(8,4.6,6.4),c,1.);s.ell((0,-.6,z+7),(7.4,2.,6),mat('gore',.1,.3),.3);s.ell((0,-4.4+S(t),z+7),(7.,2.4,6),d,.6)
+    s.both(lambda X,q:(s.ell(X(7,9.6,z+7),(2.3,2.,2),eye('gold',.75+.12*S(t)),.1),s.ell(X(7.2,9.6,z+8.8),(.6,1.7,.7),pit,0),s.tube([X(4.6,2,z+13),X(5.,-4,z+13.4)],[1.3,.25],b,.2,n=4),s.tube([X(7,14,z+1),X(12,19,z-1),X(15,25,z-3)],[2,1.4,.3],b,.5),s.tube([X(5.6,-3.4,z+11),X(5.4,0,z+12)],[.9,.2],b,.2,n=3)))
+    s.tube([(0,-3,z+12),(1.4*S(t*2),-8,z+15)],[.9,.7],mat('gore',.05,bias=.1),.2,n=4);s.both(lambda X,q:s.tube([(1.4*S(t*2),-8,z+15),(1.4*S(t*2)+q*2.4,-11.4,z+15)],[.6,.2],mat('gore',.05,bias=.1),.2,n=3))
 NF=8
 def frame(a):
     n,k=a;s=Sculpt();globals()[n](s,k*2*np.pi/NF,E_[n]);o,z=s.render();E=E_[n];h=4 if E<110 else 5;y0=44-h//2;w=o[y0:y0+h,160-E:160+E];zz=z[y0:y0+h,160-E:160+E];w[zz<4.5]=0;return o

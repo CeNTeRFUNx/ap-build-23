@@ -75,13 +75,17 @@ final class Guide extends Screen {
 		if (d > 0) { if (leafAt + 2 < book.get(chapterAt).leaves.size()) go(chapterAt, leafAt + 2); else if (chapterAt + 1 < book.size()) go(chapterAt + 1, 0); }
 		else if (leafAt > 0) go(chapterAt, leafAt - 2); else if (chapterAt > 0) go(chapterAt - 1, book.get(chapterAt - 1).leaves.size() - 1 & ~1);
 	}
-	private int tabY(int i) { return 14 + i * Math.min(21, (H - 26) / Math.max(1, book.size())); }
+	/** Ribbons hang on both sides of the book, half of the chapters each, so that none lies on another. */
+	private int half() { return (book.size() + 1) / 2; }
+	private boolean left(int i) { return i >= half(); }
+	private int tabY(int i) { return 14 + (left(i) ? i - half() : i) * Math.max(20, Math.min(24, (H - 30) / Math.max(1, half()))); }
+	private int tab(double x, double y) { if (x > 12 && x < W - 12) return -1; for (int i = 0; i < book.size(); i++) if (left(i) == x < W / 2.0 && x > -20 && x < W + 20 && y >= tabY(i) && y < tabY(i) + 19) return i; return -1; }
 	@Override
 	public boolean mouseClicked(double mx, double my, int b) {
 		if (b != 0) return super.mouseClicked(mx, my, b);
 		float k = scale(); double x = (mx - (width - W * k) / 2) / k, y = (my - (height - (H + 28) * k) / 2) / k;
 		if (y > H + 1 && y < H + 17) { if (x >= 20 && x < 120) { turn(-1); return true; } if (x >= W - 120 && x < W - 20) { turn(1); return true; } if (x > W / 2.0 - 30 && x < W / 2.0 + 30) { go(0, 0); return true; } }
-		if (x > W - 12) { for (int i = 0; i < book.size(); i++) if (y >= tabY(i) && y < tabY(i) + 19) { go(i, 0); return true; } return true; }
+		int on = tab(x, y); if (on >= 0) { go(on, 0); return true; } if (x > W - 12 || x < 12) return true;
 		turn(x > W / 2.0 ? 1 : -1); return true;
 	}
 	@Override public boolean mouseScrolled(double x, double y, double h, double v) { turn(v < 0 ? 1 : -1); return true; }
@@ -105,7 +109,7 @@ final class Guide extends Screen {
 		boolean first = chapterAt == 0 && leafAt == 0, last = chapterAt == book.size() - 1 && leafAt + 2 >= ch.leaves.size();
 		button(textRenderer, c, 20, 100, "guide.back", first, mx, my, -1); button(textRenderer, c, W - 120, 100, "guide.next", last, mx, my, 1); button(textRenderer, c, W / 2 - 30, 60, "guide.start", first, mx, my, 0);
 		// a dog-ear on the corner under the cursor: this is where the leaf turns
-		if (my > 14 && my < H - 8 && mx > 8 && mx < W - 14) { boolean right = mx > W / 2.0; if (right ? !last : !first) for (int i = 0; i < 13; i++) c.fill(right ? W - 30 + i : 17, H - 26 + i, right ? W - 17 : 30 - i, H - 25 + i, 0x907A5A3A); }
+		if (my > 14 && my < H - 8 && mx > 14 && mx < W - 14) { boolean right = mx > W / 2.0; if (right ? !last : !first) for (int i = 0; i < 13; i++) c.fill(right ? W - 30 + i : 17, H - 26 + i, right ? W - 17 : 30 - i, H - 25 + i, 0x907A5A3A); }
 		c.getMatrices().pop();
 		float small = Math.min(1, width / 420f); String tip = Text.translatable("guide." + Arachnophobia.ID + ".hint").getString(); int ty = (int) Math.min(height - 9 * small - 1, oy + (H + 20) * k);
 		c.getMatrices().push(); c.getMatrices().translate(width / 2f, ty, 0); c.getMatrices().scale(small, small, 1); c.drawText(textRenderer, tip, -textRenderer.getWidth(tip) / 2, 0, 0xFFCBB99A, true); c.getMatrices().pop();
@@ -120,10 +124,10 @@ final class Guide extends Screen {
 	}
 
 	private void ribbon(DrawContext c, int i, double mx, double my) {
-		Chapter ch = book.get(i); boolean on = i == chapterAt; int y = tabY(i), x0 = W - 16, x1 = W + (on ? 12 : my >= y && my < y + 19 && mx > W - 12 ? 10 : 6), col = ch.color, dark = 0xFF000000 | (col >> 16 & 255) * 6 / 10 << 16 | (col >> 8 & 255) * 6 / 10 << 8 | (col & 255) * 6 / 10;
-		c.fill(x0, y, x1, y + 18, dark); c.fill(x0, y + 1, x1 - 1, y + 17, col); c.fill(x0, y + 2, x1 - 2, y + 3, 0x30FFFFFF);
-		c.getMatrices().push(); c.getMatrices().translate(x1 - 16, y + 2, 0); c.getMatrices().scale(.86f, .86f, .86f); c.drawItem(ch.icon, 0, 0); c.getMatrices().pop();
-		if (mx > W - 12 && mx < W + 14 && my >= y && my < y + 18) { int w = textRenderer.getWidth(ch.name); c.getMatrices().push(); c.getMatrices().translate(0, 0, 300); c.fill(W + 14, y + 3, W + 20 + w, y + 16, 0xE0140C0A); c.drawText(textRenderer, ch.name, W + 17, y + 6, 0xFFE8D8B8, false); c.getMatrices().pop(); }
+		Chapter ch = book.get(i); boolean on = i == chapterAt, over = tab(mx, my) == i, l = left(i); int y = tabY(i), out = on ? 14 : over ? 11 : 7, x0 = l ? -out : W - 16, x1 = l ? 16 : W + out, col = ch.color, dark = 0xFF000000 | (col >> 16 & 255) * 6 / 10 << 16 | (col >> 8 & 255) * 6 / 10 << 8 | (col & 255) * 6 / 10;
+		c.fill(x0, y, x1, y + 18, dark); c.fill(l ? x0 + 1 : x0, y + 1, l ? x1 : x1 - 1, y + 17, col); c.fill(l ? x0 + 2 : x0, y + 2, l ? x1 : x1 - 2, y + 3, 0x30FFFFFF);
+		c.getMatrices().push(); c.getMatrices().translate(l ? x0 + 2 : x1 - 16, y + 2, 0); c.getMatrices().scale(.86f, .86f, .86f); c.drawItem(ch.icon, 0, 0); c.getMatrices().pop();
+		if (over) { int w = textRenderer.getWidth(ch.name), a = l ? 18 : W - 18 - w; c.getMatrices().push(); c.getMatrices().translate(0, 0, 400); c.fill(a - 3, y + 2, a + w + 3, y + 16, 0xF0140C0A); c.drawText(textRenderer, ch.name, a, y + 5, 0xFFE8D8B8, false); c.getMatrices().pop(); }
 	}
 
 	private int words(DrawContext c, String s, int x, int y, int wide, int color) {

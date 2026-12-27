@@ -33,7 +33,7 @@ import net.minecraft.util.math.MathHelper;
 
 /** Box mobs. Geometry comes from assets/.../fauna/*.json, animation from the names of the parts. */
 public class CritterRenderer extends MobEntityRenderer<Critter, CritterRenderer.State, CritterRenderer.Model> {
-	public static class State extends LivingEntityRenderState { float attack, since; int clip; boolean angry, asleep, saddled, sick; float hang; int lost, drop, light; boolean shatter, gone, inside; net.minecraft.util.math.Vec3d at; Critter.Species species; Motion m; float death; }
+	public static class State extends LivingEntityRenderState { float attack, since; int clip; boolean angry, asleep, saddled, sick; float hang, sit; int lost, drop, light; boolean shatter, gone, inside; net.minecraft.util.math.Vec3d at; Critter.Species species; Motion m; float death; }
 
 	private final Identifier texture;
 
@@ -98,6 +98,7 @@ public class CritterRenderer extends MobEntityRenderer<Critter, CritterRenderer.
 		s.since = e.age + delta - e.attackAge; s.clip = e.clip; s.asleep = e.asleep();
 		s.saddled = e.saddled() && !e.species.exo(); if (e.species == Critter.Species.EXO_SPIDER) { long now = System.nanoTime(); float dt = Math.min(.1f, (now - e.hangAt) / 1e9f); e.hangAt = now; e.hang += ((e.hangs() ? 1 : 0) - e.hang) * Math.min(1, dt * 7); s.hang = e.hang; } else s.hang = 0; s.death = e.deathTime > 0 ? e.deathTime + delta : 0;
 		if (e.species.mini && s.death > 0) { s.deathTime = 0; s.hurt = s.death < 8; } // mini bosses go down on their knees instead of tipping over, see Model.fall
+		{ long now = System.nanoTime(); float dt = Math.min(.1f, (now - e.sitAt) / 1e9f); e.sitAt = now; e.sit += ((e.stays() && !e.hasPassengers() && e.isOnGround() ? 1 : 0) - e.sit) * Math.min(1, dt * 7); s.sit = e.sit; }
 		int lost = e.lost(); s.drop = e.lostSeen < 0 || !e.isAlive() ? 0 : lost & ~e.lostSeen; e.lostSeen = lost; s.lost = lost & ~s.drop; s.at = e.getLerpedPos(delta);
 		net.minecraft.client.MinecraftClient mc = net.minecraft.client.MinecraftClient.getInstance(); s.inside = e.species.exo() && mc.player != null && mc.player.getVehicle() == e && mc.options.getPerspective().isFirstPerson() && mc.getCameraEntity() == mc.player;
 		s.sick = e.sick() && !e.species.rot(); s.shatter = false; s.gone = false;
@@ -263,6 +264,8 @@ public class CritterRenderer extends MobEntityRenderer<Critter, CritterRenderer.
 		}
 		/** Key frames: tick, pitch, yaw, roll [, x, y, z [, stretch]]. */
 		private record Track(ModelPart part, float[][] keys) {
+			/** The first key as a whole pose, more or less of it. */
+			void hold(float k) { float[] a = keys[0]; part.pitch += a[1] * k; part.yaw += a[2] * k; part.roll += a[3] * k; if (a.length > 6) { part.pivotX += a[4] * k; part.pivotY += a[5] * k; part.pivotZ += a[6] * k; } }
 			void add(float t) {
 				int i = 0;
 				while (i < keys.length - 1 && keys[i + 1][0] <= t) i++;
@@ -277,6 +280,7 @@ public class CritterRenderer extends MobEntityRenderer<Critter, CritterRenderer.
 		}
 		private final java.util.List<Wave> idle = new java.util.ArrayList<>(), walk = new java.util.ArrayList<>();
 		private final java.util.List<java.util.List<Track>> clips = new java.util.ArrayList<>();
+		private java.util.List<Track> pose = java.util.List.of(); // told to wait
 		private final boolean data;
 
 		private final boolean exo; final Stride.Rig rig; private final Map<String, float[]> rest = new HashMap<>(); private final java.util.List<Wave> steps = new java.util.ArrayList<>();
@@ -335,7 +339,7 @@ public class CritterRenderer extends MobEntityRenderer<Critter, CritterRenderer.
 					for (int i = 0; i < keys.length; i++) { JsonArray r = rows.get(i).getAsJsonArray(); keys[i] = new float[r.size()]; for (int j = 0; j < r.size(); j++) keys[i][j] = f(r, j) * (j > 0 && j < 4 ? MathHelper.RADIANS_PER_DEGREE : 1); }
 					tracks.add(new Track(part(e.getKey()), keys));
 				}
-				clips.add(tracks);
+				if (clip.getKey().equals("sit")) pose = tracks; else clips.add(tracks);
 			}
 		}
 		private ModelPart part(String name) { ModelPart p = parts.get(name); if (p == null) throw new IllegalStateException("No model part " + name); return p; }
@@ -354,6 +358,7 @@ public class CritterRenderer extends MobEntityRenderer<Critter, CritterRenderer.
 			if (amp > .01f) { for (Wave w : walk) w.add(step, amp); if (s.m != null && m_(s) < .99f) for (Wave w : steps) w.add(step, amp * (1 - m_(s))); }
 			int clip = s.species.mini ? s.clip - 1 : 0;
 			if (s.since >= 0 && clip >= 0 && clip < clips.size()) for (Track t : clips.get(clip)) t.add(s.since);
+			if (s.sit > .01f) for (Track t : pose) t.hold(s.sit);
 			ModelPart head = parts.get("head"), neck = parts.get("neck");
 			if (head != null && s.species != Critter.Species.HOODSNAKE) { head.yaw += s.yawDegrees * MathHelper.RADIANS_PER_DEGREE * (neck == null ? .8f : .5f); head.pitch += s.pitch * MathHelper.RADIANS_PER_DEGREE * .6f; }
 			if (neck != null) neck.yaw += s.yawDegrees * MathHelper.RADIANS_PER_DEGREE * .35f;

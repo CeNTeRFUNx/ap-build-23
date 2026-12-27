@@ -98,7 +98,7 @@ public final class Heavy {
 			} catch (IOException e) { throw new IllegalStateException("Cannot read " + file, e); }
 		});
 	}
-	private static void draw(String name, MatrixStack m, VertexConsumerProvider v, int light, boolean glint) {
+	static void draw(String name, MatrixStack m, VertexConsumerProvider v, int light, boolean glint) {
 		Shape_ s = model(name); s.part.render(m, net.minecraft.client.render.item.ItemRenderer.getArmorGlintConsumer(v, RenderLayer.getArmorCutoutNoCull(s.skin), glint), light, OverlayTexture.DEFAULT_UV); s.part.render(m, v.getBuffer(RenderLayer.getEyes(s.glow)), 15728880, OverlayTexture.DEFAULT_UV);
 	}
 

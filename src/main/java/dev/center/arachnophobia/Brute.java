@@ -30,7 +30,7 @@ import net.minecraft.world.World;
 
 /** Mini-bosses built from boxes. Each has a handful of moves with a readable wind-up, a blow and an opening afterwards. */
 public class Brute extends Critter {
-	private enum Act { ARC, SLAM, LEAP, TONGUE, SPIT, SUMMON, SPIKES, CHARGE, GUARD, SPIN, PULL, BLINK, BREATH, METEOR, BOMB, HOURS, VORTEX, BEAM, ROOTS, SHARDS, CLONE, DUST, DARK }
+	private enum Act { ARC, SLAM, LEAP, TONGUE, SPIT, SUMMON, SPIKES, CHARGE, GUARD, SPIN, PULL, BLINK, BREATH, METEOR, BOMB, HOURS, VORTEX, BEAM, ROOTS, SHARDS, CLONE, DUST, DARK, ROAR, COIL }
 	/** hit: tick of the blow, len: whole clip. The numbers match the clips in assets/.../fauna. */
 	private record Move(Act act, int hit, int until, int len, double min, double max, int cooldown, float power) { }
 
@@ -61,6 +61,8 @@ public class Brute extends Critter {
 			case PYREMARSHAL -> List.of(new Move(Act.ARC, 13, 13, 28, 0, 6.6, 42, 1.1f), new Move(Act.SLAM, 17, 17, 38, 0, 8, 100, 1.3f), new Move(Act.SPIN, 13, 21, 30, 0, 6.4, 110, .9f), new Move(Act.SUMMON, 12, 12, 44, 0, 28, 480, 0), new Move(Act.BREATH, 18, 34, 46, 0, 13, 140, .4f), new Move(Act.METEOR, 20, 36, 44, 4, 28, 150, 1));
 			case SWARMQUEEN -> List.of(new Move(Act.ARC, 13, 13, 28, 0, 5.6, 40, 1), new Move(Act.CHARGE, 14, 26, 34, 4, 20, 90, 1.4f), new Move(Act.SUMMON, 12, 12, 44, 0, 28, 400, 0), new Move(Act.SPIT, 16, 28, 36, 4, 24, 80, .5f), new Move(Act.SLAM, 17, 17, 38, 0, 7, 110, 1.2f));
 			case ORGANIST -> List.of(new Move(Act.ARC, 13, 13, 28, 0, 5.4, 46, 1), new Move(Act.HOURS, 12, 48, 60, 2, 24, 140, .9f), new Move(Act.BEAM, 14, 44, 56, 3, 24, 160, .5f), new Move(Act.SUMMON, 12, 12, 44, 0, 24, 500, 0));
+			case JUNGLE_KING -> List.of(new Move(Act.ARC, 13, 13, 28, 0, 6.2, 36, 1), new Move(Act.LEAP, 22, 22, 34, 4, 18, 90, 1.3f), new Move(Act.CHARGE, 14, 34, 46, 6, 24, 120, 1.1f), new Move(Act.ROAR, 18, 18, 48, 0, 16, 220, .4f), new Move(Act.SLAM, 17, 17, 38, 0, 7.5, 90, 1.2f), new Move(Act.SUMMON, 12, 12, 44, 0, 26, 620, 0));
+			case TITANOBOA -> List.of(new Move(Act.ARC, 13, 13, 28, 0, 7.4, 36, 1.1f), new Move(Act.CHARGE, 18, 40, 50, 6, 28, 120, 1.2f), new Move(Act.SPIN, 13, 21, 30, 0, 7.6, 110, .9f), new Move(Act.SPIT, 16, 34, 44, 6, 26, 100, .5f), new Move(Act.COIL, 13, 33, 40, 0, 9, 170, .4f), new Move(Act.SUMMON, 12, 12, 44, 0, 28, 620, 0), new Move(Act.SLAM, 17, 17, 38, 0, 9, 100, 1.3f));
 			default -> List.of(new Move(Act.ARC, 13, 13, 28, 0, 5.2, 46, 1), new Move(Act.CHARGE, 16, 46, 56, 5, 26, 130, 1.5f), new Move(Act.SLAM, 19, 19, 30, 0, 7, 100, 1), new Move(Act.BREATH, 16, 36, 46, 2, 11, 150, .35f));
 		};
 	}
@@ -76,11 +78,11 @@ public class Brute extends Critter {
 	/** Ticks a reflection has left; one blow and it is glass. */
 	private int ghost; private Vec3d hole;
 	/** One that came out of the night by itself goes with the night; one that was put into a hall stays there. */
-	static final String WANDERER = "a_wanderer", LORD = "a_lord";
+	static final String WANDERER = "a_wanderer", LORD = "a_lord", RETINUE = "a_retinue";
 	private boolean leaves() { return seen == 0 && getCommandTags().contains(WANDERER); }
 	@Override public boolean isPersistent() { return !leaves() && super.isPersistent(); }
 	@Override public boolean canImmediatelyDespawn(double d) { return leaves(); }
-	private boolean meat(LivingEntity e) { return e != this && e.isAlive() && !(e instanceof SpiderMob) && !(e instanceof Critter c && c.species.hostile) && !(e instanceof PlayerEntity p && (p.isCreative() || p.isSpectator())); }
+	private boolean meat(LivingEntity e) { return e != this && e.isAlive() && !e.getCommandTags().contains(RETINUE) && !(e instanceof SpiderMob) && !(e instanceof Critter c && c.species.hostile) && !(e instanceof PlayerEntity p && (p.isCreative() || p.isSpectator())); }
 	private void shatter(ServerWorld w) { Fx.at(w, Fx.Kind.BURST, tone(), Fx.middle(this), 3, 14); Fx.at(w, Fx.Kind.SHARDS, tone(), getPos(), 1.6, 14); playSound(SoundEvents.BLOCK_GLASS_BREAK, 1.6f, .8f); discard(); }
 	/** Where something is about to land: x, y, z, ticks left. */
 	private final List<double[]> falls = new java.util.ArrayList<>();
@@ -157,7 +159,7 @@ public class Brute extends Critter {
 		playSound(move.act == Act.SUMMON ? roar() : Arachnophobia.sound(species.voice() + "_idle"), 1.8f, .8f + random.nextFloat() * .15f);
 	}
 
-	private net.minecraft.sound.SoundEvent roar() { return Arachnophobia.sound("roar_" + switch (species) { case TIDELORD -> "leviathan"; case DEADLAMP -> "reaper"; case ELDERPEDE -> "scolomother"; default -> species.voice(); }); }
+	private net.minecraft.sound.SoundEvent roar() { return Arachnophobia.sound("roar_" + switch (species) { case TIDELORD -> "leviathan"; case DEADLAMP -> "reaper"; case ELDERPEDE -> "scolomother"; case TITANOBOA -> "serpentmother"; default -> species.voice(); }); }
 	private int phase, fed;
 	private int walled; private Vec3d spot = Vec3d.ZERO;
 	private static Vec3d flat(Vec3d v) { Vec3d f = v.multiply(1, 0, 1); return f.lengthSquared() < 1e-4 ? new Vec3d(0, 0, 1) : f.normalize(); }
@@ -243,6 +245,14 @@ public class Brute extends Critter {
 				playSound(Arachnophobia.sound("pw_hole"), 2, .5f); Fx.at(world, Fx.Kind.SMOKE, 0x181418, getPos().add(0, 2, 0), 9, 50); Fx.at(world, Fx.Kind.RING, tone(), getPos(), 14, 20);
 				for (LivingEntity e : near(world, 26)) if (e instanceof PlayerEntity) { e.addStatusEffect(new StatusEffectInstance(StatusEffects.DARKNESS, 200, 0), this); e.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 60, 0), this); e.removeStatusEffect(StatusEffects.NIGHT_VISION); }
 				addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 160, 1, true, false)); } }
+			case ROAR -> { if (now) { // knees give way
+				playSound(roar(), 3.4f, .8f); shake(world, 1.2f); Fx.at(world, Fx.Kind.RING, tone(), getPos(), m.max, 22); Fx.at(world, Fx.Kind.SHELL, tone(), getEyePos(), 6, 18);
+				for (LivingEntity e : near(world, m.max)) { double k = 1 - distanceTo(e) / (m.max * 1.6); hit(world, e, m.power); push(e, .6 + k, .3); e.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 70, 3), this); e.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 140, 0), this); }
+			} }
+			case COIL -> { // the ring closes: get out of it before it does
+				if (now) { playSound(Arachnophobia.sound("hoodsnake_idle"), 2, .5f); Fx.at(world, Fx.Kind.RING, tone(), getPos(), m.max, 14); }
+				if (during && t != null && distanceTo(t) - getWidth() * .5 < m.max && canSee(t)) { Vec3d d = getPos().subtract(t.getPos()).multiply(1, 0, 1); if (d.length() > getWidth() * .7) { t.addVelocity(d.x * .035, .01, d.z * .035); t.velocityModified = true; } t.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 20, 4), this); if ((tick - m.hit) % 7 == 0) { hit(world, t, m.power); Fx.at(world, Fx.Kind.RUNE, tone(), t.getPos(), 1.8, 10); } }
+			}
 			case GUARD -> { if (now) playSound(SoundEvents.ITEM_SHIELD_BLOCK, 1.5f, .6f); }
 			case SUMMON -> { if (now) summon(world, t); }
 			case BLINK -> {
@@ -259,7 +269,7 @@ public class Brute extends Critter {
 		if (tick >= end) { move = null; rest = Math.max(rest, enraged ? 6 : 16 + random.nextInt(14)); }
 	}
 
-	private List<LivingEntity> near(ServerWorld world, double r) { return world.getEntitiesByClass(LivingEntity.class, getBoundingBox().expand(r, 2.5, r), e -> e != this && e.isAlive() && !(e instanceof SpiderMob) && !(e instanceof Critter c && c.species.hostile) && !(e instanceof PlayerEntity p && (p.isCreative() || p.isSpectator())) && distanceTo(e) - e.getWidth() * .5 < r + getWidth() * .5); }
+	private List<LivingEntity> near(ServerWorld world, double r) { return world.getEntitiesByClass(LivingEntity.class, getBoundingBox().expand(r, 2.5, r), e -> e != this && e.isAlive() && !e.getCommandTags().contains(RETINUE) && !(e instanceof SpiderMob) && !(e instanceof Critter c && c.species.hostile) && !(e instanceof PlayerEntity p && (p.isCreative() || p.isSpectator())) && distanceTo(e) - e.getWidth() * .5 < r + getWidth() * .5); }
 	private boolean facing(LivingEntity e, double cos) { double a = Math.toRadians(getYaw()); return flat(e.getPos().subtract(getPos())).dotProduct(new Vec3d(-Math.sin(a), 0, Math.cos(a))) > cos; }
 	private void hit(ServerWorld world, LivingEntity e, float power) { e.damage(world, getDamageSources().mobAttack(this), (float) (species.damage * power * (enraged ? 1.15 : 1))); }
 	private void push(LivingEntity e, double far, double up) { Vec3d d = flat(e.getPos().subtract(getPos())); e.addVelocity(d.x * far, up, d.z * far); e.velocityModified = true; }
@@ -275,7 +285,7 @@ public class Brute extends Critter {
 	}
 
 	/** Its own colour for everything it swings and throws. */
-	@Override int tone() { return switch (species) { case MIREQUEEN -> Fx.VENOM; case GRAVEWARDEN -> Fx.BONE; case CHITINKNIGHT, BUTCHER -> Fx.BLOOD; case PUPPETEER -> Fx.GOLD; case BRIDE -> Fx.WEB; case HEADSMAN -> Fx.SOUL; case CLOCKMAKER, ORGANIST -> Fx.GOLD; case MOTHQUEEN -> 0xF08AB0; case MAWKING, PROGENITOR -> Fx.BLOOD; case SKYQUEEN -> 0x7CE8D8; case ICEGIANT -> Fx.ICE; case HYDRA, ROTTREE -> Fx.VENOM; case MIRRORKNIGHT -> Fx.PRISM; case VOIDHERALD -> Fx.VOID; case PHARAOH -> Fx.GOLD; case SWARMQUEEN -> 0xF0B030; case TIDELORD -> 0x50D8D0; case DEADLAMP -> 0xF08030; case ELDERPEDE -> Fx.BONE; case PYREMARSHAL -> Fx.CINDER; default -> Fx.CINDER; }; }
+	@Override int tone() { return switch (species) { case MIREQUEEN -> Fx.VENOM; case GRAVEWARDEN -> Fx.BONE; case CHITINKNIGHT, BUTCHER -> Fx.BLOOD; case PUPPETEER -> Fx.GOLD; case BRIDE -> Fx.WEB; case HEADSMAN -> Fx.SOUL; case CLOCKMAKER, ORGANIST -> Fx.GOLD; case MOTHQUEEN -> 0xF08AB0; case MAWKING, PROGENITOR -> Fx.BLOOD; case SKYQUEEN -> 0x7CE8D8; case ICEGIANT -> Fx.ICE; case HYDRA, ROTTREE -> Fx.VENOM; case MIRRORKNIGHT -> Fx.PRISM; case VOIDHERALD -> Fx.VOID; case PHARAOH -> Fx.GOLD; case SWARMQUEEN -> 0xF0B030; case TIDELORD -> 0x50D8D0; case DEADLAMP -> 0xF08030; case ELDERPEDE -> Fx.BONE; case PYREMARSHAL -> Fx.CINDER; case JUNGLE_KING -> Fx.GOLD; case TITANOBOA -> Fx.VENOM; default -> Fx.CINDER; }; }
 	private static int dim(int c) { return (c >> 1 & 0x7F7F7F) + 0x101018 & 0xFFFFFF; }
 	private void dust(ServerWorld world, double x, double y, double z, int n) {
 		BlockState s = world.getBlockState(BlockPos.ofFloored(x, y - .3, z));
@@ -293,7 +303,7 @@ public class Brute extends Critter {
 
 	private void summon(ServerWorld world, LivingEntity t) {
 		if (species == Species.PHARAOH || species == Species.SWARMQUEEN || species == Species.PYREMARSHAL) { retinue(world, t, Arachnophobia.TYPES.get(species == Species.PHARAOH ? Kind.SCARAB : species == Species.PYREMARSHAL ? Kind.FIREANT : Kind.HORNET)); return; }
-		Species what = switch (species) { case MIREQUEEN -> Species.MIRELURK; case GRAVEWARDEN -> Species.BONEHOUND; case PUPPETEER -> Species.MARIONETTE; case BRIDE -> Species.COCOONED; case BUTCHER -> Species.GHOUL; case MOTHQUEEN -> Species.MOSQUITO; case MAWKING -> new Species[] {Species.SPLITJAW, Species.TOOTHWORM, Species.ROTPIG}[random.nextInt(3)]; case PROGENITOR -> new Species[] {Species.SPLITJAW, Species.MAWCRAWLER, Species.GUTWALKER, Species.OCULAR}[random.nextInt(4)]; case SKYQUEEN -> new Species[] {Species.RAZORWING, Species.STAREWEAVER, Species.SPOREWING}[random.nextInt(3)]; case ROTTREE -> Species.THORNLING; case ORGANIST -> Species.CULTIST; case TIDELORD -> Species.WATERSCORPION; case DEADLAMP -> Species.CAVECRICKET.hostile ? Species.CAVECRICKET : Species.WHIPSPIDER; default -> Species.EMBERLING; };
+		Species what = switch (species) { case MIREQUEEN -> Species.MIRELURK; case GRAVEWARDEN -> Species.BONEHOUND; case PUPPETEER -> Species.MARIONETTE; case BRIDE -> Species.COCOONED; case BUTCHER -> Species.GHOUL; case MOTHQUEEN -> Species.MOSQUITO; case MAWKING -> new Species[] {Species.SPLITJAW, Species.TOOTHWORM, Species.ROTPIG}[random.nextInt(3)]; case PROGENITOR -> new Species[] {Species.SPLITJAW, Species.MAWCRAWLER, Species.GUTWALKER, Species.OCULAR}[random.nextInt(4)]; case SKYQUEEN -> new Species[] {Species.RAZORWING, Species.STAREWEAVER, Species.SPOREWING}[random.nextInt(3)]; case ROTTREE -> Species.THORNLING; case ORGANIST -> Species.CULTIST; case TIDELORD -> Species.WATERSCORPION; case JUNGLE_KING -> Species.LIONESS; case TITANOBOA -> Species.ANACONDA; case DEADLAMP -> Species.CAVECRICKET.hostile ? Species.CAVECRICKET : Species.WHIPSPIDER; default -> Species.EMBERLING; };
 		shake(world, .5f);
 		playSound(Arachnophobia.sound("nova"), 1.6f, 1.2f); Fx.at(world, Fx.Kind.RUNE, tone(), getPos(), 5, 24);
 		int have = world.getEntitiesByClass(Critter.class, getBoundingBox().expand(24), c -> c.species == what).size();
@@ -305,6 +315,7 @@ public class Brute extends Critter {
 			if (c == null) continue;
 			c.refreshPositionAndAngles(b.getX() + .5, b.getY(), b.getZ() + .5, random.nextFloat() * 360, 0);
 			if (!world.isSpaceEmpty(c)) continue;
+			if (!what.hostile) { c.leaveAfter(900); c.addCommandTag(RETINUE); }
 			c.setTarget(t);
 			world.spawnEntity(c); Fx.at(world, Fx.Kind.PILLAR, tone(), c.getPos(), .7, 20);
 			dust(world, c.getX(), c.getY(), c.getZ(), 30);
@@ -358,6 +369,12 @@ public class Brute extends Critter {
 		if (++deathTime == 33) {
 			if (getWorld() instanceof ServerWorld w) { shake(w, .8f); playSound(Arachnophobia.sound("slam"), 1.6f, 1.2f); w.spawnParticles(net.minecraft.particle.ParticleTypes.CAMPFIRE_COSY_SMOKE, getX(), getY() + .2, getZ(), 14, 1.1, .1, 1.1, .01); }
 		}
-		if (deathTime >= 62 && !getWorld().isClient && !isRemoved()) { getWorld().sendEntityStatus(this, (byte) 60); remove(net.minecraft.entity.Entity.RemovalReason.KILLED); }
+		if (deathTime >= 62 && !getWorld().isClient && !isRemoved()) { getWorld().sendEntityStatus(this, (byte) 60); if (species == Species.JUNGLE_KING && getWorld() instanceof ServerWorld w) heir(w); remove(net.minecraft.entity.Entity.RemovalReason.KILLED); }
+	}
+	/** The cub that was hiding behind the throne goes with whoever beat its father. */
+	private void heir(ServerWorld w) {
+		if (!(Arachnophobia.CRITTERS.get(Species.LION_CUB).create(w, SpawnReason.TRIGGERED) instanceof Critter cub)) return; cub.refreshPositionAndAngles(getX(), getY() + .2, getZ(), getYaw(), 0); cub.setPersistent();
+		PlayerEntity p = attackingPlayer != null ? attackingPlayer : w.getClosestPlayer(this, 40); if (p != null) { cub.tame(p); p.sendMessage(net.minecraft.text.Text.translatable("message.arachnophobia_nightmare.heir").formatted(net.minecraft.util.Formatting.GOLD), false); }
+		w.spawnEntity(cub); w.spawnParticles(ParticleTypes.HEART, cub.getX(), cub.getY() + .8, cub.getZ(), 12, .5, .4, .5, 0); cub.playSound(SoundEvents.ENTITY_OCELOT_AMBIENT, 1, 1.4f);
 	}
 }
