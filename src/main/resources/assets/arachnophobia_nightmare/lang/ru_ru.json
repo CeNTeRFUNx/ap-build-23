@@ -2369,5 +2369,8 @@
  "menu.arachnophobia.clouds.0": "рисованные",
  "menu.arachnophobia.clouds.1": "живые, быстрые",
  "menu.arachnophobia.clouds.2": "живые",
- "menu.arachnophobia.clouds.3": "живые, лучшие"
+ "menu.arachnophobia.clouds.3": "живые, лучшие",
+ "menu.arachnophobia.bars": "Боссбары",
+ "menu.arachnophobia.bars.near": "ближе %s м",
+ "menu.arachnophobia.bars.off": "выкл"
 }

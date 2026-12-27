@@ -268,6 +268,7 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 	public net.minecraft.entity.EntityData initialize(net.minecraft.world.ServerWorldAccess world, net.minecraft.world.LocalDifficulty difficulty, net.minecraft.entity.SpawnReason reason, net.minecraft.entity.EntityData data) {
 		if (species == Species.MIMIC || species.is(Habit.DORMANT)) { dataTracker.set(ASLEEP, true); setYaw(Math.round(getYaw() / 90) * 90); bodyYaw = headYaw = getYaw(); }
 		net.minecraft.entity.EntityData d = super.initialize(world, difficulty, reason, data);
+		if (species.mini) addCommandTag(reason == net.minecraft.entity.SpawnReason.NATURAL || reason == net.minecraft.entity.SpawnReason.CHUNK_GENERATION ? Brute.WANDERER : Brute.LORD);
 		boolean deep = world.toServerWorld().getRegistryKey() == Arachnophobia.WEB_WORLD || world.toServerWorld().getRegistryKey() == Arachnophobia.CINDER_WILDS || world.toServerWorld().getRegistryKey() == Arachnophobia.UNDERGROWTH;
 		if (!species.mini && species.width > .55f && reason == net.minecraft.entity.SpawnReason.NATURAL && random.nextInt(species.hostile ? deep ? 13 : 22 : 70) == 0) sicken();
 		return d;

@@ -60,6 +60,7 @@ def go():
     nm(f'item.{M}.giant_bristle','Волос Исполина','Bristle of the Colossus');nm(f'omen.{M}.colossus','НОЧЬ ИСПОЛИНА','NIGHT OF THE COLOSSUS');nm(f'omen.{M}.colossus.hint','В тумане кто-то идёт. Видишь тень на земле - беги. Где он ступил, ищи волос.','Someone walks in the fog. If you see a shadow on the ground, run. Where it trod, look for a bristle.')
     import skynoise;skynoise.go();json.dump({'texture':{'blur':True,'clamp':False}},open(O+'sky_noise.png.mcmeta','w'))
     for k,r,e in(('','Облака','Clouds'),('.0','рисованные','painted'),('.1','живые, быстрые','alive, fast'),('.2','живые','alive'),('.3','живые, лучшие','alive, finest')):nm('menu.arachnophobia.clouds'+k,r,e)
+    for k,r,e in(('','Боссбары','Boss bars'),('.near','ближе %s м','within %s m'),('.off','выкл','off')):nm('menu.arachnophobia.bars'+k,r,e)
     nm('menu.arachnophobia.sky','Своё небо и облака','Painted sky and clouds')
 if __name__=='__main__':
     RU.clear();EN.clear();go()

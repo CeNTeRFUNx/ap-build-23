@@ -44,6 +44,12 @@ public final class Combat {
 	private record Meant(int entity, Aim aim, long at) { }
 	private static final Map<PlayerEntity, Meant> MEANT = new WeakHashMap<>();
 	/** The player's own game knows exactly which part is under the crosshair. */
+	/** A bar is for those who fight, not for everybody the boss could be drawn for. It lingers a few seconds after the last blow. */
+	static void bar(net.minecraft.entity.boss.ServerBossBar bar, net.minecraft.entity.mob.MobEntity boss, boolean always) {
+		if (boss.age % 10 != 0 || !(boss.getWorld() instanceof ServerWorld w)) return;
+		boolean fight = always || boss.getTarget() instanceof PlayerEntity || boss.getAttacker() instanceof PlayerEntity; double near = 32 + boss.getWidth();
+		for (net.minecraft.server.network.ServerPlayerEntity p : w.getPlayers()) { boolean on = bar.getPlayers().contains(p); if (p.distanceTo(boss) < (on ? near + 8 : near) && (fight || on && boss.age % 100 != 0)) bar.addPlayer(p); else bar.removePlayer(p); }
+	}
 	static void aimed(net.minecraft.server.network.ServerPlayerEntity p, Net.Aimed a) {
 		Entity e = p.getServerWorld().getEntityById(a.entity()); if (!(e instanceof MobEntity m) || !(e instanceof Limbed l) || !m.isAlive() || p.isSpectator() || !p.isAlive()) return;
 		Spot s = Spot.values()[Math.floorMod(a.spot(), Spot.values().length)]; int leg = a.limb();

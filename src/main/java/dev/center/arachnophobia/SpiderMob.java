@@ -342,7 +342,7 @@ public class SpiderMob extends SpiderEntity implements Combat.Limbed, Plague.Hos
 		if (Combat.stunned(this)) { swing = 0; getNavigation().stop(); setVelocity(getVelocity().multiply(.5, 1, .5)); return; }
 		if (swing > 0 && --swing == 0 && prey != null) { land(world, prey); prey = null; }
 		LivingEntity target = getTarget();
-		if (bossBar != null) { bossBar.setPercent(getHealth() / getMaxHealth()); bossBar.setVisible(!isDormant() && (target != null || kind.tier.ordinal() >= 2)); }
+		if (bossBar != null) { bossBar.setPercent(getHealth() / getMaxHealth()); Combat.bar(bossBar, this, kind.tier.ordinal() >= 2); bossBar.setVisible(!isDormant() && (target != null || kind.tier.ordinal() >= 2)); }
 		if (tickThread(world)) return;
 		if (tickLull()) return;
 		if (tickWake(world)) return;
@@ -785,7 +785,7 @@ public class SpiderMob extends SpiderEntity implements Combat.Limbed, Plague.Hos
 		}
 	}
 
-	@Override public void onStartedTrackingBy(ServerPlayerEntity player) { super.onStartedTrackingBy(player); if (bossBar != null) bossBar.addPlayer(player); }
+	@Override public void onStartedTrackingBy(ServerPlayerEntity player) { super.onStartedTrackingBy(player); }
 	@Override public void onStoppedTrackingBy(ServerPlayerEntity player) { super.onStoppedTrackingBy(player); if (bossBar != null) bossBar.removePlayer(player); }
 	@Override public boolean canImmediatelyDespawn(double distanceSquared) { return !isTame() && kind.tier.ordinal() < 2 && !isDormant(); }
 	@Override public boolean cannotDespawn() { return kind.tier.ordinal() >= 2 || super.cannotDespawn(); }

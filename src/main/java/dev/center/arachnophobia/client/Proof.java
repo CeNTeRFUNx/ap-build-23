@@ -50,6 +50,7 @@ final class Proof {
 		if (scene.contains("arms")) arms(c, t);
 		if (scene.contains("aim")) aim(c, t);
 		if (scene.contains("gait")) gait(c, t, scene);
+		if (scene.contains("bars")) bars(c, t);
 		if (scene.contains("pack")) pack(c, t);
 		if (scene.contains("lairs")) lairs(c, t, scene);
 		if (scene.contains("sky")) sky(c, t);
@@ -216,6 +217,18 @@ final class Proof {
 		return been;
 	}
 	private static boolean free(ServerWorld w, BlockPos p) { var s = w.getBlockState(p); return s.getCollisionShape(w, p).isEmpty() || s.getCollisionShape(w, p).getMax(net.minecraft.util.math.Direction.Axis.Y) <= .1 || s.getBlock() instanceof net.minecraft.block.LadderBlock || s.getBlock() instanceof net.minecraft.block.DoorBlock; }
+
+	// ---- the bar of a boss: only of the one who fights here
+	private static int barsNow(ClientGameTestContext c) { return c.computeOnClient(q -> ((Audio.Bars) q.inGameHud.getBossBarHud()).arachnophobia$bars().size()); }
+	private static void bars(ClientGameTestContext c, TestServerContext t) {
+		String[] ids = {"organist", "chitinknight", "rottree"}; reset(t); t.runCommand("effect give @a resistance 9999 4 true"); c.runOnClient(q -> { q.options.hudHidden = false; q.player.setYaw(180); q.player.setPitch(0); });
+		java.util.function.IntConsumer place = d -> t.runOnServer(s -> { me(s).requestTeleport(.5, Y, .5); for (int i = 0; i < 3; i++) { MobEntity m = put(s, all().get(ids[i]), .5 + (i - 1) * 7, -d - i * 3, true); m.setTarget(me(s)); } });
+		place.accept(55); c.waitTicks(30); int far = barsNow(c); reset(t); place.accept(12); c.waitTicks(30); int near = barsNow(c); c.takeScreenshot("bars_near");
+		t.runOnServer(s -> { for (Entity e : s.getOverworld().iterateEntities()) if (e instanceof MobEntity m) m.setTarget(null); }); c.waitTicks(230); int calm = barsNow(c); c.takeScreenshot("bars_calm");
+		String stay = t.computeOnServer(s -> { StringBuilder b = new StringBuilder(); for (net.minecraft.entity.SpawnReason r : new net.minecraft.entity.SpawnReason[] {net.minecraft.entity.SpawnReason.NATURAL, net.minecraft.entity.SpawnReason.STRUCTURE}) { var m = (MobEntity) all().get("organist").create(s.getOverworld(), r); m.setPosition(.5, Y, -20); m.initialize(s.getOverworld(), s.getOverworld().getLocalDifficulty(m.getBlockPos()), r, null); b.append(m.isPersistent()).append(m.canImmediatelyDespawn(20000)).append(' '); } return b.toString().trim(); });
+		say(far == 0 && near == 3 && calm == 0, "bars: at 55 blocks " + far + ", in a fight " + near + ", after it " + calm); say(stay.equals("falsetrue truefalse"), "a wanderer leaves, a lord of a hall stays: " + stay);
+		c.runOnClient(q -> q.setScreen(new ArachnoMenu.Settings(null))); c.waitTicks(10); c.takeScreenshot("bars_menu"); c.runOnClient(q -> q.setScreen(null)); reset(t);
+	}
 
 	// ---- with the companions of the pack
 	private static void pack(ClientGameTestContext c, TestServerContext t) {

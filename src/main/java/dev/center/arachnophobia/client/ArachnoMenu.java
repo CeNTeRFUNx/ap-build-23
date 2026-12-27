@@ -122,7 +122,7 @@ public class ArachnoMenu extends TitleScreen {
 			Config g = Config.I;
 			wide = Math.min(240, (width - 24) / 2); int x = width / 2 - wide - 4, z = width / 2 + 4, y = height / 2 - 96;
 			toggle(x, y, "scares", g.scares, v -> g.scares = v); toggle(x, y + 27, "fog", g.fog, v -> g.fog = v); toggle(x, y + 54, "shake", g.shake, v -> g.shake = v);
-			toggle(x, y + 81, "bossbars", g.bossBars, v -> g.bossBars = v); toggle(x, y + 108, "music", g.music, v -> g.music = v);
+			strip(x, y + 81, Text.translatable("menu.arachnophobia.bars").append(": ").append(g.barRange == 0 ? Text.translatable("menu.arachnophobia.bars.off") : Text.translatable("menu.arachnophobia.bars.near", g.barRange)), () -> { g.bossBars = true; g.barRange = g.barRange == 32 ? 16 : g.barRange == 16 ? 0 : 32; g.save(); clearAndInit(); }); toggle(x, y + 108, "music", g.music, v -> g.music = v);
 			toggle(z, y, "menu", g.menu, v -> g.menu = v); toggle(z, y + 27, "gibs", g.gibs, v -> g.gibs = v);
 			strip(z, y + 54, Text.translatable("menu.arachnophobia.effects").append(": " + g.maxEffects), () -> { g.maxEffects = g.maxEffects >= 400 ? 60 : g.maxEffects >= 200 ? 400 : g.maxEffects >= 120 ? 200 : 120; g.save(); clearAndInit(); });
 			strip(z, y + 81, Text.translatable("menu.arachnophobia.detail").append(": ").append(Text.translatable("menu.arachnophobia.detail." + (g.detail < 100_000 ? "low" : g.detail < 200_000 ? "mid" : "high"))), () -> { g.detail = g.detail < 100_000 ? 110_000 : g.detail < 200_000 ? 240_000 : 45_000; g.save(); clearAndInit(); });

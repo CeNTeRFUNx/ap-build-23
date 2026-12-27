@@ -93,8 +93,19 @@ public final class Overlay {
 		return null;
 	}
 
+	/** The nearest one this bar can belong to, or null if none is close enough to matter. */
+	public static net.minecraft.entity.Entity owner(Style k) {
+		MinecraftClient c = MinecraftClient.getInstance(); if (c.world == null || c.player == null) return null; net.minecraft.entity.Entity best = null; double far = Config.I.barRange + 16; // shortcut: two bosses of one kind share the nearer place, send the id with the bar if that ever matters
+		for (net.minecraft.entity.Entity e : c.world.getEntities()) if (e.isAlive() && e.distanceTo(c.player) < far && net.minecraft.registry.Registries.ENTITY_TYPE.getId(e.getType()).equals(Arachnophobia.id(k.id))) { best = e; far = e.distanceTo(c.player); }
+		return best;
+	}
+	private static String where(net.minecraft.entity.Entity e) {
+		var p = MinecraftClient.getInstance().player; double turn = Math.toDegrees(Math.atan2(e.getZ() - p.getZ(), e.getX() - p.getX())) - 90 - p.getYaw();
+		return "  " + "↑↗→↘↓↙←↖".charAt(Math.floorMod((int) Math.round(turn / 45), 8)) + " " + Math.round(e.distanceTo(p));
+	}
+
 	/** Texture 320x840: eight animation frames, the fill, the empty trough, 84 rows each, one texel per gui pixel. Returns the height used. */
-	public static int bar(DrawContext c, int y, BossBar bar, Style kind) {
+	public static int bar(DrawContext c, int y, BossBar bar, Style kind, net.minecraft.entity.Entity owner) {
 		int inner = switch (kind.tier) { case 2 -> 220; case 1 -> 182; default -> 150; }, l = 160 - inner / 2;
 		float k = barScale(c);
 		int x = Math.round(c.getScaledWindowWidth() / 2f / k) - 160, top = y;
@@ -120,7 +131,7 @@ public final class Overlay {
 		y -= dy;
 		c.getMatrices().pop();
 		TextRenderer font = MinecraftClient.getInstance().textRenderer;
-		Text name = bar.getName();
+		Text name = owner == null ? bar.getName() : bar.getName().copy().append(where(owner));
 		int under = Math.round((kind.tier == 0 ? 74 : 84) * k);
 		c.drawText(font, name, (c.getScaledWindowWidth() - font.getWidth(name)) / 2, top + under, kind.tier == 2 ? 0xFFF6D466 : 0xFFEEE2BA, true);
 		return under + 11;

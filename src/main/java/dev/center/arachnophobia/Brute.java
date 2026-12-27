@@ -75,6 +75,11 @@ public class Brute extends Critter {
 	private boolean enraged;
 	/** Ticks a reflection has left; one blow and it is glass. */
 	private int ghost; private Vec3d hole;
+	/** One that came out of the night by itself goes with the night; one that was put into a hall stays there. */
+	static final String WANDERER = "a_wanderer", LORD = "a_lord";
+	private boolean leaves() { return seen == 0 && getCommandTags().contains(WANDERER); }
+	@Override public boolean isPersistent() { return !leaves() && super.isPersistent(); }
+	@Override public boolean canImmediatelyDespawn(double d) { return leaves(); }
 	private boolean meat(LivingEntity e) { return e != this && e.isAlive() && !(e instanceof SpiderMob) && !(e instanceof Critter c && c.species.hostile) && !(e instanceof PlayerEntity p && (p.isCreative() || p.isSpectator())); }
 	private void shatter(ServerWorld w) { Fx.at(w, Fx.Kind.BURST, tone(), Fx.middle(this), 3, 14); Fx.at(w, Fx.Kind.SHARDS, tone(), getPos(), 1.6, 14); playSound(SoundEvents.BLOCK_GLASS_BREAK, 1.6f, .8f); discard(); }
 	/** Where something is about to land: x, y, z, ticks left. */
@@ -103,6 +108,8 @@ public class Brute extends Critter {
 		super.mobTick(world);
 		if (getTarget() != null) seen = 600; else if (seen > 0 && --seen % 15 == 0) { PlayerEntity p = world.getClosestPlayer(getX(), getY(), getZ(), 36, true); if (p != null && canTarget(p) && Math.abs(p.getY() - getY()) < 14) setTarget(p); } // once woken it does not forget you behind a column
 		if (ghost > 0 && --ghost == 0) { shatter(world); return; }
+		if (age == 40 && !getCommandTags().contains(LORD) && !world.getStructureAccessor().hasStructureReferences(getBlockPos())) addCommandTag(WANDERER); // from worlds where nobody wrote down who belongs to a lair
+		Combat.bar(bar, this, false);
 		bar.setPercent(getHealth() / getMaxHealth());
 		LivingEntity t = getTarget();
 		bar.setVisible(ghost == 0 && (t != null || getHealth() < getMaxHealth()));
@@ -340,7 +347,7 @@ public class Brute extends Critter {
 
 	@Override public void onDeath(DamageSource s) { super.onDeath(s); if (species == Species.PROGENITOR && getWorld() instanceof ServerWorld w && w.getRegistryKey() == Womb.WORLD) Womb.slain(w); }
 	@Override public boolean handleFallDamage(float distance, float multiplier, DamageSource source) { return false; }
-	@Override public void onStartedTrackingBy(ServerPlayerEntity player) { super.onStartedTrackingBy(player); bar.addPlayer(player); }
+	@Override public void onStartedTrackingBy(ServerPlayerEntity player) { super.onStartedTrackingBy(player); }
 	@Override public void onStoppedTrackingBy(ServerPlayerEntity player) { super.onStoppedTrackingBy(player); bar.removePlayer(player); }
 	/** For the picture tests: play a given move now. */
 	public void demo(int i, LivingEntity t) { if (getWorld() instanceof ServerWorld w) start(w, i, t); }

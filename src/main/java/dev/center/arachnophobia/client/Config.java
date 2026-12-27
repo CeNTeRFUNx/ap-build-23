@@ -16,6 +16,8 @@ public final class Config {
 	public int maxEffects = 400;
 	/** 0: painted, 1-3: alive, finer and finer. */
 	public int clouds = 2;
+	/** Bars of our bosses are shown up to this many blocks away; 0: never. */
+	public int barRange = 32;
 	/** Quads of spiders in one frame before the lighter meshes take over. */
 	public int detail = 110_000;
 

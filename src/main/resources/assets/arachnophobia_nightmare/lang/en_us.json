@@ -2369,5 +2369,8 @@
  "menu.arachnophobia.clouds.0": "painted",
  "menu.arachnophobia.clouds.1": "alive, fast",
  "menu.arachnophobia.clouds.2": "alive",
- "menu.arachnophobia.clouds.3": "alive, finest"
+ "menu.arachnophobia.clouds.3": "alive, finest",
+ "menu.arachnophobia.bars": "Boss bars",
+ "menu.arachnophobia.bars.near": "within %s m",
+ "menu.arachnophobia.bars.off": "off"
 }
