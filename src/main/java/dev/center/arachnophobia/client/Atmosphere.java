@@ -109,7 +109,7 @@ public final class Atmosphere {
 	}
 
 	/** 0 where the sun still reaches, 1 where it never did. Eyes that see in the dark help by half. */
-	private static float below(Camera camera) {
+	static float below(Camera camera) {
 		MinecraftClient c = MinecraftClient.getInstance(); if (c.world == null || c.player == null || c.world.getRegistryKey() != net.minecraft.world.World.OVERWORLD || !c.world.getBiome(camera.getBlockPos()).isIn(net.minecraft.registry.tag.BiomeTags.IS_OCEAN)) return 0;
 		float k = Math.max(0, Math.min(1, (float) (c.world.getSeaLevel() - 13 - camera.getPos().y) / 13)); return c.player.hasStatusEffect(net.minecraft.entity.effect.StatusEffects.NIGHT_VISION) || c.player.hasStatusEffect(net.minecraft.entity.effect.StatusEffects.CONDUIT_POWER) ? k * .45f : k;
 	}
@@ -119,7 +119,7 @@ public final class Atmosphere {
 
 	public static Vector4f color(Camera camera, Vector4f c) {
 		if (stage()) return new Vector4f(.13f, .06f, .20f, c.w);
-		if (camera.getSubmersionType() == CameraSubmersionType.WATER && Config.I.fog) { float k = below(camera); return k <= 0 ? c : new Vector4f(c.x * (1 - k * .95f), c.y * (1 - k * .93f), c.z * (1 - k * .88f), c.w); }
+		if (camera.getSubmersionType() == CameraSubmersionType.WATER && Config.I.fog) { float k = below(camera); return k <= 0 ? c : new Vector4f(c.x * (1 - k * .86f), c.y * (1 - k * .82f), c.z * (1 - k * .74f), c.w); }
 		if (skip(camera)) return c;
 		float k = power * .92f;
 		net.minecraft.client.network.ClientPlayerEntity me = MinecraftClient.getInstance().player; // a little lighter for those who see in the dark, never neon
@@ -129,7 +129,7 @@ public final class Atmosphere {
 
 	public static Fog fog(Camera camera, Fog f) {
 		if (stage()) return new Fog(40, 230, FogShape.SPHERE, f.red(), f.green(), f.blue(), f.alpha()); // the dragon fight thickens the fog, the camera needs to see
-		if (camera.getSubmersionType() == CameraSubmersionType.WATER && Config.I.fog) { float k = below(camera); if (k > 0) { float far = Math.min(f.end(), f.end() + (15 - f.end()) * k); return new Fog(Math.min(f.start(), far * .1f), far, FogShape.SPHERE, f.red() * (1 - k * .95f), f.green() * (1 - k * .93f), f.blue() * (1 - k * .88f), f.alpha()); } }
+		if (camera.getSubmersionType() == CameraSubmersionType.WATER && Config.I.fog) { float k = below(camera); if (k > 0) { float far = Math.min(f.end(), f.end() + (26 - f.end()) * k); return new Fog(Math.min(f.start(), far * .1f), far, FogShape.SPHERE, f.red() * (1 - k * .86f), f.green() * (1 - k * .82f), f.blue() * (1 - k * .74f), f.alpha()); } }
 		if (skip(camera)) return f;
 		float e = f.end() + (Math.min(f.end(), end) - f.end()) * power, clear = MinecraftClient.getInstance().world != null && MinecraftClient.getInstance().world.getRegistryKey() == Arachnophobia.UNDERGROWTH ? .34f : .06f, s = f.start() + (Math.min(f.start(), e * clear) - f.start()) * power;
 		return new Fog(s, e, FogShape.SPHERE, f.red(), f.green(), f.blue(), f.alpha());

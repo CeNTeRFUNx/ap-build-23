@@ -146,7 +146,7 @@ public class Brute extends Critter {
 		getLookControl().lookAt(t, 30f, 30f);
 		double d = distanceTo(t) - getWidth() * .5;
 		if (rest > 0) rest--;
-		else if (canSee(t)) {
+		else if (canSee(t) || sea()) { // planks hide nobody from those below
 			int best = -1;
 			for (int i = 0; i < moves.size(); i++) { Move m = moves.get(i); if (ready[i] == 0 && d >= m.min && d <= m.max && (best < 0 || random.nextInt(2) == 0)) best = i; }
 			if (best >= 0) { start(world, best, t); return; }
@@ -178,6 +178,10 @@ public class Brute extends Critter {
 		if (move == null) { Vec3d to = t != null ? t.getPos() : deep; if (to != null) { Vec3d d = to.subtract(getPos()).multiply(1, 0, 1); double far = d.length();
 			if (far > .5) { float yaw = MathHelper.stepUnwrappedAngleTowards(getYaw(), (float) Math.toDegrees(Math.atan2(-d.x, d.z)), 9); setYaw(yaw); bodyYaw = yaw; }
 			boolean blind = t != null && !under && (roofed(world, getX(), top, getZ()) || far < 14 && !canSee(t)); if (blind) { Vec3d back = deep == null || far > 14 ? d.multiply(-1) : deep.subtract(getPos()).multiply(1, 0, 1).lengthSquared() > 9 ? deep.subtract(getPos()).multiply(1, 0, 1) : d.multiply(-1); go = back.normalize().multiply(species.speed * .13); } // nothing to bite from under the planks
+			else if (species == Species.MEGALODON && !under && far < 17) { // the fin goes round, now nearer, now farther
+				Vec3d n = d.normalize(), side = new Vec3d(-n.z, 0, n.x).multiply((age / 240 & 1) == 0 ? 1 : -1); Vec3d q = side.add(n.multiply(far < 9 ? -1.1 : far > 13 ? .7 : 0)).normalize(), p = getPos().add(q.multiply(getWidth() * .5 + 1.4)); if (!wet(world, BlockPos.ofFloored(p.x, top - 1.5, p.z)) || roofed(world, p.x, top, p.z)) q = deep != null && deep.squaredDistanceTo(getPos()) > 4 ? deep.subtract(getPos()).multiply(1, 0, 1).normalize() : n.multiply(-1);
+				go = q.multiply(species.speed * (enraged ? .11 : .085)); float yaw = MathHelper.stepUnwrappedAngleTowards(getYaw(), (float) Math.toDegrees(Math.atan2(-q.x, q.z)), 14); setYaw(yaw); bodyYaw = yaw;
+			}
 			else if (far > getWidth() * .5 + 2) { d = d.normalize(); Vec3d p = getPos().add(d.multiply(getWidth() * .5 + 1.2)); if (wet(world, BlockPos.ofFloored(p.x, top - 1.5, p.z)) && (under || !roofed(world, p.x, top, p.z))) go = d.multiply(species.speed * (enraged ? .085 : .06)); } } }
 		setVelocity(getVelocity().add(go.x, vy, go.z));
 		if (age % 4 == 0 && getVelocity().horizontalLengthSquared() > .004) world.spawnParticles(ParticleTypes.SPLASH, getX(), top + .1, getZ(), 14, getWidth() * .5, 0, getWidth() * .5, 0);

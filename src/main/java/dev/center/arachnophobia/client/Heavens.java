@@ -38,7 +38,7 @@ public final class Heavens {
 	}
 	private static float smooth(float x) { x = MathHelper.clamp(x, 0, 1); return x * x * (3 - 2 * x); }
 
-	static void register() { WorldRenderEvents.BEFORE_ENTITIES.register(x -> { if (active() && !(Cinema.active() && !Cinema.tour)) draw(x); }); }
+	static void register() { WorldRenderEvents.BEFORE_ENTITIES.register(x -> { if (active() && !(Cinema.active() && !Cinema.tour) && (x.camera().getSubmersionType() != net.minecraft.block.enums.CameraSubmersionType.WATER || Atmosphere.below(x.camera()) < .12f)) draw(x); }); }
 
 	private static void draw(WorldRenderContext x) {
 		ClientWorld w = x.world(); double t = Cinema.now(); float a = w.getSkyAngleRadians(Cinema.delta()); reach = x.gameRenderer().getViewDistance() * 1.7f; wet = w.getRainGradient(Cinema.delta());

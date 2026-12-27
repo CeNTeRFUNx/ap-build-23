@@ -1,1 +1,1 @@
-{"structures":[{"structure":"arachnophobia_nightmare:grotto","weight":1}],"placement":{"type":"minecraft:random_spread","spacing":14,"separation":5,"salt":88120467}}
+{"structures":[{"structure":"arachnophobia_nightmare:grotto","weight":1}],"placement":{"type":"minecraft:random_spread","spacing":14,"separation":5,"salt":88120467,"exclusion_zone":{"other_set":"arachnophobia_nightmare:open_sea","chunk_count":7}}}
