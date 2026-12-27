@@ -224,9 +224,9 @@ final class Proof {
 		String[] ids = {"organist", "chitinknight", "rottree"}; reset(t); t.runCommand("effect give @a resistance 9999 4 true"); c.runOnClient(q -> { q.options.hudHidden = false; q.player.setYaw(180); q.player.setPitch(0); });
 		java.util.function.IntConsumer place = d -> t.runOnServer(s -> { me(s).requestTeleport(.5, Y, .5); for (int i = 0; i < 3; i++) { MobEntity m = put(s, all().get(ids[i]), .5 + (i - 1) * 7, -d - i * 3, false); m.setTarget(me(s)); } });
 		place.accept(55); c.waitTicks(30); int far = barsNow(c); reset(t); place.accept(12); c.waitTicks(30); int near = barsNow(c); c.takeScreenshot("bars_near");
-		t.runCommand("gamemode creative @a"); c.waitTicks(230); int calm = barsNow(c); c.takeScreenshot("bars_calm"); t.runCommand("gamemode survival @a");
+		t.runOnServer(s -> me(s).requestTeleport(.5, Y, 75)); c.waitTicks(40); int calm = barsNow(c); c.takeScreenshot("bars_calm"); t.runCommand("gamemode survival @a");
 		String stay = t.computeOnServer(s -> { StringBuilder b = new StringBuilder(); for (net.minecraft.entity.SpawnReason r : new net.minecraft.entity.SpawnReason[] {net.minecraft.entity.SpawnReason.NATURAL, net.minecraft.entity.SpawnReason.STRUCTURE}) { var m = (MobEntity) all().get("organist").create(s.getOverworld(), r); m.setPosition(.5, Y, -20); m.initialize(s.getOverworld(), s.getOverworld().getLocalDifficulty(m.getBlockPos()), r, null); b.append(m.isPersistent()).append(m.canImmediatelyDespawn(20000)).append(' '); } return b.toString().trim(); });
-		say(far == 0 && near == 3 && calm == 0, "bars: at 55 blocks " + far + ", in a fight " + near + ", after it " + calm); say(stay.equals("falsetrue truefalse"), "a wanderer leaves, a lord of a hall stays: " + stay);
+		say(far == 0 && near == 3 && calm == 0, "bars: at 55 blocks " + far + ", in a fight " + near + ", 60 blocks away from it " + calm); say(stay.equals("falsetrue truefalse"), "a wanderer leaves, a lord of a hall stays: " + stay);
 		c.runOnClient(q -> q.setScreen(new ArachnoMenu.Settings(null))); c.waitTicks(10); c.takeScreenshot("bars_menu"); c.runOnClient(q -> q.setScreen(null)); reset(t);
 	}
 

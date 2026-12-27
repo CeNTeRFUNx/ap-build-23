@@ -104,6 +104,11 @@ public final class Overlay {
 		return "  " + "↑↗→↘↓↙←↖".charAt(Math.floorMod((int) Math.round(turn / 45), 8)) + " " + Math.round(e.distanceTo(p));
 	}
 
+	public static int line(DrawContext c, int y, BossBar bar, net.minecraft.entity.Entity owner) {
+		TextRenderer font = MinecraftClient.getInstance().textRenderer; Text t = bar.getName().copy().append(" " + Math.round(bar.getPercent() * 100) + "%").append(owner == null ? "" : where(owner));
+		c.drawText(font, t, (c.getScaledWindowWidth() - font.getWidth(t)) / 2, y, 0xFFCFC3A4, true); return 11;
+	}
+
 	/** Texture 320x840: eight animation frames, the fill, the empty trough, 84 rows each, one texel per gui pixel. Returns the height used. */
 	public static int bar(DrawContext c, int y, BossBar bar, Style kind, net.minecraft.entity.Entity owner) {
 		int inner = switch (kind.tier) { case 2 -> 220; case 1 -> 182; default -> 150; }, l = 160 - inner / 2;

@@ -37,10 +37,14 @@ abstract class BossBarHudMixin implements dev.center.arachnophobia.client.Audio.
 		if (!ours) return;
 		ci.cancel();
 		int y = 3, shown = 0, mid = context.getScaledWindowWidth() / 2;
-		for (int pass = 0; pass < 2; pass++) for (ClientBossBar b : bossBars.values()) {
+		java.util.List<ClientBossBar> all = new java.util.ArrayList<>(bossBars.values()); all.sort(java.util.Comparator.comparingDouble(b -> { Overlay.Style k = Overlay.styleOf(b); net.minecraft.entity.Entity e = k == null ? null : Overlay.owner(k); return e == null ? 0 : e.distanceTo(client.player); }));
+		for (int pass = 0; pass < 2; pass++) for (ClientBossBar b : all) {
 			Overlay.Style k = Overlay.styleOf(b);
 			if (y > context.getScaledWindowHeight() / 3 || (k != null) != (pass == 0)) continue;
-			if (k != null) { net.minecraft.entity.Entity e = Overlay.owner(k); if (dev.center.arachnophobia.client.Config.I.barRange == 0 || shown == 2 || e == null && k.tier() < 2) continue; shown++; y += Overlay.bar(context, y, b, k, e); continue; }
+			if (k != null) {
+				net.minecraft.entity.Entity e = Overlay.owner(k); if (dev.center.arachnophobia.client.Config.I.barRange == 0 || e == null && k.tier() < 2) continue;
+				y += shown++ == 0 ? Overlay.bar(context, y, b, k, e) : Overlay.line(context, y, b, e); continue; // the nearest one gets the picture, the others a line
+			}
 			renderBossBar(context, mid - 91, y + 11, b);
 			context.drawTextWithShadow(client.textRenderer, b.getName(), mid - client.textRenderer.getWidth(b.getName()) / 2, y + 2, 0xFFFFFF);
 			y += 19;
