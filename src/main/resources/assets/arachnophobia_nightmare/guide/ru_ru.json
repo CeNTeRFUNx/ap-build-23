@@ -3382,6 +3382,135 @@
   ]
  },
  {
+  "i": "arachnophobia_nightmare:great_bench",
+  "n": "Мастерская",
+  "c": 6965802,
+  "l": [
+   {
+    "h": "Большие верстаки",
+    "x": [
+     {
+      "t": "Слева список. Нажми на вещь, и верстак сам разложит её из твоей сумки. Чего не хватает, видно тенью."
+     },
+     {
+      "r": [
+       "minecraft:iron_ingot",
+       "minecraft:oak_planks",
+       "minecraft:iron_ingot",
+       "arachnophobia_nightmare:chitin",
+       "minecraft:crafting_table",
+       "arachnophobia_nightmare:chitin",
+       "minecraft:oak_planks",
+       "",
+       "minecraft:oak_planks"
+      ],
+      "o": "arachnophobia_nightmare:great_bench",
+      "n": 1,
+      "l": "Мастерская: сетка 4 на 4"
+     },
+     {
+      "w": "arachnophobia_nightmare:grand_bench",
+      "t": "Верстак корабельщика, 5 на 5. Собирается в Мастерской. Умеет всё, что умеют остальные."
+     }
+    ]
+   },
+   {
+    "h": "Печи",
+    "x": [
+     {
+      "w": "arachnophobia_nightmare:brisk_furnace",
+      "t": "Быстрая печь: в три раза быстрее обычной."
+     },
+     {
+      "w": "arachnophobia_nightmare:infernal_furnace",
+      "t": "Адская печь: в восемь раз быстрее."
+     },
+     {
+      "t": "Топлива на одну вещь уходит столько же."
+     }
+    ]
+   },
+   {
+    "h": "Кузнечный стол",
+    "x": [
+     {
+      "w": "arachnophobia_nightmare:master_rune",
+      "t": "Руна мастера, броня и трофей на кузнечном столе дают броню сильнее. Чары остаются."
+     },
+     {
+      "t": "Железо: луна. Алмаз: призмит. Незерит: пустота. Хитин: королевский. Крокодил: Нил. Ящер: тиран. Медведь: зима. Акула: мегалодон. Косатка: Кракен."
+     }
+    ]
+   },
+   {
+    "h": "Сундуки и рюкзаки",
+    "x": [
+     {
+      "r": [
+       "minecraft:iron_ingot",
+       "minecraft:chest",
+       "minecraft:iron_ingot",
+       "minecraft:barrel",
+       "",
+       "minecraft:barrel",
+       "minecraft:iron_ingot",
+       "minecraft:chest",
+       "minecraft:iron_ingot"
+      ],
+      "o": "arachnophobia_nightmare:big_chest",
+      "n": 1,
+      "l": "Большой сундук: 54 места"
+     },
+     {
+      "w": "arachnophobia_nightmare:great_chest",
+      "t": "Огромный: 84 места. Сокровищница: 108. Всё в одном блоке."
+     },
+     {
+      "w": "arachnophobia_nightmare:pack_titan",
+      "t": "Рюкзак морехода: 84 места, исполина: 108. Вещи при улучшении остаются внутри."
+     }
+    ]
+   },
+   {
+    "h": "Инструменты и оружие",
+    "x": [
+     {
+      "w": "arachnophobia_nightmare:quarry_pick",
+      "t": "Карьерная кирка берёт 3 на 3. Крадучись: один блок."
+     },
+     {
+      "w": "arachnophobia_nightmare:timber_axe",
+      "t": "Топор лесоруба валит дерево целиком."
+     },
+     {
+      "w": "arachnophobia_nightmare:lord_greatblade",
+      "t": "Меч и кувалда всех владык. Сильнее нет ничего."
+     }
+    ]
+   },
+   {
+    "h": "Лодка и корабль",
+    "x": [
+     {
+      "w": "arachnophobia_nightmare:sailboat",
+      "t": "Парусная лодка: трое, девять мест в трюме, быстрее обычной."
+     },
+     {
+      "w": "arachnophobia_nightmare:ship",
+      "t": "Корабль: восемь человек, трюм на 54 места. Первый севший у штурвала. E или крадучись + ПКМ: трюм."
+     },
+     {
+      "w": "arachnophobia_nightmare:cannonball",
+      "t": "Ядро в руке на борту + ПКМ: выстрел в ту сторону, куда смотришь."
+     },
+     {
+      "t": "Доски чинят борт. Крадучись + ПКМ топором: разобрать."
+     }
+    ]
+   }
+  ]
+ },
+ {
   "i": "arachnophobia_nightmare:tabby_cat_spawn_egg",
   "n": "Кошки",
   "c": 11036730,

@@ -3382,6 +3382,135 @@
   ]
  },
  {
+  "i": "arachnophobia_nightmare:great_bench",
+  "n": "The Workshop",
+  "c": 6965802,
+  "l": [
+   {
+    "h": "Large benches",
+    "x": [
+     {
+      "t": "The list is on the left. Click a thing and the bench lays it out from your bag. What is missing shows as a shadow."
+     },
+     {
+      "r": [
+       "minecraft:iron_ingot",
+       "minecraft:oak_planks",
+       "minecraft:iron_ingot",
+       "arachnophobia_nightmare:chitin",
+       "minecraft:crafting_table",
+       "arachnophobia_nightmare:chitin",
+       "minecraft:oak_planks",
+       "",
+       "minecraft:oak_planks"
+      ],
+      "o": "arachnophobia_nightmare:great_bench",
+      "n": 1,
+      "l": "Workshop Bench: a grid of 4 by 4"
+     },
+     {
+      "w": "arachnophobia_nightmare:grand_bench",
+      "t": "Shipwright's Bench, 5 by 5. Made in the Workshop. Does all the others do."
+     }
+    ]
+   },
+   {
+    "h": "Furnaces",
+    "x": [
+     {
+      "w": "arachnophobia_nightmare:brisk_furnace",
+      "t": "Brisk Furnace: three times as fast."
+     },
+     {
+      "w": "arachnophobia_nightmare:infernal_furnace",
+      "t": "Infernal Furnace: eight times as fast."
+     },
+     {
+      "t": "Each thing takes as much fuel as ever."
+     }
+    ]
+   },
+   {
+    "h": "Smithing table",
+    "x": [
+     {
+      "w": "arachnophobia_nightmare:master_rune",
+      "t": "A Master's Rune, a piece of armour and a trophy at a smithing table make stronger armour. Enchantments stay."
+     },
+     {
+      "t": "Iron: moon. Diamond: prismite. Netherite: void. Chitin: royal. Crocodile: Nile. Raptor: tyrant. Bear: winter. Shark: megalodon. Orca: Kraken."
+     }
+    ]
+   },
+   {
+    "h": "Chests and bags",
+    "x": [
+     {
+      "r": [
+       "minecraft:iron_ingot",
+       "minecraft:chest",
+       "minecraft:iron_ingot",
+       "minecraft:barrel",
+       "",
+       "minecraft:barrel",
+       "minecraft:iron_ingot",
+       "minecraft:chest",
+       "minecraft:iron_ingot"
+      ],
+      "o": "arachnophobia_nightmare:big_chest",
+      "n": 1,
+      "l": "Big Chest: 54 slots"
+     },
+     {
+      "w": "arachnophobia_nightmare:great_chest",
+      "t": "Great Chest: 84. Vault: 108. All in one block."
+     },
+     {
+      "w": "arachnophobia_nightmare:pack_titan",
+      "t": "Voyager's pack: 84 slots, the Colossus': 108. Things stay inside when it is improved."
+     }
+    ]
+   },
+   {
+    "h": "Tools and arms",
+    "x": [
+     {
+      "w": "arachnophobia_nightmare:quarry_pick",
+      "t": "The Quarry Pickaxe takes 3 by 3. Sneaking: one block."
+     },
+     {
+      "w": "arachnophobia_nightmare:timber_axe",
+      "t": "The Timber Axe fells the whole tree."
+     },
+     {
+      "w": "arachnophobia_nightmare:lord_greatblade",
+      "t": "Greatblade and Maul of All Lords. Nothing is stronger."
+     }
+    ]
+   },
+   {
+    "h": "Boat and ship",
+    "x": [
+     {
+      "w": "arachnophobia_nightmare:sailboat",
+      "t": "Sail Boat: three aboard, nine slots, faster than a plain one."
+     },
+     {
+      "w": "arachnophobia_nightmare:ship",
+      "t": "Ship: eight aboard, a hold of 54. The first one takes the helm. E or sneak + use: the hold."
+     },
+     {
+      "w": "arachnophobia_nightmare:cannonball",
+      "t": "A cannonball in hand aboard + use: a shot where you look."
+     },
+     {
+      "t": "Planks mend the hull. Sneak + use with an axe: take it apart."
+     }
+    ]
+   }
+  ]
+ },
+ {
   "i": "arachnophobia_nightmare:tabby_cat_spawn_egg",
   "n": "Cats",
   "c": 11036730,

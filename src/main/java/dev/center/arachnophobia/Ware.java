@@ -78,10 +78,10 @@ public final class Ware {
 
 	private static AbstractBlock.Settings set(MapColor c, float hard, BlockSoundGroup g) { return AbstractBlock.Settings.create().mapColor(c).strength(hard, hard * 3).sounds(g).nonOpaque(); }
 	static void register() {
-		String[] names = {"bone_chest", "cocoon_chest", "ember_chest", "mire_chest", "geode_chest", "royal_chest", "arms_chest", "coffin_chest", "basket_chest", "caravan_chest", "creel_chest", "fur_chest", "painted_chest"};
-		int[] tint = {Fx.BONE, Fx.WEB, Fx.CINDER, Fx.VENOM, Fx.PRISM, Fx.GOLD, Fx.STORM, Fx.SOUL, 0xF0A8C0, 0xE8B060, 0x80B890, 0xC8D8E8, 0xE8C070};
-		BlockSoundGroup[] snd = {BlockSoundGroup.BONE, BlockSoundGroup.WOOL, BlockSoundGroup.NETHER_BRICKS, BlockSoundGroup.MUD_BRICKS, BlockSoundGroup.AMETHYST_BLOCK, BlockSoundGroup.WOOD, BlockSoundGroup.METAL, BlockSoundGroup.WOOD, BlockSoundGroup.BAMBOO_WOOD, BlockSoundGroup.WOOL, BlockSoundGroup.BAMBOO_WOOD, BlockSoundGroup.WOOD, BlockSoundGroup.WOOD};
-		for (int i = 0; i < names.length; i++) { int k = i; CHESTS.put(names[i], Content.block(names[i], s -> new Chest(s, tint[k]), set(MapColor.OAK_TAN, 2.5f, snd[i]).luminance(s -> k == 2 || k == 4 ? 7 : 0))); }
+		String[] names = {"bone_chest", "cocoon_chest", "ember_chest", "mire_chest", "geode_chest", "royal_chest", "arms_chest", "coffin_chest", "basket_chest", "caravan_chest", "creel_chest", "fur_chest", "painted_chest", "big_chest", "great_chest", "vault_chest"};
+		int[] tint = {Fx.BONE, Fx.WEB, Fx.CINDER, Fx.VENOM, Fx.PRISM, Fx.GOLD, Fx.STORM, Fx.SOUL, 0xF0A8C0, 0xE8B060, 0x80B890, 0xC8D8E8, 0xE8C070, 0xC89860, 0xB0B8C8, Fx.GOLD};
+		BlockSoundGroup[] snd = {BlockSoundGroup.BONE, BlockSoundGroup.WOOL, BlockSoundGroup.NETHER_BRICKS, BlockSoundGroup.MUD_BRICKS, BlockSoundGroup.AMETHYST_BLOCK, BlockSoundGroup.WOOD, BlockSoundGroup.METAL, BlockSoundGroup.WOOD, BlockSoundGroup.BAMBOO_WOOD, BlockSoundGroup.WOOL, BlockSoundGroup.BAMBOO_WOOD, BlockSoundGroup.WOOD, BlockSoundGroup.WOOD, BlockSoundGroup.WOOD, BlockSoundGroup.METAL, BlockSoundGroup.METAL};
+		for (int i = 0; i < names.length; i++) { int k = i; CHESTS.put(names[i], Content.block(names[i], s -> new Chest(s, tint[k], switch (names[k]) { case "big_chest" -> 54; case "great_chest" -> 84; case "vault_chest" -> 108; default -> 27; }), set(MapColor.OAK_TAN, 2.5f, snd[i]).luminance(s -> k == 2 || k == 4 ? 7 : 0))); }
 		for (Turn t : Turn.values()) GEARS.put(t.id, Content.block(t.id, s -> new Gear(s, t), set(MapColor.IRON_GRAY, 3, BlockSoundGroup.METAL).luminance(s -> s.get(Gear.HOT) ? 9 : 0)));
 		CHEST = Registry.register(Registries.BLOCK_ENTITY_TYPE, Arachnophobia.id("chest"), FabricBlockEntityTypeBuilder.create(ChestEntity::new, CHESTS.values().toArray(new Block[0])).build());
 		GEAR = Registry.register(Registries.BLOCK_ENTITY_TYPE, Arachnophobia.id("gear"), FabricBlockEntityTypeBuilder.create(GearEntity::new, GEARS.values().toArray(new Block[0])).build());
@@ -135,9 +135,9 @@ public final class Ware {
 	public static class Chest extends BlockWithEntity {
 		public static final BooleanProperty OPEN = Properties.OPEN;
 		private static final VoxelShape SHAPE = VoxelShapes.cuboid(1 / 16., 0, 1 / 16., 15 / 16., 14 / 16., 15 / 16.);
-		final int tint;
-		Chest(Settings s, int tint) { super(s); this.tint = tint; setDefaultState(getDefaultState().with(FACING, Direction.NORTH).with(OPEN, false)); }
-		@Override protected MapCodec<? extends BlockWithEntity> getCodec() { return createCodec(s -> new Chest(s, tint)); }
+		final int tint, room;
+		Chest(Settings s, int tint, int room) { super(s); this.tint = tint; this.room = room; setDefaultState(getDefaultState().with(FACING, Direction.NORTH).with(OPEN, false)); }
+		@Override protected MapCodec<? extends BlockWithEntity> getCodec() { return createCodec(s -> new Chest(s, tint, room)); }
 		@Override protected void appendProperties(StateManager.Builder<Block, BlockState> b) { b.add(FACING, OPEN); }
 		@Override protected BlockRenderType getRenderType(BlockState s) { return BlockRenderType.MODEL; }
 		@Override protected VoxelShape getOutlineShape(BlockState s, BlockView w, BlockPos p, ShapeContext c) { return SHAPE; }
@@ -164,22 +164,22 @@ public final class Ware {
 	}
 
 	public static class ChestEntity extends LootableContainerBlockEntity {
-		private DefaultedList<ItemStack> held = DefaultedList.ofSize(27, ItemStack.EMPTY);
+		private DefaultedList<ItemStack> held;
 		private final ViewerCountManager viewers = new ViewerCountManager() {
 			@Override protected void onContainerOpen(World w, BlockPos p, BlockState s) { sound(s.getSoundGroup() == BlockSoundGroup.WOOL ? SoundEvents.BLOCK_WOOL_BREAK : s.getSoundGroup() == BlockSoundGroup.METAL ? SoundEvents.BLOCK_IRON_TRAPDOOR_OPEN : SoundEvents.BLOCK_CHEST_OPEN, .75f); w.setBlockState(p, s.with(Chest.OPEN, true), Block.NOTIFY_ALL); }
 			@Override protected void onContainerClose(World w, BlockPos p, BlockState s) { sound(SoundEvents.BLOCK_CHEST_CLOSE, .7f); w.setBlockState(p, s.with(Chest.OPEN, false), Block.NOTIFY_ALL); }
 			@Override protected void onViewerCountUpdate(World w, BlockPos p, BlockState s, int before, int now) { }
-			@Override protected boolean isPlayerViewing(PlayerEntity p) { return p.currentScreenHandler instanceof GenericContainerScreenHandler g && g.getInventory() == ChestEntity.this; }
+			@Override protected boolean isPlayerViewing(PlayerEntity p) { return p.currentScreenHandler instanceof GenericContainerScreenHandler g && g.getInventory() == ChestEntity.this || p.currentScreenHandler instanceof Works.Hoard h && h.inside() == ChestEntity.this; }
 		};
-		public ChestEntity(BlockPos p, BlockState s) { super(CHEST, p, s); }
+		public ChestEntity(BlockPos p, BlockState s) { super(CHEST, p, s); held = DefaultedList.ofSize(size(), ItemStack.EMPTY); }
 		private void sound(SoundEvent e, float pitch) { if (world != null) world.playSound(null, pos, e, SoundCategory.BLOCKS, .8f, pitch); }
 		@Override protected Text getContainerName() { return Text.translatable(getCachedState().getBlock().getTranslationKey()); }
 		@Override protected DefaultedList<ItemStack> getHeldStacks() { return held; }
 		@Override protected void setHeldStacks(DefaultedList<ItemStack> l) { held = l; }
-		@Override protected ScreenHandler createScreenHandler(int id, PlayerInventory inv) { return GenericContainerScreenHandler.createGeneric9x3(id, inv, this); }
-		@Override public int size() { return 27; }
+		@Override protected ScreenHandler createScreenHandler(int id, PlayerInventory inv) { return size() > 54 ? new Works.Hoard(id, inv, this, null) : size() == 54 ? GenericContainerScreenHandler.createGeneric9x6(id, inv, this) : GenericContainerScreenHandler.createGeneric9x3(id, inv, this); }
+		@Override public int size() { return getCachedState().getBlock() instanceof Chest c ? c.room : 27; }
 		@Override protected void writeNbt(NbtCompound n, RegistryWrapper.WrapperLookup r) { super.writeNbt(n, r); if (!writeLootTable(n)) Inventories.writeNbt(n, held, r); }
-		@Override protected void readNbt(NbtCompound n, RegistryWrapper.WrapperLookup r) { super.readNbt(n, r); held = DefaultedList.ofSize(27, ItemStack.EMPTY); if (!readLootTable(n)) Inventories.readNbt(n, held, r); }
+		@Override protected void readNbt(NbtCompound n, RegistryWrapper.WrapperLookup r) { super.readNbt(n, r); held = DefaultedList.ofSize(size(), ItemStack.EMPTY); if (!readLootTable(n)) Inventories.readNbt(n, held, r); }
 		@Override public void onOpen(PlayerEntity p) { if (!removed && !p.isSpectator()) viewers.openContainer(p, world, pos, getCachedState()); }
 		@Override public void onClose(PlayerEntity p) { if (!removed && !p.isSpectator()) viewers.closeContainer(p, world, pos, getCachedState()); }
 		void look() { if (!removed) viewers.updateViewerCount(world, pos, getCachedState()); }

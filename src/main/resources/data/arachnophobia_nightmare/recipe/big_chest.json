@@ -1,0 +1,1 @@
+{"type": "minecraft:crafting_shaped", "category": "misc", "pattern": ["ICI", "P P", "ICI"], "key": {"I": "minecraft:iron_ingot", "C": "minecraft:chest", "P": "minecraft:barrel"}, "result": {"id": "arachnophobia_nightmare:big_chest", "count": 1}}

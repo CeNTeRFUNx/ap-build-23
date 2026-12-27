@@ -102,6 +102,12 @@ public final class Heavy {
 		Shape_ s = model(name); s.part.render(m, net.minecraft.client.render.item.ItemRenderer.getArmorGlintConsumer(v, RenderLayer.getArmorCutoutNoCull(s.skin), glint), light, OverlayTexture.DEFAULT_UV); s.part.render(m, v.getBuffer(RenderLayer.getEyes(s.glow)), 15728880, OverlayTexture.DEFAULT_UV);
 	}
 
+	/** Something that sails: the canvas fills with the wind, the flag never rests. */
+	static void sail(String name, MatrixStack m, VertexConsumerProvider v, int light, float wind, float age) {
+		ModelPart p = model(name).part; for (int i = 0; i < 4; i++) if (p.hasChild("sail" + i)) { ModelPart q = p.getChild("sail" + i); if (name.equals("ship")) { q.zScale = wind * (1 + .06f * MathHelper.sin(age * .11f + i)); q.pitch = -.03f * wind; } else q.yaw = .05f * MathHelper.sin(age * .06f) + .22f * (wind - .35f); }
+		p.getChild("flag").yaw = .35f * MathHelper.sin(age * .16f); draw(name, m, v, light, false);
+	}
+
 	// ---- from outside
 	/** After the game has set the limbs of any human figure. */
 	public static void pose(BipedEntityModel<?> model, BipedEntityRenderState state) {

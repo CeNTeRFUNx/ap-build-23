@@ -27,7 +27,7 @@ public final class Sorter {
 	public static final int CHEST = 0, MINE = 1, STASH = 2;
 
 	/** Only plain boxes: a furnace or a bench has places with a meaning. */
-	public static boolean box(ScreenHandler h) { return h instanceof GenericContainerScreenHandler || h instanceof ShulkerBoxScreenHandler || h instanceof HopperScreenHandler || h instanceof Generic3x3ContainerScreenHandler; }
+	public static boolean box(ScreenHandler h) { return h instanceof Works.Hoard || h instanceof GenericContainerScreenHandler || h instanceof ShulkerBoxScreenHandler || h instanceof HopperScreenHandler || h instanceof Generic3x3ContainerScreenHandler; }
 	private static List<Slot> slots(ScreenHandler h, boolean mine) { List<Slot> l = new ArrayList<>(); for (Slot s : h.slots) if (s.inventory instanceof PlayerInventory ? mine && s.getIndex() >= 9 && s.getIndex() < 36 : !mine) l.add(s); return l; }
 
 	static void run(ServerPlayerEntity p, int what) {
@@ -38,7 +38,7 @@ public final class Sorter {
 
 	private static void sort(ServerPlayerEntity p, List<Slot> slots) {
 		slots.removeIf(s -> s.hasStack() && !s.canTakeItems(p));
-		if (p.currentScreenHandler instanceof GenericContainerScreenHandler) slots.removeIf(s -> s.getStack().getItem() instanceof Satchel.Pack); // the open bag knows its own stack: it stays where it is
+		if (p.currentScreenHandler instanceof GenericContainerScreenHandler || p.currentScreenHandler instanceof Works.Hoard) slots.removeIf(s -> s.getStack().getItem() instanceof Satchel.Pack); // the open bag knows its own stack: it stays where it is
 		List<ItemStack> all = new ArrayList<>();
 		for (Slot s : slots) { ItemStack k = s.getStack().copy(); for (ItemStack o : all) { if (k.isEmpty()) break; if (!ItemStack.areItemsAndComponentsEqual(o, k)) continue; int n = Math.min(k.getCount(), o.getMaxCount() - o.getCount()); if (n > 0) { o.increment(n); k.decrement(n); } } if (!k.isEmpty()) all.add(k); }
 		all.sort(ORDER);

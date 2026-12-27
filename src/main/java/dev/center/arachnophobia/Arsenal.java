@@ -53,7 +53,7 @@ public final class Arsenal {
 	public enum Ore {
 		MOONSILVER("moon", 1100, 8, 3, 22), ARACHNITE("arachnite", 1300, 8, 3.2f, 14), BLOODSTONE("blood", 1200, 7.5f, 3.6f, 18), VENOMITE("venom", 1000, 8.5f, 3, 16), PRISMITE("prism", 1500, 11, 3.8f, 26), CINDERITE("cinder", 2000, 8.5f, 4.2f, 10), VOIDSTEEL("void", 2600, 10, 5, 18),
 		/** what the five kingdoms forge */ FORMIC("formic", 2200, 9, 4.4f, 14), JADE("mantid", 1900, 9, 4.2f, 24), SCOLO("scolo", 2100, 9, 4.4f, 12), SERPENT("serpentine", 1900, 9, 4, 22), MOTH("lunamoth", 1700, 9, 3.6f, 30),
-		/** what beasts and monsters leave */ TYRANT("tyrant", 2800, 9, 6, 14), WINTER("winter", 2600, 9, 5.4f, 20), NILE("nile", 2600, 9, 5.4f, 18), RAPTOR("raptor", 1600, 9, 4, 18), IVORY("ivory", 2000, 8, 4.6f, 10), POWDER("powder", 1100, 8, 3.6f, 12), ENDER("ender", 1700, 9, 4.4f, 26), BLAZE("blaze", 1600, 9, 4.2f, 20), GUARDIAN("guardian", 1700, 9, 4.2f, 14), /** the deep */ SHARK("shark", 1500, 9, 4, 14), MEGA("mega", 2900, 9, 6.2f, 14), KRAKEN("kraken", 2700, 9, 5.6f, 22);
+		/** what beasts and monsters leave */ TYRANT("tyrant", 2800, 9, 6, 14), WINTER("winter", 2600, 9, 5.4f, 20), NILE("nile", 2600, 9, 5.4f, 18), RAPTOR("raptor", 1600, 9, 4, 18), IVORY("ivory", 2000, 8, 4.6f, 10), POWDER("powder", 1100, 8, 3.6f, 12), ENDER("ender", 1700, 9, 4.4f, 26), BLAZE("blaze", 1600, 9, 4.2f, 20), GUARDIAN("guardian", 1700, 9, 4.2f, 14), /** the deep */ SHARK("shark", 1500, 9, 4, 14), MEGA("mega", 2900, 9, 6.2f, 14), KRAKEN("kraken", 2700, 9, 5.6f, 22), /** of all the lords at once */ LORD("lord", 4200, 10, 7, 26);
 		public final String set; public final ToolMaterial tool; public final TagKey<Item> repair;
 		Ore(String set, int uses, float speed, float bonus, int ench) {
 			this.set = set; repair = TagKey.of(RegistryKeys.ITEM, Arachnophobia.id("repairs_" + set));
@@ -67,7 +67,7 @@ public final class Arsenal {
 		BALLISTA(26), PARRY(34), STANCE(12), COMBO(46), SOULS(60), EGGS(90), HARPOON(80), WHIP(26), TURRET(420), KNIVES(7), SAW(24),
 		/** guns and what came with them */ MUSKET(56), SHOTGUN(9), REPEATER(20), RICOCHET(38), DRAGON(40), BOMBER(44), RIFT(12), NET(70), ORBIT(160), MINES(14),
 		/** the kingdoms */ LEGION(700), CLAMP(70), IAI(64), PETALS(80), CHAIN(110), BURROW(150), GAZE(200), RAIN(170), GUST(60), SWARM(130),
-		/** the wild */ BLIZZARD(90), BLAST(70), TIDE(90), STAMPEDE(120);
+		/** the wild */ BLIZZARD(90), BLAST(70), TIDE(90), STAMPEDE(120), DOMINION(150);
 		final int rest;
 		Power(int rest) { this.rest = rest; }
 	}
@@ -90,6 +90,7 @@ public final class Arsenal {
 		new Arm("scolo_chain", Ore.SCOLO, 9, -2.5f, 2.5f, Power.CHAIN), new Arm("scolo_spear", Ore.SCOLO, 10, -2.6f, 2, Power.BURROW), new Arm("serpentine_staff", Ore.SERPENT, 6, -2.4f, .5f, Power.GAZE), new Arm("serpentine_bow", Ore.SERPENT, 5, -2.4f, 0, Power.RAIN),
 		new Arm("lunamoth_fan", Ore.MOTH, 7, -1.9f, 0, Power.GUST), new Arm("lunamoth_staff", Ore.MOTH, 6, -2.4f, .5f, Power.SWARM),
 		new Arm("shark_saw", Ore.SHARK, 11, -2.5f, .5f, Power.LUNGE), new Arm("mega_blade", Ore.MEGA, 17, -2.9f, 1, Power.TIDE), new Arm("kraken_lash", Ore.KRAKEN, 10, -2.2f, 2, Power.CHAIN), new Arm("kraken_anchor", Ore.KRAKEN, 19, -3.08f, .5f, Power.HOLE),
+		new Arm("lord_greatblade", Ore.LORD, 19, -2.7f, 1.4f, Power.DOMINION), new Arm("lord_maul", Ore.LORD, 24, -3.1f, .8f, Power.STAMPEDE),
 		new Arm("tyrant_cleaver", Ore.TYRANT, 15, -2.8f, 1, Power.RAGE), new Arm("tyrant_hammer", Ore.TYRANT, 18, -3.05f, .5f, Power.STAMPEDE), new Arm("winter_glaive", Ore.WINTER, 12, -2.6f, 1.8f, Power.CRESCENT), new Arm("winter_staff", Ore.WINTER, 8, -2.4f, .5f, Power.BLIZZARD), new Arm("nile_khopesh", Ore.NILE, 12, -2.2f, .5f, Power.TIDE), new Arm("nile_trident", Ore.NILE, 11, -2.5f, 2, Power.LUNGE),
 		new Arm("raptor_claws", Ore.RAPTOR, 6.5f, -1.2f, 0, Power.BEHIND), new Arm("ivory_spear", Ore.IVORY, 10, -2.6f, 2.2f, Power.LUNGE), new Arm("powder_mace", Ore.POWDER, 11.5f, -2.9f, 0, Power.BLAST), new Arm("ender_blade", Ore.ENDER, 10, -2.3f, .8f, Power.BLINK), new Arm("blaze_rods", Ore.BLAZE, 8, -2.2f, .5f, Power.METEOR), new Arm("guardian_harpoon", Ore.GUARDIAN, 9, -2.5f, 1.5f, Power.BEAM)
 	};
@@ -158,6 +159,7 @@ public final class Arsenal {
 			case CINDERITE -> { t.setOnFireFor(5); if (t.isOnFire()) t.takeKnockback(.3, by.getX() - t.getX(), by.getZ() - t.getZ()); }
 			case SHARK -> { extra(w, t, by, t.getHealth() < t.getMaxHealth() * .5f ? 5 : 2); }
 			case MEGA -> { extra(w, t, by, Math.min(12, t.getMaxHealth() * .04f) + (by.isTouchingWaterOrRain() ? 4 : 0)); }
+			case LORD -> { extra(w, t, by, Math.min(16, t.getMaxHealth() * .05f)); by.heal(1); }
 			case KRAKEN -> { give(t, StatusEffects.SLOWNESS, 60, 2, by); give(t, StatusEffects.BLINDNESS, 40, 0, by); by.heal(1); }
 			case TYRANT -> { give(t, StatusEffects.WEAKNESS, 80, 1, by); extra(w, t, by, Math.min(12, t.getMaxHealth() * .04f)); }
 			case WINTER -> { t.setFrozenTicks(300); give(t, StatusEffects.SLOWNESS, 70, 2, by); w.spawnParticles(ParticleTypes.SNOWFLAKE, t.getX(), t.getBodyY(.6), t.getZ(), 10, .3, .5, .3, .05); }
