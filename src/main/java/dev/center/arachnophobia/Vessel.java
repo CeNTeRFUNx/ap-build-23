@@ -51,7 +51,7 @@ public class Vessel extends AbstractBoatEntity implements RideableInventory {
 	public static EntityType<Ball> BALL;
 	private static final TrackedData<Float> HULL = DataTracker.registerData(Vessel.class, TrackedDataHandlerRegistry.FLOAT);
 	/** Where they sit: right, up, ahead. The first one is at the helm. */
-	private static final Vec3d[] CREW = {new Vec3d(0, 2.75, -3.55), new Vec3d(-.75, 1.5, 1.4), new Vec3d(.75, 1.5, 1.4), new Vec3d(-.75, 1.5, -1.3), new Vec3d(.75, 1.5, -1.3), new Vec3d(-1.2, 2.75, -4.5), new Vec3d(1.2, 2.75, -4.5), new Vec3d(0, 1.5, 4.4)};
+	private static final Vec3d[] CREW = {new Vec3d(0, 2.75, -3.95), new Vec3d(-.75, 1.5, 1.4), new Vec3d(.75, 1.5, 1.4), new Vec3d(-.75, 1.5, -1.3), new Vec3d(.75, 1.5, -1.3), new Vec3d(-1.2, 2.75, -4.5), new Vec3d(1.2, 2.75, -4.5), new Vec3d(0, 1.5, 4.4)};
 	private static final Vec3d[] PAIR = {new Vec3d(0, .5, -.95), new Vec3d(0, .5, -.05), new Vec3d(0, .5, .95)};
 	public final boolean ship;
 	private final SimpleInventory hold;

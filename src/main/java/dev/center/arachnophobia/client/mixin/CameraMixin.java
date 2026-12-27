@@ -19,6 +19,11 @@ abstract class CameraMixin {
 	@Shadow public abstract float getYaw();
 	@Shadow public abstract float getPitch();
 
+	@Shadow private Entity focusedEntity;
+	/** From behind, the whole ship fits into the picture. */
+	@org.spongepowered.asm.mixin.injection.ModifyVariable(method = "clipToSpace", at = @At("HEAD"), argsOnly = true)
+	private float arachnophobia$aboard(float far) { return focusedEntity != null && focusedEntity.getVehicle() instanceof dev.center.arachnophobia.Vessel v ? far * (v.ship ? 3.6f : 1.6f) : far; }
+
 	@Inject(method = "update", at = @At("TAIL"))
 	private void arachnophobia$cinema(BlockView area, Entity focused, boolean third, boolean inverse, float delta, CallbackInfo ci) {
 		if (Cinema.frame()) { thirdPerson = true; setPos(Cinema.pos); setRotation(Cinema.yaw, Cinema.pitch); }
