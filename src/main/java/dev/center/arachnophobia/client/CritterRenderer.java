@@ -98,7 +98,7 @@ public class CritterRenderer extends MobEntityRenderer<Critter, CritterRenderer.
 		s.since = e.age + delta - e.attackAge; s.clip = e.clip; s.asleep = e.asleep();
 		s.saddled = e.saddled() && !e.species.exo(); if (e.species == Critter.Species.EXO_SPIDER) { long now = System.nanoTime(); float dt = Math.min(.1f, (now - e.hangAt) / 1e9f); e.hangAt = now; e.hang += ((e.hangs() ? 1 : 0) - e.hang) * Math.min(1, dt * 7); s.hang = e.hang; } else s.hang = 0; s.death = e.deathTime > 0 ? e.deathTime + delta : 0;
 		if (e.species.mini && s.death > 0) { s.deathTime = 0; s.hurt = s.death < 8; } // mini bosses go down on their knees instead of tipping over, see Model.fall
-		{ long now = System.nanoTime(); float dt = Math.min(.1f, (now - e.sitAt) / 1e9f); e.sitAt = now; e.sit += ((e.stays() && !e.hasPassengers() && e.isOnGround() ? 1 : 0) - e.sit) * Math.min(1, dt * 7); s.sit = e.sit; }
+		{ long now = System.nanoTime(); float dt = Math.min(.1f, (now - e.sitAt) / 1e9f); e.sitAt = now; e.sit += ((e.stays() && !e.hasPassengers() ? 1 : 0) - e.sit) * Math.min(1, dt * 7); s.sit = e.sit; }
 		int lost = e.lost(); s.drop = e.lostSeen < 0 || !e.isAlive() ? 0 : lost & ~e.lostSeen; e.lostSeen = lost; s.lost = lost & ~s.drop; s.at = e.getLerpedPos(delta);
 		net.minecraft.client.MinecraftClient mc = net.minecraft.client.MinecraftClient.getInstance(); s.inside = e.species.exo() && mc.player != null && mc.player.getVehicle() == e && mc.options.getPerspective().isFirstPerson() && mc.getCameraEntity() == mc.player;
 		s.sick = e.sick() && !e.species.rot(); s.shatter = false; s.gone = false;
