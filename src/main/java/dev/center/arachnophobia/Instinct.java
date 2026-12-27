@@ -94,7 +94,7 @@ final class Instinct {
 	private boolean snuff(ServerWorld w, BlockPos p) {
 		BlockState s = w.getBlockState(p);
 		if (s.getBlock() instanceof net.minecraft.block.CandleBlock && s.get(net.minecraft.block.CandleBlock.LIT)) { w.setBlockState(p, s.with(net.minecraft.block.CandleBlock.LIT, false)); }
-		else if (s.getBlock() instanceof net.minecraft.block.AbstractTorchBlock) w.breakBlock(p, true, me);
+		else if (s.getBlock() instanceof net.minecraft.block.AbstractTorchBlock && !me.getCommandTags().contains("omen")) w.breakBlock(p, true, me); // what a black night took must come back
 		else return false;
 		w.playSound(null, p, net.minecraft.sound.SoundEvents.BLOCK_CANDLE_EXTINGUISH, SoundCategory.HOSTILE, 1.4f, .6f); w.spawnParticles(ParticleTypes.LARGE_SMOKE, p.getX() + .5, p.getY() + .6, p.getZ() + .5, 5, .1, .1, .1, .01);
 		return true;
