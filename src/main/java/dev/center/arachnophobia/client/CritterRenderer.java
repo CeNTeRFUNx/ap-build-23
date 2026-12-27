@@ -58,7 +58,8 @@ public class CritterRenderer extends MobEntityRenderer<Critter, CritterRenderer.
 				ModelPartBuilder b = ModelPartBuilder.create();
 				for (JsonElement q : p.getAsJsonArray("boxes")) {
 					JsonArray uv = q.getAsJsonObject().getAsJsonArray("uv"), c = q.getAsJsonObject().getAsJsonArray("box");
-					b.uv(uv.get(0).getAsInt(), uv.get(1).getAsInt()).cuboid(f(c, 0), f(c, 1), f(c, 2), f(c, 3), f(c, 4), f(c, 5));
+					int fine = q.getAsJsonObject().has("k") ? q.getAsJsonObject().get("k").getAsInt() : 1; // texels to a unit
+					b.uv(uv.get(0).getAsInt() / fine, uv.get(1).getAsInt() / fine).cuboid(f(c, 0), f(c, 1), f(c, 2), f(c, 3), f(c, 4), f(c, 5), net.minecraft.client.model.Dilation.NONE, 1f / fine, 1f / fine);
 				}
 				JsonArray t = p.getAsJsonArray("pivot"), r = p.getAsJsonArray("rot");
 				String name = p.get("name").getAsString(), up = p.get("parent").getAsString();

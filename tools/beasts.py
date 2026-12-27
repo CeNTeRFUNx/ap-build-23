@@ -123,21 +123,25 @@ def face(w,h,b,side,rs):
 def build(n):
     m=MOB[n];rs=np.random.default_rng(sum(map(ord,n)));TW=m['tw'];x=y=rowh=0;al=[b for p in m['parts'] for b in p[4]]
     for b in sorted(al,key=lambda b:-(b['b'][4]+b['b'][5])):
-        w,h,d=[int(np.ceil(v-1e-6)) for v in b['b'][3:]];W_,H_=2*(w+d),h+d
+        q=b.get('k',1);w,h,d=[int(np.ceil(v-1e-6))*q for v in b['b'][3:]];W_,H_=2*(w+d),h+d;x=-(-x//q)*q
         if x+W_>TW:x=0;y+=rowh;rowh=0
+        if y%q:y=-(-(y+rowh)//q)*q;x=rowh=0
         assert W_<=TW,(n,W_);b['uv']=(x,y);x+=W_;rowh=max(rowh,H_)
     TH=64
     while TH<y+rowh:TH*=2
     T=np.zeros((TH,TW,4),np.uint8);G=np.zeros((TH,TW,4),np.uint8)
     for b in al:
-        w,h,d=[int(np.ceil(v-1e-6)) for v in b['b'][3:]];u,v=b['uv']
+        w,h,d=[int(np.ceil(v-1e-6))*b.get('k',1) for v in b['b'][3:]];u,v=b['uv']
         for s_,X,Y,fw,fh in(('top',u+d,v,w,d),('down',u+d+w,v,w,d),('side',u,v+d,d,h),('front',u+d,v+d,w,h),('side',u+d+w,v+d,d,h),('back',u+2*d+w,v+d,w,h)):
             if not fw or not fh:continue
+            if 'img' in b:
+                if s_=='front':T[Y:Y+fh,X:X+fw]=b['img']
+                continue
             c,g,a=face(fw,fh,b,s_,rs)
             if s_=='side' and X==u:c,g,a=c[:,::-1],g[:,::-1],a[:,::-1]
             T[Y:Y+fh,X:X+fw,:3]=c;T[Y:Y+fh,X:X+fw,3]=a*255;G[Y:Y+fh,X:X+fw,:3]=c;G[Y:Y+fh,X:X+fw,3]=(g&a)*255
     G[G[...,3]==0]=0;os.makedirs(A_+'textures/entity/fauna',exist_ok=True);os.makedirs(A_+'fauna',exist_ok=True);Image.fromarray(T).save(A_+f'textures/entity/fauna/{n}.png');Image.fromarray(G).save(A_+f'textures/entity/fauna/{n}_glow.png');P=[]
-    for nm,par,pv,rot,bx in m['parts']:P.append(dict(name=nm,parent=par or '',pivot=[pv[0],(24-pv[1]) if par is None else -pv[1],pv[2]],rot=[float(np.radians(r)) for r in rot],boxes=[dict(uv=list(b['uv']),box=[b['b'][0],-(b['b'][1]+b['b'][4]),b['b'][2]]+list(b['b'][3:])) for b in bx]))
+    for nm,par,pv,rot,bx in m['parts']:P.append(dict(name=nm,parent=par or '',pivot=[pv[0],(24-pv[1]) if par is None else -pv[1],pv[2]],rot=[float(np.radians(r)) for r in rot],boxes=[dict(uv=list(b['uv']),box=[b['b'][0],-(b['b'][1]+b['b'][4]),b['b'][2]]+list(b['b'][3:]),**({'k':b['k']} if 'k' in b else {})) for b in bx]))
     json.dump(dict(tw=TW,th=TH,parts=P,idle=m['idle'],walk=m['walk'],clips=m['clips']),open(A_+f'fauna/{n}.json','w'));return P,T
 rx=lambda a:np.array([[1,0,0],[0,np.cos(a),-np.sin(a)],[0,np.sin(a),np.cos(a)]]);ry=lambda a:np.array([[np.cos(a),0,np.sin(a)],[0,1,0],[-np.sin(a),0,np.cos(a)]]);rz=lambda a:np.array([[np.cos(a),-np.sin(a),0],[np.sin(a),np.cos(a),0],[0,0,1]])
 def preview(n,S=420,yaw=-38,clip=None,at=0,ground=True,k=None):
@@ -148,7 +152,7 @@ def preview(n,S=420,yaw=-38,clip=None,at=0,ground=True,k=None):
             K=np.array(cl[p['name']],float);r=r+np.radians([np.interp(at,K[:,0],K[:,i]) for i in(1,2,3)]);mv=np.array([np.interp(at,K[:,0],K[:,i]) for i in(4,5,6)]) if K.shape[1]>4 else mv;sz=np.interp(at,K[:,0],K[:,7]) if K.shape[1]>7 else 1.
         Rm=R0@rz(r[2])@ry(r[1])@rx(r[0])@np.diag([1,1,sz]);t=t0+R0@(np.array(p['pivot'],float)+mv);tf[p['name']]=(Rm,t)
         for b in p['boxes']:
-            x,y,z,w,h,d=b['box'];iw,ih,id_=[int(np.ceil(q-1e-6)) for q in(w,h,d)];u,v=b['uv'];c=lambda i,j,k_:t+Rm@np.array([x+w*i,y+h*j,z+d*k_])
+            x,y,z,w,h,d=b['box'];iw,ih,id_=[int(np.ceil(q-1e-6))*b.get('k',1) for q in(w,h,d)];u,v=b['uv'];c=lambda i,j,k_:t+Rm@np.array([x+w*i,y+h*j,z+d*k_])
             for (X,Y,fw,fh),o,ex,ey,sh in(((u+id_,v,iw,id_),c(0,0,1),c(1,0,1),c(0,0,0),1.),((u+id_+iw,v,iw,id_),c(0,1,0),c(1,1,0),c(0,1,1),.5),((u,v+id_,id_,ih),c(1,0,1),c(1,0,0),c(1,1,1),.68),((u+id_,v+id_,iw,ih),c(1,0,0),c(0,0,0),c(1,1,0),.84),((u+id_+iw,v+id_,id_,ih),c(0,0,0),c(0,0,1),c(0,1,0),.68),((u+2*id_+iw,v+id_,iw,ih),c(0,0,1),c(1,0,1),c(0,1,1),.84)):
                 if fw and fh:F.append((o,ex-o,ey-o,(X,Y,fw,fh),sh))
     A=[];Pt=np.array([V@q for o,e1,e2,_,_ in F for q in(o,o+e1,o+e2,o+e1+e2)]);lo,hi=Pt.min(0),Pt.max(0);k=k or (S-24)/max(hi[0]-lo[0],hi[1]-lo[1]);cen=(lo+hi)/2;Z=np.full((S,S),-1e9);I=np.zeros((S,S,4),np.uint8)
