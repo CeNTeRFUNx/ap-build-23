@@ -52,7 +52,7 @@ final class Panels {
 		@Override protected void renderWidget(DrawContext d, int mx, int my, float delta) { place(); d.drawTexture(RenderLayer::getGuiTextured, art("door"), getX(), getY(), 0, isSelected() ? 18 : 0, 18, 18, 18, 36); }
 	}
 
-	private static final String[] KIN = {"formic", "lunamoth", "mantid", "scolo", "serpentine", "wild"};
+	private static final String[] KIN = {"formic", "lunamoth", "mantid", "scolo", "serpentine", "wild", "sea"};
 	private static final class Worn extends HandledScreen<Jewels.Panel> {
 		Worn(Jewels.Panel h, PlayerInventory inv, Text title) { super(h, inv, title); backgroundWidth = 236; backgroundHeight = 210; titleX = 8; titleY = 6; playerInventoryTitleY = 117; }
 		@Override protected void drawBackground(DrawContext d, float delta, int mx, int my) {
@@ -66,12 +66,12 @@ final class Panels {
 			for (String kin : KIN) {
 				int n = 0; for (int i = 0; i < Jewels.PANEL.length; i++) { ItemStack s = handler.getSlot(i).getStack(); for (Jewels.Jewel j : Jewels.Jewel.values()) if (j.kin.equals(kin) && s.isOf(Jewels.get(j))) n++; }
 				boolean on = n >= 3; d.drawText(textRenderer, Text.translatable("kin." + Arachnophobia.ID + "." + kin), 104, line, on ? 0xFFD68A : n > 0 ? 0xD8C8B0 : 0x7A6A62, false);
-				for (int k = 0; k < 3; k++) d.fill(206 + k * 8, line + 1, 212 + k * 8, line + 7, k < n ? on ? 0xFFFFC85A : 0xFFB48A4A : 0xFF33262A); line += 11;
+				for (int k = 0; k < 3; k++) d.fill(206 + k * 8, line + 1, 212 + k * 8, line + 7, k < n ? on ? 0xFFFFC85A : 0xFFB48A4A : 0xFF33262A); line += 9;
 			}
 		}
 		@Override public void render(DrawContext d, int mx, int my, float delta) {
 			super.render(d, mx, my, delta); drawMouseoverTooltip(d, mx, my);
-			if (mx >= x + 104 && mx < x + 232 && my >= y + 19 && my < y + 85) { String[] kin = KIN; int i = (my - y - 19) / 11; if (i < KIN.length) d.drawOrderedTooltip(textRenderer, textRenderer.wrapLines(Text.translatable("favour." + Arachnophobia.ID + "." + kin[i]), 180), mx, my); }
+			if (mx >= x + 104 && mx < x + 232 && my >= y + 19 && my < y + 85) { String[] kin = KIN; int i = (my - y - 19) / 9; if (i < KIN.length) d.drawOrderedTooltip(textRenderer, textRenderer.wrapLines(Text.translatable("favour." + Arachnophobia.ID + "." + kin[i]), 180), mx, my); }
 			else for (int i = 0; i < Jewels.PANEL.length; i++) if (handler.getCursorStack().isEmpty() && !handler.getSlot(i).hasStack() && isPointWithinBounds(Jewels.slotX(i), Jewels.slotY(i), 16, 16, mx, my)) d.drawTooltip(textRenderer, Text.translatable("place." + Arachnophobia.ID + "." + Jewels.PANEL[i].name().toLowerCase(java.util.Locale.ROOT)), mx, my);
 		}
 	}

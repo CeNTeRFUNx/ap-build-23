@@ -160,7 +160,7 @@ public class Brute extends Critter {
 	}
 
 	/** How much of it stays under. */
-	private double draught() { return species == Species.KRAKEN ? .30 : .46; }
+	private double draught() { return species == Species.KRAKEN ? .30 : .34; }
 	boolean sea() { return species.is(Traits.Habit.SWIM); }
 	/** Where it was last at home. */
 	private Vec3d deep;
@@ -169,14 +169,15 @@ public class Brute extends Critter {
 	private static boolean wet(ServerWorld w, BlockPos b) { return w.getFluidState(b).isIn(net.minecraft.registry.tag.FluidTags.WATER); }
 	/** With its back out of the water while its prey is above, down after it when it dives. */
 	void swim(ServerWorld world) {
-		getNavigation().stop(); LivingEntity t = getTarget(); double top = surface(world, getX(), getY() + getHeight() * .4, getZ());
+		getNavigation().stop(); if (getTarget() == null && age % 20 == 0) { PlayerEntity p = world.getClosestPlayer(getX(), getY(), getZ(), 40, true); if (p != null && p.isAlive()) setTarget(p); } // the planks hide you from its eyes, not from it
+		LivingEntity t = getTarget(); double top = surface(world, getX(), getY() + getHeight() * .4, getZ());
 		if (Double.isNaN(top)) return; if (wet(world, BlockPos.ofFloored(getX(), top - 4, getZ())) && !roofed(world, getX(), top, getZ())) deep = new Vec3d(getX(), top - 3, getZ());
 		if (move != null && move.act == Act.LEAP) return;
 		boolean under = t != null && t.isSubmergedInWater(); double want = under ? Math.min(top - getHeight() * draught(), t.getY() - getHeight() * .3) : top - getHeight() * draught();
 		double vy = MathHelper.clamp((want - getY()) * .05, -.08, .08); Vec3d go = Vec3d.ZERO;
 		if (move == null) { Vec3d to = t != null ? t.getPos() : deep; if (to != null) { Vec3d d = to.subtract(getPos()).multiply(1, 0, 1); double far = d.length();
 			if (far > .5) { float yaw = MathHelper.stepUnwrappedAngleTowards(getYaw(), (float) Math.toDegrees(Math.atan2(-d.x, d.z)), 9); setYaw(yaw); bodyYaw = yaw; }
-			boolean blind = t != null && !under && (roofed(world, getX(), top, getZ()) || far < 14 && !canSee(t)); if (blind) { Vec3d back = deep == null || far > 14 ? d.multiply(-1) : deep.subtract(getPos()).multiply(1, 0, 1).lengthSquared() > 9 ? deep.subtract(getPos()).multiply(1, 0, 1) : d.multiply(-1); go = back.normalize().multiply(species.speed * .07); } // nothing to bite from under the planks
+			boolean blind = t != null && !under && (roofed(world, getX(), top, getZ()) || far < 14 && !canSee(t)); if (blind) { Vec3d back = deep == null || far > 14 ? d.multiply(-1) : deep.subtract(getPos()).multiply(1, 0, 1).lengthSquared() > 9 ? deep.subtract(getPos()).multiply(1, 0, 1) : d.multiply(-1); go = back.normalize().multiply(species.speed * .13); } // nothing to bite from under the planks
 			else if (far > getWidth() * .5 + 2) { d = d.normalize(); Vec3d p = getPos().add(d.multiply(getWidth() * .5 + 1.2)); if (wet(world, BlockPos.ofFloored(p.x, top - 1.5, p.z)) && (under || !roofed(world, p.x, top, p.z))) go = d.multiply(species.speed * (enraged ? .085 : .06)); } } }
 		setVelocity(getVelocity().add(go.x, vy, go.z));
 		if (age % 4 == 0 && getVelocity().horizontalLengthSquared() > .004) world.spawnParticles(ParticleTypes.SPLASH, getX(), top + .1, getZ(), 14, getWidth() * .5, 0, getWidth() * .5, 0);
