@@ -10,7 +10,7 @@ def patch(n):
     if n not in _c:
         a=np.asarray(Image.open(PP+n+'.png').convert('RGB')).astype(float);w=a.shape[1];a=a[:w,:w];a=np.asarray(Image.fromarray(a.astype(np.uint8)).resize((16,16),Image.NEAREST)).astype(float);l=a@[.3,.59,.11];_c[n]=(l-l.mean())/(l.std()+1e-6)
     return _c[n]
-PAT=dict(fur=('grass_block_top',.62),wool=('snow',.5),bark=('spruce_log',.75),pale=('bone_block_side',.7),bone=('bone_block_side',.6),scale=('prismarine',.8),stone=('cobblestone',.8),rock=('blackstone',.8),plate=('netherite_block',.6),slime=('honey_block_side',.5),flesh=('nether_wart_block',.7),cloth=('hay_block_side',.6),void=('obsidian',.7),ice=('blue_ice',.8),moss=('podzol_top',.8),wood=('oak_planks',.7),shroom=('red_mushroom_block',.5),wing=('mycelium_top',.4),hide=('dirt',.6),smooth=('stone',.35),lava=('magma',1.),leaf=('oak_leaves',.8))
+PAT=dict(plush=('snow',.30),fur=('grass_block_top',.62),wool=('snow',.5),bark=('spruce_log',.75),pale=('bone_block_side',.7),bone=('bone_block_side',.6),scale=('prismarine',.8),stone=('cobblestone',.8),rock=('blackstone',.8),plate=('netherite_block',.6),slime=('honey_block_side',.5),flesh=('nether_wart_block',.7),cloth=('hay_block_side',.6),void=('obsidian',.7),ice=('blue_ice',.8),moss=('podzol_top',.8),wood=('oak_planks',.7),shroom=('red_mushroom_block',.5),wing=('mycelium_top',.4),hide=('dirt',.6),smooth=('stone',.35),lava=('magma',1.),leaf=('oak_leaves',.8))
 for k,(n,c) in list(PAT.items()):
     if not os.path.exists(PP+n+'.png'):
         q=[f[:-4] for f in os.listdir(PP) if f.startswith(n.split('_')[0]) and f.endswith('.png')];PAT[k]=(sorted(q)[0] if q else 'stone',c)
@@ -65,6 +65,21 @@ def face(w,h,b,side,rs):
     if side not in('top','down') and h>3:f+=np.linspace(.55,-.75,h)[:,None];f[0]+=.5;f[-1]-=.7
     if w>4 and side!='down':f[:,0]-=.55;f[:,-1]-=.55
     p=b.get('x','')
+    if b['p']=='plush': # soft short coat: hardly any noise, no dark borders, so rounded shapes read as one
+        f=b['t']+dict(top=.45,down=-.9,front=.15,back=-.1,side=0.)[side]+v+(np.linspace(.2,-.3,h)[:,None] if side not in('top','down') and h>3 else 0)
+    if 'K3' in b: # markings that follow the body and not the box
+        X0,Y0,Z0,bw,bh,bd=b['b'];kind,k,sd=b['K3'][0],b['K3'][1],b['K3'][2];zz=Z0+(h-1-yy if side in('top',) else yy if side=='down' else xx if side=='side' else 0 if side=='front' else bd);zz=np.round(zz+0.*xx).astype(int);yv=np.round((Y0+bh-yy) if side not in('top','down') else (Y0+bh if side=='top' else Y0)+0.*yy).astype(int);xv=np.round((X0+bw-1-xx) if side=='front' else X0+xx if side!='side' else (X0+bw)+0.*xx).astype(int);yv=yv+0*xx;xv=xv+0*yy;g_=b.get('gap',4);Yc=b.get('yc',0)
+        if kind=='mack':
+            m=(zz%g_==0)&((side=='top')|(side in('side','front','back'))&(yv>Yc+((zz//g_)%2)*1.6)) if side not in('front','back') else (np.abs(xv+.5)%g_<1)&(yv>Yc+3);m|=(side=='top')&(np.abs(xv+.5)<1.1)
+            if side=='down':m=np.zeros((h,w),bool)
+            al[k[0]]=m
+        if kind=='patch':
+            for j,c_ in enumerate(k):q3=np.sin(xv*.42+sd+j*2.1)+np.sin(yv*.36+sd*1.7+j*4.)+np.sin(zz*.40+sd*2.3+j*3.3);al[c_]=q3>(.75 if j==0 else 1.05)
+        if kind in('spot','ros') and side!='down':
+            u3=zz;v3=xv if side in('top','front','back') else yv;u3=u3 if side not in('front','back') else yv;cu,cv=u3//g_,v3//g_;hsh=(cu*7+cv*13+sd*5)%6;du,dv=u3%g_-hsh%2,v3%g_-(hsh//2)%2
+            m=(du>=0)&(du<2)&(dv>=0)&(dv<2)&(hsh!=5);al[k[0]]=m&((du+dv+hsh)%4!=0) if kind=='ros' else m&((du+dv)<2)
+        if b.get('noface') and side=='front':
+            for c_ in k:al[c_]=al[c_]&(yy<h*.30)
     if 'rings' in p:f-=1.5*((xx if side in('side',) else yy)%4==3)
     if 'bands' in p:f-=1.3*(yy%4==3);f+=.7*(yy%4==0)
     if 'ribs' in p and side!='top':f=np.where((yy%2==0),b['t']+1+(.0*v),0)

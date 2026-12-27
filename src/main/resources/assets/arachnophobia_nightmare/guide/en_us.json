@@ -2862,6 +2862,40 @@
     ]
    },
    {
+    "h": "Cat-beasts",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:bee_cat",
+      "t": "Bee Cat: meadows. Mushroom Cat: woods and mushroom isles. Slime and Axolotl Cats: swamps."
+     },
+     {
+      "m": "arachnophobia_nightmare:dragon_cat",
+      "t": "Dragon and Star Cats: mountains. Magma Cat: the Nether."
+     },
+     {
+      "m": "arachnophobia_nightmare:scorpion_cat",
+      "t": "Scorpion and Cactus Cats: desert."
+     }
+    ]
+   },
+   {
+    "h": "The famous ones",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:toast_cat",
+      "t": "Bread, Loaf and Donut Cats, Chonk and Long Cat: meadows, rare."
+     },
+     {
+      "m": "arachnophobia_nightmare:banana_cat",
+      "t": "Banana Cat: jungle."
+     },
+     {
+      "m": "arachnophobia_nightmare:boss_cat",
+      "t": "Business, Cool, Pop and Crying Cats: meadows, rare."
+     }
+    ]
+   },
+   {
     "h": "Not quite cats",
     "x": [
      {
