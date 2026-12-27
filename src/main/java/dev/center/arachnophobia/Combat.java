@@ -91,6 +91,7 @@ public final class Combat {
 	/** What is left of the blow for the body. */
 	public static float strike(MobEntity e, ServerWorld w, DamageSource source, float amount, Limbed limbs, boolean boss) {
 		if (amount <= 0 || !e.isAlive() || !(source.getAttacker() instanceof LivingEntity by) || source.getSource() == null || e.timeUntilRegen > 10) return amount;
+		if (boss) amount *= Lords.shield(e);
 		Aim a = aim(e, source, limbs);
 		if (a.spot == Spot.LEG) {
 			float[] hurt = limbs.wounds(); ItemStack with = by.getMainHandStack();

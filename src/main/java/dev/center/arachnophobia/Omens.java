@@ -31,7 +31,7 @@ import net.minecraft.world.World;
 public final class Omens {
 	private Omens() { }
 	public static final GameRules.Key<GameRules.BooleanRule> EVENTS = GameRuleRegistry.register("arachnophobiaEvents", GameRules.Category.SPAWNING, GameRuleFactory.createBooleanRule(true)), CAVES = GameRuleRegistry.register("arachnophobiaCaves", GameRules.Category.MISC, GameRuleFactory.createBooleanRule(true));
-	public enum Omen { NONE, SWARM, BLOOD_MOON, SPIDER_RAIN, MOTH_ECLIPSE, GREAT_MOLT, COLOSSUS }
+	public enum Omen { NONE, SWARM, BLOOD_MOON, SPIDER_RAIN, MOTH_ECLIPSE, GREAT_MOLT, COLOSSUS, BLACK_NIGHT }
 	/** One night in four, never the first, the sky goes bad; both sides count it for themselves. */
 	public static boolean dark(long time) { long d = Math.floorDiv(time - 6000, 24000L); return d > 1 && (d * 2654435761L >>> 9 & 3) == 0; }
 	public static Omen now = Omen.NONE;
@@ -41,7 +41,7 @@ public final class Omens {
 		ServerTickEvents.END_WORLD_TICK.register(w -> { if (w.getRegistryKey() == World.OVERWORLD) tick(w); });
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STARTED.register(s -> { now = Omen.NONE; left = 0; });
 		ServerPlayConnectionEvents.JOIN.register((h, sender, server) -> server.execute(() -> Net.send(h.player, new Net.Omen(now.ordinal()))));
-		CommandRegistrationCallback.EVENT.register((d, access, env) -> { var root = CommandManager.literal("arachnophobia").requires(s -> s.hasPermissionLevel(2)); var omen = CommandManager.literal("omen"); for (Omen o : Omen.values()) omen.then(CommandManager.literal(o.name().toLowerCase(java.util.Locale.ROOT)).executes(c -> { begin(c.getSource().getServer().getOverworld(), o); return 1; })); d.register(root.then(omen).then(CommandManager.literal("siege").executes(c -> Siege.begin(c.getSource().getServer().getOverworld(), BlockPos.ofFloored(c.getSource().getPosition())) ? 1 : 0))); });
+		CommandRegistrationCallback.EVENT.register((d, access, env) -> { var root = CommandManager.literal("arachnophobia").requires(s -> s.hasPermissionLevel(2)); var omen = CommandManager.literal("omen"); root.then(CommandManager.literal("hunter").executes(c -> { ServerPlayerEntity p = c.getSource().getPlayerOrThrow(); return Nemesis.come(p, true) ? 1 : 0; }).then(CommandManager.literal("attack").executes(c -> { ServerPlayerEntity p = c.getSource().getPlayerOrThrow(); return Nemesis.come(p, false) ? 1 : 0; }))); for (Omen o : Omen.values()) omen.then(CommandManager.literal(o.name().toLowerCase(java.util.Locale.ROOT)).executes(c -> { begin(c.getSource().getServer().getOverworld(), o); return 1; })); d.register(root.then(omen).then(CommandManager.literal("siege").executes(c -> Siege.begin(c.getSource().getServer().getOverworld(), BlockPos.ofFloored(c.getSource().getPosition())) ? 1 : 0))); });
 	}
 	private static void tick(ServerWorld w) {
 		long t = w.getTimeOfDay() % 24000, day = w.getTimeOfDay() / 24000;
@@ -49,11 +49,12 @@ public final class Omens {
 			if (!w.getGameRules().getBoolean(EVENTS) || w.getPlayers().isEmpty() || day < 3) return;
 			if (t == 2400 && w.random.nextInt(100) < 18) caravan(w, w.getPlayers().get(w.random.nextInt(w.getPlayers().size())));
 			if (t == 13000 && dark(w.getTimeOfDay()) && w.random.nextInt(100) < 55) begin(w, Omen.COLOSSUS);
+			else if (t == 13000 && day >= 5 && w.random.nextInt(100) < 9) begin(w, Omen.BLACK_NIGHT);
 			else if (t == 13000 && w.random.nextInt(100) < 24) begin(w, w.getMoonPhase() == 0 || w.random.nextInt(3) == 0 ? Omen.BLOOD_MOON : w.random.nextBoolean() ? Omen.SWARM : Omen.SPIDER_RAIN);
 			else if (t == 1200 && w.random.nextInt(100) < 9) begin(w, w.random.nextBoolean() ? Omen.MOTH_ECLIPSE : Omen.GREAT_MOLT);
 			return;
 		}
-		if (--left <= 0 || (now == Omen.SWARM || now == Omen.BLOOD_MOON || now == Omen.SPIDER_RAIN || now == Omen.COLOSSUS) && t > 23000) { end(w); return; }
+		if (--left <= 0 || (now == Omen.SWARM || now == Omen.BLOOD_MOON || now == Omen.SPIDER_RAIN || now == Omen.COLOSSUS || now == Omen.BLACK_NIGHT) && t > 23000) { end(w); return; }
 		if (left % 50 == 0) for (ServerPlayerEntity p : w.getPlayers()) if (p.isAlive() && !p.isSpectator() && !p.isCreative() || p.isCreative() && Boolean.getBoolean("arachnophobia.showcase")) act(w, p);
 	}
 	public static void begin(ServerWorld w, Omen o) {
@@ -70,7 +71,7 @@ public final class Omens {
 	private static String id(Omen o) { return o.name().toLowerCase(java.util.Locale.ROOT); }
 	private static void end(ServerWorld w) {
 		Omen was = now; now = Omen.NONE; left = 0;
-		for (ServerPlayerEntity p : w.getServer().getPlayerManager().getPlayerList()) { Net.send(p, new Net.Omen(0)); if (p.getServerWorld() != w || !p.isAlive() || was == Omen.GREAT_MOLT || was == Omen.MOTH_ECLIPSE) continue; p.sendMessage(Text.translatable("omen.arachnophobia_nightmare.over").formatted(Formatting.GRAY), true); p.addExperience(was == Omen.BLOOD_MOON ? 120 : 70); p.giveOrDropStack(new ItemStack(Content.ICHOR, was == Omen.BLOOD_MOON ? 2 : 1)); }
+		for (ServerPlayerEntity p : w.getServer().getPlayerManager().getPlayerList()) { Net.send(p, new Net.Omen(0)); if (p.getServerWorld() != w || !p.isAlive() || was == Omen.GREAT_MOLT || was == Omen.MOTH_ECLIPSE) continue; p.sendMessage(Text.translatable("omen.arachnophobia_nightmare.over").formatted(Formatting.GRAY), true); p.addExperience(was == Omen.BLOOD_MOON || was == Omen.BLACK_NIGHT ? 120 : 70); if (was == Omen.BLACK_NIGHT) { p.giveOrDropStack(new ItemStack(Content.CALMING_TEA, 2)); Fear.add(p, .3f); } p.giveOrDropStack(new ItemStack(Content.ICHOR, was == Omen.BLOOD_MOON ? 2 : 1)); }
 	}
 	/** The shadow first, then the foot. It does not break anything: it does not even know that somebody lives here. */
 	public static void tread(ServerWorld w, ServerPlayerEntity p, double far, double way) {
@@ -83,9 +84,24 @@ public final class Omens {
 			if (w.random.nextInt(100) < 45) w.spawnEntity(new net.minecraft.entity.ItemEntity(w, x + 1.5, y + 3, z + 1.5, new ItemStack(Titan.BRISTLE, 1 + w.random.nextInt(2)))); return false;
 		});
 	}
+	private static final Object[] BLACK = {Kind.NIGHTMARE, Kind.STALKER, Kind.ALBINO, Kind.WOLFSPIDER, Kind.WIDOW, Critter.Species.SHADOW_SPIDER, Kind.WOLFSPIDER, Kind.HARVESTER};
+	/** The lamps go out one after another, from the far ones to the near ones; what was waiting behind them comes for the house. */
+	private static void black(ServerWorld w, ServerPlayerEntity p) {
+		BlockPos bed = p.getSpawnPointDimension() == World.OVERWORLD ? p.getSpawnPointPosition() : null, home = bed != null && bed.getSquaredDistance(p.getPos()) < 56 * 56 ? bed : p.getBlockPos();
+		for (int i = 0; i < 2; i++) if (!Snuffed.snuff(w, p.getBlockPos(), 22) && !home.equals(p.getBlockPos())) Snuffed.snuff(w, home, 18);
+		if (w.random.nextInt(5) == 0) Net.send(p, new Net.Haunt(new int[] {Net.Haunt.RUN, Net.Haunt.SCRATCH, Net.Haunt.KNOCK, Net.Haunt.WHISPER, Net.Haunt.BREATH}[w.random.nextInt(5)])); Fear.add(p, -.012f);
+		if (9600 - left < 700) return; // first only the dark
+		if (w.getEntitiesByClass(MobEntity.class, new net.minecraft.util.math.Box(home).expand(60), e -> e.getCommandTags().contains("omen")).size() >= 11 + 3 * Math.min(4, w.getPlayers().size())) return;
+		for (int i = 0; i < 2; i++) {
+			double a = w.random.nextDouble() * 6.283, d = 20 + w.random.nextInt(12); BlockPos b = w.getTopPosition(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, new BlockPos((int) (home.getX() + Math.cos(a) * d), 0, (int) (home.getZ() + Math.sin(a) * d))); if (!w.getFluidState(b.down()).isEmpty()) continue;
+			Object k = BLACK[w.random.nextInt(BLACK.length)]; EntityType<?> type = k instanceof Kind q ? Arachnophobia.TYPES.get(q) : Arachnophobia.CRITTERS.get((Critter.Species) k); if (type == null || !(type.create(w, SpawnReason.EVENT) instanceof MobEntity m)) continue;
+			m.refreshPositionAndAngles(b.getX() + .5, b.getY(), b.getZ() + .5, w.random.nextFloat() * 360, 0); if (!w.isSpaceEmpty(m)) continue; m.addCommandTag("omen"); m.setTarget(p); w.spawnEntity(m);
+		}
+	}
 	private static final List<Critter.Species> MOTHS = List.of(Critter.Species.DEATHHEAD, Critter.Species.RAZORWING, Critter.Species.SOULMOTH);
 	private static void act(ServerWorld w, ServerPlayerEntity p) {
 		if (!w.isSkyVisible(p.getBlockPos()) && w.getTopY(Heightmap.Type.MOTION_BLOCKING, p.getBlockX(), p.getBlockZ()) - p.getBlockY() > 12) return; // deep down nobody notices
+		if (now == Omen.BLACK_NIGHT) { black(w, p); return; }
 		if (now == Omen.COLOSSUS) { if (w.random.nextInt(4) == 0) tread(w, p, 8 + w.random.nextInt(22), w.random.nextDouble() * 6.283); return; }
 		if (now == Omen.GREAT_MOLT) { for (LivingEntity e : w.getEntitiesByClass(LivingEntity.class, p.getBoundingBox().expand(40), e -> e instanceof SpiderMob s && !s.kind.boss || e instanceof Critter c && !c.species.mini && !c.species.folk())) { e.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 120, 1, true, false)); if (w.random.nextInt(14) == 0) { e.dropStack(w, new ItemStack(w.random.nextInt(5) == 0 ? Content.STRONG_SILK : Content.CHITIN)); w.spawnParticles(ParticleTypes.WHITE_ASH, e.getX(), e.getBodyY(.6), e.getZ(), 20, .4, .4, .4, .02); } } return; }
 		int have = w.getEntitiesByClass(MobEntity.class, p.getBoundingBox().expand(56), e -> e.getCommandTags().contains("omen")).size(), most = now == Omen.SWARM ? 18 : 12; if (have >= most) return;

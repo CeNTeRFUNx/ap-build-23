@@ -210,6 +210,19 @@ more('pack_leather',
  ('Морские украшения','Jewels of the sea',[w('jewel_shark_amulet','Акулий зуб и нить. Урон, сильнее в воде.','Shark tooth and string. Damage, more in water.'),w('jewel_coral_crown','Коралл и золото. Дыхание и здоровье.','Coral and gold. Breath and health.'),t('Три вещи Моря: дышишь под водой, плывёшь быстро, в воде и под дождём лечишься.','Three of the Sea: you breathe and swim fast, and heal in water and rain.')]),
  ('Китовый жир','Blubber',[w('blubber','Горит в печи дольше угля. Из него выходят свечи и факелы.','Burns longer than coal. Makes candles and torches.'),w('sailor_stew','Миска, жир, треска, картофель.','Bowl, blubber, cod, potato.'),w('raw_tentacle','С осьминога, кальмара и щупалец Кракена. Пожарь.','From octopuses, squids and the Kraken\'s arms. Cook it.')]),
  ('Больше украшений','More jewels',[t('Теперь 12 мест: добавились венец, перчатки, второй амулет, ещё два кольца и вторая накладка.','Now 12 places: a crown, gloves, a second amulet, two more rings and a second limb piece.'),w('jewel_antler_crown','Рог и золото. Верстак.','Antler and gold. Crafting table.'),w('jewel_raptor_gloves','Чешуя ящера и клык. Верстак.','Saurian scale and fang. Crafting table.')]))
+# ---- 1.12: worlds, lords, the night, the hunter, the sea floor, friends
+more('silk_compass',
+ ('Измерения','The worlds',[t('Их четыре. Три открывает рама и сердце, четвёртое предмет.','There are four. A frame and a heart open three, an item the fourth.'),w('venom_heart','Паутинный мир: руды, леса, алтари.','The web world: ores, forests, altars.'),w('ember_heart','Тлеющие земли: синдерит, цитадель.','Smouldering Wilds: cinderite, the citadel.'),w('leaf_heart','Мир под травой: ты ростом с муравья.','Under the grass: you are the size of an ant.'),w('progenitor_call','Чрево Прародителя: последний бой.','The Womb of the Progenitor: the last fight.')]),
+ ('Портал по шагам','A portal, step by step',[w('web_frame','1. Рама стоя: снаружи 4 на 5, внутри пусто 2 на 3. Нужно 14 блоков.','1. An upright frame: 4 by 5 outside, 2 by 3 empty inside. 14 blocks.'),w('venom_heart','2. Возьми сердце и нажми ПКМ по внутренней стороне рамы.','2. Take a heart and use it on the inner side of the frame.'),t('3. Войди. На той стороне появится такая же рама: она ведёт домой.','3. Walk in. A frame like it appears on the other side: it leads home.'),w('royal_chitin','Для угольного и травяного сердца нужен королевский хитин. Он падает с боссов.','The ember and leaf hearts need royal chitin. Bosses drop it.')]))
+import abyss_names as AN
+B.insert(2,('lord_seal','Путь владык','The Road of the Lords','#7a5a1e',[('Кто следующий','Who is next',[('nx',),g('Порядок от слабых к сильным. За каждую из семи ступеней награда. За всех сразу венец.','From the weakest to the strongest. Each of the seven steps has a reward, and all of them together a crown.'),t('Засчитывается всем, кто был рядом. Чем вас больше, тем крепче владыка, но добыча достаётся каждому.','It counts for everybody who was there. The more of you, the tougher the lord, but everyone gets his own loot.')])]+[(r,e,[('b',k) for k in ks]) for r,e,ks in AN.PAGES]))
+more('silk_compass',
+ ('Чёрная ночь','The black night',[t('Редкая ночь после пятого дня. Туман, и факелы гаснут один за другим, от дальних к ближним. Потом они идут к дому.','A rare night after the fifth day. Fog, and torches die one by one, the far ones first. Then they come for the house.'),w('minecraft:soul_torch','Душевный огонь не гаснет.','Soul fire does not die.'),w('minecraft:flint_and_steel','Погасший факел зажги огнивом. На рассвете он загорится сам.','Relight a dead torch. At dawn it burns again by itself.')]),
+ ('Охотник','The hunter',[m('hunter','Выбирает одного. Три раза смотрит издалека, потом приходит.','It chooses one. Three times it looks from afar, then it comes.'),t('Сбежал или погиб: вернётся сильнее, и так до шести раз. Убей его, и он отдаст око.','Run or die, and it returns stronger, up to six times. Kill it and it gives up its eye.'),w('jewel_hunter_eye','Враги рядом светятся сквозь стены.','Foes nearby glow through walls.')]))
+more('altar',
+ ('Дно океана','The ocean floor',[w('pearl_clam','Затонувший город: дома, башня, под колодцем площади хранилище с воздухом.','The Sunken City: houses, a tower, and under the well of the square a vault with air.'),w('pearl_bubble','Жемчужный грот: скала с двумя низкими входами. Жемчужницы растят жемчуг заново.','The Grotto of Pearls: a rock with two low entrances. Clams grow their pearls again.'),m('abyssal','Бездонник. Глубоко внизу темно, и он проплывает мимо. Не всегда мимо.','The Fathomless. It is dark down there, and it goes by. Not always by.')]))
+more('beast_saddle',
+ ('Друзья помогают','Friends that help',[m('orca','Косатка и скат: приручи, надень седло. Под водой дышишь. Прыжок у поверхности.','Orca and manta: tame and saddle. You breathe below. Jump at the surface.'),m('brown_bear','Медведь, слон, черепаха: нажми сундуком. Пустой рукой открыть.','Bear, elephant, tortoise: use a chest on it. An empty hand opens it.'),w('minecraft:bone','Кошки и волки рядом чуют пауков: они подсветятся.','Cats and wolves smell spiders: they begin to glow.')]))
 def suits():
     ru=json.load(open(A+'lang/ru_ru.json',encoding='utf8'));en=json.load(open(A+'lang/en_us.json',encoding='utf8'));L=[]
     G=[('Первые','The first',('chitin','silk','bone')),('Из руды','From ore',('moon','arachnite','blood')),('Яд и свет','Venom and light',('venom','prism','crystal')),('Огонь и пустота','Fire and void',('ember','cinder','void')),('Находки','Finds',('diver','plague','puppet')),('Троны','Thrones',('wasp','royal','mother')),('Со зверей','From beasts',('wolf','gargoyle')),('С хозяев','From the lords',('bride','lich','headsman')),('Царства I','Kingdoms I',('formic','mantid','scolo')),('Царства II','Kingdoms II',('serpentine','lunamoth')),('С монстров I','From monsters I',('grave','powder','ender')),('С монстров II','From monsters II',('bear','guardian','blaze')),('Со зверей II','From beasts II',('stag','eagle','croc')),('Гиганты','Giants',('ivory','raptor')),('Новые владыки','New lords',('winter','nile','tyrant')),('Морские','Of the sea',('shark','mega','kraken')),('Морские II','Of the sea II',('orca',))]
@@ -233,7 +246,7 @@ def art():
         e=np.minimum(np.minimum(x,295-x),np.minimum(y,179-y))+3*np.sin(x*.21)+2.4*np.sin(y*.33+x*.05);al=np.clip(e/11,0,1)
         Image.fromarray(np.dstack([o,al*255]).clip(0,255).astype(np.uint8)).save(A+f'textures/gui/guide/{n}.png')
 def build():
-    B[5][4][:]=suits()
+    next(b for b in B if b[0]=='royal_helmet')[4][:]=suits()
     for i,lg in enumerate(('ru_ru','en_us')):
         out=[]
         for ic,r,e,col,lv in B:
@@ -242,7 +255,7 @@ def build():
                 q=[]
                 for k in ps:
                     a=k[0];tx=k[-2+i] if len(k)>2 else ''
-                    q.append({'t':tx} if a=='t' else {'g':tx} if a=='g' else {'p':k[1]} if a=='p' else {'w':N(k[1]),'t':tx} if a=='w' else {'m':N(k[1]),'t':tx} if a=='m' else {'s':k[1],'t':tx} if a=='suit' else grid(k[1],tx))
+                    q.append({'t':tx} if a=='t' else {'g':tx} if a=='g' else {'b':k[1]} if a=='b' else {'nx':1} if a=='nx' else {'p':k[1]} if a=='p' else {'w':N(k[1]),'t':tx} if a=='w' else {'m':N(k[1]),'t':tx} if a=='m' else {'s':k[1],'t':tx} if a=='suit' else grid(k[1],tx))
                 L.append({'h':(lr,le)[i],'x':q})
             out.append({'i':N(ic),'n':(r,e)[i],'c':int(col[1:],16),'l':L})
         J(A+f'guide/{lg}.json',out)

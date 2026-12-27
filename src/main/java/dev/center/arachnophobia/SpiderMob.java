@@ -412,6 +412,7 @@ public class SpiderMob extends SpiderEntity implements Combat.Limbed, Plague.Hos
 		if (water) { setAir(getMaxAir()); if (!afloat && isOnGround() && kind.tier != Tier.COLOSSAL) setVelocity(getVelocity().multiply(.5, 1, .5)); }
 	}
 
+	@Override protected void dropLoot(net.minecraft.server.world.ServerWorld w, net.minecraft.entity.damage.DamageSource s, boolean byPlayer) { super.dropLoot(w, s, byPlayer); if (kind.boss) for (int i = Lords.company(this); i > 1; i--) super.dropLoot(w, s, byPlayer); }
 	@Override public boolean canSpawn(net.minecraft.world.WorldView world) { return kind == Kind.DIVER ? world.doesNotIntersectEntities(this) : super.canSpawn(world); }
 	@Override public boolean isPushedByFluids() { return kind.habitat != Habitat.WATER; }
 	@Override protected boolean shouldSwimInFluids() { return kind.habitat != Habitat.WATER && super.shouldSwimInFluids(); }

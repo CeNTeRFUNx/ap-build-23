@@ -197,14 +197,14 @@ public final class Content {
 	static {
 		more("moon", 30, 3, 7, 6, 3, 22, 1, 0, Rarity.UNCOMMON); more("arachnite", 32, 3, 8, 6, 3, 14, 1.5f, 0, Rarity.UNCOMMON); more("blood", 31, 3, 7, 6, 3, 18, 1.5f, 0, Rarity.RARE); more("venom", 30, 3, 7, 6, 3, 15, 1, 0, Rarity.UNCOMMON);
 		more("prism", 36, 3, 8, 6, 3, 26, 2.5f, 0, Rarity.RARE); more("cinder", 44, 4, 9, 7, 4, 9, 3.5f, .15f, Rarity.RARE); more("void", 48, 4, 9, 7, 4, 18, 4, .1f, Rarity.EPIC);
-		more("diver", 30, 3, 7, 5, 3, 10, 1.5f, .05f, Rarity.RARE); more("plague", 26, 2, 6, 5, 2, 20, 0, 0, Rarity.RARE); more("puppet", 27, 3, 7, 5, 3, 20, 1, 0, Rarity.RARE); more("wasp", 28, 3, 7, 6, 3, 16, 1, 0, Rarity.RARE); more("mother", 52, 4, 9, 7, 4, 22, 4.5f, .15f, Rarity.EPIC);
-		more("wolf", 26, 2, 6, 5, 2, 18, .5f, 0, Rarity.UNCOMMON); more("gargoyle", 40, 4, 8, 6, 4, 8, 3, .2f, Rarity.RARE); more("bride", 28, 3, 7, 5, 3, 24, 1, 0, Rarity.RARE); more("lich", 36, 3, 8, 6, 3, 28, 2, 0, Rarity.EPIC); more("headsman", 42, 4, 9, 7, 3, 14, 3, .1f, Rarity.EPIC);
+		more("diver", 30, 3, 7, 5, 3, 10, 1.5f, .05f, Rarity.RARE); more("plague", 26, 3, 7, 5, 2, 20, 1, 0, Rarity.RARE); more("puppet", 27, 3, 7, 5, 3, 20, 1, 0, Rarity.RARE); more("wasp", 28, 3, 7, 6, 3, 16, 1, 0, Rarity.RARE); more("mother", 52, 4, 9, 7, 4, 22, 4.5f, .15f, Rarity.EPIC);
+		more("wolf", 26, 2, 6, 5, 2, 18, .5f, 0, Rarity.UNCOMMON); more("gargoyle", 40, 4, 8, 6, 4, 8, 3, .2f, Rarity.RARE); more("bride", 28, 3, 7, 5, 3, 24, 1, 0, Rarity.RARE); more("lich", 36, 3, 8, 7, 4, 28, 2.5f, 0, Rarity.EPIC); more("headsman", 42, 4, 9, 7, 3, 14, 3, .1f, Rarity.EPIC);
 		// ---- 1.9: off the backs of beasts and monsters, and of three lords
 		more("grave", 22, 2, 6, 5, 2, 14, 0, 0, Rarity.UNCOMMON); more("powder", 24, 2, 7, 5, 2, 12, .5f, .05f, Rarity.UNCOMMON); more("eagle", 26, 3, 6, 5, 3, 22, .5f, 0, Rarity.UNCOMMON); more("bear", 30, 3, 8, 6, 3, 10, 2, .1f, Rarity.UNCOMMON); more("stag", 28, 3, 7, 6, 3, 24, 1, 0, Rarity.UNCOMMON);
 		more("croc", 36, 3, 8, 6, 3, 10, 2.5f, .08f, Rarity.RARE); more("ivory", 42, 4, 9, 7, 3, 9, 3, .15f, Rarity.RARE); more("raptor", 32, 3, 7, 6, 4, 18, 1.5f, 0, Rarity.RARE); more("ender", 34, 3, 8, 6, 3, 26, 1.5f, 0, Rarity.RARE); more("guardian", 36, 3, 8, 6, 3, 14, 2.5f, .05f, Rarity.RARE); more("blaze", 34, 3, 8, 6, 3, 20, 2, 0, Rarity.RARE);
 		more("orca", 30, 3, 7, 6, 3, 16, 2, .1f, Rarity.RARE); more("shark", 34, 3, 8, 6, 3, 14, 2, .05f, Rarity.RARE); more("mega", 58, 5, 10, 8, 4, 14, 4.5f, .2f, Rarity.EPIC); more("kraken", 54, 4, 10, 8, 4, 24, 4, .15f, Rarity.EPIC);
 		more("winter", 50, 4, 9, 7, 4, 20, 3.5f, .12f, Rarity.EPIC); more("nile", 52, 4, 10, 7, 4, 18, 4, .15f, Rarity.EPIC); more("tyrant", 56, 5, 10, 8, 4, 14, 4.5f, .2f, Rarity.EPIC);
-		more("formic", 44, 4, 9, 7, 4, 16, 3, .1f, Rarity.EPIC); more("mantid", 38, 3, 8, 6, 3, 24, 2.5f, 0, Rarity.EPIC); more("scolo", 46, 4, 9, 7, 4, 14, 3.5f, .1f, Rarity.EPIC); more("serpentine", 36, 3, 8, 6, 3, 28, 2.5f, 0, Rarity.EPIC); more("lunamoth", 32, 3, 7, 6, 3, 30, 1.5f, 0, Rarity.EPIC);
+		more("formic", 44, 4, 9, 7, 4, 16, 3, .1f, Rarity.EPIC); more("mantid", 40, 4, 8, 7, 4, 24, 3, 0, Rarity.EPIC); more("scolo", 46, 4, 9, 7, 4, 14, 3.5f, .1f, Rarity.EPIC); more("serpentine", 40, 4, 8, 7, 4, 28, 3, 0, Rarity.EPIC); more("lunamoth", 36, 3, 8, 7, 3, 30, 2.5f, 0, Rarity.EPIC);
 	}
 
 	/** The whole suit, nothing borrowed. */

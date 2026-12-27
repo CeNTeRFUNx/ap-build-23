@@ -143,7 +143,7 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 		RIBCRAWLER(true, 36, 8, .33, 1.4f, 1.1f, t -> t.like("skullcrab", .7).wind(6).armor(8).be(Habit.CLIMB, Habit.POUNCE)), FLESHPILLAR(true, 90, 11, .08, 1.5f, 2.4f, t -> t.like("rotcow", .45).wind(11).be(Habit.SPIT, Habit.SCREAM)), WOMBFLY(true, true, 30, 5, .24, 1.4f, 1.2f, t -> t.like("wing", .55).wind(7).be(Habit.SPIT)),
 		MAWKING(540, 15, .21, 3.0f, 3.6f, t -> t.like("mawking", 1).armor(4)),
 		// ======== the last one
-		PROGENITOR(1400, 19, .30, 6.4f, 7.6f, t -> t.like("mawking", 1).armor(8).size(1.85).pitch(.7)),
+		PROGENITOR(1600, 25, .30, 6.4f, 7.6f, t -> t.like("mawking", 1).armor(8).size(1.85).pitch(.7)),
 		// ======== 1.0: one for every biome. Water
 		DIVINGBEETLE(false, 26, 5, .34, 1.1f, .7f, t -> t.size(1.1).pitch(0).armor(6).be(Habit.SWIM, Habit.CALM)), BACKSWIMMER(false, 6, 0, .30, .7f, .5f, t -> t.size(.9).pitch(0).be(Habit.SWIM, Habit.SHY)), WATERSCORPION(true, 32, 6, .22, 1.4f, .8f, t -> t.like("skullcrab", .9).wind(6).touch(StatusEffects.POISON, 60, 0).be(Habit.BOTTOM, Habit.GRAB)),
 		SEASTRIDER(true, 36, 6, .46, 2.0f, 1.0f, t -> t.size(1.25).pitch(.7).wind(6).be(Habit.SKATE)), ISOPOD(false, 44, 3, .15, 1.2f, .8f, t -> t.size(1.1).pitch(0).armor(14).be(Habit.BOTTOM, Habit.CALM)), SEASPIDER(true, 30, 5, .20, 1.5f, 1.6f, t -> t.size(1.15).pitch(.5).wind(9).be(Habit.BOTTOM, Habit.LEECH)), MANTISSHRIMP(true, 54, 12, .26, 1.4f, 1.1f, t -> t.like("skullcrab", 1.3).armor(8).wind(5).be(Habit.BOTTOM, Habit.SLAM)),
@@ -252,7 +252,7 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 		BROWN_BEAR(false, 56, 9, 0.3, 1.4f, 1.5f, t -> t.size(0.5).like("rotcow", .7).armor(4).wind(7).eats(() -> Items.SALMON).ride(.32, .7, 1.45).be(Habit.CALM)),
 		BLACK_BEAR(false, 40, 7, 0.32, 1.2f, 1.3f, t -> t.size(0.5).like("rotcow", .85).wind(6).eats(() -> Items.SALMON).be(Habit.CALM, Habit.CLIMB)),
 		WHITE_BEAR(false, 72, 11, 0.3, 1.6f, 1.7f, t -> t.size(0.52).like("rotcow", .6).armor(5).wind(7).eats(() -> Items.SALMON).ride(.33, .7, 1.65).be(Habit.CALM, Habit.POUNCE)),
-		ORCA(false, 90, 12, 0.34, 2.0f, 1.6f, t -> t.size(0.56).pitch(0).eats(() -> Items.SALMON).armor(4).be(Habit.SWIM, Habit.CALM, Habit.PACK)),
+		ORCA(false, 90, 12, 0.34, 2.0f, 1.6f, t -> t.size(0.56).pitch(0).eats(() -> Items.SALMON).armor(4).ride(.62, .5, 1.35).be(Habit.SWIM, Habit.CALM, Habit.PACK)),
 		HUMPBACK(false, 220, 10, 0.2, 3.6f, 3.0f, t -> t.size(0.72).pitch(0).eats(() -> Items.KELP).armor(6).be(Habit.SWIM, Habit.CALM)),
 		SPERM_WHALE(false, 240, 14, 0.2, 3.4f, 3.0f, t -> t.size(0.7).pitch(0).eats(() -> Items.INK_SAC).armor(8).be(Habit.SWIM, Habit.CALM)),
 		NARWHAL(false, 60, 8, 0.28, 1.5f, 1.3f, t -> t.size(0.55).pitch(0).eats(() -> Items.COD).be(Habit.SWIM, Habit.CALM)),
@@ -272,7 +272,7 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 		CATFISH(false, 22, 4, 0.22, 1.0f, 0.7f, t -> t.size(0.5).pitch(0).eats(() -> Items.COD).be(Habit.SWIM, Habit.CALM)),
 		SUNFISH(false, 40, 0, 0.14, 1.2f, 1.7f, t -> t.size(0.55).pitch(0).eats(() -> Items.KELP).be(Habit.SWIM, Habit.SHY)),
 		ANGLERFISH(true, 30, 8, 0.2, 0.9f, 0.9f, t -> t.size(0.6).pitch(0).eats(() -> Items.COD).wind(6).touch(StatusEffects.DARKNESS, 60, 0).aura(18, () -> ParticleTypes.GLOW).be(Habit.SWIM, Habit.PACK)),
-		MANTA(false, 60, 0, 0.22, 2.6f, 0.7f, t -> t.size(0.62).pitch(0).eats(() -> Items.KELP).be(Habit.SWIM, Habit.SHY)),
+		MANTA(false, 60, 0, 0.22, 2.6f, 0.7f, t -> t.size(0.62).pitch(0).eats(() -> Items.KELP).ride(.44, .5, .5).be(Habit.SWIM, Habit.SHY)),
 		STINGRAY(false, 18, 5, 0.2, 1.2f, 0.4f, t -> t.size(0.5).pitch(0).eats(() -> Items.COD).touch(StatusEffects.POISON, 100, 1).be(Habit.SWIM, Habit.CALM)),
 		SEAL(false, 24, 3, 0.2, 1.0f, 0.8f, t -> t.size(0.5).tone(1.2).eats(() -> Items.COD).be(Habit.CALM)),
 		WALRUS(false, 60, 8, 0.16, 1.6f, 1.4f, t -> t.size(0.5).like("rotcow", .8).armor(6).eats(() -> Items.COD).be(Habit.CALM)),
@@ -280,12 +280,18 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 		GIANT_SQUID(true, 90, 10, 0.26, 1.8f, 2.2f, t -> t.size(0.62).pitch(0).eats(() -> Items.SALMON).wind(7).touch(StatusEffects.BLINDNESS, 60, 0).be(Habit.SWIM, Habit.PACK)),
 		JELLYFISH(false, 8, 3, 0.08, 0.8f, 1.2f, t -> t.size(0.4).pitch(0).eats(() -> Items.KELP).touch(StatusEffects.POISON, 100, 0).aura(30, () -> ParticleTypes.GLOW).be(Habit.SWIM, Habit.THORNS)),
 		SEAHORSE(false, 3, 0, 0.1, 0.35f, 0.6f, t -> t.size(0.5).pitch(0).eats(() -> Items.KELP).be(Habit.SWIM, Habit.SHY)),
-		MEGALODON(1050, 21, .34, 3.6f, 3.4f, t -> t.like("mawking", .5).armor(12).size(.62).be(Habit.SWIM)), KRAKEN(1150, 18, .20, 4.6f, 4.8f, t -> t.like("mirelurk", .4).armor(10).size(1.3).be(Habit.SWIM)),
+		MEGALODON(1100, 22, .34, 3.6f, 3.4f, t -> t.like("mawking", .5).armor(12).size(.62).be(Habit.SWIM)), KRAKEN(1200, 21, .20, 4.6f, 4.8f, t -> t.like("mirelurk", .4).armor(10).size(1.3).be(Habit.SWIM)),
 		/** One arm of it, through the planks: cut it and the whole beast feels it. */
-		KRAKEN_ARM(true, 45, 12, 0, 1.1f, 4.2f, t -> t.like("squid", .8).armor(4).wind(12));
+		KRAKEN_ARM(true, 45, 12, 0, 1.1f, 4.2f, t -> t.like("squid", .8).armor(4).wind(12)),
+		/** It has chosen somebody. See Nemesis. */
+		HUNTER(true, 120, 9, .34, 2.0f, 1.5f, t -> t.size(1.5).pitch(.55).armor(6).wind(7).touch(StatusEffects.SLOWNESS, 50, 1).be(Habit.CLIMB, Habit.POUNCE)),
+		/** What goes by where no light comes. */
+		ABYSSAL(true, 130, 14, .34, 2.6f, 1.9f, t -> t.size(.62).pitch(0).armor(6).wind(8).touch(StatusEffects.DARKNESS, 100, 0).be(Habit.SWIM));
 
 		/** Whom the sea keeps: they come and go with it. */
-		public boolean sea() { return ordinal() >= ORCA.ordinal() && ordinal() <= SEAHORSE.ordinal() && this != SEAL && this != WALRUS; }
+		public boolean sea() { return ordinal() >= ORCA.ordinal() && ordinal() <= SEAHORSE.ordinal() && this != SEAL && this != WALRUS || this == ABYSSAL; }
+		/** Carries a chest on its back. */
+		public boolean porter() { return this == BROWN_BEAR || this == BLACK_BEAR || this == WHITE_BEAR || this == ELEPHANT || this == GIANT_TORTOISE; }
 		public boolean fish() { return sea() && !hostile && height < .75f && this != MANTA && this != STINGRAY; }
 		public final boolean hostile, flies, mini;
 		public final double health, damage, speed;
@@ -332,12 +338,12 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 		/** A voice made for it, and how high: null for all the others. */
 		String own() { return switch (this) { case BROWN_BEAR, BLACK_BEAR, WHITE_BEAR -> "bear"; case LION, LIONESS, TIGER, SNOW_LEOPARD -> "bigcat"; case ELEPHANT, RHINO -> "tusker"; case GORILLA -> "ape"; case SEAL -> "seal"; case WALRUS -> "walrus"; case ORCA, NARWHAL -> "orca"; case HUMPBACK -> "whale"; case SPERM_WHALE -> "sperm";
 			case GREAT_WHITE, TIGER_SHARK, HAMMERHEAD, WHALE_SHARK -> "shark"; case OCTOPUS, GIANT_SQUID, KRAKEN_ARM -> "squid"; case VELOCIRAPTOR, COMPSOGNATHUS, DILOPHOSAURUS, PTERANODON -> "raptor"; case TRICERATOPS, STEGOSAURUS, ANKYLOSAURUS, HIPPO, BISON -> "horned"; case BRACHIOSAURUS, PARASAUROLOPHUS -> "longneck"; case CROCODILE, KOMODO, SPINOSAURUS -> "croc";
-			case MEGALODON -> "megalodon"; case KRAKEN -> "kraken"; case TYRANT_REX -> "tyrant"; case CROC_KING -> "nileking"; case SNOW_MOOSE -> "wintermoose"; default -> sea() ? "fish" : null; }; }
-		float key() { return switch (this) { case BLACK_BEAR -> 1.15f; case WHITE_BEAR -> .88f; case LIONESS -> 1.1f; case TIGER -> .95f; case SNOW_LEOPARD -> 1.35f; case RHINO -> .72f; case NARWHAL -> 1.35f; case TIGER_SHARK -> 1.1f; case HAMMERHEAD -> 1.2f; case WHALE_SHARK -> .7f; case GIANT_SQUID -> .75f; case OCTOPUS -> 1.3f; case COMPSOGNATHUS -> 1.7f; case DILOPHOSAURUS -> .85f; case PTERANODON -> 1.2f;
+			case ABYSSAL -> "whale"; case MEGALODON -> "megalodon"; case KRAKEN -> "kraken"; case TYRANT_REX -> "tyrant"; case CROC_KING -> "nileking"; case SNOW_MOOSE -> "wintermoose"; default -> sea() ? "fish" : null; }; }
+		float key() { return switch (this) { case BLACK_BEAR -> 1.15f; case WHITE_BEAR -> .88f; case ABYSSAL -> .5f; case LIONESS -> 1.1f; case TIGER -> .95f; case SNOW_LEOPARD -> 1.35f; case RHINO -> .72f; case NARWHAL -> 1.35f; case TIGER_SHARK -> 1.1f; case HAMMERHEAD -> 1.2f; case WHALE_SHARK -> .7f; case GIANT_SQUID -> .75f; case OCTOPUS -> 1.3f; case COMPSOGNATHUS -> 1.7f; case DILOPHOSAURUS -> .85f; case PTERANODON -> 1.2f;
 			case STEGOSAURUS -> .85f; case ANKYLOSAURUS -> .78f; case PARASAUROLOPHUS -> 1.45f; case KOMODO -> 1.35f; case SPINOSAURUS -> .8f; default -> 1; }; }
 		/** What it does besides biting. */
-		public Feat feat() { return switch (this) { case BISON, RHINO, MOOSE, TRICERATOPS, REINDEER, ELEPHANT, OKAPI -> Feat.GORE; case BROWN_BEAR, BLACK_BEAR, WHITE_BEAR, LION, LIONESS, TIGER, GORILLA, SNOW_LEOPARD, HYENA, WALRUS -> Feat.MAUL; case ANKYLOSAURUS, STEGOSAURUS, CROCODILE, KOMODO, BRACHIOSAURUS, SPINOSAURUS -> Feat.TAIL;
-			case GREAT_WHITE, TIGER_SHARK, HAMMERHEAD, ORCA, NARWHAL, SWORDFISH, BARRACUDA -> Feat.DASH; case SPERM_WHALE, HUMPBACK -> Feat.SONIC; case OCTOPUS, GIANT_SQUID -> Feat.INK; default -> null; }; }
+		public Feat feat() { return switch (this) { case BISON, RHINO, MOOSE, TRICERATOPS, REINDEER, ELEPHANT, OKAPI -> Feat.GORE; case BROWN_BEAR, BLACK_BEAR, WHITE_BEAR, LION, LIONESS, TIGER, GORILLA, SNOW_LEOPARD, HYENA, WALRUS, HUNTER -> Feat.MAUL; case ANKYLOSAURUS, STEGOSAURUS, CROCODILE, KOMODO, BRACHIOSAURUS, SPINOSAURUS -> Feat.TAIL;
+			case GREAT_WHITE, TIGER_SHARK, HAMMERHEAD, ORCA, NARWHAL, SWORDFISH, BARRACUDA, ABYSSAL -> Feat.DASH; case SPERM_WHALE, HUMPBACK -> Feat.SONIC; case OCTOPUS, GIANT_SQUID -> Feat.INK; default -> null; }; }
 		/** Throats the game itself has. */
 		SoundEvent[] throat() {
 			if (cat()) return this == NEKOMATA || this == GHOST_CAT ? new SoundEvent[] {SoundEvents.ENTITY_CAT_STRAY_AMBIENT, SoundEvents.ENTITY_CAT_HISS, SoundEvents.ENTITY_CAT_DEATH} : new SoundEvent[] {SoundEvents.ENTITY_CAT_AMBIENT, SoundEvents.ENTITY_CAT_HURT, SoundEvents.ENTITY_CAT_DEATH};
@@ -425,8 +431,8 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 		if (!species.mini && species.width > .55f && reason == net.minecraft.entity.SpawnReason.NATURAL && random.nextInt(species.hostile ? deep ? 13 : 22 : 70) == 0) sicken();
 		return d;
 	}
-	@Override public void writeCustomDataToNbt(net.minecraft.nbt.NbtCompound nbt) { super.writeCustomDataToNbt(nbt); if (grown > 0) nbt.putInt("Grown", grown); if (adult != null) nbt.putString("Adult", adult.id()); nbt.putBoolean("Asleep", asleep()); if (lost() != 0) nbt.putInt("Lost", lost()); if (owner() != null) nbt.putUuid("Owner", owner()); nbt.putByte("Flags", dataTracker.get(FLAGS)); nbt.putInt("Leaves", leaves); nbt.putInt("Trust", trust); }
-	@Override public void readCustomDataFromNbt(net.minecraft.nbt.NbtCompound nbt) { super.readCustomDataFromNbt(nbt); grown = nbt.getInt("Grown"); if (nbt.contains("Adult")) for (Species q : Species.values()) if (q.id().equals(nbt.getString("Adult"))) adult = q; dataTracker.set(ASLEEP, nbt.getBoolean("Asleep")); if (nbt.contains("Lost") && pairs() != null) { lose(nbt.getInt("Lost")); Combat.limp(this, this); } dataTracker.set(FLAGS, nbt.getByte("Flags")); leaves = nbt.getInt("Leaves"); trust = nbt.getInt("Trust"); if (sick()) crave(); if (nbt.containsUuid("Owner")) { dataTracker.set(OWNER, java.util.Optional.of(nbt.getUuid("Owner"))); settle(); } }
+	@Override public void writeCustomDataToNbt(net.minecraft.nbt.NbtCompound nbt) { super.writeCustomDataToNbt(nbt); if (grown > 0) nbt.putInt("Grown", grown); if (adult != null) nbt.putString("Adult", adult.id()); nbt.putBoolean("Asleep", asleep()); if (lost() != 0) nbt.putInt("Lost", lost()); if (owner() != null) nbt.putUuid("Owner", owner()); nbt.putByte("Flags", dataTracker.get(FLAGS)); nbt.putInt("Leaves", leaves); nbt.putInt("Trust", trust); if (laden()) nbt.put("Cargo", cargo.toNbtList(getRegistryManager())); }
+	@Override public void readCustomDataFromNbt(net.minecraft.nbt.NbtCompound nbt) { super.readCustomDataFromNbt(nbt); grown = nbt.getInt("Grown"); if (nbt.contains("Adult")) for (Species q : Species.values()) if (q.id().equals(nbt.getString("Adult"))) adult = q; dataTracker.set(ASLEEP, nbt.getBoolean("Asleep")); if (nbt.contains("Lost") && pairs() != null) { lose(nbt.getInt("Lost")); Combat.limp(this, this); } dataTracker.set(FLAGS, nbt.getByte("Flags")); leaves = nbt.getInt("Leaves"); trust = nbt.getInt("Trust"); if (laden()) cargo.readNbtList(nbt.getList("Cargo", net.minecraft.nbt.NbtElement.COMPOUND_TYPE), getRegistryManager()); if (sick()) crave(); if (nbt.containsUuid("Owner")) { dataTracker.set(OWNER, java.util.Optional.of(nbt.getUuid("Owner"))); settle(); } }
 
 	// ---- tamed
 
@@ -490,6 +496,14 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 		return species == null || !isTight() ? d : net.minecraft.entity.EntityDimensions.changing(Math.min(.9f, species.width), Math.min(species.height, species.height < 1.3f ? .95f : 1.9f));
 	}
 	@Override public void onTrackedDataSet(net.minecraft.entity.data.TrackedData<?> data) { super.onTrackedDataSet(data); if (FLAGS.equals(data)) calculateDimensions(); }
+	/** What the bear carries. */
+	private final net.minecraft.inventory.SimpleInventory cargo = new net.minecraft.inventory.SimpleInventory(27) { @Override public boolean canPlayerUse(PlayerEntity p) { return isAlive() && p.squaredDistanceTo(Critter.this) < 64; } };
+	public boolean laden() { return (dataTracker.get(FLAGS) & 16) != 0; }
+	@Override protected void dropLoot(ServerWorld w, DamageSource s, boolean byPlayer) {
+		super.dropLoot(w, s, byPlayer); if (species.mini) for (int i = Lords.company(this); i > 1; i--) super.dropLoot(w, s, byPlayer); // everybody who came gets his share
+		if (laden()) { net.minecraft.util.ItemScatterer.spawn(w, this, cargo); dropStack(w, new ItemStack(Items.CHEST)); cargo.clear(); }
+	}
+	@Override public boolean shouldSave() { return species != Species.HUNTER && super.shouldSave(); }
 	private void flag(int bit, boolean on) { byte b = dataTracker.get(FLAGS); dataTracker.set(FLAGS, (byte) (on ? b | bit : b & ~bit)); }
 
 	public void tame(PlayerEntity p) { dataTracker.set(OWNER, java.util.Optional.of(p.getUuid())); settle(); }
@@ -522,7 +536,9 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 			return ActionResult.SUCCESS;
 		}
 		if (!mine || hand != Hand.MAIN_HAND) return null;
-		if (s.isOf(Materials.SADDLE) && species.mount() && !saddled()) { if (!getWorld().isClient) { flag(2, true); s.decrementUnlessCreative(1, player); playSound(SoundEvents.ENTITY_HORSE_SADDLE, 1, 1); } return ActionResult.SUCCESS; }
+		if (s.isOf(Materials.SADDLE) && species.mount() && !saddled() && !laden()) { if (!getWorld().isClient) { flag(2, true); s.decrementUnlessCreative(1, player); playSound(SoundEvents.ENTITY_HORSE_SADDLE, 1, 1); } return ActionResult.SUCCESS; }
+		if (species.porter() && !saddled() && !laden() && (s.isOf(Items.CHEST) || s.isOf(Items.BARREL))) { if (!getWorld().isClient) { flag(16, true); s.decrementUnlessCreative(1, player); playSound(SoundEvents.ENTITY_DONKEY_CHEST, 1, .8f); } return ActionResult.SUCCESS; }
+		if (laden() && s.isEmpty() && !player.isSneaking()) { if (!getWorld().isClient) player.openHandledScreen(new net.minecraft.screen.SimpleNamedScreenHandlerFactory((id, inv, who) -> new net.minecraft.screen.GenericContainerScreenHandler(net.minecraft.screen.ScreenHandlerType.GENERIC_9X3, id, inv, cargo, 3), getDisplayName())); return ActionResult.SUCCESS; }
 		if (player.isSneaking()) { if (!getWorld().isClient) { stay(!stays()); player.sendMessage(net.minecraft.text.Text.translatable(stays() ? "message.arachnophobia_nightmare.waits" : "message.arachnophobia_nightmare.follows", getName()), true); } return ActionResult.SUCCESS; }
 		if (species.lap() && s.isEmpty() && !player.isSneaking()) { if (!getWorld().isClient) { stay(!stays()); player.sendMessage(net.minecraft.text.Text.translatable(stays() ? "message.arachnophobia_nightmare.sits" : "message.arachnophobia_nightmare.follows", getName()), true); if (random.nextInt(3) == 0) playSound(species.cat() ? SoundEvents.ENTITY_CAT_PURREOW : SoundEvents.ENTITY_FOX_SNIFF, .7f, 1); } return ActionResult.SUCCESS; }
 		if (s.isEmpty() && saddled() && !hasPassengers()) { if (!getWorld().isClient) { stay(false); setTarget(null); player.setYaw(getYaw()); player.startRiding(this); } return ActionResult.SUCCESS; }
@@ -540,6 +556,11 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 			if (letGo > 0) letGo--;
 			if (charge > 0) { Vec3d look = rider.getRotationVec(1), flat = Arsenal.flat(rider); switch (species) { case EXO_BEETLE, EXO_MANTIS -> { setVelocity(flat.multiply((species == Species.EXO_BEETLE ? 1.9 : 2.3) * charge).add(0, .22, 0)); charge = 0; } case EXO_DRAGONFLY -> { setVelocity(look.multiply(2.7 * charge)); charge = 0; } case EXO_SPIDER -> { if (hangs()) { letGo = 14; charge = 0; } } default -> charge = 0; } velocityDirty = true; }
 			if (hangs()) { Vec3d v = getVelocity(); setVelocity(v.x, .09, v.z); fallDistance = 0; }
+		}
+		if (species.sea()) {
+			if (!getWorld().isClient && age % 20 == 0) rider.addStatusEffect(new StatusEffectInstance(StatusEffects.WATER_BREATHING, 60, 0, true, false, false));
+			if (isLogicalSideForUpdatingMovement() && isTouchingWater()) { double q = rider.forwardSpeed > 0 ? species.saddled() * (rider.isSprinting() ? 1.35 : 1) : rider.forwardSpeed < 0 ? -.12 : 0; Vec3d want = rider.getRotationVec(1).multiply(q); boolean top = !getWorld().getFluidState(BlockPos.ofFloored(getX(), getY() + getHeight() * .8, getZ())).isIn(net.minecraft.registry.tag.FluidTags.WATER); if (top && charge > 0) { setVelocity(want.x * 1.5, .75 * charge, want.z * 1.5); charge = 0; } else { if (top && want.y > 0) want = want.multiply(1, 0, 1); setVelocity(getVelocity().lerp(want, .14)); } velocityDirty = true; }
+			return;
 		}
 		if (species.flies || !isLogicalSideForUpdatingMovement()) return;
 		if (charge > 0 && isOnGround()) {
@@ -886,6 +907,8 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 			if (mate != null && squaredDistanceTo(mate.goal) > 3) goal = mate.goal.add(random.nextGaussian() * .8, random.nextGaussian() * .5, random.nextGaussian() * .8);
 			else for (int i = 0; i < 8; i++) { Vec3d q = new Vec3d(getX() + random.nextGaussian() * (7 + getWidth() * 3), flat ? y : getY() + random.nextGaussian() * 2.4, getZ() + random.nextGaussian() * 7); if (water(world, q) && water(world, getPos().lerp(q, .5).add(0, flat ? -.3 : 0, 0))) { goal = q; break; } }
 		}
+		if (foe == null && isTame() && !stays() && Tamed.master(this) instanceof PlayerEntity m && m.isTouchingWater() && squaredDistanceTo(m) > 40 && squaredDistanceTo(m) < 4000) goal = m.getPos().add(0, m.getHeight() * .3, 0); // where its friend swims, it swims
+		if (getCommandTags().contains(SHADE)) { goal = getPos().add(way.multiply(9)); if (age > 260) { discard(); return; } }
 		Vec3d d = goal.subtract(getPos()); if (flat) d = d.multiply(1, 0, 1); if (d.lengthSquared() < .1) return;
 		float yaw = net.minecraft.util.math.MathHelper.stepUnwrappedAngleTowards(getYaw(), (float) Math.toDegrees(Math.atan2(-d.x, d.z)), 14); setYaw(yaw); bodyYaw = yaw;
 		if (Combat.stunned(this)) return;
@@ -972,6 +995,9 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 	/** Head down and forward; three blows and a shove; the tail all around; a rush through the water; a shout that stuns; a cloud and away. */
 	public enum Feat { GORE, MAUL, TAIL, DASH, SONIC, INK }
 	private int art, act; private Vec3d way = Vec3d.ZERO; private Feat doing; private final java.util.Set<Integer> felt = new java.util.HashSet<>();
+	/** It only goes by: straight on, looking at nobody. */
+	static final String SHADE = "a_shade";
+	void pass(Vec3d d) { way = d.normalize(); goal = getPos().add(way.multiply(9)); addCommandTag(SHADE); setYaw((float) Math.toDegrees(Math.atan2(-d.x, d.z))); bodyYaw = headYaw = getYaw(); }
 	/** For the tests: how often it has used it. */
 	public int feats;
 	private void begin(ServerWorld w, Feat f, LivingEntity foe) { doing = f; act = 0; art = 90 + random.nextInt(60); feats++; swing = 0; felt.clear(); way = foe.getPos().subtract(getPos()).multiply(1, f == Feat.DASH ? 1 : 0, 1).normalize(); w.sendEntityStatus(this, (byte) 101); playSound(getAmbientSound() == null ? SoundEvents.ENTITY_GENERIC_SPLASH : getAmbientSound(), 1.6f, .9f * species.key()); }
@@ -979,6 +1005,7 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 	private void blow(ServerWorld w, LivingEntity e, double power, double far, double up) { e.timeUntilRegen = 0; if (e.damage(w, getDamageSources().mobAttack(this), (float) (species.damage * power))) { Vec3d d = e.getPos().subtract(getPos()).multiply(1, 0, 1).normalize(); e.addVelocity(d.x * far, up, d.z * far); e.velocityModified = true; Fx.at(w, Fx.Kind.CLAWS, tone(), Fx.middle(e), d, .7 + getWidth() * .4, 9); } }
 	/** True while it is busy with it. */
 	private boolean feat(ServerWorld w) {
+		if (species == Species.ABYSSAL && getCommandTags().contains(SHADE)) { setTarget(null); return false; }
 		Feat f = species.feat(); if (f == null || species.mini) return false; if (art > 0) art--;
 		LivingEntity foe = getTarget(); if (f == Feat.INK && hurtTime == 9 && art == 0 && getAttacker() != null && isTouchingWater()) { begin(w, f, getAttacker()); foe = getAttacker(); }
 		if (doing == null) {

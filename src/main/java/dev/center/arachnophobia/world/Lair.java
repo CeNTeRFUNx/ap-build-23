@@ -5,10 +5,10 @@ import java.util.List;
 
 /** Where the three lords of 1.9 are called: a ring of stones on a frozen lake, a temple that went under, a crater with a gate. No Minecraft in here. */
 final class Lair {
-	static final String[] KINDS = {"icering", "drowned", "crater", "whalers", "wrecks"};
+	static final String[] KINDS = {"icering", "drowned", "crater", "whalers", "wrecks", "seacity", "grotto"};
 	static boolean is(String s) { for (String q : KINDS) if (q.equals(s)) return true; return false; }
-	static int[] box(String s) { return switch (s) { case "whalers" -> new int[] {42, -38, 32, -46, 44}; case "wrecks" -> new int[] {46, -38, 34, -46, 44}; case "icering" -> new int[] {44, -10, 30, -44, 44}; case "drowned" -> new int[] {42, -12, 32, -52, 46}; default -> new int[] {48, -12, 34, -48, 48}; }; }
-	static int[] door(String s) { return switch (s) { case "whalers" -> new int[] {0, 1, 42}; case "wrecks" -> new int[] {0, 1, 32}; case "icering" -> new int[] {0, 1, 38}; case "drowned" -> new int[] {0, 1, 42}; default -> new int[] {0, 1, 44}; }; }
+	static int[] box(String s) { return switch (s) { case "seacity" -> new int[] {46, -15, 28, -46, 46}; case "grotto" -> new int[] {26, -8, 24, -26, 26}; case "whalers" -> new int[] {42, -38, 32, -46, 44}; case "wrecks" -> new int[] {46, -38, 34, -46, 44}; case "icering" -> new int[] {44, -10, 30, -44, 44}; case "drowned" -> new int[] {42, -12, 32, -52, 46}; default -> new int[] {48, -12, 34, -48, 48}; }; }
+	static int[] door(String s) { return switch (s) { case "seacity" -> new int[] {0, 1, 36}; case "grotto" -> new int[] {0, 1, 22}; case "whalers" -> new int[] {0, 1, 42}; case "wrecks" -> new int[] {0, 1, 32}; case "icering" -> new int[] {0, 1, 38}; case "drowned" -> new int[] {0, 1, 42}; default -> new int[] {0, 1, 44}; }; }
 	private static final String A = "air", M = "minecraft:";
 	final List<Object[]> chests = new ArrayList<>(); final List<int[]> folk = new ArrayList<>();
 	private final Keep k;
@@ -22,7 +22,7 @@ final class Lair {
 	private void chest(int x, int y, int z, String loot) { chests.add(new Object[] {x, y, z, loot}); s(x, y, z, A); }
 	private void who(int x, int y, int z, int rank) { folk.add(new int[] {x, y, z, rank}); }
 
-	void raise(String kind) { switch (kind) { case "icering" -> icering(); case "drowned" -> drowned(); case "whalers" -> whalers(); case "wrecks" -> wrecks(); default -> crater(); } }
+	void raise(String kind) { switch (kind) { case "icering" -> icering(); case "drowned" -> drowned(); case "whalers" -> whalers(); case "wrecks" -> wrecks(); case "seacity" -> seacity(); case "grotto" -> grotto(); default -> crater(); } }
 
 	// ------------------------------------------------------------------ the ring on the ice
 	private static final String[] SNOW = {"snow_block", "snow_block", "powder_snow", "snow_block"}, STONE = {"deepslate", "cobbled_deepslate", "tuff", "polished_tuff", "calcite"}, BEAM = {"spruce_wood", "stripped_spruce_wood", "dark_oak_wood"}, ROOF = {"dark_oak_planks", "spruce_planks", "dark_oak_planks", "deepslate_tiles"};
@@ -179,5 +179,68 @@ final class Lair {
 		// big trees on the rim
 		for (int i = 0; i < 9; i++) { double a = i * .7 + .3; int x = (int) Math.round(Math.cos(a) * 37), z = (int) Math.round(Math.sin(a) * 37); if (z > 0 && Math.abs(x) < 10) continue; int g = (int) Math.round(rim(x, z)); if (g < 1) continue; int t = g + 7 + (int) (h(i, 5, 5) * 5); for (int y = g; y <= t; y++) { s(x, y, z, "jungle_log"); if (h(i, y, 1) < .4) s(x + 1, y, z, "vine[west=true]"); } for (int p = -5; p <= 5; p++) for (int q = -5; q <= 5; q++) for (int y = -2; y <= 2; y++) if (Math.hypot(Math.hypot(p, q), y * 1.9) < 3.6 + soft(p * .7 + i, y, q * .7) * 1.6 && free(x + p, t + y, z + q)) s(x + p, t + y, z + q, "jungle_leaves[persistent=true]"); }
 		for (int[] f : new int[][] {{9, 1, -6, 2}, {-8, 1, -14, 0}, {-10, 1, 8, 0}, {-6, 1, 16, 3}, {8, 1, 18, 0}, {18, 1, -2, 2}}) who(f[0], f[1], f[2], f[3]);
+	}
+
+	// ------------------------------------------------------------------ 1.12: the city that went under
+	private static final String W = "water";
+	private static final String[] PAVE = {"prismarine_bricks", "stone_bricks", "mossy_stone_bricks", "prismarine", "sand", "gravel"}, REEF = {"tube_coral_block", "brain_coral_block", "bubble_coral_block", "fire_coral_block", "horn_coral_block"};
+	/** wall, trim, roof, floor */
+	private static final String[][] HOUSE = {{"calcite", "smooth_quartz", "weathered_cut_copper", "polished_diorite"}, {"dark_prismarine", "polished_deepslate", "deepslate_tiles", "prismarine_bricks"}, {"cut_sandstone", "chiseled_sandstone", "oxidized_cut_copper", "smooth_sandstone"}, {"mud_bricks", "stripped_mangrove_wood", "exposed_cut_copper", "packed_mud"}, {"tuff_bricks", "chiseled_tuff_bricks", "prismarine", "polished_tuff"}};
+	private String worn(String b, int x, int y, int z) { return soft(x * .28, y * .35, z * .28) > .69 ? h(x, y, z) < .5 ? "prismarine" : "mossy_stone_bricks" : b; }
+	private void plant(int x, int y, int z) {
+		double r = h(x, 31, z); if (at(x, y, z) != null && !(M + W).equals(at(x, y, z))) return;
+		if (r < .20) s(x, y, z, "seagrass"); else if (r < .235) s(x, y, z, "sea_pickle[pickles=" + (1 + (int) (h(x, 32, z) * 4)) + ",waterlogged=true]"); else if (r < .252) { int n = 3 + (int) (h(x, 33, z) * 9); for (int k = 0; k < n; k++) if (at(x, y + k, z) == null || (M + W).equals(at(x, y + k, z))) s(x, y + k, z, k == n - 1 ? "kelp[age=25]" : "kelp_plant"); else break; }
+		else if (r < .275) { String c = REEF[(int) (h(x, 34, z) * 5)]; s(x, y, z, c); s(x, y + 1, z, h(x, 35, z) < .5 ? c : c.replace("_block", "_fan") + "[waterlogged=true]"); if (h(x, 36, z) < .4 && at(x + 1, y, z) == null) s(x + 1, y, z, c); }
+		else if (r < .283) s(x, y, z, "!pearl_clam[waterlogged=true,open=" + (h(x, 37, z) < .7) + ",facing=" + new String[] {"north", "east", "south", "west"}[(int) (h(x, 38, z) * 4)] + "]");
+	}
+	/** One of five peoples' houses: walls with windows, a floor or two, half of a roof; the door looks at the street. */
+	private void house(int cx, int cz, int w, int d, int floors, int kind, String door, String loot) {
+		String[] p = HOUSE[kind]; int top = floors * 5; boolean dome = kind == 0 || kind == 2, hip = kind == 3 || kind == 4;
+		for (int x = -w; x <= w; x++) for (int z = -d; z <= d; z++) { int X = cx + x, Z = cz + z; boolean ew = Math.abs(x) == w, ns = Math.abs(z) == d, edge = ew || ns, corner = ew && ns; double fall = soft(X * .16, 2, Z * .16);
+			for (int y = -5; y < 0; y++) s(X, y, Z, "?" + M + "stone"); s(X, 0, Z, p[3]);
+			for (int y = 1; y <= top; y++) { int q = (y - 1) % 5; boolean gone = y > top - 2 - (int) (fall * 6) && fall > .52; if (edge) { boolean win = !corner && (q == 1 || q == 2) && Math.floorMod(ew ? z : x, 3) == 0; s(X, y, Z, gone ? W : corner ? p[1] : win ? h(X, y, Z) < .4 ? "light_blue_stained_glass" : W : q == 4 ? p[1] : worn(p[0], X, y, Z)); } else s(X, y, Z, q == 4 && y < top && !gone && !(Math.abs(x) < 2 && Math.abs(z) < 2) ? p[3] : W); }
+			double r = Math.hypot((double) x / (w + .5), (double) z / (d + .5)); // the roof
+			if (dome) { if (r <= 1) { int t = (int) Math.round(Math.sqrt(1 - r * r) * Math.min(w, d) * .9), in = r < .86 ? (int) Math.round(Math.sqrt(1 - r * r / .74) * Math.min(w, d) * .78) : -1; for (int y = Math.max(0, in); y <= t; y++) if (fall < .6) s(X, top + y, Z, y == t && r < .16 ? "gold_block" : p[2]); } else if (edge && fall < .6) s(X, top, Z, p[1]); }
+			else if (hip) { int t = Math.min(w - Math.abs(x), d - Math.abs(z)); if (fall < .62) s(X, top + t, Z, p[2]); }
+			else if (fall < .66) { s(X, top, Z, edge ? p[1] : p[2]); if (edge && Math.floorMod(X + Z, 2) == 0) s(X, top + 1, Z, p[1]); }
+			if (!edge && h(X, 3, Z) < .13) s(X, 1, Z, h(X, 4, Z) < .3 ? "sea_pickle[pickles=3,waterlogged=true]" : h(X, 4, Z) < .6 ? "seagrass" : "barrel[facing=up]"); }
+		int dx = door.equals("e") ? 1 : door.equals("w") ? -1 : 0, dz = door.equals("s") ? 1 : door.equals("n") ? -1 : 0; for (int k = -1; k <= 1; k++) for (int y = 1; y <= 3; y++) { int X = cx + dx * w + (dx == 0 ? k : 0), Z = cz + dz * d + (dz == 0 ? k : 0); s(X, y, Z, Math.abs(k) == 1 ? p[1] : W); } s(cx + dx * w, 4, cz + dz * d, "sea_lantern");
+		for (int f = 1; f < floors; f++) for (int y = 1; y <= 5; y++) s(cx - w + 1, y + (f - 1) * 5, cz - d + 1, "ladder[facing=south,waterlogged=true]"); for (int f = 1; f < floors; f++) s(cx - w + 1, f * 5 + 1, cz - d + 1, W);
+		s(cx + w - 1, 1, cz + d - 1, "sea_lantern"); if (loot != null) chest(cx - w + 2, (floors - 1) * 5 + 1, cz + d - 2, loot);
+	}
+	private void seacity() {
+		for (int x = -44; x <= 44; x++) for (int z = -44; z <= 44; z++) { double d = Math.hypot(x, z) + 3 * soft(x * .1, 1, z * .1); if (d > 45) continue; int a = Math.abs(x), b = Math.abs(z); boolean street = a <= 2 || b <= 2 || Math.abs(d - 27) < 2.2 || d < 12;
+			int hill = d < 38 ? 0 : -(int) Math.round((d - 38) * .5); for (int y = hill - 1; y >= -9; y--) s(x, y, z, "?" + M + (y > hill - 3 ? "sand" : "stone")); for (int y = hill + 1; y <= 26; y++) s(x, y, z, W);
+			s(x, hill, z, street && d < 38 ? mix(PAVE, x, 0, z) : soft(x * .2, 7, z * .2) > .6 ? "gravel" : soft(x * .2, 8, z * .2) > .62 ? "clay" : "sand"); if (!street || h(x, 21, z) < .16) plant(x, hill + 1, z); }
+		// the square: a ring of columns, half of them down, and a well in the middle that leads below
+		for (int i = 0; i < 12; i++) { double t = i * Math.PI / 6 + .26; int x = (int) Math.round(Math.cos(t) * 11), z = (int) Math.round(Math.sin(t) * 11), n = i % 5 == 2 ? 3 : i % 4 == 1 ? 5 : 11; for (int y = 1; y <= n; y++) s(x, y, z, y == 1 || y == n && n > 9 ? "chiseled_quartz_block" : worn("quartz_pillar", x, y, z)); if (n > 9) for (double u = 0; u < .52; u += .06) if (i % 5 != 1) { int X = (int) Math.round(Math.cos(t + u) * 11), Z = (int) Math.round(Math.sin(t + u) * 11); s(X, 12, Z, "smooth_quartz"); s(X, 13, Z, u < .06 ? "sea_lantern" : "weathered_cut_copper"); } else if (u < .06) s(x, 12, z, "quartz_block"); if (n == 3) for (int k = 0; k < 6; k++) s(x + (x > 0 ? -1 - k : 1 + k), 1, z, "quartz_pillar[axis=x]"); }
+		for (int x = -4; x <= 4; x++) for (int z = -4; z <= 4; z++) { double d = Math.hypot(x, z); if (d > 4.4) continue; s(x, 1, z, d > 3.3 ? "dark_prismarine" : W); if (d <= 3.3) for (int y = 0; y >= -7; y--) s(x, y, z, d > 2.3 ? "prismarine_bricks" : W); }
+		// the vault below it still holds the last breath of the city
+		for (int x = -9; x <= 9; x++) for (int z = -16; z <= 5; z++) for (int y = -14; y <= -6; y++) { boolean wall = Math.abs(x) == 9 || z == -16 || z == 5 || y == -14 || y == -6; if (wall) s(x, y, z, y == -14 ? (x + z & 1) == 0 ? "dark_prismarine" : "prismarine_bricks" : mix(new String[] {"dark_prismarine", "prismarine_bricks", "polished_deepslate"}, x, y, z)); else s(x, y, z, z > -5 || y < -12 ? W : A); }
+		for (int x = -8; x <= 8; x++) { s(x, -6, -5, "dark_prismarine"); for (int y = -11; y <= -7; y++) s(x, y, -5, "polished_deepslate"); } for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) if (Math.hypot(x, z) <= 2.3) for (int y = -6; y >= -7; y--) s(x, y, z, W);
+		for (int x = -8; x <= 8; x++) for (int z = -15; z <= -7; z++) { if (z <= -8) { s(x, -13, z, "polished_deepslate"); if (z == -8 && Math.abs(x) < 4) s(x, -13, z, "sea_lantern"); } }
+		for (int q = -1; q <= 1; q += 2) { for (int z = -14; z <= -9; z += 5) { for (int y = -12; y <= -7; y++) s(6 * q, y, z, y == -9 ? "sea_lantern" : "quartz_pillar"); } s(3 * q, -12, -15, "gold_block"); s(4 * q, -12, -15, "gold_block"); s(3 * q, -11, -15, "lantern"); s(8 * q, -12, -12, "decorated_pot"); s(8 * q, -12, -11, "decorated_pot"); } s(0, -12, -14, "gold_block"); s(0, -11, -14, "conduit[waterlogged=false]"); chest(-2, -12, -15, "realm_seacity"); chest(2, -12, -15, "realm_seacity"); chest(0, -12, -10, "realm_seacity");
+		// houses round the ring, no two neighbours alike
+		house(-15, -15, 5, 4, 2, 1, "s", "realm_seacity"); house(15, -16, 4, 5, 2, 0, "w", null); house(16, 15, 5, 5, 1, 2, "n", "realm_seacity"); house(-16, 15, 4, 4, 2, 3, "e", null); house(-33, 10, 4, 5, 1, 4, "e", null); house(33, -11, 4, 5, 2, 3, "w", "realm_seacity"); house(11, 34, 5, 4, 2, 4, "n", null); house(-11, -34, 5, 4, 1, 2, "s", null); house(-10, 33, 4, 4, 1, 0, "n", null); house(12, -34, 4, 4, 2, 1, "s", null);
+		// the tower of bells: its upper third lies across the street
+		for (int x = -4; x <= 4; x++) for (int z = -4; z <= 4; z++) { int X = -33 + x, Z = -13 + z; double r = Math.max(Math.abs(x), Math.abs(z)) + (Math.abs(x) + Math.abs(z) > 6 ? 1 : 0); if (r > 4) continue; for (int y = -5; y <= 0; y++) s(X, y, Z, y < 0 ? "?" + M + "stone" : "polished_tuff"); int t = 17 + (int) (soft(X * .3, 1, Z * .3) * 5); for (int y = 1; y <= t; y++) { boolean shell = r > 3; s(X, y, Z, shell ? Math.abs(x) < 1 && y % 6 > 2 || Math.abs(z) < 1 && y % 6 > 2 || y < 4 && x == 4 && Math.abs(z) < 2 ? W : y % 6 == 0 ? "chiseled_tuff_bricks" : worn("tuff_bricks", X, y, Z) : y % 6 == 0 && !(x < 0 && z < 0) ? "polished_tuff" : W); } }
+		for (int y = 1; y < 17; y++) if (y % 6 != 5 || true) s(-36, y, -16, "ladder[facing=south,waterlogged=true]"); s(-33, 1, -13, "sea_lantern"); chest(-31, 13, -11, "realm_seacity");
+		for (int k = 0; k < 14; k++) for (int u = -3; u <= 3; u++) for (int y = 1; y <= 6; y++) { double r = Math.hypot(u, y - 3.4); int X = -27 + k, Z = -20 + (int) Math.round(k * .35) + u; if (r > 3.4 || at(X, y, Z) != null && !(M + W).equals(at(X, y, Z))) continue; if (r > 2.3) s(X, y, Z, soft(X * .4, y * .4, Z * .4) > .66 ? W : k % 5 == 0 ? "chiseled_tuff_bricks" : "tuff_bricks"); } s(-15, 2, -16, "bell[attachment=floor]");
+		// the aqueduct at the edge
+		for (int i = -26; i <= 26; i++) { int z = 40 - Math.abs(i) / 9, foot = Math.floorMod(i, 9), t = 12; boolean gone = i > 6 && i < 13 || i < -19; double arch = Math.sqrt(Math.max(0, 16 - (foot - 4.5) * (foot - 4.5))) + 6; for (int w = 0; w < 3; w++) for (int y = -3; y <= t + 1; y++) { if (gone && y > 3 + h(i, 1, w) * 4) continue; boolean pier = foot == 0 || y > arch; if (y <= t ? pier : w != 1) s(i, y, z + w - 1, y == t ? "cut_sandstone" : worn("sandstone", i, y, z)); } }
+		for (int[] f : new int[][] {{0, 2, 20}, {20, 2, 0}, {-20, 2, 2}, {2, 2, -22}, {-22, 3, -24}, {24, 2, 24}, {-26, 2, 20}, {4, 4, 6}}) who(f[0], f[1], f[2], 0); for (int[] f : new int[][] {{0, 9, 0}, {18, 12, 6}, {-14, 13, -6}}) who(f[0], f[1], f[2], 1); who(0, -12, -8, 2);
+	}
+
+	// ------------------------------------------------------------------ 1.12: a hollow rock full of pearls
+	private void grotto() {
+		String[] rock = {"tuff", "stone", "dripstone_block", "deepslate", "smooth_basalt", "tuff"}, floor = {"sand", "gravel", "clay", "sand", "moss_block"};
+		for (int x = -24; x <= 24; x++) for (int z = -24; z <= 24; z++) { double d = Math.hypot(x * .94, z), n = soft(x * .13, 3, z * .13), out = 21 + 4 * (n - .5); if (d > out) continue; double k = Math.max(0, 1 - d * d / (out * out)); int top = (int) Math.round(Math.pow(k, .55) * (15 + 4 * n));
+			for (int y = -7; y <= top; y++) s(x, y, z, y < 0 ? "?" + M + "stone" : mix(rock, x, y, z)); if (top > 1 && h(x, 41, z) < .5) { double r = h(x, 42, z); s(x, top + 1, z, r < .5 ? "seagrass" : r < .62 ? "sea_pickle[pickles=2,waterlogged=true]" : r < .72 ? REEF[(int) (h(x, 43, z) * 5)] : W); }
+			double in = 15.4 + 3 * (soft(x * .2, 9, z * .2) - .5); if (d < in) { double q = 1 - d * d / (in * in); int roof = (int) Math.round(3 + Math.pow(q, .6) * (9 + 2.4 * n)); boolean isle = Math.hypot(x + 5, z + 5) < 4.6; int bed = isle ? 6 - (int) (Math.hypot(x + 5, z + 5) * .3) : 1 + (int) (soft(x * .3, 5, z * .3) * 2); for (int y = bed; y <= roof && y < top - 1; y++) s(x, y, z, y <= 5 ? W : A); for (int y = 1; y < bed; y++) s(x, y, z, isle ? "sand" : mix(floor, x, y, z)); s(x, 0, z, "stone");
+				if (roof > 7 && roof < top - 1) { double r = h(x, 44, z); if (r < .12) { int l = 1 + (int) (h(x, 45, z) * 3); for (int e = 0; e < l && roof - e > 7; e++) s(x, roof - e, z, "cave_vines" + (e == l - 1 ? "[berries=" + (h(x, 46, z) < .6) + "]" : "_plant[berries=" + (h(x, 47, z) < .4) + "]")); } else if (r < .19) s(x, roof, z, "pointed_dripstone[vertical_direction=down,thickness=tip]"); else if (r < .215) s(x, roof + 1, z, "shroomlight"); else if (r < .28) s(x, roof + 1, z, "amethyst_block"); }
+				if (!isle && d < in - 1.6) { double r = h(x, 48, z); if (r < .085) s(x, bed, z, "!pearl_clam[waterlogged=true,open=" + (h(x, 49, z) < .75) + ",facing=" + new String[] {"north", "east", "south", "west"}[(int) (h(x, 50, z) * 4)] + "]"); else if (r < .25) s(x, bed, z, "seagrass"); else if (r < .28) s(x, bed - 1, z, "sea_lantern"); else if (r < .32) s(x, bed, z, "sea_pickle[pickles=4,waterlogged=true]"); } } }
+		// two ways in, both low
+		for (int q = 0; q < 2; q++) { double a = q == 0 ? 1.45 : 3.7; for (double r = 9; r < 26; r += .4) { double b = a + .18 * Math.sin(r * .5); int cx = (int) Math.round(Math.cos(b) * r), cz = (int) Math.round(Math.sin(b) * r); for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) for (int y = 1; y <= 4; y++) if (Math.hypot(Math.hypot(x, z), (y - 2.5) * 1.2) < 2.5) s(cx + x, y, cz + z, W); if ((int) (r * 2.5) % 12 == 0) s(cx, 0, cz, "sea_lantern"); } }
+		s(-5, 6, -5, "campfire[lit=false]"); s(-7, 6, -4, "skeleton_skull[rotation=6]"); s(-6, 6, -7, "barrel[facing=up]"); chest(-4, 6, -7, "realm_grotto"); s(-8, 6, -6, "lantern"); who(4, 3, 4, 1); who(-2, 3, 6, 0); who(7, 3, -2, 0); who(6, 3, 6, 0);
 	}
 }

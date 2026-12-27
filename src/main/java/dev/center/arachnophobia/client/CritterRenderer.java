@@ -33,7 +33,7 @@ import net.minecraft.util.math.MathHelper;
 
 /** Box mobs. Geometry comes from assets/.../fauna/*.json, animation from the names of the parts. */
 public class CritterRenderer extends MobEntityRenderer<Critter, CritterRenderer.State, CritterRenderer.Model> {
-	public static class State extends LivingEntityRenderState { float attack, since; int clip; boolean angry, asleep, saddled, sick; float hang, sit; int lost, drop, light; boolean shatter, gone, inside; net.minecraft.util.math.Vec3d at; Critter.Species species; Motion m; float death; }
+	public static class State extends LivingEntityRenderState { float attack, since; int clip; boolean angry, asleep, saddled, laden, sick; float hang, sit; int lost, drop, light; boolean shatter, gone, inside; net.minecraft.util.math.Vec3d at; Critter.Species species; Motion m; float death; }
 
 	private final Identifier texture;
 
@@ -42,7 +42,7 @@ public class CritterRenderer extends MobEntityRenderer<Critter, CritterRenderer.
 		texture = Arachnophobia.id("textures/entity/fauna/" + species.id() + ".png");
 		Identifier glow = Arachnophobia.id("textures/entity/fauna/" + species.id() + "_glow.png");
 		addFeature(new Glow(this, glow)); addFeature(new Remains(this)); addFeature(new Sick(this));
-		if (species.mount()) addFeature(new Saddle(this));
+		if (species.mount()) addFeature(new Saddle(this)); if (species.porter()) addFeature(new Cargo(this));
 	}
 
 	private static Model load(EntityRendererFactory.Context context, Critter.Species species) {
@@ -97,7 +97,7 @@ public class CritterRenderer extends MobEntityRenderer<Critter, CritterRenderer.
 		float a = (e.age + delta - e.attackAge) / 9f;
 		s.attack = a >= 0 && a < 1 ? MathHelper.sin(a * MathHelper.PI) : 0;
 		s.since = e.age + delta - e.attackAge; s.clip = e.clip; s.asleep = e.asleep();
-		s.saddled = e.saddled() && !e.species.exo(); if (e.species == Critter.Species.EXO_SPIDER) { long now = System.nanoTime(); float dt = Math.min(.1f, (now - e.hangAt) / 1e9f); e.hangAt = now; e.hang += ((e.hangs() ? 1 : 0) - e.hang) * Math.min(1, dt * 7); s.hang = e.hang; } else s.hang = 0; s.death = e.deathTime > 0 ? e.deathTime + delta : 0;
+		s.laden = e.laden(); s.saddled = e.saddled() && !e.species.exo(); if (e.species == Critter.Species.EXO_SPIDER) { long now = System.nanoTime(); float dt = Math.min(.1f, (now - e.hangAt) / 1e9f); e.hangAt = now; e.hang += ((e.hangs() ? 1 : 0) - e.hang) * Math.min(1, dt * 7); s.hang = e.hang; } else s.hang = 0; s.death = e.deathTime > 0 ? e.deathTime + delta : 0;
 		if (e.species.mini && s.death > 0) { s.deathTime = 0; s.hurt = s.death < 8; } // mini bosses go down on their knees instead of tipping over, see Model.fall
 		{ long now = System.nanoTime(); float dt = Math.min(.1f, (now - e.sitAt) / 1e9f); e.sitAt = now; e.sit += ((e.stays() && !e.hasPassengers() || e.species.bird() && (e.isOnGround() || e.isTouchingWater()) ? 1 : 0) - e.sit) * Math.min(1, dt * 7); s.sit = e.sit; }
 		int lost = e.lost(); s.drop = e.lostSeen < 0 || !e.isAlive() ? 0 : lost & ~e.lostSeen; e.lostSeen = lost; s.lost = lost & ~s.drop; s.at = e.getLerpedPos(delta);
@@ -466,6 +466,16 @@ public class CritterRenderer extends MobEntityRenderer<Critter, CritterRenderer.
 		}
 	}
 
+	/** A chest strapped to the back. */
+	private static class Cargo extends FeatureRenderer<State, Model> {
+		Cargo(FeatureRendererContext<State, Model> context) { super(context); }
+		@Override public void render(MatrixStack m, VertexConsumerProvider v, int light, State s, float yaw, float pitch) {
+			if (!s.laden || s.invisible) return; Model q = getContextModel(); ModelPart body = q.parts.get("body"); if (body == null) return;
+			float k = Math.max(.62f, q.wide / 26f); m.push(); q.getRootPart().rotate(m); body.rotate(m); m.translate(0, (q.seat - .2f) / 16, .12f); m.scale(k, -k, -k); m.translate(-.5f, -.06f, -.5f);
+			net.minecraft.client.MinecraftClient.getInstance().getBlockRenderManager().renderBlockAsEntity(net.minecraft.block.Blocks.BARREL.getDefaultState(), m, v, light, OverlayTexture.DEFAULT_UV);
+			m.pop();
+		}
+	}
 	private static class Glow extends FeatureRenderer<State, Model> {
 		private final RenderLayer layer;
 		Glow(FeatureRendererContext<State, Model> context, Identifier texture) { super(context); layer = RenderLayer.getEyes(texture); }

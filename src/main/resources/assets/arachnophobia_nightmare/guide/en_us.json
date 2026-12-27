@@ -253,6 +253,237 @@
       "t": "Houses, streets and square differ every time."
      }
     ]
+   },
+   {
+    "h": "The worlds",
+    "x": [
+     {
+      "t": "There are four. A frame and a heart open three, an item the fourth."
+     },
+     {
+      "w": "arachnophobia_nightmare:venom_heart",
+      "t": "The web world: ores, forests, altars."
+     },
+     {
+      "w": "arachnophobia_nightmare:ember_heart",
+      "t": "Smouldering Wilds: cinderite, the citadel."
+     },
+     {
+      "w": "arachnophobia_nightmare:leaf_heart",
+      "t": "Under the grass: you are the size of an ant."
+     },
+     {
+      "w": "arachnophobia_nightmare:progenitor_call",
+      "t": "The Womb of the Progenitor: the last fight."
+     }
+    ]
+   },
+   {
+    "h": "A portal, step by step",
+    "x": [
+     {
+      "w": "arachnophobia_nightmare:web_frame",
+      "t": "1. An upright frame: 4 by 5 outside, 2 by 3 empty inside. 14 blocks."
+     },
+     {
+      "w": "arachnophobia_nightmare:venom_heart",
+      "t": "2. Take a heart and use it on the inner side of the frame."
+     },
+     {
+      "t": "3. Walk in. A frame like it appears on the other side: it leads home."
+     },
+     {
+      "w": "arachnophobia_nightmare:royal_chitin",
+      "t": "The ember and leaf hearts need royal chitin. Bosses drop it."
+     }
+    ]
+   },
+   {
+    "h": "The black night",
+    "x": [
+     {
+      "t": "A rare night after the fifth day. Fog, and torches die one by one, the far ones first. Then they come for the house."
+     },
+     {
+      "w": "minecraft:soul_torch",
+      "t": "Soul fire does not die."
+     },
+     {
+      "w": "minecraft:flint_and_steel",
+      "t": "Relight a dead torch. At dawn it burns again by itself."
+     }
+    ]
+   },
+   {
+    "h": "The hunter",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:hunter",
+      "t": "It chooses one. Three times it looks from afar, then it comes."
+     },
+     {
+      "t": "Run or die, and it returns stronger, up to six times. Kill it and it gives up its eye."
+     },
+     {
+      "w": "arachnophobia_nightmare:jewel_hunter_eye",
+      "t": "Foes nearby glow through walls."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "i": "arachnophobia_nightmare:lord_seal",
+  "n": "The Road of the Lords",
+  "c": 8018462,
+  "l": [
+   {
+    "h": "Who is next",
+    "x": [
+     {
+      "nx": 1
+     },
+     {
+      "g": "From the weakest to the strongest. Each of the seven steps has a reward, and all of them together a crown."
+     },
+     {
+      "t": "It counts for everybody who was there. The more of you, the tougher the lord, but everyone gets his own loot."
+     }
+    ]
+   },
+   {
+    "h": "Step 1",
+    "x": [
+     {
+      "b": "hive"
+     },
+     {
+      "b": "colossus"
+     },
+     {
+      "b": "skullback"
+     }
+    ]
+   },
+   {
+    "h": "Step 1",
+    "x": [
+     {
+      "b": "broodmother"
+     },
+     {
+      "b": "twin"
+     }
+    ]
+   },
+   {
+    "h": "Step 2",
+    "x": [
+     {
+      "b": "reaper"
+     },
+     {
+      "b": "thousand"
+     },
+     {
+      "b": "abyss"
+     }
+    ]
+   },
+   {
+    "h": "Step 2",
+    "x": [
+     {
+      "b": "boneking"
+     }
+    ]
+   },
+   {
+    "h": "Step 3",
+    "x": [
+     {
+      "b": "antqueen"
+     },
+     {
+      "b": "mantisdragon"
+     },
+     {
+      "b": "serpentmother"
+     },
+     {
+      "b": "scolomother"
+     }
+    ]
+   },
+   {
+    "h": "Step 4",
+    "x": [
+     {
+      "b": "swarmqueen"
+     },
+     {
+      "b": "deadlamp"
+     },
+     {
+      "b": "tidelord"
+     },
+     {
+      "b": "jungle_king"
+     }
+    ]
+   },
+   {
+    "h": "Step 5",
+    "x": [
+     {
+      "b": "pharaoh"
+     },
+     {
+      "b": "pyremarshal"
+     },
+     {
+      "b": "titanoboa"
+     },
+     {
+      "b": "elderpede"
+     }
+    ]
+   },
+   {
+    "h": "Step 6",
+    "x": [
+     {
+      "b": "snow_moose"
+     },
+     {
+      "b": "croc_king"
+     },
+     {
+      "b": "tyrant_rex"
+     }
+    ]
+   },
+   {
+    "h": "Step 6",
+    "x": [
+     {
+      "b": "megalodon"
+     },
+     {
+      "b": "kraken"
+     }
+    ]
+   },
+   {
+    "h": "Step 7",
+    "x": [
+     {
+      "b": "voidmother"
+     },
+     {
+      "b": "progenitor"
+     }
+    ]
    }
   ]
  },
@@ -1042,6 +1273,23 @@
       "t": "Arms break through the planks. Cut them: each one costs him health."
      }
     ]
+   },
+   {
+    "h": "The ocean floor",
+    "x": [
+     {
+      "w": "arachnophobia_nightmare:pearl_clam",
+      "t": "The Sunken City: houses, a tower, and under the well of the square a vault with air."
+     },
+     {
+      "w": "arachnophobia_nightmare:pearl_bubble",
+      "t": "The Grotto of Pearls: a rock with two low entrances. Clams grow their pearls again."
+     },
+     {
+      "m": "arachnophobia_nightmare:abyssal",
+      "t": "The Fathomless. It is dark down there, and it goes by. Not always by."
+     }
+    ]
    }
   ]
  },
@@ -1702,6 +1950,23 @@
      {
       "m": "arachnophobia_nightmare:giant_squid",
       "t": "Giant squid and anglerfish: the deep."
+     }
+    ]
+   },
+   {
+    "h": "Friends that help",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:orca",
+      "t": "Orca and manta: tame and saddle. You breathe below. Jump at the surface."
+     },
+     {
+      "m": "arachnophobia_nightmare:brown_bear",
+      "t": "Bear, elephant, tortoise: use a chest on it. An empty hand opens it."
+     },
+     {
+      "w": "minecraft:bone",
+      "t": "Cats and wolves smell spiders: they begin to glow."
      }
     ]
    }

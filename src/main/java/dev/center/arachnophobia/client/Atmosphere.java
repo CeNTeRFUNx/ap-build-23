@@ -82,7 +82,7 @@ public final class Atmosphere {
 			float day = Heavens.day(), dusk = Heavens.dusk(), bad = Heavens.dread, wet = client.world.getRainGradient(1); tr = .045f + .585f * day; tg = .062f + .643f * day; tb = .105f + .635f * day; tr += (.86f - tr) * dusk * .55f; tg += (.55f - tg) * dusk * .55f; tb += (.42f - tb) * dusk * .55f; float grey = .10f + .42f * day; tr += (grey - tr) * wet * .8f; tg += (grey * 1.03f - tg) * wet * .8f; tb += (grey * 1.08f - tb) * wet * .8f;
 			tr += (.092f - tr) * bad; tg += (.120f - tg) * bad; tb += (.102f - tb) * bad; tp = .62f + .36f * bad; boolean open = client.world.getLightLevel(net.minecraft.world.LightType.SKY, p.getBlockPos()) > 0; te = open ? 512 + (72 - 512) * bad : 512; if (!open) tp = 0;
 		}
-		if (omen > 0 && client.world.getRegistryKey() == net.minecraft.world.World.OVERWORLD && client.world.getLightLevel(net.minecraft.world.LightType.SKY, p.getBlockPos()) > 0) switch (omen) { case 1 -> { tp = Math.max(tp, .7f); tr = .16f; tg = .13f; tb = .07f; te = 110; } case 2 -> { tp = Math.max(tp, .85f); tr = .27f; tg = .03f; tb = .04f; te = 130; } case 3 -> { tp = Math.max(tp, .7f); tr = .15f; tg = .15f; tb = .18f; te = 90; } case 4 -> { tp = 1; tr = .075f; tg = .06f; tb = .11f; te = 80; } default -> { tp = Math.max(tp, .4f); tr = .62f; tg = .50f; tb = .28f; te = 200; } }
+		if (omen > 0 && client.world.getRegistryKey() == net.minecraft.world.World.OVERWORLD && client.world.getLightLevel(net.minecraft.world.LightType.SKY, p.getBlockPos()) > 0) switch (omen) { case 7 -> { tp = 1; tr = .012f; tg = .013f; tb = .019f; te = 24; } case 1 -> { tp = Math.max(tp, .7f); tr = .16f; tg = .13f; tb = .07f; te = 110; } case 2 -> { tp = Math.max(tp, .85f); tr = .27f; tg = .03f; tb = .04f; te = 130; } case 3 -> { tp = Math.max(tp, .7f); tr = .15f; tg = .15f; tb = .18f; te = 90; } case 4 -> { tp = 1; tr = .075f; tg = .06f; tb = .11f; te = 80; } default -> { tp = Math.max(tp, .4f); tr = .62f; tg = .50f; tb = .28f; te = 200; } }
 		if (p.age % 10 == 0) giants = client.world.getEntitiesByClass(SpiderMob.class, p.getBoundingBox().expand(72), e -> e.kind.tier == Kind.Tier.COLOSSAL && !e.isDormant());
 		for (SpiderMob s : giants) {
 			if (s.isRemoved()) continue;
@@ -108,12 +108,18 @@ public final class Atmosphere {
 		}
 	}
 
+	/** 0 where the sun still reaches, 1 where it never did. Eyes that see in the dark help by half. */
+	private static float below(Camera camera) {
+		MinecraftClient c = MinecraftClient.getInstance(); if (c.world == null || c.player == null || c.world.getRegistryKey() != net.minecraft.world.World.OVERWORLD || !c.world.getBiome(camera.getBlockPos()).isIn(net.minecraft.registry.tag.BiomeTags.IS_OCEAN)) return 0;
+		float k = Math.max(0, Math.min(1, (float) (c.world.getSeaLevel() - 13 - camera.getPos().y) / 13)); return c.player.hasStatusEffect(net.minecraft.entity.effect.StatusEffects.NIGHT_VISION) || c.player.hasStatusEffect(net.minecraft.entity.effect.StatusEffects.CONDUIT_POWER) ? k * .45f : k;
+	}
 	private static boolean stage() { MinecraftClient c = MinecraftClient.getInstance(); return Cinema.active() && c.world != null && c.world.getRegistryKey() == net.minecraft.world.World.END; }
 
 	private static boolean skip(Camera camera) { return !Config.I.fog || Cinema.active() && !Cinema.tour || power < .02f || camera.getSubmersionType() != CameraSubmersionType.NONE; }
 
 	public static Vector4f color(Camera camera, Vector4f c) {
 		if (stage()) return new Vector4f(.13f, .06f, .20f, c.w);
+		if (camera.getSubmersionType() == CameraSubmersionType.WATER && Config.I.fog) { float k = below(camera); return k <= 0 ? c : new Vector4f(c.x * (1 - k * .95f), c.y * (1 - k * .93f), c.z * (1 - k * .88f), c.w); }
 		if (skip(camera)) return c;
 		float k = power * .92f;
 		net.minecraft.client.network.ClientPlayerEntity me = MinecraftClient.getInstance().player; // a little lighter for those who see in the dark, never neon
@@ -123,6 +129,7 @@ public final class Atmosphere {
 
 	public static Fog fog(Camera camera, Fog f) {
 		if (stage()) return new Fog(40, 230, FogShape.SPHERE, f.red(), f.green(), f.blue(), f.alpha()); // the dragon fight thickens the fog, the camera needs to see
+		if (camera.getSubmersionType() == CameraSubmersionType.WATER && Config.I.fog) { float k = below(camera); if (k > 0) { float far = Math.min(f.end(), f.end() + (15 - f.end()) * k); return new Fog(Math.min(f.start(), far * .1f), far, FogShape.SPHERE, f.red() * (1 - k * .95f), f.green() * (1 - k * .93f), f.blue() * (1 - k * .88f), f.alpha()); } }
 		if (skip(camera)) return f;
 		float e = f.end() + (Math.min(f.end(), end) - f.end()) * power, clear = MinecraftClient.getInstance().world != null && MinecraftClient.getInstance().world.getRegistryKey() == Arachnophobia.UNDERGROWTH ? .34f : .06f, s = f.start() + (Math.min(f.start(), e * clear) - f.start()) * power;
 		return new Fog(s, e, FogShape.SPHERE, f.red(), f.green(), f.blue(), f.alpha());

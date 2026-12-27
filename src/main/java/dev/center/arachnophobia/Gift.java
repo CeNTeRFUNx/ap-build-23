@@ -100,7 +100,7 @@ public enum Gift {
 	public static final int[] STEPS = {10, 40, 120};
 	public static Map<String, Integer> tally(ServerPlayerEntity p) { return p.getAttachedOrElse(TALLY, Map.of()); }
 	public static int grade(int kills) { int g = 0; for (int s : STEPS) if (kills >= s) g++; return g; }
-	private static void count(ServerPlayerEntity p, EntityType<?> type) {
+	static void count(ServerPlayerEntity p, EntityType<?> type) {
 		var id = Registries.ENTITY_TYPE.getId(type); if (!id.getNamespace().equals(Arachnophobia.ID)) return; Map<String, Integer> m = new HashMap<>(tally(p)); int n = m.merge(id.getPath(), 1, Integer::sum); p.setAttached(TALLY, Map.copyOf(m)); Net.send(p, new Net.Tally(Map.of(id.getPath(), n)));
 		for (int i = 0; i < 3; i++) if (n == STEPS[i]) { p.sendMessage(Text.translatable("message.arachnophobia_nightmare.known." + (i + 1), type.getName()).formatted(Formatting.GOLD), false); p.addExperience(20 * (i + 1)); }
 	}

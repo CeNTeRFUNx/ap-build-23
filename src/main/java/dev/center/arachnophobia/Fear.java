@@ -82,7 +82,8 @@ public final class Fear {
 				else if (sanity < .8f && r.nextInt(home ? 160 : 320) == 0 && phantom(p, world, r)) CALM.put(p.getUuid(), now + 20 * 60 * 3);
 			}
 			if (light < 5 && near.isEmpty() && r.nextInt(sanity < .35f ? 420 : lair ? 1500 : 5200) == 0) scare(p, false);
-			ocean(p, world, r);
+			ocean(p, world, r); if (p.age % 40 == 0) Nemesis.scent(p, world);
+			if (p.isSubmergedInWater() && p.getY() < world.getSeaLevel() - 20 && world.getBiome(p.getBlockPos()).isIn(BiomeTags.IS_OCEAN) && r.nextInt(50) == 0) shade(p, world, r);
 		}
 	}
 
@@ -162,6 +163,19 @@ public final class Fear {
 		leviathan(p, world);
 	}
 
+	private static final Map<UUID, Integer> SHADES = new HashMap<>();
+	/** Something long goes by at the edge of what can be seen. The fourth time it does not go by. */
+	public static boolean shade(ServerPlayerEntity p, ServerWorld world, Random r) {
+		if (!world.getEntitiesByClass(Critter.class, p.getBoundingBox().expand(64), c -> c.species == Critter.Species.ABYSSAL).isEmpty()) return false;
+		for (int i = 0; i < 20; i++) {
+			double a = Math.toRadians(p.getYaw()) + r.nextGaussian() * .5, side = r.nextBoolean() ? 1 : -1; net.minecraft.util.math.Vec3d f = new net.minecraft.util.math.Vec3d(-Math.sin(a), 0, Math.cos(a)), s = new net.minecraft.util.math.Vec3d(-f.z * side, 0, f.x * side), at = p.getPos().add(f.multiply(9 + r.nextDouble() * 3)).add(s.multiply(-16)).add(0, r.nextDouble() * 3 - 1, 0);
+			boolean wet = true; for (int k = 0; k < 5 && wet; k++) { BlockPos b = BlockPos.ofFloored(at.add(s.multiply(k * 5))); wet = world.getFluidState(b).isIn(net.minecraft.registry.tag.FluidTags.WATER) && world.getFluidState(b.up(2)).isIn(net.minecraft.registry.tag.FluidTags.WATER); } if (!wet) continue;
+			Critter c = Arachnophobia.CRITTERS.get(Critter.Species.ABYSSAL).create(world, SpawnReason.EVENT); if (c == null) return false; c.refreshPositionAndAngles(at.x, at.y, at.z, 0, 0); if (!world.isSpaceEmpty(c)) continue;
+			int n = SHADES.merge(p.getUuid(), 1, Integer::sum); if (n % 4 == 0) { c.setTarget(p); c.leaveAfter(2400); } else c.pass(s);
+			world.spawnEntity(c); add(p, -.05f); world.playSound(null, p.getX() + f.x * 12, p.getY(), p.getZ() + f.z * 12, Arachnophobia.sound("whale_idle"), net.minecraft.sound.SoundCategory.HOSTILE, 1.6f, .5f); return true;
+		}
+		return false;
+	}
 	/** Rises from the dark under the player. */
 	public static boolean leviathan(ServerPlayerEntity p, ServerWorld world) {
 		int depth = 0;
