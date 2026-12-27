@@ -983,7 +983,7 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 		LivingEntity foe = getTarget(); if (f == Feat.INK && hurtTime == 9 && art == 0 && getAttacker() != null && isTouchingWater()) { begin(w, f, getAttacker()); foe = getAttacker(); }
 		if (doing == null) {
 			if (art > 0 || foe == null || !foe.isAlive() || !mine(foe) || !canSee(foe) || asleep() || hasPassengers()) return false; double d = distanceTo(foe) - getWidth() * .5 - foe.getWidth() * .5;
-			boolean go = switch (f) { case GORE -> d > 1.2 && d < 13 && isOnGround() && Math.abs(foe.getY() - getY()) < 2.5; case MAUL -> d < 1.8; case TAIL -> d < 2.4; case DASH -> d > 3 && d < 15 && foe.isTouchingWater() && isTouchingWater(); case SONIC -> d < 14 && isTouchingWater(); case INK -> false; };
+			boolean go = switch (f) { case GORE -> d < 13 && isOnGround() && Math.abs(foe.getY() - getY()) < 2.5; case MAUL -> d < 1.8; case TAIL -> d < 2.4; case DASH -> d < 15 && foe.isTouchingWater() && isTouchingWater(); case SONIC -> d < 14 && isTouchingWater(); case INK -> false; };
 			if (go && random.nextInt(f == Feat.MAUL || f == Feat.TAIL ? 6 : 12) == 0) begin(w, f, foe); else return false;
 		}
 		act++; getNavigation().stop(); float yaw = (float) Math.toDegrees(Math.atan2(-way.x, way.z));
