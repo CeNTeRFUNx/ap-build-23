@@ -2845,7 +2845,19 @@
      },
      {
       "m": "arachnophobia_nightmare:snow_leopard",
-      "t": "Snow Leopard. Snow. Too big to carry."
+      "t": "Snow Leopard. Snow. Hangs to the floor in your arms."
+     }
+    ]
+   },
+   {
+    "h": "Shlyopa",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:shlepa",
+      "t": "A very fat caracal. Savanna, now and then a meadow. Waddles, loves fish, heavy in the arms but pleased."
+     },
+     {
+      "t": "Any cat can be tamed: caracal, serval, lynx, snow leopard and even an ordinary ocelot."
      }
     ]
    },

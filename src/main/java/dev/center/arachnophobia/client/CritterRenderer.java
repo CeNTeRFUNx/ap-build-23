@@ -353,7 +353,7 @@ public class CritterRenderer extends MobEntityRenderer<Critter, CritterRenderer.
 				if (s.asleep) { parts.get("lid").pitch = 0; parts.get("body").pivotY += 6; return; }
 			}
 			else if (s.asleep) return; // a statue
-			float step = s.limbFrequency * .6662f / Math.max(.6f, s.species.size()), amp = Math.min(1, s.limbAmplitudeMultiplier);
+			float step = s.limbFrequency * .6662f / Math.max(s.species.lap() || s.species.cat() ? 1 : .6f, s.species.size()), amp = Math.min(1, s.limbAmplitudeMultiplier);
 			for (Wave w : idle) w.add(s.age, 1);
 			if (amp > .01f) { for (Wave w : walk) w.add(step, amp); if (s.m != null && m_(s) < .99f) for (Wave w : steps) w.add(step, amp * (1 - m_(s))); }
 			int clip = s.species.mini ? s.clip - 1 : 0;

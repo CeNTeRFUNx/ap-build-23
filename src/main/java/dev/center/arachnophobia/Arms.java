@@ -11,9 +11,11 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnReason;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.passive.CatEntity;
+import net.minecraft.entity.passive.OcelotEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.codec.PacketCodecs;
+import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
@@ -33,6 +35,7 @@ public final class Arms {
 
 	static void register() {
 		UseEntityCallback.EVENT.register((p, w, hand, e, hit) -> {
+			if (e instanceof OcelotEntity o && !p.isSpectator() && o.isAlive() && p.getStackInHand(hand).isIn(ItemTags.OCELOT_FOOD)) { if (w instanceof ServerWorld sw) befriend(sw, p, o, p.getStackInHand(hand)); return ActionResult.SUCCESS; }
 			if (hand != Hand.MAIN_HAND || p.isSpectator() || !p.isSneaking() || !p.getMainHandStack().isEmpty() || holds(p) || !mine(p, e)) return ActionResult.PASS;
 			if (p instanceof ServerPlayerEntity q) lift(q, (MobEntity) e); return ActionResult.SUCCESS;
 		});
@@ -41,6 +44,13 @@ public final class Arms {
 			if (p instanceof ServerPlayerEntity q) { Vec3d at = Vec3d.ofBottomCenter(hit.getBlockPos().offset(hit.getSide())); if (!put(q, at)) q.sendMessage(Text.translatable("message.arachnophobia_nightmare.no_room"), true); } return ActionResult.SUCCESS;
 		});
 		ServerTickEvents.END_WORLD_TICK.register(w -> { if (w.getTime() % 40 == 0) for (ServerPlayerEntity p : w.getPlayers()) if (holds(p)) { Fear.add(p, .012f); if (w.random.nextInt(4) == 0) w.playSound(null, p.getX(), p.getY() + 1, p.getZ(), SoundEvents.ENTITY_CAT_PURR, SoundCategory.NEUTRAL, .6f, 1); } });
+	}
+
+	/** An ocelot becomes a cat of one's own again, as it did long ago. */
+	private static void befriend(ServerWorld w, PlayerEntity p, OcelotEntity o, net.minecraft.item.ItemStack fish) {
+		fish.decrementUnlessCreative(1, p); o.playSound(SoundEvents.ENTITY_GENERIC_EAT.value(), 1, 1.2f);
+		if (w.random.nextInt(3) > 0 && !p.isCreative() || !(Arachnophobia.CRITTERS.get(Critter.Species.BENGAL_CAT).create(w, SpawnReason.CONVERSION) instanceof Critter c)) { w.spawnParticles(net.minecraft.particle.ParticleTypes.SMOKE, o.getX(), o.getBodyY(1), o.getZ(), 6, .3, .2, .3, 0); return; }
+		c.refreshPositionAndAngles(o.getX(), o.getY(), o.getZ(), o.getYaw(), 0); c.setCustomName(o.getCustomName()); c.tame(p); w.spawnEntity(c); o.discard(); w.spawnParticles(net.minecraft.particle.ParticleTypes.HEART, c.getX(), c.getBodyY(1), c.getZ(), 8, .4, .3, .4, 0); p.sendMessage(Text.translatable("message.arachnophobia_nightmare.tamed_lap", c.getName()), true);
 	}
 
 	static void lift(ServerPlayerEntity p, MobEntity e) {

@@ -72,7 +72,7 @@ public final class Cuddle {
 	/** Before one's own eyes, low on the side of the free hand. */
 	public static void inHand(PlayerEntity p, float delta, MatrixStack m, VertexConsumerProvider v, int light) {
 		LivingEntity e = Titan.held(p) != null ? null : pet(p); if (e == null) return; boolean left = p.getMainArm() == net.minecraft.util.Arm.LEFT; float t = p.age + delta;
-		m.push(); m.translate(left ? .30f : -.30f, -.74f + .008f * MathHelper.sin(t * .07f), -.86f); draw(e, left ? 40 : -40, (left ? -22 : 22) + 7 * MathHelper.sin(t * .045f), delta, m, v, light, .52f); m.pop();
+		m.push(); m.translate(left ? .40f : -.40f, -.84f + .008f * MathHelper.sin(t * .07f), -1.0f); draw(e, left ? 40 : -40, (left ? -22 : 22) + 7 * MathHelper.sin(t * .045f), delta, m, v, light, .46f); m.pop();
 	}
 
 	static void register() { LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, context) -> { if (renderer instanceof PlayerEntityRenderer p) helper.register(new OnBody(p)); }); }

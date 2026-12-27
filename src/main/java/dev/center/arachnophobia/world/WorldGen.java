@@ -244,6 +244,7 @@ public final class WorldGen {
 		critter(steppe, dev.center.arachnophobia.Critter.Species.OSTRICH, 7, 2, 3);
 		critter(steppe, dev.center.arachnophobia.Critter.Species.SERVAL, 4, 1, 1);
 		critter(steppe, dev.center.arachnophobia.Critter.Species.CARACAL, 4, 1, 1);
+		critter(steppe, dev.center.arachnophobia.Critter.Species.SHLEPA, 3, 1, 1); critter(meadow, dev.center.arachnophobia.Critter.Species.SHLEPA, 1, 1, 1);
 		critter(sand, dev.center.arachnophobia.Critter.Species.SPHYNX_CAT, 4, 1, 2);
 		critter(sand, dev.center.arachnophobia.Critter.Species.CARACAL, 3, 1, 1);
 		critter(sand, dev.center.arachnophobia.Critter.Species.KANGAROO, 6, 2, 3);
