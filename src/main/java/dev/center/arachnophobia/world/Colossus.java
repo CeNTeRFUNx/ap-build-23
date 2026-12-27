@@ -61,7 +61,7 @@ public class Colossus extends Structure {
 			int lo = h[3], hi = h[21]; long sum = 0; for (int k = 3; k < 22; k++) sum += h[k]; // a single pit or crag does not count
 			int even = (int) (sum / 19);
 			if (shape.equals("sunken")) { if (hi > 43 || hi - lo > 18) return Optional.empty(); return found(c, x, Math.min(even, 40), z); }
-			int dry = switch (shape) { case "hamlet", "cattown", "oasis", "longhouses" -> 62; case "piles" -> 54; case "mastaba", "apiary", "lanternmine", "viaduct" -> 63; case "pride" -> 62; case "coil" -> 56; default -> 58; }, slope = switch (shape) { case "hamlet", "cattown", "longhouses" -> 11; case "oasis" -> 13; case "piles" -> 12; case "mastaba", "apiary" -> 17; case "lanternmine" -> 18; case "viaduct" -> 22; case "coil" -> 12; case "pride" -> 26; default -> 24; };
+			int dry = switch (shape) { case "hamlet", "cattown", "oasis", "longhouses", "croft", "camp", "lodge", "burrows", "burgh", "bazaar" -> 62; case "piles" -> 54; case "mastaba", "apiary", "lanternmine", "viaduct" -> 63; case "pride" -> 62; case "coil" -> 56; default -> 58; }, slope = switch (shape) { case "croft", "camp", "lodge", "burrows" -> 15; case "hamlet", "cattown", "longhouses" -> 11; case "oasis", "burgh" -> 13; case "bazaar" -> 16; case "piles" -> 12; case "mastaba", "apiary" -> 17; case "lanternmine" -> 18; case "viaduct" -> 22; case "coil" -> 12; case "pride" -> 26; default -> 24; };
 			if (lo < dry || hi - lo > slope || h[0] < dry - 6) return Optional.empty();
 			at = shape.equals("piles") ? Math.max(even, 62) + 3 : shape.equals("coil") ? Math.max(even, 62) : even;
 		}
@@ -110,6 +110,7 @@ public class Colossus extends Structure {
 		public Piece(StructureContext c, NbtCompound n) { super(WorldGen.COLOSSUS_PIECE, n); shape = n.getString("Shape"); seed = n.getLong("Seed"); cx = n.getInt("X"); cy = n.getInt("Y"); cz = n.getInt("Z"); turn = n.getInt("Turn") & 3; vast = new Vast(shape, seed); }
 		@Override protected void writeNbt(StructureContext c, NbtCompound n) { n.putString("Shape", shape); n.putLong("Seed", seed); n.putInt("X", cx); n.putInt("Y", cy); n.putInt("Z", cz); n.putInt("Turn", turn); }
 		/** x, y, z of the plan's middle and its turn. */
+		public Object[][] chests() { return vast.CHESTS; }
 		public int[] origin() { return new int[] {cx, cy, cz, turn}; }
 		private BlockPos spot(int x, int y, int z) { return new BlockPos(x, y, z).rotate(BlockRotation.values()[turn]).add(cx, cy, cz); }
 
@@ -140,15 +141,16 @@ public class Colossus extends Structure {
 					if (Vast.AIR.equals(vast.at(lx, y - cy, lz))) w.setBlockState(p, Blocks.CAVE_AIR.getDefaultState(), Block.NOTIFY_LISTENERS);
 				}
 			}
-			for (Object[] c : Vast.chests(shape)) { BlockPos at = spot((int) c[0], (int) c[1], (int) c[2]); dev.center.arachnophobia.Ware.chest(w, chunk, Random.create(seed ^ at.asLong()), at, RegistryKey.of(RegistryKeys.LOOT_TABLE, Arachnophobia.id("chests/" + c[3])), shape); }
-			int n = 0; for (int[] f : Vast.folk(shape)) mob(w, chunk, who(f[3], n++), spot(f[0], f[1], f[2]));
+			for (Object[] c : vast.CHESTS) { BlockPos at = spot((int) c[0], (int) c[1], (int) c[2]); dev.center.arachnophobia.Ware.chest(w, chunk, Random.create(seed ^ at.asLong()), at, RegistryKey.of(RegistryKeys.LOOT_TABLE, Arachnophobia.id("chests/" + c[3])), shape); }
+			int n = 0; for (int[] f : vast.FOLK) mob(w, chunk, who(f[3], n++), spot(f[0], f[1], f[2]));
 		}
 		private EntityType<?> who(int rank, int i) {
 			if (Realm.is(shape)) {
 				java.util.function.Function<Kind, EntityType<?>> k = Arachnophobia.TYPES::get; java.util.function.Function<Critter.Species, EntityType<?>> c = Arachnophobia.CRITTERS::get;
+				if (rank >= 110) return switch (rank) { case 110 -> EntityType.SHEEP; case 111 -> EntityType.COW; case 112 -> EntityType.CHICKEN; case 113 -> EntityType.PIG; case 114 -> c.apply(Critter.Species.ALPACA); default -> c.apply(Critter.Species.GOOSE); };
 				if (rank >= 100) { // cats of the house
 					Critter.Species[] all = Critter.Species.values(); int first = Critter.Species.TABBY_CAT.ordinal(), last = Critter.Species.SPIDER_CAT.ordinal(), roll = (int) Math.floorMod(seed / 7 + i * 7919L, 1 << 20);
-					Critter.Species[] own = switch (shape) { case "oasis" -> new Critter.Species[] {Critter.Species.SPHYNX_CAT, Critter.Species.SCORPION_CAT, Critter.Species.CACTUS_CAT, Critter.Species.BANANA_CAT}; case "piles" -> new Critter.Species[] {Critter.Species.SLIME_CAT, Critter.Species.AXOLOTL_CAT, Critter.Species.BOBTAIL_CAT, Critter.Species.SNAIL_CAT}; case "longhouses" -> new Critter.Species[] {Critter.Species.PERSIAN_CAT, Critter.Species.MAINE_COON, Critter.Species.STAR_CAT, Critter.Species.SNOW_LEOPARD}; default -> null; };
+					Critter.Species[] own = switch (shape) { case "oasis", "bazaar", "camp" -> new Critter.Species[] {Critter.Species.SPHYNX_CAT, Critter.Species.SCORPION_CAT, Critter.Species.CACTUS_CAT, Critter.Species.BANANA_CAT}; case "piles" -> new Critter.Species[] {Critter.Species.SLIME_CAT, Critter.Species.AXOLOTL_CAT, Critter.Species.BOBTAIL_CAT, Critter.Species.SNAIL_CAT}; case "longhouses", "lodge" -> new Critter.Species[] {Critter.Species.PERSIAN_CAT, Critter.Species.MAINE_COON, Critter.Species.STAR_CAT, Critter.Species.FOREST_LYNX}; default -> null; };
 					return c.apply(own == null ? all[first + roll % (last - first + 1)] : own[roll % own.length]);
 				}
 				if (rank >= 4) return c.apply(Critter.Species.values()[Critter.Species.SPINNER.ordinal() + rank - 4]);

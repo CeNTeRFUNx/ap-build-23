@@ -239,6 +239,20 @@
       "t": "Spore Lowlands. Do not burst the fat ones up close."
      }
     ]
+   },
+   {
+    "h": "Settlements",
+    "x": [
+     {
+      "t": "Small: croft, nomad camp, forest lodge, burrows. Middling: Cattown, oasis, pile village, longhouses."
+     },
+     {
+      "t": "Large: the market town on the plains and the bazaar city in the desert, both walled."
+     },
+     {
+      "t": "Houses, streets and square differ every time."
+     }
+    ]
    }
   ]
  },
@@ -1385,6 +1399,57 @@
      {
       "m": "arachnophobia_nightmare:lion",
       "t": "In half an hour it is a lion. Takes a beast saddle."
+     }
+    ]
+   },
+   {
+    "h": "Woods and meadow",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:raccoon",
+      "t": "Raccoon, badger, squirrel, skunk: woods. All but the badger can be carried."
+     },
+     {
+      "m": "arachnophobia_nightmare:reindeer",
+      "t": "Reindeer: taiga and snow. Carrots, then a saddle."
+     },
+     {
+      "m": "arachnophobia_nightmare:bison",
+      "t": "Bison: meadows, in herds. Strike one and all answer."
+     }
+    ]
+   },
+   {
+    "h": "Hot lands",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:okapi",
+      "t": "Okapi, tapir, lemur, sloth, chameleon: jungle."
+     },
+     {
+      "m": "arachnophobia_nightmare:hyena",
+      "t": "Hyenas, gazelles, meerkats: savanna."
+     },
+     {
+      "m": "arachnophobia_nightmare:komodo",
+      "t": "Komodo dragon: jungle. Its bite is venomous."
+     }
+    ]
+   },
+   {
+    "h": "Birds",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:macaw",
+      "t": "They land, fold their wings and take off when you come near. Sneak to keep them."
+     },
+     {
+      "m": "arachnophobia_nightmare:swan",
+      "t": "Swans, ducks, geese and gulls settle on water."
+     },
+     {
+      "m": "arachnophobia_nightmare:eagle",
+      "t": "Each can be tamed with its food: seeds, fish, berries."
      }
     ]
    }

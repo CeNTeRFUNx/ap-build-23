@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "arachnophobia_nightmare:block/prop_water_jugs"}, "facing=east": {"model": "arachnophobia_nightmare:block/prop_water_jugs", "y": 90}, "facing=south": {"model": "arachnophobia_nightmare:block/prop_water_jugs", "y": 180}, "facing=west": {"model": "arachnophobia_nightmare:block/prop_water_jugs", "y": 270}}}

@@ -49,8 +49,9 @@ prop('skin_curtain','Сброшенная кожа','Shed Skin Curtain',[V('a',(
 prop('fang_gate','Клыки по стене','Fangs',[V('a',(0,0,0),(0,0,0),B(-7,8,6,14,5,2,'gore',4,'flesh',x='spots',sp=('fles' if 'fles' in RP else 'pink',5)),*[B(x-1,0+abs(x)*.5,5,2,9,2,'bone',6,'bone') for x in(-5,-1.7,1.7,5)],*[g_(x-.5,-1+abs(x)*.5,5.4,1,1.2,1,'venom',6,'slime') for x in(-5,1.7)])],'wall',4,(1,0,11,15,14,16),'','bone')
 prop('venom_fount','Ядовитый родник','Venom Spring',[V('a',(0,0,0),(0,0,0),B(-8,0,-8,16,5,16,'sand',3,'rock',x='rim'),g_(-6,4.4,-6,12,1,12,'venom',5,'slime'),B(-2,5,-2,4,8,4,'moss',4,'plate',x='spots',sp=('gold',5)),B(-2.6,13,-5,5.2,3.4,7.4,'moss',6,'plate',front=[E(0,1,'gore',7),E(4,1,'gore',7)]),g_(-.5,5,-4.8,1,9,1,'venom',6,'slime'))],light=11,shape=(0,0,0,16,15,16))
 SOFT=[n for n,p in PR.items() if p['how']!='floor']
+exec(open('/home/claude/work/v3/decor.py').read())
 if __name__=='__main__':
-    NEW=list(PR)[list(PR).index('honey_ant'):]
+    NEW=DECOR
     if len(sys.argv)>1:
         C=8;W_=250;S=Image.new('RGB',(C*W_,-(-len(NEW)//C)*W_),(66,68,74))
         for n in NEW:   # blocks keep their boxes absolute, animals keep them relative to the joint: only the preview needs this

@@ -42,7 +42,7 @@ public final class Vast {
 
 	private final String shape;
 	private final long seed;
-	public Vast(String shape, long seed) { this.shape = shape; this.seed = seed; CHESTS = chests(shape); realm = Realm.is(shape) ? new Realm(shape, seed) : null; FOLK = folk(shape); }
+	public Vast(String shape, long seed) { this.shape = shape; this.seed = seed; realm = Realm.is(shape) ? new Realm(shape, seed) : null; CHESTS = realm == null ? chests(shape) : realm.chests(); FOLK = realm == null ? folk(shape) : realm.folk(); }
 	/** The shell with everything that stands, hangs and burns in it. */
 	public String at(int x, int y, int z) {
 		String s = raw(x, y, z);
@@ -59,7 +59,7 @@ public final class Vast {
 		return false;
 	}
 	private final Realm realm;
-	private final Object[][] CHESTS; private final int[][] FOLK;
+	final Object[][] CHESTS; final int[][] FOLK;
 	private String raw(int x, int y, int z) { if (realm != null) return realm.at(x, y, z); return switch (shape) { case "cathedral" -> cathedral(x, y, z); case "well" -> well(x, y, z); case "citadel" -> citadel(x, y, z); default -> titan(x, y, z); }; }
 
 	private double hash(int x, int y, int z) { long h = seed ^ x * 0x9E3779B97F4A7C15L ^ y * 0xC2B2AE3D27D4EB4FL ^ z * 0x165667B19E3779F9L; h ^= h >>> 32; h *= 0xD6E8FEB86659FD93L; h ^= h >>> 32; h *= 0xD6E8FEB86659FD93L; h ^= h >>> 32; return (h >>> 11) * 0x1.0p-53; }

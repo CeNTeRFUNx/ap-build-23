@@ -1,0 +1,1 @@
+{"type": "minecraft:crafting_shaped", "category": "misc", "pattern": ["MMM", "MCM", "MMM"], "key": {"M": "minecraft:red_wool", "C": "minecraft:chest"}, "result": {"id": "arachnophobia_nightmare:caravan_chest", "count": 1}}

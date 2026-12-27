@@ -219,7 +219,23 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 		PENGUIN(false, 12, 0, .18, .6f, 1.0f, t -> t.tone(1.2).eats(() -> Items.COD)), KANGAROO(false, 28, 6, .34, .9f, 1.8f, t -> t.tone(.9).wind(5).eats(() -> Items.WHEAT).be(Habit.CALM)),
 		RED_PANDA(false, 14, 2, .28, .65f, .7f, t -> t.size(0.96).tone(1.4).eats(() -> Items.BAMBOO)), HEDGEHOG(false, 8, 0, .18, .5f, .45f, t -> t.tone(1.6).eats(() -> Items.SPIDER_EYE).be(Habit.THORNS)),
 		ANACONDA(false, 34, 8, .26, 1.4f, .8f, t -> t.like("hoodsnake", .9).wind(5).touch(StatusEffects.SLOWNESS, 50, 2).be(Habit.CALM, Habit.GRAB)), JUNGLE_KING(620, 16, .30, 2.4f, 2.9f, t -> t.like("cinderbull", .8).armor(6).size(1.75)),
-		TITANOBOA(780, 15, .25, 3.2f, 2.9f, t -> t.like("hoodsnake", .45).armor(10));
+		TITANOBOA(780, 15, .25, 3.2f, 2.9f, t -> t.like("hoodsnake", .45).armor(10)),
+		// ======== 1.8: beasts and birds of the woods, the steppe and the shore
+		RACCOON(false, 14, 3, 0.29, 0.7f, 0.7f, t -> t.size(.5).tone(1.3).eats(() -> Items.SWEET_BERRIES).be(Habit.CALM)), BADGER(false, 20, 5, 0.25, 0.8f, 0.7f, t -> t.size(.5).tone(0.8).eats(() -> Items.BEETROOT).be(Habit.CALM)), OTTER(false, 14, 3, 0.29, 0.7f, 0.6f, t -> t.size(.5).tone(1.4).eats(() -> Items.COD).be(Habit.CALM)),
+		BEAVER(false, 18, 3, 0.22, 0.8f, 0.8f, t -> t.size(.5).tone(1).eats(() -> Items.STICK).be(Habit.CALM)), SQUIRREL(false, 6, 0, 0.33, 0.45f, 0.5f, t -> t.size(.5).tone(1.8).eats(() -> Items.WHEAT_SEEDS).be(Habit.CLIMB)), SKUNK(false, 12, 2, 0.24, 0.6f, 0.6f, t -> t.size(.5).tone(1.2).eats(() -> Items.APPLE).touch(StatusEffects.NAUSEA, 160, 0).be(Habit.CALM)),
+		MEERKAT(false, 8, 2, 0.31, 0.45f, 0.8f, t -> t.size(.5).tone(1.7).eats(() -> Items.SPIDER_EYE).be(Habit.CALM, Habit.PACK)), LEMUR(false, 12, 2, 0.32, 0.55f, 0.9f, t -> t.size(.5).tone(1.4).eats(() -> Items.APPLE).be(Habit.CLIMB, Habit.CALM)), KOALA(false, 14, 0, 0.14, 0.65f, 0.7f, t -> t.size(.5).tone(1).eats(() -> Items.JUNGLE_LEAVES).be(Habit.CLIMB)),
+		SLOTH(false, 16, 0, 0.07, 0.8f, 0.7f, t -> t.size(.5).tone(0.8).eats(() -> Items.MELON_SLICE).pitch(.5).be(Habit.CLIMB)), ANTEATER(false, 28, 5, 0.22, 0.9f, 1.1f, t -> t.size(.5).tone(0.8).eats(() -> Items.SUGAR).be(Habit.CALM)), TAPIR(false, 28, 0, 0.24, 1f, 1.1f, t -> t.size(.5).tone(0.9).eats(() -> Items.MELON_SLICE)),
+		OKAPI(false, 34, 5, 0.29, 1.1f, 1.7f, t -> t.size(.5).tone(0.9).eats(() -> Items.WHEAT).ride(.32, .8, 1.35).be(Habit.CALM)), GAZELLE(false, 18, 0, 0.38, 0.8f, 1.3f, t -> t.size(.5).tone(1.2).eats(() -> Items.WHEAT).be(Habit.SHY)), BISON(false, 70, 9, 0.24, 1.5f, 1.8f, t -> t.size(.5).tone(0.6).eats(() -> Items.WHEAT).wind(8).armor(4).ride(.27, .7, 1.55).be(Habit.CALM, Habit.PACK)),
+		REINDEER(false, 34, 5, 0.3, 1.1f, 1.7f, t -> t.size(.5).tone(1).eats(() -> Items.CARROT).ride(.36, .85, 1.35).be(Habit.CALM)), HYENA(false, 26, 6, 0.33, 1f, 1.1f, t -> t.size(.5).tone(0.8).eats(() -> Items.ROTTEN_FLESH).wind(5).be(Habit.CALM, Habit.PACK)), KOMODO(false, 38, 7, 0.24, 1.4f, 0.7f, t -> t.size(.5).tone(0.7).eats(() -> Items.CHICKEN).wind(5).touch(StatusEffects.POISON, 100, 0).be(Habit.CALM)),
+		GIANT_TORTOISE(false, 70, 0, 0.08, 1.3f, 1.1f, t -> t.size(.5).tone(0.6).eats(() -> Items.CACTUS).armor(16).ride(.11, .3, 1.05)), ALPACA(false, 24, 2, 0.25, 0.9f, 1.5f, t -> t.size(.5).tone(1.1).eats(() -> Items.HAY_BLOCK).ride(.27, .7, 1.15).be(Habit.CALM)), CHAMELEON(false, 10, 0, 0.12, 0.6f, 0.5f, t -> t.size(.5).tone(1.4).eats(() -> Items.SPIDER_EYE).be(Habit.CLIMB)),
+		TURKEY(false, 14, 0, 0.24, 0.9f, 1.2f, t -> t.size(.5).tone(0.8).eats(() -> Items.WHEAT_SEEDS)), PHEASANT(false, 8, 0, 0.29, 0.6f, 0.8f, t -> t.size(.5).tone(1.1).eats(() -> Items.WHEAT_SEEDS)), SPARROW(false, true, 4, 0, 0.2, 0.35f, 0.35f, t -> t.size(.5).tone(1.9).eats(() -> Items.WHEAT_SEEDS)),
+		BULLFINCH(false, true, 4, 0, 0.18, 0.35f, 0.4f, t -> t.size(.5).tone(1.7).eats(() -> Items.SWEET_BERRIES)), TITMOUSE(false, true, 4, 0, 0.2, 0.32f, 0.32f, t -> t.size(.5).tone(2).eats(() -> Items.WHEAT_SEEDS)), WOODPECKER(false, true, 6, 0, 0.19, 0.4f, 0.45f, t -> t.size(.5).tone(1.6).eats(() -> Items.SPIDER_EYE)),
+		MAGPIE(false, true, 8, 0, 0.2, 0.5f, 0.5f, t -> t.size(.5).tone(1.2).eats(() -> Items.GOLD_NUGGET)), CROW(false, true, 8, 0, 0.2, 0.55f, 0.55f, t -> t.size(.5).tone(0.7).eats(() -> Items.CARROT)), BARN_OWL(false, true, 12, 0, 0.18, 0.6f, 0.7f, t -> t.size(.5).tone(0.8).eats(() -> Items.RABBIT)),
+		SNOWY_OWL(false, true, 14, 0, 0.18, 0.7f, 0.8f, t -> t.size(.5).tone(0.7).eats(() -> Items.RABBIT)), EAGLE(false, true, 24, 0, 0.26, 0.9f, 0.9f, t -> t.size(.5).tone(0.6).eats(() -> Items.SALMON)), FALCON(false, true, 16, 0, 0.32, 0.55f, 0.6f, t -> t.size(.5).tone(0.9).eats(() -> Items.CHICKEN)),
+		SEAGULL(false, true, 8, 0, 0.2, 0.6f, 0.6f, t -> t.size(.5).tone(1).eats(() -> Items.COD)), PELICAN(false, true, 16, 0, 0.16, 0.9f, 1.1f, t -> t.size(.5).tone(0.6).eats(() -> Items.COD)), TOUCAN(false, true, 10, 0, 0.18, 0.55f, 0.6f, t -> t.size(.5).tone(0.9).eats(() -> Items.MELON_SLICE)),
+		MACAW(false, true, 10, 0, 0.2, 0.55f, 0.7f, t -> t.size(.5).tone(1).eats(() -> Items.MELON_SEEDS)), HUMMINGBIRD(false, true, 2, 0, 0.24, 0.25f, 0.25f, t -> t.size(.5).tone(2).eats(() -> Items.SUGAR)), KINGFISHER(false, true, 6, 0, 0.24, 0.4f, 0.4f, t -> t.size(.5).tone(1.6).eats(() -> Items.TROPICAL_FISH)),
+		STORK(false, true, 16, 0, 0.17, 0.9f, 1.5f, t -> t.size(.5).tone(0.6).eats(() -> Items.COD)), CRANE(false, true, 16, 0, 0.17, 0.9f, 1.6f, t -> t.size(.5).tone(0.6).eats(() -> Items.WHEAT_SEEDS)), HERON(false, true, 14, 0, 0.17, 0.7f, 1.4f, t -> t.size(.5).tone(0.7).eats(() -> Items.SALMON)),
+		SWAN(false, true, 18, 0, 0.17, 1f, 1.2f, t -> t.size(.5).tone(0.7).eats(() -> Items.KELP)), MALLARD(false, true, 8, 0, 0.2, 0.6f, 0.6f, t -> t.size(.5).tone(1).eats(() -> Items.WHEAT_SEEDS)), GOOSE(false, true, 16, 0, 0.18, 0.8f, 1f, t -> t.size(.5).tone(0.8).eats(() -> Items.WHEAT));
 
 		public final boolean hostile, flies, mini;
 		public final double health, damage, speed;
@@ -257,7 +273,10 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 		/** A cat, whatever its size. */
 		public boolean cat() { return ordinal() >= TABBY_CAT.ordinal() && ordinal() <= SPIDER_CAT.ordinal(); }
 		/** Small and friendly enough to be carried in one's arms. */
-		public boolean lap() { return cat() || this == LION_CUB || this == RED_PANDA || this == HEDGEHOG || this == MACAQUE || this == SOOTCAT || this == OWLCAT; }
+		public boolean lap() { return cat() || this == LION_CUB || this == RED_PANDA || this == HEDGEHOG || this == MACAQUE || this == SOOTCAT || this == OWLCAT || switch (this) { case RACCOON, OTTER, SQUIRREL, SKUNK, MEERKAT, LEMUR, KOALA, CHAMELEON -> true; default -> false; }; }
+		/** One that folds its wings and sits down. */
+		public boolean bird() { return ordinal() >= SPARROW.ordinal() && ordinal() <= GOOSE.ordinal(); }
+		boolean floats() { return switch (this) { case SWAN, MALLARD, GOOSE, PELICAN, SEAGULL -> true; default -> false; }; }
 		/** How near it lets a stranger come before it loses its temper, squared; 0: it never does. */
 		double temper() { return switch (this) { case CROCODILE, LIONESS -> 49; case TIGER -> 64; case LION, SNOW_LEOPARD, ANACONDA -> 30; case RHINO, HIPPO -> 20; case GORILLA -> 8; default -> 0; }; }
 		/** Throats the game itself has. */
@@ -269,7 +288,18 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 				case ZEBRA -> new SoundEvent[] {SoundEvents.ENTITY_DONKEY_AMBIENT, SoundEvents.ENTITY_DONKEY_HURT, SoundEvents.ENTITY_DONKEY_DEATH}; case GIRAFFE, MOOSE -> new SoundEvent[] {SoundEvents.ENTITY_CAMEL_AMBIENT, SoundEvents.ENTITY_CAMEL_HURT, SoundEvents.ENTITY_CAMEL_DEATH};
 				case CROCODILE -> new SoundEvent[] {SoundEvents.ENTITY_STRIDER_AMBIENT, SoundEvents.ENTITY_STRIDER_HURT, SoundEvents.ENTITY_STRIDER_DEATH}; case MACAQUE, RED_PANDA -> new SoundEvent[] {SoundEvents.ENTITY_PANDA_AMBIENT, SoundEvents.ENTITY_PANDA_HURT, SoundEvents.ENTITY_PANDA_DEATH};
 				case OSTRICH, FLAMINGO, PEAFOWL, PENGUIN -> new SoundEvent[] {SoundEvents.ENTITY_PARROT_AMBIENT, SoundEvents.ENTITY_PARROT_HURT, SoundEvents.ENTITY_PARROT_DEATH}; case KANGAROO, HEDGEHOG -> new SoundEvent[] {SoundEvents.ENTITY_RABBIT_AMBIENT, SoundEvents.ENTITY_RABBIT_HURT, SoundEvents.ENTITY_RABBIT_DEATH};
-				default -> null;
+				case RACCOON, SKUNK, MEERKAT, LEMUR, HYENA -> new SoundEvent[] {SoundEvents.ENTITY_FOX_AMBIENT, SoundEvents.ENTITY_FOX_HURT, SoundEvents.ENTITY_FOX_DEATH};
+				case BADGER, KOALA, SLOTH, ANTEATER -> new SoundEvent[] {SoundEvents.ENTITY_PANDA_AMBIENT, SoundEvents.ENTITY_PANDA_HURT, SoundEvents.ENTITY_PANDA_DEATH};
+				case OTTER -> new SoundEvent[] {SoundEvents.ENTITY_DOLPHIN_AMBIENT, SoundEvents.ENTITY_DOLPHIN_HURT, SoundEvents.ENTITY_DOLPHIN_DEATH};
+				case BEAVER, SQUIRREL -> new SoundEvent[] {SoundEvents.ENTITY_RABBIT_AMBIENT, SoundEvents.ENTITY_RABBIT_HURT, SoundEvents.ENTITY_RABBIT_DEATH};
+				case TAPIR -> new SoundEvent[] {SoundEvents.ENTITY_PIG_AMBIENT, SoundEvents.ENTITY_PIG_HURT, SoundEvents.ENTITY_PIG_DEATH};
+				case ALPACA, GAZELLE -> new SoundEvent[] {SoundEvents.ENTITY_LLAMA_AMBIENT, SoundEvents.ENTITY_LLAMA_HURT, SoundEvents.ENTITY_LLAMA_DEATH};
+				case OKAPI, REINDEER -> new SoundEvent[] {SoundEvents.ENTITY_CAMEL_AMBIENT, SoundEvents.ENTITY_CAMEL_HURT, SoundEvents.ENTITY_CAMEL_DEATH};
+				case BISON -> new SoundEvent[] {SoundEvents.ENTITY_HOGLIN_AMBIENT, SoundEvents.ENTITY_HOGLIN_HURT, SoundEvents.ENTITY_HOGLIN_DEATH};
+				case KOMODO -> new SoundEvent[] {SoundEvents.ENTITY_STRIDER_AMBIENT, SoundEvents.ENTITY_STRIDER_HURT, SoundEvents.ENTITY_STRIDER_DEATH};
+				case TURKEY, PHEASANT, MALLARD, GOOSE, SWAN, PELICAN -> new SoundEvent[] {SoundEvents.ENTITY_CHICKEN_AMBIENT, SoundEvents.ENTITY_CHICKEN_HURT, SoundEvents.ENTITY_CHICKEN_DEATH};
+				case GIANT_TORTOISE, CHAMELEON -> new SoundEvent[] {SoundEvents.ENTITY_TURTLE_AMBIENT_LAND, SoundEvents.ENTITY_TURTLE_HURT, SoundEvents.ENTITY_TURTLE_DEATH};
+				default -> bird() ? new SoundEvent[] {SoundEvents.ENTITY_PARROT_AMBIENT, SoundEvents.ENTITY_PARROT_HURT, SoundEvents.ENTITY_PARROT_DEATH} : null;
 			};
 		}
 		/** Fish of any kind for a cat, otherwise the one thing it likes. */
@@ -711,7 +741,17 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 	}
 
 	/** Hunger and the hours: hunters take the small and peaceful, butterflies sleep at night, moths by day. True: it rests. */
-	private int hunger = 1200;
+	private int hunger = 1200, rest;
+	/** Down on the grass or the water for a while, up again when somebody comes too near. */
+	private boolean perches(ServerWorld world) {
+		boolean owl = species == Species.BARN_OWL || species == Species.SNOWY_OWL, water = isTouchingWater(); PlayerEntity p = world.getClosestPlayer(this, 4.5);
+		if (hurtTime > 0 || p != null && !p.isSneaking() && !p.isSpectator() || water && !species.floats()) { if (rest > 0 || isOnGround() || water) { goal = getPos().add(random.nextGaussian() * 6, 6, random.nextGaussian() * 6); setVelocity(getVelocity().add(0, .22, 0)); } rest = 0; return false; }
+		if (rest <= 0) { if (random.nextInt(world.isNight() != owl ? 40 : 420) != 0) return false; rest = 260 + random.nextInt(420); }
+		if (--rest == 0) { goal = getPos().add(random.nextGaussian() * 8, 5, random.nextGaussian() * 8); setVelocity(getVelocity().add(0, .3, 0)); return false; }
+		getNavigation().stop(); Vec3d v = getVelocity();
+		if (water) setVelocity(v.x * .9, getFluidHeight(net.minecraft.registry.tag.FluidTags.WATER) > getHeight() * .3 ? .05 : -.02, v.z * .9); else setVelocity(isOnGround() ? new Vec3d(0, -.06, 0) : new Vec3d(v.x * .94, Math.max(-.16, v.y - .03), v.z * .94));
+		return true;
+	}
 	private boolean nature(ServerWorld world) {
 		if (species.mini || species.folk() || species.exo() || isTame() || hasPassengers()) return false;
 		if (hunger > 0) hunger--;
@@ -719,6 +759,7 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 			java.util.List<Critter> l = world.getEntitiesByClass(Critter.class, getBoundingBox().expand(12, 4, 12), c -> !c.species.hostile && !c.species.mini && !c.species.folk() && !c.species.exo() && !c.isTame() && !c.hasCustomName() && c.species.width <= species.width && !c.getCommandTags().contains("caravan"));
 			if (l.size() > 2) setTarget(l.get(random.nextInt(l.size()))); else hunger = 400; // the last ones are left alone
 		}
+		if (species.bird()) return perches(world);
 		if (!species.flies || species.hostile || world.getRegistryKey() != World.OVERWORLD || hurtTime > 0) return false;
 		boolean moth = switch (species) { case DEATHHEAD, SOULMOTH, FROSTMOTH, MOONMOTH, FIREFLY, EMBERWING, VOIDMOTH, DREADBAT -> true; default -> false; };
 		if (world.isNight() == moth || world.isRaining() && moth || world.getClosestPlayer(this, 4) != null) return false;

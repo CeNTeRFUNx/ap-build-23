@@ -78,9 +78,9 @@ public final class Ware {
 
 	private static AbstractBlock.Settings set(MapColor c, float hard, BlockSoundGroup g) { return AbstractBlock.Settings.create().mapColor(c).strength(hard, hard * 3).sounds(g).nonOpaque(); }
 	static void register() {
-		String[] names = {"bone_chest", "cocoon_chest", "ember_chest", "mire_chest", "geode_chest", "royal_chest", "arms_chest", "coffin_chest"};
-		int[] tint = {Fx.BONE, Fx.WEB, Fx.CINDER, Fx.VENOM, Fx.PRISM, Fx.GOLD, Fx.STORM, Fx.SOUL};
-		BlockSoundGroup[] snd = {BlockSoundGroup.BONE, BlockSoundGroup.WOOL, BlockSoundGroup.NETHER_BRICKS, BlockSoundGroup.MUD_BRICKS, BlockSoundGroup.AMETHYST_BLOCK, BlockSoundGroup.WOOD, BlockSoundGroup.METAL, BlockSoundGroup.WOOD};
+		String[] names = {"bone_chest", "cocoon_chest", "ember_chest", "mire_chest", "geode_chest", "royal_chest", "arms_chest", "coffin_chest", "basket_chest", "caravan_chest", "creel_chest", "fur_chest", "painted_chest"};
+		int[] tint = {Fx.BONE, Fx.WEB, Fx.CINDER, Fx.VENOM, Fx.PRISM, Fx.GOLD, Fx.STORM, Fx.SOUL, 0xF0A8C0, 0xE8B060, 0x80B890, 0xC8D8E8, 0xE8C070};
+		BlockSoundGroup[] snd = {BlockSoundGroup.BONE, BlockSoundGroup.WOOL, BlockSoundGroup.NETHER_BRICKS, BlockSoundGroup.MUD_BRICKS, BlockSoundGroup.AMETHYST_BLOCK, BlockSoundGroup.WOOD, BlockSoundGroup.METAL, BlockSoundGroup.WOOD, BlockSoundGroup.BAMBOO_WOOD, BlockSoundGroup.WOOL, BlockSoundGroup.BAMBOO_WOOD, BlockSoundGroup.WOOD, BlockSoundGroup.WOOD};
 		for (int i = 0; i < names.length; i++) { int k = i; CHESTS.put(names[i], Content.block(names[i], s -> new Chest(s, tint[k]), set(MapColor.OAK_TAN, 2.5f, snd[i]).luminance(s -> k == 2 || k == 4 ? 7 : 0))); }
 		for (Turn t : Turn.values()) GEARS.put(t.id, Content.block(t.id, s -> new Gear(s, t), set(MapColor.IRON_GRAY, 3, BlockSoundGroup.METAL).luminance(s -> s.get(Gear.HOT) ? 9 : 0)));
 		CHEST = Registry.register(Registries.BLOCK_ENTITY_TYPE, Arachnophobia.id("chest"), FabricBlockEntityTypeBuilder.create(ChestEntity::new, CHESTS.values().toArray(new Block[0])).build());
@@ -115,6 +115,7 @@ public final class Ware {
 		return web("web", h);
 	}
 	public static Block chest(String theme, String loot) {
+		String home = switch (theme) { case "cattown" -> "basket_chest"; case "oasis", "bazaar", "camp" -> "caravan_chest"; case "piles" -> "creel_chest"; case "longhouses", "lodge" -> "fur_chest"; case "burgh", "croft", "burrows" -> "painted_chest"; default -> null; }; if (home != null) return CHESTS.get(home);
 		String n = switch (loot) { case "treasury", "throne", "shrine", "library" -> "royal_chest"; case "armory", "barracks", "forge", "traps" -> "arms_chest"; case "crypt" -> "coffin_chest"; case "nest", "well" -> "cocoon_chest"; default -> null; };
 		String own = switch (theme) { case "nether", "citadel" -> "ember_chest"; case "end", "crystal" -> "geode_chest"; case "bone", "titan" -> "bone_chest"; case "mire" -> "mire_chest"; case "web", "sleeper", "well" -> "cocoon_chest"; case "cathedral" -> "royal_chest"; default -> "arms_chest"; };
 		return CHESTS.get(n == null || (loot.length() + theme.length()) % 3 == 0 ? own : n);

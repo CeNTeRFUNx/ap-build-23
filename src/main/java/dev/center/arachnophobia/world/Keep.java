@@ -14,30 +14,33 @@ final class Keep {
 		synchronized (Keep.class) { r = READY.get(shape); k = r == null ? null : r.get(); if (k == null) { k = new Keep(shape); READY.put(shape, new SoftReference<>(k)); } return k; }
 	}
 	static boolean is(String s) { return true; }
-	static int[] box(String s) { return switch (s) { case "pride" -> new int[] {31, -8, 34, -46, 47}; case "coil" -> new int[] {38, -35, 13, -38, 42}; case "clockwork" -> new int[] {26, -10, 63, -26, 28}; case "organ" -> new int[] {28, -10, 58, -42, 42}; case "anthill" -> new int[] {42, -26, 42, -44, 50}; case "garden" -> new int[] {32, -6, 52, -46, 52}; case "nautilus" -> new int[] {42, -10, 44, -40, 44}; case "chrysalis" -> new int[] {34, -12, 104, -34, 36}; case "pagoda" -> new int[] {38, -6, 72, -60, 42}; case "bed" -> new int[] {42, -27, 46, -48, 48}; case "womb" -> new int[] {42, -4, 50, -42, 42}; case "sunken" -> new int[] {42, -26, 26, -42, 50}; case "lanternmine" -> new int[] {44, -36, 40, -64, 24}; case "viaduct" -> new int[] {24, -24, 26, -62, 56}; case "pyrefort" -> new int[] {41, -9, 46, -41, 44}; case "mastaba" -> new int[] {34, -27, 43, -56, 54}; case "apiary" -> new int[] {36, -22, 66, -36, 44}; case "hamlet", "cattown", "oasis", "piles", "longhouses" -> new int[] {34, -10, 34, -34, 34}; default -> new int[] {42, -32, 30, -50, 50}; }; }
-	static int[] door(String s) { return switch (s) { case "pride" -> new int[] {0, 1, 46}; case "coil" -> new int[] {0, 1, 40}; case "clockwork" -> new int[] {0, 1, 27}; case "organ" -> new int[] {0, 1, 40}; case "anthill" -> new int[] {0, 1, 45}; case "garden" -> new int[] {0, 1, 44}; case "nautilus" -> new int[] {0, 1, 35}; case "chrysalis" -> new int[] {0, 1, 26}; case "pagoda" -> new int[] {0, 1, 39}; case "bed" -> new int[] {0, 1, 44}; case "womb" -> new int[] {0, 1, 30}; case "sunken" -> new int[] {4, 1, 30}; case "lanternmine" -> new int[] {0, 1, 18}; case "viaduct" -> new int[] {0, 1, 55}; case "pyrefort" -> new int[] {0, 1, 40}; case "mastaba" -> new int[] {0, 1, 52}; case "apiary" -> new int[] {0, 1, 40}; case "hamlet" -> new int[] {0, 1, 25}; case "cattown", "oasis", "longhouses" -> new int[] {0, 1, 27}; case "piles" -> new int[] {0, 1, 28}; default -> new int[] {0, 1, 47}; }; }
+	static int[] box(String s) { if (Town.is(s)) return Town.box(s); return switch (s) { case "pride" -> new int[] {31, -8, 34, -46, 47}; case "coil" -> new int[] {38, -35, 13, -38, 42}; case "clockwork" -> new int[] {26, -10, 63, -26, 28}; case "organ" -> new int[] {28, -10, 58, -42, 42}; case "anthill" -> new int[] {42, -26, 42, -44, 50}; case "garden" -> new int[] {32, -6, 52, -46, 52}; case "nautilus" -> new int[] {42, -10, 44, -40, 44}; case "chrysalis" -> new int[] {34, -12, 104, -34, 36}; case "pagoda" -> new int[] {38, -6, 72, -60, 42}; case "bed" -> new int[] {42, -27, 46, -48, 48}; case "womb" -> new int[] {42, -4, 50, -42, 42}; case "sunken" -> new int[] {42, -26, 26, -42, 50}; case "lanternmine" -> new int[] {44, -36, 40, -64, 24}; case "viaduct" -> new int[] {24, -24, 26, -62, 56}; case "pyrefort" -> new int[] {41, -9, 46, -41, 44}; case "mastaba" -> new int[] {34, -27, 43, -56, 54}; case "apiary" -> new int[] {36, -22, 66, -36, 44}; case "hamlet", "cattown", "oasis", "piles", "longhouses" -> new int[] {34, -10, 34, -34, 34}; default -> new int[] {42, -32, 30, -50, 50}; }; }
+	static int[] door(String s) { if (Town.is(s)) return Town.door(s); return switch (s) { case "pride" -> new int[] {0, 1, 46}; case "coil" -> new int[] {0, 1, 40}; case "clockwork" -> new int[] {0, 1, 27}; case "organ" -> new int[] {0, 1, 40}; case "anthill" -> new int[] {0, 1, 45}; case "garden" -> new int[] {0, 1, 44}; case "nautilus" -> new int[] {0, 1, 35}; case "chrysalis" -> new int[] {0, 1, 26}; case "pagoda" -> new int[] {0, 1, 39}; case "bed" -> new int[] {0, 1, 44}; case "womb" -> new int[] {0, 1, 30}; case "sunken" -> new int[] {4, 1, 30}; case "lanternmine" -> new int[] {0, 1, 18}; case "viaduct" -> new int[] {0, 1, 55}; case "pyrefort" -> new int[] {0, 1, 40}; case "mastaba" -> new int[] {0, 1, 52}; case "apiary" -> new int[] {0, 1, 40}; case "hamlet" -> new int[] {0, 1, 25}; case "cattown", "oasis", "longhouses" -> new int[] {0, 1, 27}; case "piles" -> new int[] {0, 1, 28}; default -> new int[] {0, 1, 47}; }; }
 
 	private static final String AIR = "air";
 	private final int bx, y0, y1, z0, z1, X, Z; private final String[] g;
-	private Keep(String shape) {
+	Town town;
+	private Keep(String all) {
+		int cut = all.indexOf('#'); String shape = cut < 0 ? all : all.substring(0, cut);
 		int[] b = box(shape); bx = b[0]; y0 = b[1]; y1 = b[2]; z0 = b[3]; z1 = b[4]; X = 2 * bx + 1; Z = z1 - z0 + 1; g = new String[X * Z * (y1 - y0 + 1)];
-		switch (shape) { case "pride" -> pride(); case "coil" -> coil(); case "pagoda" -> conservatory(); case "bed" -> foundry(); case "hamlet" -> hamlet(); case "cattown" -> cattown(); case "oasis" -> oasis(); case "piles" -> piles(); case "longhouses" -> longhouses(); case "womb" -> womb(); case "sunken" -> sunken(); case "lanternmine" -> lanternmine(); case "viaduct" -> viaduct(); case "pyrefort" -> pyrefort(); case "clockwork" -> clockwork(); case "organ" -> organ(); case "mastaba" -> mastaba(); case "apiary" -> apiary(); case "anthill" -> fortress(); case "garden" -> theatre(); case "nautilus" -> observatory(); case "chrysalis" -> belltower(); default -> stepwell(); }
+		if (Town.is(shape)) { town = new Town(this, shape, cut < 0 ? 0 : Integer.parseInt(all.substring(cut + 1))); town.raise(); return; }
+		switch (shape) { case "pride" -> pride(); case "coil" -> coil(); case "pagoda" -> conservatory(); case "bed" -> foundry(); case "hamlet" -> hamlet(); case "womb" -> womb(); case "sunken" -> sunken(); case "lanternmine" -> lanternmine(); case "viaduct" -> viaduct(); case "pyrefort" -> pyrefort(); case "clockwork" -> clockwork(); case "organ" -> organ(); case "mastaba" -> mastaba(); case "apiary" -> apiary(); case "anthill" -> fortress(); case "garden" -> theatre(); case "nautilus" -> observatory(); case "chrysalis" -> belltower(); default -> stepwell(); }
 	}
 	String at(int x, int y, int z) { return x < -bx || x > bx || y < y0 || y > y1 || z < z0 || z > z1 ? null : g[((y - y0) * Z + z - z0) * X + x + bx]; }
 
 	// ------------------------------------------------------------------ the tool box
-	private void s(int x, int y, int z, String b) { if (x >= -bx && x <= bx && y >= y0 && y <= y1 && z >= z0 && z <= z1) g[((y - y0) * Z + z - z0) * X + x + bx] = b; }
+	void s(int x, int y, int z, String b) { if (x >= -bx && x <= bx && y >= y0 && y <= y1 && z >= z0 && z <= z1) g[((y - y0) * Z + z - z0) * X + x + bx] = b; }
 	/** The same on both sides of the axis. */
 	private void m(int x, int y, int z, String b) { s(x, y, z, b); s(-x, y, z, b == null ? null : b.contains("=east") ? b.replace("=east", "=west") : b.replace("=west", "=east")); }
 	private void box(int xa, int ya, int za, int xb, int yb, int zb, String b) { for (int y = ya; y <= yb; y++) for (int z = za; z <= zb; z++) for (int x = xa; x <= xb; x++) s(x, y, z, b); }
 	private void mbox(int xa, int ya, int za, int xb, int yb, int zb, String b) { for (int y = ya; y <= yb; y++) for (int z = za; z <= zb; z++) for (int x = xa; x <= xb; x++) m(x, y, z, b); }
-	private static double hash(int x, int y, int z) { return Dress.hash(90417, x, y, z); }
-	private static double soft(double x, double y, double z) {
+	static double hash(int x, int y, int z) { return Dress.hash(90417, x, y, z); }
+	static double soft(double x, double y, double z) {
 		int a = (int) Math.floor(x), b = (int) Math.floor(y), c = (int) Math.floor(z); double u = x - a, v = y - b, w = z - c, o = 0; u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v); w = w * w * (3 - 2 * w);
 		for (int i = 0; i < 8; i++) o += hash(a + (i & 1), b + (i >> 1 & 1), c + (i >> 2)) * ((i & 1) == 1 ? u : 1 - u) * ((i >> 1 & 1) == 1 ? v : 1 - v) * ((i >> 2) == 1 ? w : 1 - w); return o;
 	}
 	private static int mod(int a, int b) { return Math.floorMod(a, b); }
-	private static double oct(double x, double z) { x = Math.abs(x); z = Math.abs(z); return Math.max(Math.max(x, z), (x + z) * .7071); }
+	static double oct(double x, double z) { x = Math.abs(x); z = Math.abs(z); return Math.max(Math.max(x, z), (x + z) * .7071); }
 	private static String stair(String b, String f) { return b + "_stairs[facing=" + f + "]"; }
 	private static String brow(String b, String f) { return b + "_stairs[facing=" + f + ",half=top]"; }
 	/** Masonry: whole stretches of the second stone, a few cracks, heavier stone near the ground. */
@@ -317,9 +320,9 @@ final class Keep {
 
 	// ------------------------------------------------------------------ the hamlet of the Spinners: steep roofs round a square, threads from the great spindle to every ridge
 	private static final String TURF = "minecraft:grass_block", LOG = "gloamwood_log", PLANK = "gloamwood_planks", TILE = "nightwood", PATH = "minecraft:dirt_path";
-	private static final String[] FACES = {"south", "west", "north", "east"};
+	static final String[] FACES = {"south", "west", "north", "east"};
 	/** Into the world out of the frame of a house: u to the right, v out of its door; its front looks south, west, north or east. */
-	private void in(int dir, int cx, int cz, int u, int y, int v, String b) {
+	void in(int dir, int cx, int cz, int u, int y, int v, String b) {
 		int x = switch (dir) { case 0 -> u; case 1 -> -v; case 2 -> -u; default -> v; }, z = switch (dir) { case 0 -> v; case 1 -> u; case 2 -> -v; default -> -u; };
 		if (b.contains("facing=")) { int i = b.indexOf("facing=") + 7, j = i; while (Character.isLetter(b.charAt(j))) j++; String f = b.substring(i, j); for (int k = 0; k < 4; k++) if (FACES[k].equals(f)) { b = b.substring(0, i) + FACES[(k + dir) & 3] + b.substring(j); break; } }
 		if (b.contains("axis=") && (dir & 1) == 1) b = b.contains("axis=x") ? b.replace("axis=x", "axis=z") : b.replace("axis=z", "axis=x");
@@ -379,127 +382,19 @@ final class Keep {
 	}
 
 	// ------------------------------------------------------------------ four more villages: the cats' town, the oasis, the houses on piles, the longhouses in the snow
-	/** What a house is made of: base, wall, post, floor, roof family, trim family, pane, cloth colour. */
-	private record Stuff(String base, String wall, String post, String floor, String roof, String trim, String pane, String cloth) { }
 	private static final String MC = "minecraft:";
-	/** Level ground in the middle, a soft slope to the land around; the path runs from the gate round the square to every door. */
-	private void ground(String top, String under, String[] road, String[] grown, int size) {
-		for (int x = -34; x <= 34; x++) for (int z = -34; z <= 34; z++) {
-			double r = Math.hypot(x, z) + 1.6 * soft(x * .15, 2, z * .15); if (r > 34) continue; int slope = r < 27 ? 0 : (int) Math.round((r - 27) * .9);
-			for (int y = slope + 1; y <= 20; y++) s(x, y, z, AIR);
-			if (slope == 0) { boolean p = trodden(x, z) || Math.hypot(x, z) < size; s(x, 0, z, p ? road[(int) (hash(x, 0, z) * road.length)] : top); for (int y = -1; y >= -9; y--) s(x, y, z, "?" + (y > -4 ? under : MC + "stone")); if (!p && hash(x, 1, z) < .16) s(x, 1, z, grown[(int) (hash(x, 2, z) * grown.length)]); }
-			else for (int y = -slope; y >= -10; y--) s(x, y, z, "?" + (y == -slope ? top : y > -slope - 3 ? under : MC + "stone"));
-		}
-	}
-	/** A house of one or two floors. roof: 0 steep gable, 1 flat with a parapet and an awning, 2 thatch, 3 down to the ground. */
-	private void home(int cx, int cz, int dir, int w, int l, int floors, int roof, Stuff q, String[] things) {
-		int top = 1 + 4 * floors;
-		for (int u = -w; u <= w; u++) for (int v = -l; v <= l; v++) {
-			boolean ex = Math.abs(u) == w, ez = Math.abs(v) == l, post = ex && ez; for (int y = -3; y <= 0; y++) in(dir, cx, cz, u, y, v, roof == 2 ? y == 0 ? q.floor : "?" + MC + "mud" : q.base); in(dir, cx, cz, u, 1, v, ex || ez ? q.base : q.floor);
-			for (int y = 2; y <= top; y++) {
-				int h = (y - 2) % 4; String b = AIR; boolean deck = h == 3;
-				if (ex || ez) { boolean win = (h == 1 || h == 2 && floors > 1) && (ex && mod(v, 3) == 0 && Math.abs(v) < l - 1 || ez && Math.abs(u) == 2 && w > 3 && v < 0 || v == l && y > 5 && Math.abs(u) == 2 && w > 3); b = post ? q.post : deck ? q.post + (ex ? "[axis=z]" : "[axis=x]") : win ? q.pane : q.wall; if (v == l && u == 0 && y <= 3) b = AIR; }
-				else if (deck && y < top) b = u == -w + 1 && v == l - 1 ? AIR : q.floor;
-				in(dir, cx, cz, u, y, v, b);
-			}
-		}
-		if (floors > 1) for (int y = 2; y <= top - 4; y++) in(dir, cx, cz, -w + 1, y, l - 1, MC + "ladder[facing=east]");
-		if (roof == 0 || roof == 3) { int over = roof == 3 ? 3 : 1, at = roof == 3 ? 1 : top;
-			for (int i = 0; i <= w + over; i++) for (int v = -l - 1; v <= l + 1; v++) { int u = w + over - i, y = at + i; boolean edge = Math.abs(v) == l + 1;
-				for (int k = -1; k <= 1; k += 2) { in(dir, cx, cz, u * k, y, v, u == 0 ? q.roof + "_planks" : stair(edge ? q.trim : q.roof, k > 0 ? "west" : "east")); if (edge && u > 0 && i > 0) in(dir, cx, cz, u * k, y - 1, v, brow(q.trim, k > 0 ? "east" : "west")); }
-				if (u == 0) in(dir, cx, cz, 0, y + 1, v, (edge ? q.trim : q.roof) + "_slab");
-				if (y < top && roof == 3 && u > w) { if (Math.abs(v) <= l) for (int d = w + 1; d < u; d++) for (int k = -1; k <= 1; k += 2) in(dir, cx, cz, d * k, y, v, q.wall); continue; }
-				if (y >= top) for (int d = -u + 1; d < u; d++) if (Math.abs(v) == l) in(dir, cx, cz, d, y, v, d == 0 && y == top + 1 ? q.pane : y == top ? q.post + "[axis=x]" : q.wall); else if (Math.abs(v) < l) in(dir, cx, cz, d, y, v, AIR); } }
-		if (roof == 1) { for (int u = -w; u <= w; u++) for (int v = -l; v <= l; v++) { boolean rim = Math.abs(u) == w || Math.abs(v) == l; in(dir, cx, cz, u, top, v, rim ? q.wall : q.floor); if (rim) in(dir, cx, cz, u, top + 1, v, (u + v) % 2 == 0 ? q.wall : q.roof + "_slab"); }
-			for (int u = -2; u <= 2; u++) for (int v = l + 1; v <= l + 3; v++) in(dir, cx, cz, u, v == l + 3 ? 4 : 5, v, MC + (mod(u, 2) == 0 ? q.cloth : "white") + "_wool"); for (int k = -2; k <= 2; k += 4) for (int y = 1; y <= 3; y++) in(dir, cx, cz, k, y, l + 3, q.trim + "_fence");
-			for (int k = -1; k <= 1; k += 2) for (int v = -l + 1; v < l; v += 3) in(dir, cx, cz, (w + 1) * k, top - 1, v, q.post + "[axis=x]"); }
-		if (roof == 2) for (int i = 0; i <= w + 2; i++) for (int u = -w - 1 + i; u <= w + 1 - i; u++) for (int v = -l - 1 + i; v <= l + 1 - i; v++) { boolean rim = Math.abs(u) == w + 1 - i || Math.abs(v) == l + 1 - i; in(dir, cx, cz, u, top + i, v, rim || i >= w ? MC + "hay_block" : i == 0 && Math.abs(u) < w && Math.abs(v) < l ? AIR : AIR); }
-		// the door: a step, lamps
-		if (roof != 2) in(dir, cx, cz, 0, 1, l + 1, stair(q.trim, "north")); else in(dir, cx, cz, 0, 1, l + 1, stair(q.trim, "north")); for (int y = 2; y <= 3; y++) in(dir, cx, cz, 0, y, l + 1, AIR);
-		if (roof == 3) for (int u = -1; u <= 1; u++) for (int y = 1; y <= 3; y++) if (u != 0 || y > 1) in(dir, cx, cz, u, y, l + 1, AIR);
-		for (int k = -1; k <= 1; k += 2) { if (roof != 3) in(dir, cx, cz, k, 1, l + 1, q.trim + "_slab"); in(dir, cx, cz, k, 4, l + 1, roof == 1 ? AIR : MC + "lantern[hanging=true]"); if (roof == 1) in(dir, cx, cz, k, 4, l + 1, MC + "lantern[hanging=true]"); if (roof != 1) in(dir, cx, cz, k, 5, l + 1, q.post + "[axis=x]"); }
-		// what stands inside
-		for (int u = -1; u <= 1; u++) for (int v = -2; v <= 1; v++) in(dir, cx, cz, u, 2, v, MC + (Math.abs(u) == 1 ? q.cloth : "white") + "_carpet");
-		in(dir, cx, cz, w - 1, 2, -l + 2, MC + q.cloth + "_bed[facing=north,part=foot]"); in(dir, cx, cz, w - 1, 2, -l + 1, MC + q.cloth + "_bed[facing=north,part=head]");
-		for (int i = 0; i < things.length; i++) in(dir, cx, cz, -w + 1, 2, -l + 1 + i, things[i]);
-		in(dir, cx, cz, w - 1, 2, l - 1, MC + "bookshelf"); in(dir, cx, cz, w - 1, 3, l - 1, MC + "potted_" + (roof == 1 ? "cactus" : roof == 3 ? "spruce_sapling" : "fern")); in(dir, cx, cz, 0, 4, -l + 1, MC + "wall_torch[facing=south]"); if (floors > 1) { in(dir, cx, cz, 0, 8, -l + 1, MC + "wall_torch[facing=south]"); in(dir, cx, cz, w - 1, 6, -l + 1, MC + "chest"); in(dir, cx, cz, w - 1, 6, -l + 2, MC + "barrel"); in(dir, cx, cz, w - 1, 6, 1, MC + q.cloth + "_bed[facing=north,part=foot]"); in(dir, cx, cz, w - 1, 6, 0, MC + q.cloth + "_bed[facing=north,part=head]"); if (floors > 1) in(dir, cx, cz, w - 1, 6, -l + 1, MC + "crafting_table"); }
-	}
-	private void gate(String post, String beam, String lamp) { for (int k = -1; k <= 1; k += 2) { for (int y = 0; y <= 5; y++) s(4 * k, y, 26, post); s(4 * k, 7, 26, lamp); } for (int x = -5; x <= 5; x++) s(x, 6, 26, beam + "[axis=x]"); for (int x = -2; x <= 2; x += 2) { s(x, 5, 26, MC + "chain"); s(x, 4, 26, MC + "lantern[hanging=true]"); } }
-	private void fence(String post, String rail, String lamp) { for (int i = 0; i < 200; i++) { double a = i * Math.PI / 100; int x = (int) Math.round(Math.cos(a) * 26.2), z = (int) Math.round(Math.sin(a) * 26.2); if (z > 21 && Math.abs(x) < 6) continue; String b = at(x, 1, z); if (b == null || b.equals(AIR) || b.contains("grass") || b.contains("snow") || b.contains("bush") || b.contains("flower") || b.contains("tulip") || b.contains("petals")) { s(x, 1, z, i % 10 == 0 ? post : rail); if (i % 10 == 0) s(x, 2, z, i % 20 == 0 ? lamp : post); } } }
-	private void plot(int cx, int cz, String rim, String crop) { for (int x = -3; x <= 3; x++) for (int z = -2; z <= 2; z++) { boolean r = Math.abs(x) == 3 || Math.abs(z) == 2; s(cx + x, 0, cz + z, r ? rim : x == 0 ? MC + "water" : MC + "farmland[moisture=7]"); s(cx + x, 1, cz + z, r || x == 0 ? AIR : crop); } }
+	void tree(int cx, int cz, String k) { for (int y = 1; y <= 6; y++) s(cx, y, cz, MC + k + "_log"); for (int x = -4; x <= 4; x++) for (int y = 5; y <= 9; y++) for (int z = -4; z <= 4; z++) { double r = Math.hypot(Math.hypot(x, z), (y - 6.4) * 1.5); if (r < 3.9 + soft(x * .7, y, z * .7) * .8 && AIR.equals(at(cx + x, y, cz + z))) s(cx + x, y, cz + z, MC + k + "_leaves[persistent=true]"); } }
 
-	/** Pastel town houses round a climbing tower nobody but a cat could want. */
-	private void cattown() {
-		ground(TURF, MC + "dirt", new String[] {MC + "calcite", MC + "polished_diorite", MC + "calcite", MC + "smooth_quartz"}, new String[] {MC + "short_grass", MC + "pink_petals[flower_amount=4]", MC + "pink_tulip", MC + "short_grass", MC + "white_tulip", MC + "allium"}, 8);
-		String[][] c = {{"pink_terracotta", "magenta"}, {"white_terracotta", "light_blue"}, {"light_blue_terracotta", "yellow"}, {"yellow_terracotta", "orange"}, {"white_terracotta", "pink"}, {"lime_terracotta", "lime"}}; String[] roofs = {"cherry", "dark_oak", "cherry", "mangrove", "cherry", "dark_oak"};
-		int[][] H = {{18, 11}, {0, 0}, {-18, 11}, {-19, -9}, {0, -21}, {19, -9}}; int[] D = {1, 0, 3, 3, 0, 1};
-		for (int i = 0; i < 6; i++) if (i != 1) home(H[i][0], H[i][1], D[i], 4, i == 4 ? 4 : 5, i % 2 == 0 ? 2 : 1, 0, new Stuff(MC + "polished_diorite", MC + c[i][0], MC + "stripped_cherry_log", MC + "birch_planks", MC + roofs[i], MC + "cherry", MC + "glass_pane", c[i][1]), new String[] {MC + "barrel", MC + "loom", MC + "hay_block", MC + "flower_pot"});
-		// the climbing tower: three posts bound with rope, cushions going round and round
-		int[][] T = {{0, 0, 17}, {4, -3, 11}, {-4, -2, 9}, {1, 5, 7}}; String[] W = {"pink", "light_blue", "yellow", "lime", "magenta", "orange", "white"};
-		for (int[] t : T) { for (int y = 1; y <= t[2]; y++) s(t[0], y, t[1], y % 4 == 0 ? MC + "stripped_birch_wood" : MC + "hay_block"); s(t[0], t[2] + 1, t[1], MC + W[t[2] % 7] + "_carpet"); }
-		for (int i = 0; i < 16; i++) { double a = i * Math.PI / 4; int y = 1 + i, x = (int) Math.round(Math.cos(a) * 2), z = (int) Math.round(Math.sin(a) * 2); for (int k = 0; k <= 1; k++) for (int j = 0; j <= 1; j++) { int px = x + (x > 0 ? -k : k), pz = z + (z > 0 ? -j : j); if ((px != 0 || pz != 0) && (at(px, y, pz) == null || AIR.equals(at(px, y, pz)))) s(px, y, pz, MC + W[i % 7] + "_wool"); } }
-		for (int[] t : new int[][] {{4, -3, 11}, {-4, -2, 9}, {1, 5, 7}}) for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) if (x != 0 || z != 0) { s(t[0] + x, t[2], t[1] + z, MC + "birch_slab[type=top]"); s(t[0] + x, t[2] + 1, t[1] + z, MC + W[(t[2] + 2) % 7] + "_carpet"); if (AIR.equals(at(t[0] + x, t[2] - 1, t[1] + z)) && x * z != 0) { s(t[0] + x, t[2] - 1, t[1] + z, MC + "chain"); s(t[0] + x, t[2] - 2, t[1] + z, MC + "lantern[hanging=true]"); } }
-		// balls of wool, a fish pond, a bench of cushions
-		int[][] B = {{9, 6, 1}, {-9, 5, 3}, {-8, -9, 5}, {9, -10, 0}}; for (int[] b : B) for (int x = -1; x <= 1; x++) for (int y = -1; y <= 1; y++) for (int z = -1; z <= 1; z++) if (Math.abs(x) + Math.abs(y) + Math.abs(z) < 3) s(b[0] + x, 2 + y, b[1] + z, MC + W[(x + y + z & 1) == 0 ? b[2] : 6] + "_wool");
-		for (int x = -4; x <= 4; x++) for (int z = -3; z <= 3; z++) { double r = Math.hypot(x / 4.4, z / 3.4); if (r <= 1) { s(-9 + x, 0, 19 + z, r > .78 ? MC + "polished_diorite" : MC + "water"); s(-9 + x, 1, 19 + z, r <= .7 && hash(x, 7, z) < .14 ? MC + "lily_pad" : AIR); if (r <= .78) { s(-9 + x, -1, 19 + z, MC + "water"); s(-9 + x, -2, 19 + z, MC + "sand"); } } }
-		tree(10, 20, "cherry"); tree(-22, 1, "cherry"); tree(22, 1, "cherry"); fence(MC + "stripped_cherry_log", MC + "cherry_fence", MC + "lantern"); gate(MC + "stripped_cherry_log", MC + "cherry_log", MC + "pearlescent_froglight");
-	}
-	private void tree(int cx, int cz, String k) { for (int y = 1; y <= 6; y++) s(cx, y, cz, MC + k + "_log"); for (int x = -4; x <= 4; x++) for (int y = 5; y <= 9; y++) for (int z = -4; z <= 4; z++) { double r = Math.hypot(Math.hypot(x, z), (y - 6.4) * 1.5); if (r < 3.9 + soft(x * .7, y, z * .7) * .8 && AIR.equals(at(cx + x, y, cz + z))) s(cx + x, y, cz + z, MC + k + "_leaves[persistent=true]"); } }
-
-	/** Mud and sandstone round deep water, striped cloth over every door, palms. */
-	private void oasis() {
-		ground(MC + "sand", MC + "sandstone", new String[] {MC + "smooth_sandstone", MC + "cut_sandstone", MC + "smooth_sandstone", MC + "sand"}, new String[] {MC + "dead_bush", MC + "short_grass", MC + "dead_bush"}, 9);
-		String[] wall = {MC + "smooth_sandstone", MC + "mud_bricks", MC + "sandstone", MC + "packed_mud", MC + "smooth_sandstone", MC + "mud_bricks"}, cloth = {"red", "", "blue", "orange", "cyan", "purple"};
-		int[][] H = {{18, 11}, {0, 0}, {-18, 11}, {-19, -9}, {0, -21}, {19, -9}}; int[] D = {1, 0, 3, 3, 0, 1}, F = {1, 0, 2, 1, 2, 2};
-		for (int i = 0; i < 6; i++) if (i != 1) home(H[i][0], H[i][1], D[i], i == 4 ? 5 : 4, 4, F[i], 1, new Stuff(MC + "cut_sandstone", wall[i], MC + "stripped_jungle_log", MC + "acacia_planks", i % 2 == 0 ? MC + "smooth_sandstone" : MC + "mud_brick", MC + "acacia", MC + "orange_stained_glass_pane", cloth[i]), new String[] {MC + "decorated_pot", MC + "barrel", MC + "cartography_table", MC + "decorated_pot"});
-		for (int x = -8; x <= 8; x++) for (int z = -8; z <= 8; z++) { double r = Math.hypot(x, z) + 1.4 * soft(x * .3, 1, z * .3); if (r > 7.6) continue; boolean rim = r > 6.3; s(x, 1, z, rim && hash(x, 4, z) < .5 ? MC + "short_grass" : !rim && hash(x, 4, z) < .10 ? MC + "lily_pad" : AIR); s(x, 0, z, rim ? TURF : MC + "water"); for (int y = -1; y >= -3; y--) s(x, y, z, !rim && r < 7.2 + y ? MC + "water" : MC + "sand"); if (!rim && r < 4) s(x, -4, z, hash(x, 9, z) < .2 ? MC + "sea_lantern" : MC + "sand"); }
-		palm(8, 1, 9, 1, 0); datePalm(-8, 3, 11, -1, 0); datePalm(-3, -8, 10, 0, -1); datePalm(11, 19, 9, 1, 0); datePalm(-10, 20, 12, 0, 1); datePalm(23, 2, 8, 1, 0);
-		// the market: three stalls
-		stall(9, -14, "red"); stall(-9, -14, "blue"); stall(8, 17, "orange"); plot(-23, 1, MC + "cut_sandstone", MC + "wheat[age=7]");
-		fence(MC + "sandstone_wall", MC + "sandstone_wall", MC + "lantern"); gate(MC + "cut_sandstone", MC + "stripped_jungle_log", MC + "ochre_froglight");
-	}
-	private void datePalm(int cx, int cz, int h, int dx, int dz) { int x = cx, z = cz; for (int y = 1; y <= h; y++) { if (y == h / 2 || y == h - 1) { s(x, y, z, MC + "jungle_wood"); x += dx; z += dz; } s(x, y, z, MC + "jungle_wood"); } String lf = MC + "jungle_leaves[persistent=true]"; s(x, h + 1, z, lf); for (int k = 0; k < 8; k++) { double a = k * Math.PI / 4; for (int i = 1; i <= 4; i++) { int px = x + (int) Math.round(Math.cos(a) * i), pz = z + (int) Math.round(Math.sin(a) * i), y = h + 1 - (i > 3 ? 2 : i > 2 ? 1 : 0); if (AIR.equals(at(px, y, pz))) s(px, y, pz, lf); if (i == 3 && AIR.equals(at(px, y + 1, pz))) s(px, y + 1, pz, lf); } } }
-	private void stall(int cx, int cz, String c) { for (int x = -2; x <= 2; x++) for (int z = -1; z <= 1; z++) { boolean p = Math.abs(x) == 2 && Math.abs(z) == 1; for (int y = 1; y <= 3; y++) s(cx + x, y, cz + z, p ? MC + "acacia_fence" : AIR); s(cx + x, 4, cz + z, MC + (mod(x, 2) == 0 ? c : "white") + "_wool"); } for (int x = -1; x <= 1; x++) s(cx + x, 1, cz, x == 0 ? MC + "barrel" : x < 0 ? MC + "melon" : MC + "decorated_pot"); s(cx, 3, cz, MC + "lantern[hanging=true]"); }
-
-	/** Round decks on piles over the swamp, bridges between them, thatch, fires in iron baskets. */
-	private void piles() {
-		int[][] H = {{18, 10}, {-18, 10}, {-19, -9}, {0, -21}, {19, -9}}; int[] D = {1, 3, 3, 0, 1}; String plank = MC + "mangrove_planks", post = MC + "mangrove_log", rail = MC + "mangrove_fence";
-		deck(0, 0, 9, plank, post); for (int[] h : H) deck(h[0], h[1], 7, plank, post); deck(-7, 19, 4, plank, post); deck(9, 20, 4, plank, post);
-		for (int[] h : H) bridge(0, 0, h[0], h[1], plank, post, rail); bridge(0, 0, 0, 29, plank, post, rail); bridge(0, 18, -7, 19, plank, post, rail); bridge(0, 19, 9, 20, plank, post, rail); bridge(18, 10, 19, -9, plank, post, rail); bridge(-18, 10, -19, -9, plank, post, rail);
-		for (int i = 0; i < 5; i++) for (int k = -1; k <= 1; k++) { s(k, -i, 30 + i - (i > 3 ? 1 : 0), i == 4 ? "?" + plank : MC + "mangrove_stairs[facing=north]"); for (int y = 1; y <= 4; y++) s(k, y - i, 30 + i - (i > 3 ? 1 : 0), AIR); }
-		String[] cloth = {"green", "brown", "cyan", "lime", "purple"}; for (int i = 0; i < 5; i++) home(H[i][0], H[i][1], D[i], 3, 3, 1, 2, new Stuff(plank, i % 2 == 0 ? MC + "stripped_mangrove_wood" : MC + "bamboo_mosaic", post, MC + "bamboo_planks", MC + "bamboo", MC + "mangrove", MC + "green_stained_glass_pane", cloth[i]), new String[] {MC + "barrel", MC + "cauldron", MC + "composter"});
-		// the common fire under a roof on eight legs
-		for (int k = 0; k < 8; k++) { double a = k * Math.PI / 4 + Math.PI / 8; int x = (int) Math.round(Math.cos(a) * 5), z = (int) Math.round(Math.sin(a) * 5); for (int y = 1; y <= 4; y++) s(x, y, z, post); }
-		for (int i = 0; i <= 6; i++) for (int x = -7; x <= 7; x++) for (int z = -7; z <= 7; z++) { double r = Math.hypot(x, z); if (r <= 6.6 - i && r > 5.2 - i && r > 1.6) s(x, 5 + i, z, MC + "hay_block"); }
-		s(0, 0, 0, MC + "mud_bricks"); s(0, 1, 0, MC + "campfire[lit=true]"); for (int[] d : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) { s(d[0], 0, d[1], MC + "mud_bricks"); s(d[0] * 3, 1, d[1] * 3, stair(MC + "mangrove", d[0] > 0 ? "east" : d[0] < 0 ? "west" : d[1] > 0 ? "south" : "north")); }
-		// nets, a garden on a raft, barrels of catch
-		for (int[] b : new int[][] {{-8, 20}, {-6, 17}, {10, 21}, {8, 18}}) { s(b[0], 1, b[1], MC + "barrel"); s(b[0], 2, b[1], MC + "lantern"); } for (int x = -2; x <= 2; x++) { s(9 + x, 1, 23, rail); if (x % 2 == 0) s(9 + x, 2, 23, MC + "cobweb"); }
-	}
-	private void deck(int cx, int cz, int r, String plank, String post) { for (int x = -r; x <= r; x++) for (int z = -r; z <= r; z++) { double d = Math.hypot(x, z); if (d > r + .3) continue; for (int y = 1; y <= 13; y++) if (at(cx + x, y, cz + z) == null) s(cx + x, y, cz + z, AIR); boolean rim = d > r - .8; s(cx + x, 0, cz + z, rim ? MC + "stripped_mangrove_log[axis=" + (Math.abs(x) > Math.abs(z) ? "z" : "x") + "]" : plank); if (rim && mod(x * 3 + z * 5, 7) == 0) for (int y = -1; y >= -10; y--) s(cx + x, y, cz + z, "?" + post); if (rim) s(cx + x, 1, cz + z, mod(x + z * 3, 9) == 0 ? post : MC + "mangrove_fence"); if (rim && mod(x + z * 3, 9) == 0) s(cx + x, 2, cz + z, MC + "lantern"); } }
+	void datePalm(int cx, int cz, int h, int dx, int dz) { int x = cx, z = cz; for (int y = 1; y <= h; y++) { if (y == h / 2 || y == h - 1) { s(x, y, z, MC + "jungle_wood"); x += dx; z += dz; } s(x, y, z, MC + "jungle_wood"); } String lf = MC + "jungle_leaves[persistent=true]"; s(x, h + 1, z, lf); for (int k = 0; k < 8; k++) { double a = k * Math.PI / 4; for (int i = 1; i <= 4; i++) { int px = x + (int) Math.round(Math.cos(a) * i), pz = z + (int) Math.round(Math.sin(a) * i), y = h + 1 - (i > 3 ? 2 : i > 2 ? 1 : 0); if (AIR.equals(at(px, y, pz))) s(px, y, pz, lf); if (i == 3 && AIR.equals(at(px, y + 1, pz))) s(px, y + 1, pz, lf); } } }
+	void deck(int cx, int cz, int r, String plank, String post) { for (int x = -r; x <= r; x++) for (int z = -r; z <= r; z++) { double d = Math.hypot(x, z); if (d > r + .3) continue; for (int y = 1; y <= 13; y++) if (at(cx + x, y, cz + z) == null) s(cx + x, y, cz + z, AIR); boolean rim = d > r - .8; s(cx + x, 0, cz + z, rim ? MC + "stripped_mangrove_log[axis=" + (Math.abs(x) > Math.abs(z) ? "z" : "x") + "]" : plank); if (rim && mod(x * 3 + z * 5, 7) == 0) for (int y = -1; y >= -10; y--) s(cx + x, y, cz + z, "?" + post); if (rim) s(cx + x, 1, cz + z, mod(x + z * 3, 9) == 0 ? post : MC + "mangrove_fence"); if (rim && mod(x + z * 3, 9) == 0) s(cx + x, 2, cz + z, MC + "lantern"); } }
 	/** A bridge takes the railings out of its way. */
-	private void bridge(int xa, int za, int xb, int zb, String plank, String post, String rail) {
+	void bridge(int xa, int za, int xb, int zb, String plank, String post, String rail) {
 		double len = Math.hypot(xb - xa, zb - za), ux = (xb - xa) / len, uz = (zb - za) / len;
 		for (int x = Math.min(xa, xb) - 3; x <= Math.max(xa, xb) + 3; x++) for (int z = Math.min(za, zb) - 3; z <= Math.max(za, zb) + 3; z++) {
 			double t = (x - xa) * ux + (z - za) * uz, d = Math.abs((x - xa) * uz - (z - za) * ux); if (t < 2 || t > len + .5 || d > 2.2) continue; String was = at(x, 0, z); boolean solid = was != null && !was.equals(AIR);
 			if (d <= 1.5) { s(x, 0, z, plank); String up = at(x, 1, z); if (up == null || up.contains("fence") || up.equals(post)) s(x, 1, z, AIR); if (at(x, 2, z) == null || at(x, 2, z).contains("lantern")) s(x, 2, z, AIR); for (int y = 3; y <= 5; y++) if (at(x, y, z) == null) s(x, y, z, AIR); if (d < .6 && mod((int) t, 6) == 0) for (int y = -1; y >= -10; y--) s(x, y, z, "?" + post); }
 			else if (!solid) { s(x, 0, z, MC + "stripped_mangrove_log"); s(x, 1, z, rail); for (int y = 2; y <= 5; y++) if (at(x, y, z) == null) s(x, y, z, AIR); }
 		}
-	}
-
-	/** Longhouses whose roofs touch the snow, a great fire, hot water under the ice. */
-	private void longhouses() {
-		ground(MC + "snow_block", MC + "dirt", new String[] {MC + "cobblestone", MC + "stone_bricks", MC + "gravel", MC + "packed_ice"}, new String[] {MC + "snow[layers=2]", MC + "snow[layers=1]", MC + "snow[layers=3]"}, 7);
-		int[][] H = {{18, 11}, {-18, 11}, {-19, -9}, {0, -21}, {19, -9}}; int[] D = {1, 3, 3, 0, 1}; String[] cloth = {"red", "light_blue", "white", "red", "blue"};
-		for (int i = 0; i < 5; i++) home(H[i][0], H[i][1], D[i], 4, i == 3 ? 6 : 5, 1, 3, new Stuff(MC + "cobblestone", MC + "spruce_planks", MC + "stripped_spruce_log", MC + "spruce_planks", i % 2 == 0 ? MC + "dark_oak" : MC + "spruce", MC + "spruce", MC + "light_blue_stained_glass_pane", cloth[i]), new String[] {MC + "smoker", MC + "barrel", MC + "fletching_table", MC + "blast_furnace"});
-		// the great fire: a cage of logs, benches round it
-		for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) { double r = Math.hypot(x, z); if (r > 2.6) continue; s(x, 0, z, r > 1.8 ? MC + "stone_bricks" : MC + "cobblestone"); if (r < 1.6) s(x, 1, z, MC + "campfire[lit=true,signal_fire=true]"); }
-		for (int k = 0; k < 8; k++) { double a = k * Math.PI / 4; for (int y = 1; y <= 7; y++) { double r = 3.2 - y * .42; s((int) Math.round(Math.cos(a) * r), y, (int) Math.round(Math.sin(a) * r), y < 3 ? MC + "spruce_log" : MC + "spruce_fence"); } int x = (int) Math.round(Math.cos(a + .39) * 5.4), z = (int) Math.round(Math.sin(a + .39) * 5.4); s(x, 1, z, stair(MC + "spruce", Math.abs(x) > Math.abs(z) ? x > 0 ? "east" : "west" : z > 0 ? "south" : "north")); }
-		// the hot spring
-		for (int x = -5; x <= 5; x++) for (int z = -4; z <= 4; z++) { double r = Math.hypot(x / 5.2, z / 4.2); if (r > 1) continue; boolean rim = r > .74; s(-9 + x, 0, 19 + z, rim ? MC + "smooth_basalt" : MC + "water"); s(-9 + x, 1, 19 + z, rim && hash(x, 3, z) < .35 ? MC + "cobblestone_wall" : AIR); if (!rim) { s(-9 + x, -1, 19 + z, MC + "water"); s(-9 + x, -2, 19 + z, hash(x, 8, z) < .3 ? MC + "sea_lantern" : MC + "smooth_basalt"); } }
-		// stacks of firewood, a sled road of ice, firs
-		for (int[] p : new int[][] {{9, 17}, {-9, -13}, {9, -14}}) for (int x = -2; x <= 2; x++) for (int y = 1; y <= 3 - Math.abs(x) / 2; y++) s(p[0] + x, y, p[1], MC + "spruce_log[axis=z]");
-		for (int[] p : new int[][] {{23, 1, 9}, {-23, 1, 10}, {12, 21, 8}, {-12, -21, 9}, {12, -20, 10}}) { for (int y = 1; y <= p[2]; y++) s(p[0], y, p[1], MC + "spruce_log"); for (int y = 3; y <= p[2] + 2; y++) { double w = (p[2] + 2.4 - y) * .42 * (mod(y, 2) == 0 ? 1 : .62); for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) if (Math.hypot(x, z) <= w && AIR.equals(at(p[0] + x, y, p[1] + z))) { s(p[0] + x, y, p[1] + z, MC + "spruce_leaves[persistent=true]"); if (mod(y, 2) == 0 && Math.hypot(x, z) > w - 1 && AIR.equals(at(p[0] + x, y + 1, p[1] + z))) s(p[0] + x, y + 1, p[1] + z, MC + "snow[layers=2]"); } } }
-		fence(MC + "spruce_log", MC + "spruce_fence", MC + "lantern"); gate(MC + "stripped_spruce_log", MC + "spruce_log", MC + "verdant_froglight");
 	}
 
 	// ------------------------------------------------------------------ the Fortress of the ant queen: a town of clay with beams in its walls, a hall of a hundred columns under the court

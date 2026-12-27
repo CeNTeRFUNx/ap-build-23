@@ -99,7 +99,7 @@ public class CritterRenderer extends MobEntityRenderer<Critter, CritterRenderer.
 		s.since = e.age + delta - e.attackAge; s.clip = e.clip; s.asleep = e.asleep();
 		s.saddled = e.saddled() && !e.species.exo(); if (e.species == Critter.Species.EXO_SPIDER) { long now = System.nanoTime(); float dt = Math.min(.1f, (now - e.hangAt) / 1e9f); e.hangAt = now; e.hang += ((e.hangs() ? 1 : 0) - e.hang) * Math.min(1, dt * 7); s.hang = e.hang; } else s.hang = 0; s.death = e.deathTime > 0 ? e.deathTime + delta : 0;
 		if (e.species.mini && s.death > 0) { s.deathTime = 0; s.hurt = s.death < 8; } // mini bosses go down on their knees instead of tipping over, see Model.fall
-		{ long now = System.nanoTime(); float dt = Math.min(.1f, (now - e.sitAt) / 1e9f); e.sitAt = now; e.sit += ((e.stays() && !e.hasPassengers() ? 1 : 0) - e.sit) * Math.min(1, dt * 7); s.sit = e.sit; }
+		{ long now = System.nanoTime(); float dt = Math.min(.1f, (now - e.sitAt) / 1e9f); e.sitAt = now; e.sit += ((e.stays() && !e.hasPassengers() || e.species.bird() && (e.isOnGround() || e.isTouchingWater()) ? 1 : 0) - e.sit) * Math.min(1, dt * 7); s.sit = e.sit; }
 		int lost = e.lost(); s.drop = e.lostSeen < 0 || !e.isAlive() ? 0 : lost & ~e.lostSeen; e.lostSeen = lost; s.lost = lost & ~s.drop; s.at = e.getLerpedPos(delta);
 		net.minecraft.client.MinecraftClient mc = net.minecraft.client.MinecraftClient.getInstance(); s.inside = e.species.exo() && mc.player != null && mc.player.getVehicle() == e && mc.options.getPerspective().isFirstPerson() && mc.getCameraEntity() == mc.player;
 		s.sick = e.sick() && !e.species.rot(); s.shatter = false; s.gone = false;
@@ -355,7 +355,7 @@ public class CritterRenderer extends MobEntityRenderer<Critter, CritterRenderer.
 			}
 			else if (s.asleep) return; // a statue
 			float step = s.limbFrequency * .6662f / Math.max(s.species.lap() || s.species.cat() ? 1 : .6f, s.species.size()), amp = Math.min(1, s.limbAmplitudeMultiplier);
-			for (Wave w : idle) w.add(s.age, 1);
+			for (Wave w : idle) w.add(s.age, s.species.bird() ? 1 - s.sit * .96f : 1);
 			if (amp > .01f) { for (Wave w : walk) w.add(step, amp); if (s.m != null && m_(s) < .99f) for (Wave w : steps) w.add(step, amp * (1 - m_(s))); }
 			int clip = s.species.mini ? s.clip - 1 : 0;
 			if (s.since >= 0 && clip >= 0 && clip < clips.size()) for (Track t : clips.get(clip)) t.add(s.since);

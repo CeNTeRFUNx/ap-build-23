@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "arachnophobia_nightmare:block/prop_drying_herbs"}, "facing=east": {"model": "arachnophobia_nightmare:block/prop_drying_herbs", "y": 90}, "facing=south": {"model": "arachnophobia_nightmare:block/prop_drying_herbs", "y": 180}, "facing=west": {"model": "arachnophobia_nightmare:block/prop_drying_herbs", "y": 270}}}

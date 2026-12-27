@@ -1,0 +1,1 @@
+{"variants": {"facing=north": {"model": "arachnophobia_nightmare:block/prop_fur_rug"}, "facing=east": {"model": "arachnophobia_nightmare:block/prop_fur_rug", "y": 90}, "facing=south": {"model": "arachnophobia_nightmare:block/prop_fur_rug", "y": 180}, "facing=west": {"model": "arachnophobia_nightmare:block/prop_fur_rug", "y": 270}}}

@@ -51,7 +51,7 @@ final class Proof {
 		if (scene.contains("aim")) aim(c, t);
 		if (scene.contains("gait")) gait(c, t, scene);
 		if (scene.contains("bars")) bars(c, t);
-		if (scene.contains("home")) home(c, t);
+		if (scene.contains("home")) home(c, t); if (scene.contains("wild")) wild(c, t);
 		if (scene.contains("pack")) pack(c, t);
 		if (scene.contains("lairs")) lairs(c, t, scene);
 		if (scene.contains("sky")) sky(c, t);
@@ -235,6 +235,17 @@ final class Proof {
 	private static void line(ClientGameTestContext c, TestServerContext t, String name, double step, double back, boolean sit, String... ids) {
 		reset(t); t.runCommand("gamemode creative @a"); t.runOnServer(s -> { for (int i = 0; i < ids.length; i++) { MobEntity m = put(s, all().get(ids[i]), .5 + (i % 8 - Math.min(ids.length, 8) / 2. + .5) * step, .5 - i / 8 * step * 1.3, true); m.setYaw(28); m.bodyYaw = m.headYaw = m.prevBodyYaw = 28; if (sit && m instanceof Critter k) { k.tame(me(s)); k.stay(true); } } me(s).requestTeleport(.5, Y + back * .16, .5 + back); });
 		c.runOnClient(q -> { q.options.hudHidden = true; q.player.setYaw(180); q.player.setPitch(15); q.player.getAbilities().flying = true; }); t.runCommand("time set 5000"); c.waitTicks(40); c.runOnClient(q -> { q.player.setYaw(180); q.player.setPitch(15); }); c.waitTicks(3); c.takeScreenshot(name);
+	}
+	// ---- 1.8: beasts, birds that sit down
+	private static void wild(ClientGameTestContext c, TestServerContext t) {
+		var all = Critter.Species.values(); java.util.List<String> land = new java.util.ArrayList<>(), birds = new java.util.ArrayList<>(); for (var q : all) if (q.ordinal() >= Critter.Species.RACCOON.ordinal()) (q.bird() ? birds : land).add(q.id());
+		for (int i = 0; i < land.size(); i += 8) line(c, t, "wild_land" + i, i < 8 ? 1.6 : 2.6, i < 8 ? 6 : 9, false, land.subList(i, Math.min(land.size(), i + 8)).toArray(new String[0]));
+		for (int i = 0; i < birds.size(); i += 8) { line(c, t, "wild_birds" + i, 1.8, 6.5, false, birds.subList(i, Math.min(birds.size(), i + 8)).toArray(new String[0])); }
+		String[] some = {"swan", "eagle", "macaw", "crow", "stork", "mallard", "snowy_owl", "toucan"}; reset(t); t.runCommand("time set 14000"); c.waitTicks(5);
+		t.runOnServer(s -> { me(s).requestTeleport(.5, Y + 6, 30); for (int i = 0; i < some.length; i++) put(s, all().get(some[i]), i * 3 - 10, -6, false).setPosition(i * 3 - 10, Y + 4, -6); }); c.waitTicks(500);
+		int down = t.computeOnServer(s -> s.getOverworld().getEntitiesByClass(Critter.class, me(s).getBoundingBox().expand(90), k -> k.species.bird() && k.isOnGround()).size()); t.runCommand("time set 6000"); c.runOnClient(q -> { q.player.setYaw(180); q.player.setPitch(16); }); t.runOnServer(s -> { var l = s.getOverworld().getEntitiesByClass(Critter.class, me(s).getBoundingBox().expand(90), k -> k.species.bird() && k.isOnGround()); if (!l.isEmpty()) me(s).requestTeleport(l.getFirst().getX(), Y + 2, l.getFirst().getZ() + 6.5); }); c.waitTicks(12); c.takeScreenshot("wild_perched"); say(down >= 5, "at dusk they come down and sit: " + down + " of " + some.length);
+		t.runCommand("gamemode survival @a"); t.runOnServer(s -> { var l = s.getOverworld().getEntitiesByClass(Critter.class, me(s).getBoundingBox().expand(90), k -> k.species.bird() && k.isOnGround()); if (!l.isEmpty()) me(s).requestTeleport(l.getFirst().getX(), l.getFirst().getY(), l.getFirst().getZ() + 2); }); c.waitTicks(30); int near = t.computeOnServer(s -> s.getOverworld().getEntitiesByClass(Critter.class, me(s).getBoundingBox().expand(3), k -> k.species.bird() && k.isOnGround()).size()); say(near == 0, "walk up and it takes off: " + near + " left on the ground");
+		t.runOnServer(s -> { me(s).requestTeleport(.5, Y, 8.5); var hand = net.minecraft.util.Hand.MAIN_HAND; int own = 0, n = 0; StringBuilder no = new StringBuilder(); for (var q : all) if (q.ordinal() >= Critter.Species.RACCOON.ordinal()) { n++; var m = (Critter) put(s, all().get(q.id()), .5, 7.2, false); for (int i = 0; i < 60 && !m.isTame(); i++) { me(s).setStackInHand(hand, new ItemStack(q.food())); m.interact(me(s), hand); } if (m.isTame()) own++; else no.append(q.id()).append(' '); m.discard(); } say(own == n, "each of them has a food it loves: " + own + " of " + n + " " + no); });
 	}
 	private static void home(ClientGameTestContext c, TestServerContext t) {
 		String[] cats = java.util.Arrays.stream(Critter.Species.values()).filter(Critter.Species::cat).map(Critter.Species::id).toArray(String[]::new); for (int i = 0; i < cats.length; i += 6) line(c, t, "home_cats" + i, 1.5, 4.4, false, java.util.Arrays.copyOfRange(cats, i, Math.min(cats.length, i + 6))); line(c, t, "home_cats_sit", 1.5, 4.4, true, "tabby_cat", "shlepa", "lion_cub", "caracal", "snow_leopard", "persian_cat"); line(c, t, "home_shlepa", 1.8, 2.6, false, "shlepa", "caracal");
