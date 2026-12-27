@@ -2862,6 +2862,18 @@
     ]
    },
    {
+    "h": "Cattown",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:ginger_cat",
+      "t": "A village in meadows, plains and cherry groves. About fourteen cats at once, of any kind, even the rarest."
+     },
+     {
+      "t": "There are three more villages: an oasis in the desert, one on piles in the swamp, longhouses in the snow. They trade and keep cats of their own."
+     }
+    ]
+   },
+   {
     "h": "Cat-beasts",
     "x": [
      {

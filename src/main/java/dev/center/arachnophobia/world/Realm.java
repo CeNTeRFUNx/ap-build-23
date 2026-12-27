@@ -5,7 +5,7 @@ package dev.center.arachnophobia.world;
  * colossus of the mantis, the bed of the great scolopendra and the gullet of the snake mother. Every floor is reached on foot.
  */
 final class Realm {
-	static final String[] SHAPES = {"anthill", "garden", "pagoda", "bed", "pit", "nautilus", "chrysalis", "hamlet", "womb", "mastaba", "apiary", "sunken", "lanternmine", "viaduct", "pyrefort", "clockwork", "organ", "pride", "coil"};
+	static final String[] SHAPES = {"anthill", "garden", "pagoda", "bed", "pit", "nautilus", "chrysalis", "hamlet", "womb", "mastaba", "apiary", "sunken", "lanternmine", "viaduct", "pyrefort", "clockwork", "organ", "pride", "coil", "cattown", "oasis", "piles", "longhouses"};
 	static boolean is(String s) { for (String q : SHAPES) if (q.equals(s)) return true; return false; }
 	private static final String AIR = "air";
 	static int[] box(String s) { if (Keep.is(s)) return Keep.box(s); return switch (s) { case "anthill" -> new int[] {44, -30, 58, -44, 50}; case "garden" -> new int[] {42, -4, 46, -42, 48}; case "pagoda" -> new int[] {38, -4, 85, -52, 50}; case "bed" -> new int[] {46, -28, 26, -50, 56}; case "nautilus" -> new int[] {42, -5, 26, -38, 44}; case "chrysalis" -> new int[] {28, -6, 74, -26, 34}; default -> new int[] {42, -40, 42, -42, 54}; }; }
@@ -26,6 +26,10 @@ final class Realm {
 			case "mastaba" -> new Object[][] {{-18, 1, -6, "library"}, {18, 1, -6, "alchemy"}, {-17, 1, 30, "barracks"}, {17, 1, 30, "larder"}, {5, 1, -36, "crypt"}, {4, 18, -26, "shrine"}, {-31, -22, 2, "armory"}, {-31, -22, 10, "treasury"}, {31, -22, 2, "forge"}, {31, -22, 10, "treasury"}, {4, -20, 23, "realm_mastaba"}, {-4, -20, 23, "treasury"}};
 			case "apiary" -> new Object[][] {{12, 1, 25, "larder"}, {-12, 1, 25, "garden"}, {12, 1, -25, "alchemy"}, {-12, 1, -25, "library"}, {12, 11, 25, "nest"}, {-12, 11, 25, "armory"}, {12, 11, -25, "shrine"}, {-12, 11, -25, "barracks"}, {0, 21, -12, "treasury"}, {0, -17, -18, "realm_apiary"}, {3, -17, -18, "treasury"}};
 			case "hamlet" -> new Object[][] {{2, 2, -23, "library"}, {16, 2, -7, "larder"}};
+			case "cattown" -> new Object[][] {{2, 2, -24, "larder"}, {17, 2, 14, "library"}, {-17, 2, 8, "larder"}};
+			case "oasis" -> new Object[][] {{2, 2, -24, "treasury"}, {16, 2, 14, "larder"}, {-16, 2, 8, "alchemy"}};
+			case "piles" -> new Object[][] {{1, 2, -23, "alchemy"}, {16, 2, 11, "larder"}};
+			case "longhouses" -> new Object[][] {{2, 2, -26, "armory"}, {16, 2, 14, "larder"}, {-16, 2, 8, "library"}};
 			case "clockwork" -> new Object[][] {{10, 1, 3, "larder"}, {-10, 1, 3, "library"}, {11, 9, 5, "forge"}, {-11, 9, 5, "alchemy"}, {10, 17, 7, "armory"}, {-10, 17, 7, "library"}, {4, 25, 11, "realm_clockwork"}, {-4, 25, 11, "treasury"}};
 			case "organ" -> new Object[][] {{14, 1, 10, "library"}, {-14, 1, 10, "shrine"}, {14, 1, -8, "larder"}, {-14, 1, -8, "alchemy"}, {14, 9, -4, "library"}, {-14, 9, -4, "armory"}, {13, 3, -26, "realm_organ"}, {-13, 3, -26, "treasury"}};
 			case "nautilus" -> new Object[][] {{23, 1, 23, "garden"}, {-23, 1, 23, "larder"}, {23, 1, -23, "library"}, {-23, 1, -23, "alchemy"}, {4, 12, -13, "realm_nautilus"}, {-4, 12, -13, "treasury"}, {0, 1, -20, "shrine"}};
@@ -49,6 +53,10 @@ final class Realm {
 			case "mastaba" -> new int[][] {{3, 1, 29, 0}, {-3, 1, 20, 0}, {9, 1, 4, 0}, {-9, 1, -2, 1}, {0, 1, 5, 0}, {0, 1, -31, 1}, {3, 1, -28, 0}, {0, 18, -29, 2}, {0, -22, -8, 1}, {7, -22, -2, 0}, {-7, -22, 0, 0}, {-5, -22, 13, 2}, {5, -22, 13, 2}, {24, -22, 6, 0}, {-24, -22, 6, 0}};
 			case "apiary" -> new int[][] {{2, 1, 27, 0}, {-2, 1, 24, 0}, {0, 1, 11, 1}, {8, 1, 0, 0}, {-8, 1, 0, 0}, {12, 1, 21, 0}, {-12, 11, -21, 0}, {0, 11, 12, 1}, {0, 11, -12, 0}, {0, 21, 12, 1}, {8, -17, 8, 0}, {-8, -17, 8, 0}, {8, -17, -8, 1}, {-8, -17, -8, 1}};
 			case "hamlet" -> new int[][] {{6, 1, 3, 4}, {13, 2, 10, 4}, {-13, 2, 10, 5}, {-14, 2, -9, 6}, {14, 2, -9, 7}, {0, 2, -18, 8}, {-2, 1, 22, 9}, {3, 1, 21, 9}, {-5, 1, -5, 10}, {5, 1, -10, 11}, {-6, 1, 4, 4}};
+			case "cattown" -> new int[][] {{7, 1, 3, 4}, {12, 1, 9, 5}, {-12, 1, 9, 6}, {-7, 1, 3, 7}, {0, 2, -19, 8}, {2, 1, 22, 9}, {-2, 1, 21, 10}, {6, 1, 8, 100}, {-6, 1, 8, 100}, {6, 1, -7, 100}, {-6, 1, -7, 100}, {0, 1, 12, 100}, {3, 1, 16, 100}, {-3, 1, 14, 100}, {0, 1, -12, 100}, {10, 1, 0, 100}, {-10, 1, 0, 100}, {18, 2, 11, 100}, {-18, 2, 11, 100}, {-19, 2, -9, 100}, {19, 2, -9, 100}};
+			case "oasis" -> new int[][] {{9, 1, 8, 4}, {-9, 1, 8, 5}, {9, 1, -12, 6}, {-9, 1, -12, 7}, {0, 2, -19, 8}, {2, 1, 22, 9}, {-2, 1, 21, 9}, {0, 1, 11, 10}, {8, 1, 19, 11}, {4, 1, 11, 101}, {-11, 1, 1, 101}, {11, 1, -3, 101}, {-19, 2, -9, 101}};
+			case "piles" -> new int[][] {{3, 1, 1, 4}, {-3, 1, -1, 5}, {18, 2, 10, 6}, {-18, 2, 10, 7}, {0, 2, -21, 8}, {1, 1, 24, 9}, {-1, 1, 22, 9}, {-7, 1, 19, 10}, {9, 1, 19, 11}, {0, 1, 7, 101}, {0, 1, -11, 101}, {-19, 2, -9, 101}, {19, 2, -9, 101}};
+			case "longhouses" -> new int[][] {{6, 1, 3, 4}, {-6, 1, 3, 5}, {12, 1, 7, 6}, {-12, 1, 7, 7}, {0, 2, -19, 8}, {2, 1, 22, 9}, {-2, 1, 21, 9}, {5, 1, -8, 10}, {-5, 1, -8, 11}, {0, 1, 10, 101}, {7, 1, -3, 101}, {-19, 2, -9, 101}, {19, 2, -9, 101}};
 			case "clockwork" -> new int[][] {{0, 1, 20, 0}, {5, 1, 5, 0}, {-5, 1, 5, 0}, {9, 9, 3, 1}, {-9, 9, 3, 0}, {8, 17, 5, 0}, {-8, 17, 5, 1}, {0, 25, 5, 3}};
 			case "organ" -> new int[][] {{0, 1, 24, 0}, {0, 1, 8, 0}, {13, 1, 2, 0}, {-13, 1, 2, 1}, {13, 9, 12, 0}, {-13, 9, 12, 0}, {13, 9, 2, 1}, {0, 3, -22, 3}};
 			case "nautilus" -> new int[][] {{6, 1, 8, 0}, {-6, 1, 8, 0}, {20, 1, 10, 1}, {-20, 1, 10, 0}, {10, 1, -18, 0}, {-10, 1, -18, 1}, {0, 1, 7, 3}};
@@ -62,7 +70,7 @@ final class Realm {
 			case "anthill": return y < -3 ? "ant_queen" : y > 21 || z > -11 && Math.abs(x) < 31 ? "bare" : z > -11 ? "ant_way" : y < 8 ? x > 0 ? "ant_store" : "ant_guard" : y < 15 ? "ant_nurse" : x > 0 ? "ant_guard" : "ant_farm";
 			case "garden": return y > 23 || z > 40 ? "bare" : z < -13 ? "moth_throne" : z > 25 ? "moth_lawn" : Math.hypot(x, z - 4) < 19 ? "bare" : y < 6 ? "moth_lawn" : x > 0 ? "moth_loom" : "moth_books";
 			case "pagoda": return y > 44 || z > 32 ? "bare" : y > 27 ? "man_skull" : y >= 10 ? x > 0 ? "man_books" : "man_dojo" : Math.abs(x) > 11 ? z < -14 ? "man_belly" : "man_hall" : "man_garden";
-			case "hamlet", "womb": return "bare";
+			case "hamlet", "womb", "cattown", "oasis", "piles", "longhouses": return "bare";
 			case "sunken": { if (y < -4) return Math.hypot(x, z) < 12 || Math.abs(x) > 23 ? "bare" : "sea_hall"; double c = Math.hypot(x, z); return c < 12 ? "sea_books" : c > 38 ? "bare" : Math.abs(x) > 22 ? "sea_rest" : z < 0 ? "sea_works" : "bare"; }
 			case "lanternmine": return y < 0 ? Math.abs(x) > 32 ? "mine_store" : "bare" : Math.abs(x) < 8 && Math.abs(z) < 8 && y < 5 && Math.hypot(x, z) > 5.4 ? "mine_house" : "bare";
 			case "pride": return z < -17 && Math.abs(x) > 12 && y < 7 ? x > 0 ? "man_dojo" : "man_books" : "bare";

@@ -66,7 +66,7 @@ def face(w,h,b,side,rs):
     if w>4 and side!='down':f[:,0]-=.55;f[:,-1]-=.55
     p=b.get('x','')
     if b['p'] in('plush','coat'): # soft short coat: hardly any noise, no dark borders, so rounded shapes read as one
-        f=b['t']+dict(top=.45,down=-.9,front=.15,back=-.1,side=0.)[side]+v+(np.linspace(.2,-.3,h)[:,None] if side not in('top','down') and h>3 else 0)
+        f=b['t']+dict(top=.45,down=-.9,front=.15,back=-.1,side=0.)[side]+v+(np.linspace(.2,-.3,h)[:,None] if side not in('top','down') and h>3 and b['p']!='coat' else np.linspace(-.25,.85,h)[:,None] if side not in('top','down') and h>3 else 0)
     if 'K3' in b: # markings that follow the body and not the box
         X0,Y0,Z0,bw,bh,bd=b['b'];kind,k,sd=b['K3'][0],b['K3'][1],b['K3'][2];zz=Z0+(h-1-yy if side in('top',) else yy if side=='down' else xx if side=='side' else 0 if side=='front' else bd);zz=np.round(zz+0.*xx).astype(int);yv=np.round((Y0+bh-yy) if side not in('top','down') else (Y0+bh if side=='top' else Y0)+0.*yy).astype(int);xv=np.round((X0+bw-1-xx) if side=='front' else X0+xx if side!='side' else (X0+bw)+0.*xx).astype(int);yv=yv+0*xx;xv=xv+0*yy;g_=b.get('gap',4);Yc=b.get('yc',0)
         if kind=='mack':

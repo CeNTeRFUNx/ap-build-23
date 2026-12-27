@@ -61,9 +61,9 @@ public class Colossus extends Structure {
 			int lo = h[3], hi = h[21]; long sum = 0; for (int k = 3; k < 22; k++) sum += h[k]; // a single pit or crag does not count
 			int even = (int) (sum / 19);
 			if (shape.equals("sunken")) { if (hi > 43 || hi - lo > 18) return Optional.empty(); return found(c, x, Math.min(even, 40), z); }
-			int dry = switch (shape) { case "hamlet" -> 62; case "mastaba", "apiary", "lanternmine", "viaduct" -> 63; case "pride" -> 62; case "coil" -> 56; default -> 58; }, slope = switch (shape) { case "hamlet" -> 11; case "mastaba", "apiary" -> 17; case "lanternmine" -> 18; case "viaduct" -> 22; case "coil" -> 12; case "pride" -> 26; default -> 24; };
+			int dry = switch (shape) { case "hamlet", "cattown", "oasis", "longhouses" -> 62; case "piles" -> 54; case "mastaba", "apiary", "lanternmine", "viaduct" -> 63; case "pride" -> 62; case "coil" -> 56; default -> 58; }, slope = switch (shape) { case "hamlet", "cattown", "longhouses" -> 11; case "oasis" -> 13; case "piles" -> 12; case "mastaba", "apiary" -> 17; case "lanternmine" -> 18; case "viaduct" -> 22; case "coil" -> 12; case "pride" -> 26; default -> 24; };
 			if (lo < dry || hi - lo > slope || h[0] < dry - 6) return Optional.empty();
-			at = shape.equals("coil") ? Math.max(even, 62) : even;
+			at = shape.equals("piles") ? Math.max(even, 62) + 3 : shape.equals("coil") ? Math.max(even, 62) : even;
 		}
 		return found(c, x, at, z);
 	}
@@ -146,6 +146,11 @@ public class Colossus extends Structure {
 		private EntityType<?> who(int rank, int i) {
 			if (Realm.is(shape)) {
 				java.util.function.Function<Kind, EntityType<?>> k = Arachnophobia.TYPES::get; java.util.function.Function<Critter.Species, EntityType<?>> c = Arachnophobia.CRITTERS::get;
+				if (rank >= 100) { // cats of the house
+					Critter.Species[] all = Critter.Species.values(); int first = Critter.Species.TABBY_CAT.ordinal(), last = Critter.Species.SPIDER_CAT.ordinal(), roll = (int) Math.floorMod(seed / 7 + i * 7919L, 1 << 20);
+					Critter.Species[] own = switch (shape) { case "oasis" -> new Critter.Species[] {Critter.Species.SPHYNX_CAT, Critter.Species.SCORPION_CAT, Critter.Species.CACTUS_CAT, Critter.Species.BANANA_CAT}; case "piles" -> new Critter.Species[] {Critter.Species.SLIME_CAT, Critter.Species.AXOLOTL_CAT, Critter.Species.BOBTAIL_CAT, Critter.Species.SNAIL_CAT}; case "longhouses" -> new Critter.Species[] {Critter.Species.PERSIAN_CAT, Critter.Species.MAINE_COON, Critter.Species.STAR_CAT, Critter.Species.SNOW_LEOPARD}; default -> null; };
+					return c.apply(own == null ? all[first + roll % (last - first + 1)] : own[roll % own.length]);
+				}
 				if (rank >= 4) return c.apply(Critter.Species.values()[Critter.Species.SPINNER.ordinal() + rank - 4]);
 				return switch (shape) {
 					case "anthill" -> rank == 3 ? c.apply(Critter.Species.HERCULESBEETLE) : rank == 1 ? k.apply(Kind.STAGBEETLE) : rank == 2 ? k.apply(Kind.WORKER) : k.apply(i % 3 == 2 ? Kind.ANT : Kind.FIREANT);
