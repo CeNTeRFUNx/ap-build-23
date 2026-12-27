@@ -60,7 +60,7 @@ public final class WorldGen {
 
 		for (Kind k : Kind.values()) {
 			EntityType<SpiderMob> type = Arachnophobia.TYPES.get(k);
-			if (k.habitat == Kind.Habitat.WATER) SpawnRestriction.register(type, SpawnLocationTypes.IN_WATER, Heightmap.Type.OCEAN_FLOOR_WG, (t, world, reason, pos, random) -> world.getDifficulty() != Difficulty.PEACEFUL && pos.getY() < 58 && world.getFluidState(pos).isIn(FluidTags.WATER));
+			if (k.habitat == Kind.Habitat.WATER) SpawnRestriction.register(type, SpawnLocationTypes.IN_WATER, Heightmap.Type.OCEAN_FLOOR_WG, (t, world, reason, pos, random) -> world.getDifficulty() != Difficulty.PEACEFUL && pos.getY() < 58 && world.getFluidState(pos).isIn(FluidTags.WATER) && (reason != net.minecraft.entity.SpawnReason.NATURAL || random.nextInt(10) == 0));
 			else SpawnRestriction.register(type, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, HostileEntity::canSpawnInDark);
 		}
 
@@ -69,7 +69,7 @@ public final class WorldGen {
 		for (Critter.Species sp : Critter.Species.values()) {
 			boolean skate = sp.is(dev.center.arachnophobia.Traits.Habit.SKATE), swim = sp.is(dev.center.arachnophobia.Traits.Habit.SWIM) || sp.is(dev.center.arachnophobia.Traits.Habit.BOTTOM), deep = sp.is(dev.center.arachnophobia.Traits.Habit.DEEP);
 			if (skate) SpawnRestriction.register(Arachnophobia.CRITTERS.get(sp), onWater, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, (t, world, reason, pos, random) -> !sp.hostile || world.getDifficulty() != Difficulty.PEACEFUL);
-			else if (swim) SpawnRestriction.register(Arachnophobia.CRITTERS.get(sp), SpawnLocationTypes.IN_WATER, Heightmap.Type.OCEAN_FLOOR, (t, world, reason, pos, random) -> !sp.hostile || world.getDifficulty() != Difficulty.PEACEFUL);
+			else if (swim) SpawnRestriction.register(Arachnophobia.CRITTERS.get(sp), SpawnLocationTypes.IN_WATER, Heightmap.Type.OCEAN_FLOOR, (t, world, reason, pos, random) -> !sp.hostile || world.getDifficulty() != Difficulty.PEACEFUL && (sp.sea() || reason != net.minecraft.entity.SpawnReason.NATURAL || random.nextInt(10) == 0)) /* otherwise they fill the whole count of monsters */;
 			else SpawnRestriction.register(Arachnophobia.CRITTERS.get(sp), SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,
 				(t, world, reason, pos, random) -> !(deep && reason == net.minecraft.entity.SpawnReason.NATURAL && world.isSkyVisible(pos)) && (!sp.hostile || world.getDifficulty() != Difficulty.PEACEFUL && (sp.mini ? world.getEntitiesByClass(dev.center.arachnophobia.Critter.class, new net.minecraft.util.math.Box(pos).expand(96, 48, 96), c -> c.species.mini).isEmpty() : world.getLightLevel(pos) < 9)));
 		}
@@ -431,7 +431,7 @@ public final class WorldGen {
 		critter(BiomeSelectors.includeByKey(BiomeKeys.PALE_GARDEN, BiomeKeys.DARK_FOREST), dev.center.arachnophobia.Critter.Species.MOTH_CAT, 4, 1, 2);
 		critter(BiomeSelectors.includeByKey(BiomeKeys.PALE_GARDEN, BiomeKeys.DARK_FOREST), dev.center.arachnophobia.Critter.Species.BONE_CAT, 4, 1, 1);
 		critter(BiomeSelectors.includeByKey(BiomeKeys.SOUL_SAND_VALLEY), dev.center.arachnophobia.Critter.Species.BONE_CAT, 8, 1, 2);
-		critter(fresh.or(sea), dev.center.arachnophobia.Critter.Species.WATERSTRIDER, 30, 2, 5);
+		critter(fresh.or(sea), dev.center.arachnophobia.Critter.Species.WATERSTRIDER, 8, 2, 4);
 		critter(meadow, dev.center.arachnophobia.Critter.Species.ZEBRA_SPIDER, 12, 1, 2);
 		critter(meadow, dev.center.arachnophobia.Critter.Species.WINGED_ANT, 8, 3, 5);
 		critter(meadow, dev.center.arachnophobia.Critter.Species.VELVET_SPIDER, 8, 1, 1);
