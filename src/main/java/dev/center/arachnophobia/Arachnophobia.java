@@ -29,6 +29,8 @@ public class Arachnophobia implements ModInitializer {
 	private static final Map<String, SoundEvent> SOUNDS = new HashMap<>();
 	public static EntityType<WebShot> WEB_SHOT;
 
+	/** What lives in the sea is counted with the sea. */
+	public static SpawnGroup group(Critter.Species sp) { return sp.fish() ? SpawnGroup.WATER_AMBIENT : sp.sea() ? SpawnGroup.WATER_CREATURE : sp.hostile ? SpawnGroup.MONSTER : SpawnGroup.CREATURE; }
 	public static Identifier id(String path) { return Identifier.of(ID, path); }
 	/** A name nobody recorded is no reason to stop a server. */
 	public static SoundEvent sound(String name) { SoundEvent s = SOUNDS.get(name); if (s == null) { System.err.println("[Arachnophobia] no sound " + name); return SOUNDS.get("slam"); } return s; }
@@ -52,7 +54,7 @@ public class Arachnophobia implements ModInitializer {
 		}
 		for (Critter.Species sp : Critter.Species.values()) {
 			RegistryKey<EntityType<?>> key = RegistryKey.of(RegistryKeys.ENTITY_TYPE, id(sp.id()));
-			EntityType.Builder<Critter> b = EntityType.Builder.<Critter>create((t, w) -> sp.mini ? new Brute(t, w, sp) : sp.folk() ? new Folk(t, w, sp) : new Critter(t, w, sp), sp.hostile ? SpawnGroup.MONSTER : SpawnGroup.CREATURE).dimensions(sp.width, sp.height).maxTrackingRange(sp.mini ? 12 : 8);
+			EntityType.Builder<Critter> b = EntityType.Builder.<Critter>create((t, w) -> sp.mini ? new Brute(t, w, sp) : sp.folk() ? new Folk(t, w, sp) : new Critter(t, w, sp), group(sp)).dimensions(sp.width, sp.height).maxTrackingRange(sp.mini ? 12 : 8);
 			if (sp.fireproof() || sp.mini) b.makeFireImmune();
 			EntityType<Critter> type = Registry.register(Registries.ENTITY_TYPE, key, b.build(key));
 			CRITTERS.put(sp, type);

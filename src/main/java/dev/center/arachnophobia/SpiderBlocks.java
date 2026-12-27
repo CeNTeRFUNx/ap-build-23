@@ -185,9 +185,9 @@ public final class SpiderBlocks {
 	/** Boss altar: the first awakening is free, later ones cost ichor. */
 	public static class Altar extends Block {
 		public static final Kind[] BOSSES = {Kind.BROODMOTHER, Kind.TWIN, Kind.ABYSS, Kind.BONEKING, Kind.HIVE, Kind.SKULLBACK, Kind.COLOSSUS, Kind.REAPER, Kind.THOUSAND, Kind.ANTQUEEN, Kind.MANTISDRAGON, Kind.SCOLOMOTHER, Kind.SERPENTMOTHER};
-		public static final IntProperty BOSS = IntProperty.of("boss", 0, 23);
+		public static final IntProperty BOSS = IntProperty.of("boss", 0, 25);
 		/** The numbers after the great kinds belong to lords built from boxes. */
-		public static net.minecraft.entity.EntityType<? extends net.minecraft.entity.mob.MobEntity> who(int i) { return i < BOSSES.length ? Arachnophobia.TYPES.get(BOSSES[i]) : Arachnophobia.CRITTERS.get(switch (i) { case 13 -> Critter.Species.PHARAOH; case 14 -> Critter.Species.SWARMQUEEN; case 15 -> Critter.Species.TIDELORD; case 16 -> Critter.Species.DEADLAMP; case 17 -> Critter.Species.ELDERPEDE; case 18 -> Critter.Species.PYREMARSHAL; case 19 -> Critter.Species.JUNGLE_KING; case 21 -> Critter.Species.SNOW_MOOSE; case 22 -> Critter.Species.CROC_KING; case 23 -> Critter.Species.TYRANT_REX; default -> Critter.Species.TITANOBOA; }); }
+		public static net.minecraft.entity.EntityType<? extends net.minecraft.entity.mob.MobEntity> who(int i) { return i < BOSSES.length ? Arachnophobia.TYPES.get(BOSSES[i]) : Arachnophobia.CRITTERS.get(switch (i) { case 13 -> Critter.Species.PHARAOH; case 14 -> Critter.Species.SWARMQUEEN; case 15 -> Critter.Species.TIDELORD; case 16 -> Critter.Species.DEADLAMP; case 17 -> Critter.Species.ELDERPEDE; case 18 -> Critter.Species.PYREMARSHAL; case 19 -> Critter.Species.JUNGLE_KING; case 21 -> Critter.Species.SNOW_MOOSE; case 22 -> Critter.Species.CROC_KING; case 23 -> Critter.Species.TYRANT_REX; case 24 -> Critter.Species.MEGALODON; case 25 -> Critter.Species.KRAKEN; default -> Critter.Species.TITANOBOA; }); }
 		public static final BooleanProperty SPENT = BooleanProperty.of("spent");
 		private static final VoxelShape SHAPE = createCuboidShape(0, 0, 0, 16, 14, 16);
 		public Altar(Settings s) { super(s); setDefaultState(getStateManager().getDefaultState().with(BOSS, 0).with(SPENT, false)); }
@@ -217,6 +217,9 @@ public final class SpiderBlocks {
 			if (boss == null) return;
 			boss.refreshPositionAndAngles(at.x, at.y, at.z, (float) Math.toDegrees(Math.atan2(d.x, -d.z)), 0);
 			for (int i = 0; i < 12 && !w.isSpaceEmpty(boss); i++) { at = i < 4 ? at.add(0, .5, 0) : at.add(d.multiply(-1)); boss.setPosition(at); }
+			if (boss instanceof Brute b && b.sea()) { // the lords of the sea come up out of the nearest deep water
+				search: for (int r = 6; r < 40; r += 2) for (int i = 0; i < 24; i++) { double a = i * Math.PI / 12; BlockPos q = pos.add((int) Math.round(Math.cos(a) * r), 0, (int) Math.round(Math.sin(a) * r)); for (int k = 0; k < 8 && w.getBlockState(q).isAir(); k++) q = q.down(); boolean deep = true; for (int dx = -3; dx <= 3 && deep; dx += 3) for (int dz = -3; dz <= 3 && deep; dz += 3) for (int dy = 0; dy < 7 && deep; dy++) deep = w.getFluidState(q.add(dx, -dy, dz)).isIn(net.minecraft.registry.tag.FluidTags.WATER); if (deep) { boss.setPosition(q.getX() + .5, q.getY() - 6, q.getZ() + .5); break search; } }
+			}
 			boss.bodyYaw = boss.headYaw = boss.getYaw();
 			w.spawnEntity(boss);
 			if (boss instanceof SpiderMob sm) sm.awaken(w, true);

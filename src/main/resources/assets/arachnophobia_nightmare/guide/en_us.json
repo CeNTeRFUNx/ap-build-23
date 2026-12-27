@@ -797,6 +797,23 @@
       "t": "Strength ii and speed; foes weaken; every blow tears twice."
      }
     ]
+   },
+   {
+    "h": "Of the sea",
+    "x": [
+     {
+      "s": "shark",
+      "t": "You breathe and swim fast; every blow tears twice."
+     },
+     {
+      "s": "mega",
+      "t": "Strength ii, iii in water; resistance; every blow tears twice."
+     },
+     {
+      "s": "kraken",
+      "t": "Strength ii, iii in water; blows hold, ink blinds foes."
+     }
+    ]
    }
   ]
  },
@@ -990,6 +1007,30 @@
      {
       "m": "arachnophobia_nightmare:tyrant_rex",
       "t": "The roar takes your legs. The tail goes full circle: step back after the wind-up."
+     }
+    ]
+   },
+   {
+    "h": "Megalodon",
+    "x": [
+     {
+      "t": "Deep ocean. A whalers' station around a hole in the sea, the altar on a jetty."
+     },
+     {
+      "m": "arachnophobia_nightmare:megalodon",
+      "t": "He leaps onto the planks. While he flops there, strike."
+     }
+    ]
+   },
+   {
+    "h": "Kraken",
+    "x": [
+     {
+      "t": "Deep ocean. Three wrecked ships around the water, the altar on a stage."
+     },
+     {
+      "m": "arachnophobia_nightmare:kraken",
+      "t": "Arms break through the planks where you stand: keep moving."
      }
     ]
    }
@@ -1601,6 +1642,57 @@
      {
       "m": "arachnophobia_nightmare:ankylosaurus",
       "t": "Ankylosaurus: its tail hits all around."
+     }
+    ]
+   },
+   {
+    "h": "Bears and seals",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:white_bear",
+      "t": "White bear: snow. Salmon, then a saddle."
+     },
+     {
+      "m": "arachnophobia_nightmare:brown_bear",
+      "t": "Brown and black bears: woods and taiga. Salmon."
+     },
+     {
+      "m": "arachnophobia_nightmare:walrus",
+      "t": "Walrus and seal: snowy shores. Cod."
+     }
+    ]
+   },
+   {
+    "h": "The big ones",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:orca",
+      "t": "Orca, narwhal: cold seas. They never start it."
+     },
+     {
+      "m": "arachnophobia_nightmare:humpback",
+      "t": "Humpback and sperm whale: deep ocean."
+     },
+     {
+      "m": "arachnophobia_nightmare:great_white",
+      "t": "Sharks attack first: white, tiger, hammerhead."
+     }
+    ]
+   },
+   {
+    "h": "Fish and tentacles",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:clownfish",
+      "t": "Warm sea: clownfish, tang, parrotfish, idol, lionfish, seahorse."
+     },
+     {
+      "m": "arachnophobia_nightmare:piranha",
+      "t": "Piranhas: jungle waters and swamps, in shoals."
+     },
+     {
+      "m": "arachnophobia_nightmare:giant_squid",
+      "t": "Giant squid and anglerfish: the deep."
      }
     ]
    }

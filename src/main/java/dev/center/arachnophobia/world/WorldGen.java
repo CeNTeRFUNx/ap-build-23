@@ -306,6 +306,43 @@ public final class WorldGen {
 		critter(steppe, dev.center.arachnophobia.Critter.Species.ANKYLOSAURUS, 4, 1, 1);
 		critter(steppe, dev.center.arachnophobia.Critter.Species.VELOCIRAPTOR, 5, 2, 3);
 		critter(steppe, dev.center.arachnophobia.Critter.Species.BRACHIOSAURUS, 1, 1, 1);
+		// 1.10: bears, seas, rivers
+		Predicate<BiomeSelectionContext> anySea = c -> c.hasTag(net.minecraft.registry.tag.BiomeTags.IS_OCEAN), coldSea = c -> c.hasTag(net.minecraft.registry.tag.BiomeTags.IS_OCEAN) && (c.getBiome().getTemperature() < .3f || c.getBiomeKey().getValue().getPath().contains("cold") || c.getBiomeKey().getValue().getPath().contains("frozen")), warmSea = c -> c.getBiomeKey().getValue().getPath().endsWith("warm_ocean"), deepSea = c -> c.getBiomeKey().getValue().getPath().startsWith("deep_"), river = c -> c.getBiomeKey() == BiomeKeys.RIVER, wetland = c -> c.getBiomeKey() == BiomeKeys.SWAMP || c.getBiomeKey() == BiomeKeys.MANGROVE_SWAMP, amazon = c -> c.hasTag(net.minecraft.registry.tag.BiomeTags.IS_JUNGLE);
+		Predicate<BiomeSelectionContext> pines = c -> c.hasTag(net.minecraft.registry.tag.BiomeTags.IS_TAIGA) || c.hasTag(net.minecraft.registry.tag.BiomeTags.IS_FOREST), ice = c -> java.util.Set.of("snowy_plains", "ice_spikes", "snowy_beach", "frozen_ocean", "deep_frozen_ocean", "frozen_river").contains(c.getBiomeKey().getValue().getPath()), icyShore = c -> java.util.Set.of("snowy_beach", "frozen_ocean", "deep_frozen_ocean", "stony_shore").contains(c.getBiomeKey().getValue().getPath());
+		critter(pines, dev.center.arachnophobia.Critter.Species.BROWN_BEAR, 5, 1, 2);
+		critter(pines, dev.center.arachnophobia.Critter.Species.BLACK_BEAR, 4, 1, 1);
+		critter(ice, dev.center.arachnophobia.Critter.Species.WHITE_BEAR, 6, 1, 2);
+		critter(icyShore, dev.center.arachnophobia.Critter.Species.SEAL, 8, 2, 4);
+		critter(icyShore, dev.center.arachnophobia.Critter.Species.WALRUS, 6, 2, 3);
+		critter(anySea, dev.center.arachnophobia.Critter.Species.GREAT_WHITE, 3, 1, 1);
+		critter(anySea, dev.center.arachnophobia.Critter.Species.HAMMERHEAD, 3, 1, 3);
+		critter(warmSea, dev.center.arachnophobia.Critter.Species.TIGER_SHARK, 4, 1, 1);
+		critter(coldSea, dev.center.arachnophobia.Critter.Species.ORCA, 5, 2, 4);
+		critter(deepSea, dev.center.arachnophobia.Critter.Species.ORCA, 2, 2, 3);
+		critter(coldSea, dev.center.arachnophobia.Critter.Species.NARWHAL, 5, 2, 4);
+		critter(deepSea, dev.center.arachnophobia.Critter.Species.HUMPBACK, 3, 1, 2);
+		critter(deepSea, dev.center.arachnophobia.Critter.Species.SPERM_WHALE, 2, 1, 1);
+		critter(warmSea, dev.center.arachnophobia.Critter.Species.WHALE_SHARK, 3, 1, 1);
+		critter(warmSea, dev.center.arachnophobia.Critter.Species.MANTA, 5, 1, 3);
+		critter(anySea, dev.center.arachnophobia.Critter.Species.OCTOPUS, 4, 1, 1);
+		critter(anySea, dev.center.arachnophobia.Critter.Species.JELLYFISH, 6, 2, 5);
+		critter(deepSea, dev.center.arachnophobia.Critter.Species.GIANT_SQUID, 2, 1, 1);
+		critter(deepSea, dev.center.arachnophobia.Critter.Species.ANGLERFISH, 4, 1, 2);
+		critter(anySea, dev.center.arachnophobia.Critter.Species.STINGRAY, 4, 1, 2);
+		critter(anySea, dev.center.arachnophobia.Critter.Species.SWORDFISH, 3, 1, 2);
+		critter(anySea, dev.center.arachnophobia.Critter.Species.SUNFISH, 2, 1, 1);
+		critter(anySea, dev.center.arachnophobia.Critter.Species.TUNA, 10, 4, 7);
+		critter(warmSea, dev.center.arachnophobia.Critter.Species.BARRACUDA, 8, 3, 5);
+		critter(warmSea, dev.center.arachnophobia.Critter.Species.LIONFISH, 6, 1, 2);
+		critter(warmSea, dev.center.arachnophobia.Critter.Species.CLOWNFISH, 14, 3, 6);
+		critter(warmSea, dev.center.arachnophobia.Critter.Species.PARROTFISH, 12, 3, 5);
+		critter(warmSea, dev.center.arachnophobia.Critter.Species.BLUE_TANG, 14, 4, 7);
+		critter(warmSea, dev.center.arachnophobia.Critter.Species.MOORISH_IDOL, 10, 2, 4);
+		critter(warmSea, dev.center.arachnophobia.Critter.Species.SEAHORSE, 8, 1, 3);
+		critter(river, dev.center.arachnophobia.Critter.Species.CATFISH, 8, 1, 2);
+		critter(wetland, dev.center.arachnophobia.Critter.Species.CATFISH, 10, 1, 2);
+		critter(amazon, dev.center.arachnophobia.Critter.Species.PIRANHA, 10, 3, 6);
+		critter(wetland, dev.center.arachnophobia.Critter.Species.PIRANHA, 5, 3, 5);
 		critter(sand, dev.center.arachnophobia.Critter.Species.ANKYLOSAURUS, 2, 1, 1);
 		critter(sand, dev.center.arachnophobia.Critter.Species.COMPSOGNATHUS, 4, 2, 4);
 		critter(sand, dev.center.arachnophobia.Critter.Species.PTERANODON, 2, 1, 1);
@@ -496,7 +533,7 @@ public final class WorldGen {
 	}
 
 	private static void critter(Predicate<BiomeSelectionContext> where, dev.center.arachnophobia.Critter.Species sp, int weight, int min, int max) {
-		BiomeModifications.addSpawn(where.and(c -> !c.getBiomeKey().getValue().getNamespace().equals(Arachnophobia.ID)), sp.hostile ? SpawnGroup.MONSTER : SpawnGroup.CREATURE, Arachnophobia.CRITTERS.get(sp), weight, min, max);
+		BiomeModifications.addSpawn(where.and(c -> !c.getBiomeKey().getValue().getNamespace().equals(Arachnophobia.ID)), Arachnophobia.group(sp), Arachnophobia.CRITTERS.get(sp), weight, min, max);
 	}
 
 	private static void spawn(Predicate<BiomeSelectionContext> where, Kind kind, int weight, int min, int max) {

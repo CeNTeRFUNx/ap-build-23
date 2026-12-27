@@ -209,7 +209,7 @@ public class CritterRenderer extends MobEntityRenderer<Critter, CritterRenderer.
 			double fx = -Math.sin(w), fz = Math.cos(w), speed = Math.hypot(vx, vz), acc = ((vx - ox) * fx + (vz - oz) * fz) / dt, turn = Math.IEEEremainder(w - yaw, 2 * Math.PI) / dt, q = Math.min(dt, .03), size = e.species.height;
 			boolean fly = e.species.flies || e.isTouchingWater(), up = !e.isOnGround() && !fly && Math.abs(vy) > 1.2;
 			bent = ease(bent, e.isTight() ? 1 : 0, dt * 7);
-			lean = ease(lean, Math.max(-.22, Math.min(.22, acc * .018)) + (fly ? Math.min(.35, speed * .05) : 0), dt * 7);
+			lean = ease(lean, Math.max(-.22, Math.min(.22, acc * .018)) + (e.wet() && e.isTouchingWater() ? Math.max(-.6, Math.min(.6, -vy * .22)) : fly ? Math.min(.35, speed * .05) : 0), dt * 7);
 			roll = ease(roll, Math.max(-.26, Math.min(.26, turn * Math.min(2.5, speed) * (fly ? .06 : .03))), dt * 6);
 			dragV += (-drag * 70 - dragV * 7 - Math.max(-7, Math.min(7, turn)) * 8) * q; drag = Math.max(-.8, Math.min(.8, drag + dragV * q));
 			liftV += (-lift * 80 - liftV * 8 + Math.max(-9, Math.min(9, vy)) * 7) * q; lift = Math.max(-.9, Math.min(.9, lift + liftV * q));

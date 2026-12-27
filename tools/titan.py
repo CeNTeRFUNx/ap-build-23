@@ -1,6 +1,6 @@
 """1.5: six weapons of a giant's size. Geometry like the box mobs: grip at the origin, up is the head, the edge looks to -z."""
 from armor3 import RP
-import beasts18 as beasts15
+import beasts19 as beasts15
 import beasts as BT
 from beasts import *
 BT.RP.update(RP)
