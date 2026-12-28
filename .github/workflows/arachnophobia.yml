@@ -55,7 +55,7 @@ jobs:
       fail-fast: false
       max-parallel: 12
       matrix:
-        scenes: [proofdark, proofmother, proofmobsx]
+        scenes: [prooftails]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4

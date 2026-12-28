@@ -1093,8 +1093,9 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 		if (asleep() && source.getAttacker() instanceof PlayerEntity p) wake(world, p);
 		if (species.is(Habit.PHASE) && random.nextInt(5) < 2 && !source.isIn(DamageTypeTags.BYPASSES_INVULNERABILITY)) { world.spawnParticles(ParticleTypes.SOUL, getX(), getBodyY(.5), getZ(), 10, .4, .4, .4, .03); playSound(Arachnophobia.sound("void_blink"), .5f, 1.6f); return false; }
 		if (species == Species.SHIELDBEARER && swing == 0 && source.getSource() != null && random.nextInt(10) < 7) { double a = Math.toRadians(bodyYaw); Vec3d d = source.getSource().getPos().subtract(getPos()).multiply(1, 0, 1).normalize(); if (d.dotProduct(new Vec3d(-Math.sin(a), 0, Math.cos(a))) > .3) { playSound(SoundEvents.ITEM_SHIELD_BLOCK, 1, .9f + random.nextFloat() * .2f); return false; } } // behind the door: go round him, or wait for the axe
-		if (species.is(Habit.THORNS) && source.getSource() instanceof LivingEntity e && !e.getUuid().equals(owner())) e.damage(world, getDamageSources().thorns(this), 3);
-		if (species == Species.THORNBOAR && source.getSource() instanceof LivingEntity e) e.damage(world, getDamageSources().thorns(this), 2);
+		boolean stung = source.isOf(net.minecraft.entity.damage.DamageTypes.THORNS); // thorns never answer thorns: two jellyfish would sting each other for ever
+		if (!stung && species.is(Habit.THORNS) && source.getSource() instanceof LivingEntity e && !e.getUuid().equals(owner())) e.damage(world, getDamageSources().thorns(this), 3);
+		if (!stung && species == Species.THORNBOAR && source.getSource() instanceof LivingEntity e) e.damage(world, getDamageSources().thorns(this), 2);
 		if (species == Species.DRIFTER && source.getSource() instanceof LivingEntity e) e.addStatusEffect(new StatusEffectInstance(StatusEffects.LEVITATION, 40, 1), this);
 		if (species == Species.EMBERTORT && source.getAttacker() instanceof LivingEntity e && !e.getUuid().equals(owner()) && e.distanceTo(this) < 4 && random.nextInt(3) == 0) e.setOnFireFor(2);
 		return super.damage(world, source, Combat.strike(this, world, source, amount, this, species.mini));
