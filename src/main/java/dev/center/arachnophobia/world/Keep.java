@@ -1,6 +1,7 @@
 package dev.center.arachnophobia.world;
 
 import java.lang.ref.SoftReference;
+import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -19,13 +20,14 @@ final class Keep {
 
 	private static final String AIR = "air";
 	private final int bx, y0, y1, z0, z1, X, Z; private final String[] g;
-	Town town; Lair lair;
+	Town town; Lair lair; List<Object[]> caches = List.of();
 	private Keep(String all) {
 		int cut = all.indexOf('#'); String shape = cut < 0 ? all : all.substring(0, cut);
 		int[] b = box(shape); bx = b[0]; y0 = b[1]; y1 = b[2]; z0 = b[3]; z1 = b[4]; X = 2 * bx + 1; Z = z1 - z0 + 1; g = new String[X * Z * (y1 - y0 + 1)];
 		if (Town.is(shape)) { town = new Town(this, shape, cut < 0 ? 0 : Integer.parseInt(all.substring(cut + 1))); town.raise(); return; }
-		if (Lair.is(shape)) { lair = new Lair(this); lair.raise(shape); return; }
+		if (Lair.is(shape)) { lair = new Lair(this); lair.raise(shape); Stage.set(this, shape, 0, lair.chests.toArray(new Object[0][]), lair.folk.toArray(new int[0][])); return; }
 		switch (shape) { case "pride" -> pride(); case "coil" -> coil(); case "pagoda" -> conservatory(); case "bed" -> foundry(); case "hamlet" -> hamlet(); case "womb" -> womb(); case "sunken" -> sunken(); case "lanternmine" -> lanternmine(); case "viaduct" -> viaduct(); case "pyrefort" -> pyrefort(); case "clockwork" -> clockwork(); case "organ" -> organ(); case "mastaba" -> mastaba(); case "apiary" -> apiary(); case "anthill" -> fortress(); case "garden" -> theatre(); case "nautilus" -> observatory(); case "chrysalis" -> belltower(); default -> stepwell(); }
+		caches = Stage.set(this, shape, cut < 0 ? 0 : Integer.parseInt(all.substring(cut + 1)), Realm.chests(shape), Realm.folk(shape));
 	}
 	String at(int x, int y, int z) { return x < -bx || x > bx || y < y0 || y > y1 || z < z0 || z > z1 ? null : g[((y - y0) * Z + z - z0) * X + x + bx]; }
 

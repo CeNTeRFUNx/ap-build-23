@@ -44,7 +44,7 @@ import net.minecraft.world.gen.chunk.ChunkGenerator;
 
 /** One room. Chunks may build it in any order, so every choice comes from the position hash, never from a shared random. */
 public class LairPiece extends StructurePiece {
-	public static final int ARENA = 0, HALL_X = 1, HALL_Z = 2, CRYPT = 3, NEST = 4, STAIRS = 5, LIBRARY = 6, PRISON = 7, FORGE = 8, TREASURY = 9, SHRINE = 10, GARDEN = 11, LARDER = 12, TRAPS = 13, WELL = 14, BARRACKS = 15, MINE = 16, THRONE = 17, ARMORY = 18, ALCHEMY = 19, GATE = 90;
+	public static final int ARENA = 0, HALL_X = 1, HALL_Z = 2, CRYPT = 3, NEST = 4, STAIRS = 5, LIBRARY = 6, PRISON = 7, FORGE = 8, TREASURY = 9, SHRINE = 10, GARDEN = 11, LARDER = 12, TRAPS = 13, WELL = 14, BARRACKS = 15, MINE = 16, THRONE = 17, ARMORY = 18, ALCHEMY = 19, GATE = 90, SECRET = 91;
 	private static final String[] LOOT = {"arena", null, null, "crypt", "nest", null, "library", "crypt", "forge", "treasury", "shrine", "garden", "larder", "traps", "well", "barracks", "mine", "throne", "armory", "alchemy"};
 	private final String theme, kin;
 	/** The eight newer stones borrow their people and customs from the older ones. */
@@ -132,11 +132,12 @@ public class LairPiece extends StructurePiece {
 						case ARENA -> arena(x, y, z, dx, dz, up, hx, hy, h, n);
 						case HALL_X, HALL_Z -> hall(w, p, b, x, y, z, dx, dz, h, n);
 						case GATE -> gate(w, p, x, y, z, dx, dz, y - top, h, n);
+						case SECRET -> secret(x, y, z, dx, dz, up, h);
 						case STAIRS -> stairwell(x, y, z, dx, dz, up, n, h);
 						default -> great() ? great(w, p, x, y, z, dx, dz, up - top, hx, hy - top) : room(w, p, x, y, z, dx, dz, up, hx, hy, h, n);
 					};
 					if (s == null) continue; // the terrain stays
-					if (s == AIR && kind != HALL_X && kind != HALL_Z && kind != STAIRS && kind != GATE && !great() && !cave()) s = dress(dx, up, dz, hx, hy, cx, y0, cz);
+					if (s == AIR && kind != HALL_X && kind != HALL_Z && kind != STAIRS && kind != GATE && kind != SECRET && !great() && !cave()) s = dress(dx, up, dz, hx, hy, cx, y0, cz);
 					s = web(s, x, y, z); w.setBlockState(p, s, Block.NOTIFY_LISTENERS);
 					if (s.isOf(Content.BROOD_NEST)) w.scheduleBlockTick(p.toImmutable(), Content.BROOD_NEST, 40);
 					if (!s.getFluidState().isEmpty()) w.scheduleFluidTick(p.toImmutable(), s.getFluidState().getFluid(), 0);
@@ -167,7 +168,7 @@ public class LairPiece extends StructurePiece {
 		return s == null ? kind == ARENA ? "x" : "air" : s.isAir() ? "air" : s.isOpaqueFullCube() ? "full" : "x";
 	}
 
-	private boolean great() { return kind >= Halls.FIRST && kind != GATE; }
+	private boolean great() { return kind >= Halls.FIRST && kind != GATE && kind != SECRET; }
 	private BlockState great(StructureWorldAccess w, BlockPos p, int x, int y, int z, int dx, int dz, int up, int H, int hy) {
 		String s = Halls.at(kind, dx, up, dz, H, hy, top, seed);
 		if ((Math.max(Math.abs(dx), Math.abs(dz)) == H || up == hy) && !s.equals("air") && w.getBlockState(p).isOf(Blocks.CAVE_AIR)) return null;
@@ -485,13 +486,51 @@ public class LairPiece extends StructurePiece {
 		};
 	}
 
+	private java.util.Map<Integer, String> centre;
+	/** Rooms with a clear rhythm: half columns opposite the pillars and a cornice. */
+	private boolean bays() { return kind != MINE && kind != GARDEN && kind != PRISON && kind != WELL && kind != BARRACKS && form() != 4; }
+	/** What stands in the middle of the room, as a map of the plan. Returns half its width, 0: nothing. */
+	private synchronized int stage() {
+		int H = (getBoundingBox().getMaxX() - getBoundingBox().getMinX()) / 2, hy = getBoundingBox().getMaxY() - getBoundingBox().getMinY();
+		if (centre == null) {
+			String[] of = switch (kind) { case CRYPT -> new String[] {"dais", "cage", "tomb", "tomb"}; case NEST -> new String[] {"crystal", "dais", "eggs"}; case LIBRARY -> new String[] {"dais", "rug", "table"}; case FORGE -> new String[] {"hearth"}; case LARDER -> new String[] {"crates", "cage", "table"}; case BARRACKS -> new String[] {"crates", "table", "fire"}; case ARMORY -> new String[] {"dais", "racks", "racks"}; case ALCHEMY -> new String[] {"crystal", "hearth", "table"}; case PRISON -> new String[] {"cage", "dais"}; default -> new String[0]; };
+			java.util.Map<Integer, String> m = new java.util.HashMap<>(); int size = 0;
+			if (of.length > 0 && !cave() && hash(seed, 4, 9, 2) < .85) { String what = of[(int) (hash(seed, 3, 9, 1) * of.length)]; int[] n = Stage.size(what); int s = Math.max(n[0], n[1]); if (s > 1 && H < 7 || n[2] > hy - 3) { what = of[0]; n = Stage.size(what); s = Math.max(n[0], n[1]); } if (n[2] <= hy - 2) { size = s; Stage.build(what, Stage.lair(theme), new java.util.Random(seed), (u, q, v, b) -> m.put(u * 961 + v * 31 + q + 1, b)); } }
+			centreSize = size; centre = m;
+		}
+		return centreSize;
+	}
+	private int centreSize;
+
+	// ---- the room nobody told you about
+
+	/** 9 long and 7 wide; top: the way in, seen from the room before it. Its first layer is that room's own wall with two crumbling stones in it. */
+	private BlockState secret(int x, int y, int z, int dx, int dz, int up, double h) {
+		Direction d = Direction.fromHorizontalQuarterTurns(top); boolean ax = d.getAxis() == Direction.Axis.X; int s = d.getDirection() == Direction.AxisDirection.POSITIVE ? 1 : -1, along = (ax ? dx : dz) * s + 4, side = ax ? dz : dx, as = Math.abs(side); Look l = look();
+		if (along <= 1) { if (side == 0 && (up == 1 || up == 2)) return along == 0 ? ware(kin.equals("nether") ? "crumbling_cinder" : kin.equals("bone") ? "crumbling_bone" : "crumbling_bricks") : AIR; return along == 0 ? null : wall(x, y, z, 3); }
+		if (up == 0) return (as == 0 || along == 5 ? l.tile2 : l.tile).getDefaultState(); if (as == 3 || along == 8 || up == 6) return up == 6 && as == 0 && along == 5 ? lamp() : wall(x, y, z, 3);
+		boolean corner = as == 2 && (along == 2 || along == 7); if (corner) return up == 5 ? l.trim.getDefaultState() : l.pillar.getDefaultState();
+		if (up == 5) return as == 2 || along == 2 || along == 7 ? l.slab.getDefaultState().with(SlabBlock.TYPE, SlabType.TOP) : null_(h);
+		if (along == 7 && as == 1 && up == 1) return ware("hoard"); if (along == 7 && as == 0) return up == 1 ? l.trim.getDefaultState() : up == 2 ? candles(h) : AIR; if (as == 2 && up == 1) return along == 3 ? candles(h) : h < .3 ? ware("skull_pile") : h < .55 ? ware("tall_urn") : h < .7 ? ware("book_pile") : AIR; if (as == 2 && up == 3 && along == 5) return ware("bone_sconce").with(Properties.HORIZONTAL_FACING, ax ? side > 0 ? Direction.NORTH : Direction.SOUTH : side > 0 ? Direction.WEST : Direction.EAST);
+		return up == 1 && as <= 1 && along > 2 && along < 6 ? Blocks.RED_CARPET.getDefaultState() : h < .04 ? WEB : AIR;
+	}
+	private static BlockState null_(double h) { return h < .12 ? WEB : AIR; }
+	private void hoard(StructureWorldAccess w, BlockBox chunk, int cx, int y, int cz) {
+		Direction d = Direction.fromHorizontalQuarterTurns(top), r = d.rotateYClockwise(); BlockPos m = new BlockPos(cx, y, cz).offset(d, 1); BlockPos a = m.offset(r, 2), b = m.offset(r, -2);
+		chest(w, chunk, a.getX(), y, a.getZ(), "treasury"); chest(w, chunk, b.getX(), y, b.getZ(), hash(seed, 1, 2, 3) < .5 ? "arena" : "alchemy");
+		if (hash(seed, 2, 2, 3) < .4) mob(w, chunk, Arachnophobia.CRITTERS.get(Critter.Species.MIMIC), m.getX(), y, m.getZ(), false);
+	}
+
 	private static BlockState facing(Block b, int dx, int dz) { Direction in = Math.abs(dx) >= Math.abs(dz) ? (dx > 0 ? Direction.WEST : Direction.EAST) : dz > 0 ? Direction.NORTH : Direction.SOUTH; return b.getDefaultState().with(Properties.HORIZONTAL_FACING, in); }
 	private static BlockState candles(double h) { return Blocks.CANDLE.getDefaultState().with(CandleBlock.CANDLES, 1 + (int) (h * 97) % 4).with(CandleBlock.LIT, true); }
 	private static BlockState hang(int up, int from, int hy, Block lantern) { return up == from ? lantern.getDefaultState().with(LanternBlock.HANGING, true) : up > from && up < hy ? Blocks.CHAIN.getDefaultState() : null; }
 
 	/** null: nothing of this room stands here. near: distance to the nearest axis, the axes themselves stay free, doors open there. */
 	private BlockState furnish(int dx, int dz, int ax, int az, int far, int near, int up, int H, int hy, double h, double n) {
-		Look l = look();
+		Look l = look(); int mid = stage(); // the group in the middle and the free ring round it
+		if (mid > 0 && far <= mid + 1 && up < 7) { if (far <= mid) { String s = centre.get(dx * 961 + dz * 31 + up); if (s != null) return s.equals("?cache") ? AIR : Colossus.state(s); } if (up < 4) return null; }
+		if (bays() && far == H - 1 && near == H - 3) return (up == 1 || up == hy - 1 ? l.plinth : l.pillar).getDefaultState();
+		if (bays() && far == H - 1 && up == hy - 1) return l.stairs.getDefaultState().with(StairsBlock.HALF, net.minecraft.block.enums.BlockHalf.TOP).with(StairsBlock.FACING, ax > az ? dx > 0 ? Direction.EAST : Direction.WEST : dz > 0 ? Direction.SOUTH : Direction.NORTH);
 		boolean edge = far == H - 1 && near > 1, corner = ax == H - 1 && az == H - 1;
 		switch (kind) {
 			case CRYPT -> { // coffins in the walls, a row of tombs
@@ -662,6 +701,7 @@ public class LairPiece extends StructurePiece {
 			return;
 		}
 		if (kind == HALL_X || kind == HALL_Z || kind == STAIRS || kind == GATE) return;
+		if (kind == SECRET) { hoard(w, chunk, cx, y, cz); return; }
 		EntityType<?>[] who = folk();
 		if (kind >= Halls.FIRST) {
 			int f = y + top; // the floor lies this much higher than the bottom of the box
@@ -676,10 +716,11 @@ public class LairPiece extends StructurePiece {
 		}
 		EntityType<?> one = who[(int) (hash(seed, 5, 5, 5) * who.length)], two = who[(int) (hash(seed, 6, 6, 6) * who.length)];
 		int guards = switch (kind) { case THRONE, WELL, GARDEN, TREASURY -> 0; case PRISON, BARRACKS -> 3; case LIBRARY, ALCHEMY, TRAPS -> 1; default -> 2; };
-		if (guards > 0) mob(w, chunk, one, cx + 2, y, cz - 1, false);
-		if (guards > 1) mob(w, chunk, two, cx - 2, y, cz + 1, false);
-		if (guards > 2) mob(w, chunk, one, cx + 1, y, cz + 2, false);
-		if (kind == NEST) for (int i = 0; i < 3; i++) mob(w, chunk, Arachnophobia.TYPES.get(Kind.SPIDERLING), cx - 2 + i, y, cz + 2, false);
+		int o = Math.max(2, stage() + 1); if (centre.containsValue("?cache")) chest(w, chunk, cx, y, cz, "treasury");
+		if (guards > 0) mob(w, chunk, one, cx + o, y, cz - 1, false);
+		if (guards > 1) mob(w, chunk, two, cx - o, y, cz + 1, false);
+		if (guards > 2) mob(w, chunk, one, cx + 1, y, cz + o, false);
+		if (kind == NEST) for (int i = 0; i < 3; i++) mob(w, chunk, Arachnophobia.TYPES.get(Kind.SPIDERLING), cx - 2 + i, y, cz + o, false);
 		if ((kind == CRYPT || kind == LARDER || kind == NEST || kind == LIBRARY) && hash(seed, 9, 2, 9) < .6 && chunk.contains(cx + 1, y, cz + 1)) { // somebody waits under the ceiling
 			SpiderMob s = Arachnophobia.TYPES.get(hash(seed, 9, 3, 9) < .6 ? Kind.WIDOW : Kind.JUMPER).create(w.toServerWorld(), SpawnReason.STRUCTURE);
 			if (s != null) { s.refreshPositionAndAngles(cx + 1.5, y + hy - 1 - s.getHeight() - .1, cz + 1.5, 0, 0); s.setPersistent(); s.hang(y + hy - 1); w.spawnEntityAndPassengers(s); }

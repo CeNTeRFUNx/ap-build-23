@@ -2822,6 +2822,20 @@
     ]
    },
    {
+    "h": "Signposts and hidden rooms",
+    "x": [
+     {
+      "g": "Use the signpost of a village: it names the nearest dungeon, how far it is and which way."
+     },
+     {
+      "t": "In the catacombs a blind wall may hide a room with two chests. Look for two crumbling stones, one above the other, and strike them."
+     },
+     {
+      "t": "In the great dungeons look for a cage: a chest stands behind its iron bars."
+     }
+    ]
+   },
+   {
     "h": "Five crowns",
     "x": [
      {

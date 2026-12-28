@@ -162,7 +162,7 @@ public final class Props {
 	static List<Block> register() {
 		for (Row r : ROWS) {
 			BlockSoundGroup g = switch (r.sound) { case "bone" -> BlockSoundGroup.BONE; case "metal" -> BlockSoundGroup.CHAIN; case "wool" -> BlockSoundGroup.WOOL; case "wood" -> BlockSoundGroup.WOOD; case "glass" -> BlockSoundGroup.AMETHYST_BLOCK; case "pot" -> BlockSoundGroup.DECORATED_POT; default -> BlockSoundGroup.DEEPSLATE_BRICKS; };
-			ALL.put(r.name, Content.block(r.name, s -> r.name.equals("sarcophagus") || r.name.equals("standing_coffin") ? new Tomb(s, r) : new Prop(s, r), AbstractBlock.Settings.create().mapColor(MapColor.STONE_GRAY).strength(r.sound.equals("pot") ? .2f : 1.4f, r.sound.equals("pot") ? .2f : 5).sounds(g).nonOpaque().luminance(s -> r.light).pistonBehavior(PistonBehavior.DESTROY)));
+			ALL.put(r.name, Content.block(r.name, s -> r.name.equals("sarcophagus") || r.name.equals("standing_coffin") ? new Tomb(s, r) : r.name.equals("signpost") ? new Sign(s, r) : new Prop(s, r), AbstractBlock.Settings.create().mapColor(MapColor.STONE_GRAY).strength(r.sound.equals("pot") ? .2f : 1.4f, r.sound.equals("pot") ? .2f : 5).sounds(g).nonOpaque().luminance(s -> r.light).pistonBehavior(PistonBehavior.DESTROY)));
 		}
 		return new ArrayList<>(ALL.values());
 	}
@@ -204,6 +204,21 @@ public final class Props {
 			}
 		}
 		private static void puff(World w, BlockPos p, BlockState s, double x, double y, double z, ParticleEffect f) { Vec3d v = switch (s.get(FACING)) { case EAST -> new Vec3d(-z, y, x); case SOUTH -> new Vec3d(-x, y, -z); case WEST -> new Vec3d(z, y, -x); default -> new Vec3d(x, y, z); }; w.addParticle(f, p.getX() + .5 + v.x / 16, p.getY() + v.y / 16, p.getZ() + .5 + v.z / 16, 0, 0, 0); }
+	}
+
+	/** The post of a village tells where the nearest evil place is. */
+	public static class Sign extends Prop {
+		private static final net.minecraft.registry.tag.TagKey<net.minecraft.world.gen.structure.Structure> FEARED = net.minecraft.registry.tag.TagKey.of(net.minecraft.registry.RegistryKeys.STRUCTURE, Arachnophobia.id("feared"));
+		Sign(Settings s, Row r) { super(s, r); }
+		@Override protected net.minecraft.util.ActionResult onUse(BlockState s, World world, BlockPos p, net.minecraft.entity.player.PlayerEntity user, net.minecraft.util.hit.BlockHitResult hit) {
+			if (!(world instanceof net.minecraft.server.world.ServerWorld w)) return net.minecraft.util.ActionResult.SUCCESS;
+			if (user.getItemCooldownManager().isCoolingDown(new net.minecraft.item.ItemStack(this))) return net.minecraft.util.ActionResult.CONSUME; user.getItemCooldownManager().set(new net.minecraft.item.ItemStack(this), 60); // the search is not free
+			var list = w.getRegistryManager().getOrThrow(net.minecraft.registry.RegistryKeys.STRUCTURE).getOptional(FEARED); var at = list.isEmpty() ? null : w.getChunkManager().getChunkGenerator().locateStructure(w, list.get(), p, 30, false);
+			if (at == null) { user.sendMessage(net.minecraft.text.Text.translatable("message.arachnophobia_nightmare.sign_none"), true); return net.minecraft.util.ActionResult.SUCCESS; }
+			int dx = at.getFirst().getX() - p.getX(), dz = at.getFirst().getZ() - p.getZ(), way = Math.floorMod((int) Math.round(Math.atan2(dx, -dz) / Math.PI * 4), 8); var id = at.getSecond().getKey().orElseThrow().getValue();
+			user.sendMessage(net.minecraft.text.Text.translatable("message.arachnophobia_nightmare.sign", net.minecraft.text.Text.translatable(id.toTranslationKey("structure")), Math.round(Math.hypot(dx, dz) / 10) * 10, net.minecraft.text.Text.translatable("way.arachnophobia_nightmare." + way)), false);
+			w.playSound(null, p, net.minecraft.sound.SoundEvents.ITEM_BOOK_PAGE_TURN, SoundCategory.BLOCKS, 1, .9f); return net.minecraft.util.ActionResult.SUCCESS;
+		}
 	}
 
 	/** Opens once. Something may be lying on the gold. */

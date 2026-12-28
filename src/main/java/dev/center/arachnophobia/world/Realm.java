@@ -84,8 +84,8 @@ final class Realm {
 	}
 
 	private final String shape; private final long seed; private final Keep keep;
-	Realm(String shape, long seed) { this.shape = shape; this.seed = seed; keep = Keep.of(Town.is(shape) ? shape + "#" + Math.floorMod(seed / 3, Town.VARIANTS) : shape); }
-	Object[][] chests() { return keep.lair != null ? keep.lair.chests.toArray(new Object[0][]) : keep.town == null ? chests(shape) : keep.town.chests.toArray(new Object[0][]); }
+	Realm(String shape, long seed) { this.shape = shape; this.seed = seed; keep = Keep.of(Town.is(shape) ? shape + "#" + Math.floorMod(seed / 3, Town.VARIANTS) : Lair.is(shape) ? shape : shape + "#" + Math.floorMod(seed / 5, 3)); }
+	Object[][] chests() { return keep.lair != null ? keep.lair.chests.toArray(new Object[0][]) : keep.town == null ? java.util.stream.Stream.concat(java.util.Arrays.stream(chests(shape)), keep.caches.stream()).toArray(Object[][]::new) : keep.town.chests.toArray(new Object[0][]); }
 	int[][] folk() { return keep.lair != null ? keep.lair.folk.toArray(new int[0][]) : keep.town == null ? folk(shape) : keep.town.folk.toArray(new int[0][]); }
 	String at(int x, int y, int z) { return keep.at(x, y, z); }
 }

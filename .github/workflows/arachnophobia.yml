@@ -53,9 +53,9 @@ jobs:
     timeout-minutes: 50
     strategy:
       fail-fast: false
-      max-parallel: 5
+      max-parallel: 7
       matrix:
-        scenes: [vastsurvey_1of5, vastsurvey_2of5, vastsurvey_3of5, vastsurvey_4of5, vastsurvey_5of5]
+        scenes: [vastsurvey_1of5, vastsurvey_2of5, vastsurvey_3of5, vastsurvey_4of5, vastsurvey_5of5, prooflairs2, prooflairs3]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4

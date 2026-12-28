@@ -68,7 +68,7 @@ public class LairStructure extends Structure {
 		java.util.ArrayDeque<Door> doors = new java.util.ArrayDeque<>();
 		int turn = r.nextInt(4);
 		for (int d = 0; d < (plan == 1 ? 1 : plan == 2 || plan == 3 ? 2 : 4); d++) { Direction dir = Direction.fromHorizontalQuarterTurns(d + turn); doors.add(new Door(o.offset(dir, ar - 1), dir, 0, false)); }
-		int made = 0, used = 0; boolean stair = !stairs;
+		java.util.List<int[]> plain = new java.util.ArrayList<>(); int made = 0, used = 0; boolean stair = !stairs;
 		java.util.List<Integer> great = new java.util.ArrayList<>(java.util.List.of(Halls.GALLERY, Halls.CHASM, Halls.CISTERN, Halls.ROTUNDA, Halls.HATCHERY, Halls.TEMPLE, Halls.AVIARY, Halls.MAUSOLEUM, Halls.FOUNDRY, Chambers.ABYSS, Chambers.CLOCKWORKS, Chambers.GREATWEB, Chambers.ROOTHALL));
 		if (cave) great = new java.util.ArrayList<>(java.util.List.of(Halls.HATCHERY, Halls.CHASM));
 		java.util.Collections.shuffle(great, new java.util.Random(r.nextLong()));
@@ -93,7 +93,7 @@ public class LairStructure extends Structure {
 			if (hall > 0 && used < great.size() && first == great.get(used)) used++; hall(c, door.at, door.dir, len, drop, r);
 			int kind = up ? LairPiece.CRYPT : kinds.get(made % kinds.size());
 			if (hall > 0) c.addPiece(new LairPiece(theme, hall, end.getX() - w / 2, end.getY() - 2 - deep, end.getZ() - w / 2, w, h + 1 + deep, w, r.nextLong(), deep + 1));
-			else c.addPiece(new LairPiece(theme, kind, end.getX() - w / 2, end.getY() - 1, end.getZ() - w / 2, w, h, w, r.nextLong(), 0));
+			else { c.addPiece(new LairPiece(theme, kind, end.getX() - w / 2, end.getY() - 1, end.getZ() - w / 2, w, h, w, r.nextLong(), 0)); if (!up && !cave && h >= 7) plain.add(new int[] {end.getX(), end.getY(), end.getZ(), w / 2, door.dir.getHorizontalQuarterTurns()}); }
 			if (up) { stair = true; int top = context.chunkGenerator().getHeightInGround(end.getX(), end.getZ(), Heightmap.Type.WORLD_SURFACE_WG, context.world(), context.noiseConfig()); if (top < end.getY() + 14) top = end.getY() + 14;
 				c.addPiece(new LairPiece(theme, LairPiece.STAIRS, end.getX() - 4, end.getY() - 1, end.getZ() - 4, 9, top - end.getY() + 5, 9, r.nextLong(), top)); c.addPiece(new LairPiece(theme, LairPiece.GATE, end.getX() - 9, top - 5, end.getZ() - 9, 19, 29, 19, r.nextLong(), top)); }
 			else made++;
@@ -103,6 +103,12 @@ public class LairStructure extends Structure {
 				case 3 -> { doors.addFirst(door(end, ahead, w, door, false)); if (made % 2 == 0) doors.addFirst(door(end, right, w, door, false)); doors.add(door(end, left, w, door, false)); }
 				default -> { for (Direction dir : new Direction[] {ahead, right, left}) if (plan == 4 || dir == ahead || r.nextInt(3) > 0) doors.add(door(end, dir, w, door, false)); }
 			}
+		}
+		int hidden = 0; for (int[] p : plain) for (int t = 0; t < 3 && hidden < 3; t++) { // behind a wall without a door
+			Direction dir = Direction.fromHorizontalQuarterTurns(p[4] + new int[] {1, 3, 0}[t]); BlockPos m = new BlockPos(p[0], p[1], p[2]).offset(dir, p[3] + 4); boolean ax = dir.getAxis() == Direction.Axis.X; int a = ax ? 4 : 3, b = ax ? 3 : 4;
+			net.minecraft.util.math.BlockBox box = new net.minecraft.util.math.BlockBox(m.getX() - a, m.getY() - 1, m.getZ() - b, m.getX() + a, m.getY() + 5, m.getZ() + b), own = new net.minecraft.util.math.BlockBox(p[0] - p[3], p[1] - 2, p[2] - p[3], p[0] + p[3], p[1] + 40, p[2] + p[3]);
+			boolean cut = false; for (net.minecraft.util.math.BlockBox q : taken) if (q.intersects(box) && !(q.contains(new BlockPos(p[0], p[1], p[2])) && own.contains(new BlockPos(q.getMinX(), q.getMinY() + 1, q.getMinZ())))) cut = true;
+			if (cut || r.nextInt(3) == 0) continue; taken.add(box); hidden++; c.addPiece(new LairPiece(theme, LairPiece.SECRET, box.getMinX(), box.getMinY(), box.getMinZ(), a * 2 + 1, 7, b * 2 + 1, r.nextLong(), dir.getHorizontalQuarterTurns())); break;
 		}
 	}
 
