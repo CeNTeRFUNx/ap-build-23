@@ -80,7 +80,7 @@ final class Yard {
 		@Override public void render(State s, MatrixStack m, VertexConsumerProvider v, int light) {
 			m.push(); m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180 - s.yaw)); float t = s.age * .045f;
 			m.multiply(RotationAxis.POSITIVE_X.rotationDegrees(MathHelper.sin(t) * (s.ship ? .7f : 1.6f))); m.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(MathHelper.sin(t * .73f + 1) * (s.ship ? .9f : 2) + s.side * MathHelper.sin(s.wobble * 3) * Math.min(6, s.wobble * 3)));
-			m.scale(-1, -1, 1); m.translate(0, -1.501f, 0); if (s.pale) Heavy.sail("ghostsails", m, v, light, s.wind, s.age, false, false); Heavy.sail(s.ghost ? "ghostship" : s.ship ? "ship" : "sailboat", m, v, light, s.wind, s.age, s.plated, s.pale); m.pop(); super.render(s, m, v, light);
+			m.scale(-1, -1, 1); m.translate(0, -1.501f, 0); if (s.ghost) light = light & 0xF00000 | Math.max(light & 0xF0, 11 << 4); /* it brings its own pale light */ if (s.pale) Heavy.sail("ghostsails", m, v, light, s.wind, s.age, false, false); Heavy.sail(s.ghost ? "ghostship" : s.ship ? "ship" : "sailboat", m, v, light, s.wind, s.age, s.plated, s.pale); m.pop(); super.render(s, m, v, light);
 		}
 	}
 	private static final class Shot extends EntityRenderer<Vessel.Ball, EntityRenderState> {

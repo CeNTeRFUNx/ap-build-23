@@ -57,7 +57,7 @@ public final class Treasure extends Item {
 	public void inventoryTick(ItemStack s, World world, Entity e, int slot, boolean selected) {
 		if (!(world instanceof ServerWorld w) || !(e instanceof ServerPlayerEntity p) || !selected && p.getOffHandStack() != s || p.age % 10 != 0 || w.getRegistryKey() != World.OVERWORLD) return;
 		NbtCompound n = read(s); if (!n.contains("X")) return; double dx = n.getInt("X") + .5 - p.getX(), dz = n.getInt("Z") + .5 - p.getZ(), d = Math.hypot(dx, dz);
-		if (!n.contains("Y")) { if (d < 40) bury(w, n, s); if (!n.contains("Y")) { point(p, dx, dz, d); return; } }
+		if (!n.contains("Y")) { if (d < 40) bury(w, n, s); if (!n.contains("Y")) { if (d < 12) { double a = p.getRandom().nextDouble() * Math.TAU; n.putInt("X", n.getInt("X") + (int) (Math.cos(a) * 110)); n.putInt("Z", n.getInt("Z") + (int) (Math.sin(a) * 110)); write(s, n); } /* no free ground here: a little farther on */ point(p, dx, dz, d); return; } }
 		BlockPos chest = new BlockPos(n.getInt("X"), n.getInt("Y"), n.getInt("Z")); if (d > 48 || !w.isChunkLoaded(chest)) { point(p, dx, dz, d); return; }
 		if (!(w.getBlockEntity(chest) instanceof Ware.ChestEntity c) || c.getLootTable() == null) { s.decrement(1); p.addExperience(40); p.sendMessage(Text.translatable("message.arachnophobia_nightmare.note.found").formatted(Formatting.GOLD), true); return; }
 		double top = chest.getY() + DEEP + 1.06; for (int i = -5; i <= 5; i++) for (int k = -1; k < 2; k += 2) w.spawnParticles(p, new DustParticleEffect(0xC02828, 1.1f), true, true, chest.getX() + .5 + i * .2, top, chest.getZ() + .5 + i * k * .2, 1, 0, 0, 0, 0);

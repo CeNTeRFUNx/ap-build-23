@@ -34,7 +34,6 @@ import net.minecraft.world.World;
 
 /** It comes out of the dark at whoever sails by night, goes round him, fires, and sends its crew across. By morning it is gone. */
 public class GhostShip extends Vessel {
-	private static final double RING = 24;
 	private static final Map<UUID, Long> MET = new HashMap<>();
 	private int turn = 1, reload = 80, alone, stuck, sunk;
 
@@ -80,8 +79,8 @@ public class GhostShip extends Vessel {
 		LivingEntity prey = w.getClosestPlayer(getX(), getY(), getZ(), 120, e -> e instanceof ServerPlayerEntity p && p.isAlive() && !p.isCreative() && !p.isSpectator()); alone = prey == null ? alone + 1 : 0;
 		if (!dark(w) || alone > 300 || stuck > 240) { fade(w); return; } if (prey == null) return;
 		Vec3d to = prey.getPos().subtract(getPos()); double d = Math.hypot(to.x, to.z);
-		// far away it comes straight on, near it goes round, broadside to him
-		double lean = MathHelper.clamp((d - RING) / 14, -1, 1), want = Math.toDegrees(Math.atan2(-to.x, to.z)) + turn * (90 - lean * 80); setYaw(getYaw() + MathHelper.clamp(MathHelper.wrapDegrees((float) want - getYaw()), -1.7f, 1.7f));
+		// far away it comes straight on, near it goes round, broadside to him; now and then it closes in, so that the crew can leap
+		double ring = age % 900 > 620 ? 7 : 24, lean = MathHelper.clamp((d - ring) / (ring / 2), -1, 1), want = Math.toDegrees(Math.atan2(-to.x, to.z)) + turn * (90 - lean * 80); setYaw(getYaw() + MathHelper.clamp(MathHelper.wrapDegrees((float) want - getYaw()), -1.7f, 1.7f));
 		if (horizontalCollision) { if (stuck++ % 40 == 0) turn = -turn; } else stuck = Math.max(0, stuck - 2);
 		setVelocity(getVelocity().add(getRotationVector(0, getYaw()).multiply(d > 45 ? .055 : .036)));
 		if (--reload <= 0 && d < 44 && d > 6) { reload = 55 + random.nextInt(30); shoot(w, prey); }
