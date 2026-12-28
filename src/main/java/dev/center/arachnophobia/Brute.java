@@ -118,8 +118,8 @@ public class Brute extends Critter {
 
 	/** What a lord leaves behind does not burn in the lava of his own hall. */
 	@Override public net.minecraft.entity.ItemEntity dropStack(ServerWorld w, net.minecraft.item.ItemStack k, float up) { net.minecraft.entity.ItemEntity i = super.dropStack(w, k, up); if (i != null) { i.setInvulnerable(true); i.setGlowing(true); } return i; }
-	@Override
 	private int lone;
+	@Override
 	protected void mobTick(ServerWorld world) {
 		grow(world);
 		if (getCommandTags().contains(Banner.CAPTIVE)) { setTarget(null); getNavigation().stop(); setVelocity(0, getVelocity().y, 0); bar.setVisible(false); if (age % 160 == 0) playSound(SoundEvents.BLOCK_CHAIN_HIT, 2, .5f); if (age % 700 == 0) playSound(roar(), 1.2f, .5f); return; }
