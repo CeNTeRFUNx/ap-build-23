@@ -74,7 +74,7 @@ public class LairStructure extends Structure {
 		java.util.Collections.shuffle(great, new java.util.Random(r.nextLong()));
 		while (!doors.isEmpty() && made < rooms) {
 			Door door = doors.poll();
-			boolean spine = plan == 1 && !door.side; int len = plan == 4 ? 9 + r.nextInt(3) : 9 + r.nextInt(8), drop = plan == 2 ? -(4 + r.nextInt(4)) : r.nextInt(plan == 1 ? 6 : 3) == 0 ? (3 + r.nextInt(4)) * (r.nextBoolean() ? 1 : -1) : 0, w = 13 + r.nextInt(plan == 4 ? 2 : 3) * 2, h = 9 + r.nextInt(5), deep = 0;
+			boolean spine = plan == 1 && !door.side; int len = plan == 4 ? 9 + r.nextInt(3) : 9 + r.nextInt(8), drop = plan == 2 ? -(4 + r.nextInt(4)) : r.nextInt(plan == 1 ? 6 : 3) == 0 ? (3 + r.nextInt(4)) * (r.nextBoolean() ? 1 : -1) : 0, w = 13 + (plan == 4 ? r.nextInt(2) : r.nextInt(3) + (r.nextInt(4) == 0 ? 2 : 0)) * 2, h = 9 + r.nextInt(5) + (w > 17 ? 3 : 0), deep = 0;
 			if (door.at.getY() - drop < o.getY() - 14 || door.at.getY() - drop > o.getY() + (plan == 2 ? 26 : 8)) drop = 0;
 			boolean up = !stair && (plan == 2 ? made > 2 : drop == 0 && (plan != 1 || door.depth > 1)); if (up) drop = 0;
 			int hall = !up && (plan == 1 ? spine && door.depth % 2 == 0 && used < great.size() : made % (plan == 4 ? 5 : 3) == 0 && used < great.size()) ? great.get(used) : -1; // every third room is a great one

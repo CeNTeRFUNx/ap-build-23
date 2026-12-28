@@ -164,7 +164,7 @@ public class LairPiece extends StructurePiece {
 		if (kind == ARENA) s = arena(x, y, z, dx, dz, up, H, hy, h, n);
 		else if (up == 0) s = ground(x, z, ax, az, far, H, h);
 		else if (far == H || up == hy) return far == H && near <= 2 && up <= 6 ? "x" : "full"; else if (shell(x, y, z, dx, dz, up, H, hy)) return "full";
-		else { s = furnish(dx, dz, ax, az, far, near, up, H, hy, h, n); if (s == null && ax == H - 3 && az == H - 3 && kind != GARDEN && kind != WELL && kind != PRISON && kind != MINE) return "full"; }
+		else { s = furnish(dx, dz, ax, az, far, near, up, H, hy, h, n); if (s == null && ax == H - 3 && az == H - 3 && form() < 7 && kind != GARDEN && kind != WELL && kind != PRISON && kind != MINE) return "full"; }
 		return s == null ? kind == ARENA ? "x" : "air" : s.isAir() ? "air" : s.isOpaqueFullCube() ? "full" : "x";
 	}
 
@@ -259,10 +259,11 @@ public class LairPiece extends StructurePiece {
 	private int form = -1;
 	private int form() {
 		if (form >= 0) return form; if (kind == PRISON || kind == MINE || cave()) return form = cave() ? 4 : 0;
+		if (kind != THRONE && kind != BARRACKS && kind != TREASURY && kind != SHRINE && hash(seed, 6, 7, 8) < .55) return form = 6 + (int) (hash(seed, 8, 7, 6) * 5);
 		int[] of = switch (theme) { case "nether", "rust" -> new int[] {3, 0, 1, 2}; case "crystal", "rime" -> new int[] {4, 2, 3}; case "mire", "spore" -> new int[] {4, 1, 2}; case "web", "honey" -> new int[] {4, 2, 5}; case "bone", "tomb" -> new int[] {1, 5, 3}; case "end", "lunar" -> new int[] {2, 5, 3}; case "sang" -> new int[] {5, 2, 4}; default -> new int[] {0, 1, 2, 3, 5}; };
 		return form = of[(int) (hash(seed, 6, 6, 6) * of.length)];
 	}
-	/** 0: beams, 1: a barrel, 2: an octagon under a dome, 3: steps of stone, 4: grown, not built, 5: two barrels crossing. */
+	/** 0: beams, 1: a barrel, 2: an octagon under a dome, 3: steps of stone, 4: grown, not built, 5: two barrels crossing, 6: round under a dome, 7: a cross, 8 and 9: long and narrow, 10: six corners under a steep roof. */
 	private boolean shell(int x, int y, int z, int dx, int dz, int up, int H, int hy) {
 		int ax = Math.abs(dx), az = Math.abs(dz), far = Math.max(ax, az), near = Math.min(ax, az); if (near <= 2 && up <= 5 || up < 1) return false; double low = 5, high = hy - 1, rise = high - low, q = H - .5;
 		return switch (form()) {
@@ -271,6 +272,10 @@ public class LairPiece extends StructurePiece {
 			case 3 -> up > low && far > H - 1 - (up - low) * (H - 2) / (rise + 1);
 			case 4 -> { double w = noise(x * .31, y * .31, z * .31), r = Math.hypot(ax, az) / (H + 1.2); yield Math.pow(r, 5) + Math.pow(Math.max(0, up - 2) / (double) (hy - 1), 3) + (w - .5) * .55 > 1.02; }
 			case 5 -> up > low + rise * Math.sqrt(Math.max(0, 1 - Math.pow(near / q, 2))) + .2;
+			case 6 -> { double r = Math.hypot(ax, az); yield r > H - .4 || up > low - 1 + (rise + 1) * Math.sqrt(Math.max(0, 1 - Math.pow(r / q, 2))) + .3; }
+			case 7 -> { int arm = Math.max(3, (int) (H * .52)); yield near > arm || up > low + 1 + (rise - 1) * Math.sqrt(Math.max(0, 1 - Math.pow(Math.min(ax <= arm ? ax : H, az <= arm ? az : H) / (arm + .6), 2))) + .2; }
+			case 8, 9 -> { int a = form() == 8 ? ax : az, half = Math.max(4, (int) (H * .66)); yield a > half || up > low + rise * Math.sqrt(Math.max(0, 1 - Math.pow(a / (half + .5), 2))) + .2; }
+			case 10 -> { double d = Math.max(ax, ax * .5 + az * .866); yield d > H - .6 || up > high + .5 - Math.max(0, d - 1.5) * (rise + 1) / (H + 1.5); }
 			default -> false;
 		};
 	}
@@ -468,7 +473,7 @@ public class LairPiece extends StructurePiece {
 		if (shell(x, y, z, dx, dz, up, H, hy)) return w.getBlockState(p).isOf(Blocks.CAVE_AIR) ? null : form() == 4 ? (h < .025 ? lamp() : (n > .6 ? look().soil : n < .3 ? look().worn : look().rock).getDefaultState()) : h < .012 ? lamp() : wall(x, y, z, up == 4 ? 3 : up);
 		BlockState s = furnish(dx, dz, ax, az, far, near, up, H, hy, h, n);
 		if (s != null) return s; s = ceiling(dx, dz, up, H, hy); if (s != null) return s;
-		if (ax == H - 3 && az == H - 3 && kind != GARDEN && kind != WELL && kind != PRISON && kind != MINE) return up == 3 ? lamp() : up == 1 ? look().plinth.getDefaultState() : look().pillar.getDefaultState();
+		if (ax == H - 3 && az == H - 3 && form() < 7 && kind != GARDEN && kind != WELL && kind != PRISON && kind != MINE) return up == 3 ? lamp() : up == 1 ? look().plinth.getDefaultState() : look().pillar.getDefaultState();
 		if (n > (kind == NEST ? .74 : .86) && h < .33 && !(near <= 1 && up < 3)) return WEB;
 		return AIR;
 	}
@@ -488,7 +493,7 @@ public class LairPiece extends StructurePiece {
 
 	private java.util.Map<Integer, String> centre;
 	/** Rooms with a clear rhythm: half columns opposite the pillars and a cornice. */
-	private boolean bays() { return kind != MINE && kind != GARDEN && kind != PRISON && kind != WELL && kind != BARRACKS && form() != 4; }
+	private boolean bays() { return kind != MINE && kind != GARDEN && kind != PRISON && kind != WELL && kind != BARRACKS && form() != 4 && form() < 6; }
 	/** What stands in the middle of the room, as a map of the plan. Returns half its width, 0: nothing. */
 	private synchronized int stage() {
 		int H = (getBoundingBox().getMaxX() - getBoundingBox().getMinX()) / 2, hy = getBoundingBox().getMaxY() - getBoundingBox().getMinY();
@@ -511,7 +516,7 @@ public class LairPiece extends StructurePiece {
 		if (up == 0) return (as == 0 || along == 5 ? l.tile2 : l.tile).getDefaultState(); if (as == 3 || along == 8 || up == 6) return up == 6 && as == 0 && along == 5 ? lamp() : wall(x, y, z, 3);
 		boolean corner = as == 2 && (along == 2 || along == 7); if (corner) return up == 5 ? l.trim.getDefaultState() : l.pillar.getDefaultState();
 		if (up == 5) return as == 2 || along == 2 || along == 7 ? l.slab.getDefaultState().with(SlabBlock.TYPE, SlabType.TOP) : null_(h);
-		if (along == 7 && as == 1 && up == 1) return ware("hoard"); if (along == 7 && as == 0) return up == 1 ? l.trim.getDefaultState() : up == 2 ? candles(h) : AIR; if (as == 2 && up == 1) return along == 3 ? candles(h) : h < .3 ? ware("skull_pile") : h < .55 ? ware("tall_urn") : h < .7 ? ware("book_pile") : AIR; if (as == 2 && up == 3 && along == 5) return ware("bone_sconce").with(Properties.HORIZONTAL_FACING, ax ? side > 0 ? Direction.NORTH : Direction.SOUTH : side > 0 ? Direction.WEST : Direction.EAST);
+		if (along == 7 && as == 1 && up == 1) return Colossus.state("hoard"); if (along == 7 && as == 0) return up == 1 ? l.trim.getDefaultState() : up == 2 ? candles(h) : AIR; if (as == 2 && up == 1) return along == 3 ? candles(h) : h < .3 ? Colossus.state("skull_pile") : h < .55 ? Colossus.state("tall_urn") : h < .7 ? Colossus.state("book_pile") : AIR; if (as == 2 && up == 3 && along == 5) return Colossus.state("bone_sconce").with(Properties.HORIZONTAL_FACING, ax ? side > 0 ? Direction.NORTH : Direction.SOUTH : side > 0 ? Direction.WEST : Direction.EAST);
 		return up == 1 && as <= 1 && along > 2 && along < 6 ? Blocks.RED_CARPET.getDefaultState() : h < .04 ? WEB : AIR;
 	}
 	private static BlockState null_(double h) { return h < .12 ? WEB : AIR; }
