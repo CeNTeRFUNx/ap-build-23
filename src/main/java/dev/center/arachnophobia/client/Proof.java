@@ -70,7 +70,7 @@ final class Proof {
 		t.runOnServer(s -> { wipe(s); var p = me(s); p.clearStatusEffects(); p.extinguish(); p.setHealth(p.getMaxHealth()); p.getHungerManager().setFoodLevel(20); p.getInventory().clear(); p.fallDistance = 0; p.requestTeleport(.5, Y, 8.5); });
 	}
 	private static void stand(ServerPlayerEntity p, double x, double y, double z, Vec3d at) {
-		Vec3d d = at.subtract(x, y + p.getStandingEyeHeight(), z); p.refreshPositionAndAngles(x, y, z, (float) Math.toDegrees(Math.atan2(-d.x, d.z)), (float) -Math.toDegrees(Math.atan2(d.y, Math.hypot(d.x, d.z)))); p.headYaw = p.prevHeadYaw = p.getYaw();
+		Vec3d d = at.subtract(x, y + p.getStandingEyeHeight(), z); p.refreshPositionAndAngles(x, y, z, (float) Math.toDegrees(Math.atan2(-d.x, d.z)), (float) -Math.toDegrees(Math.atan2(d.y, Math.hypot(d.x, d.z)))); p.headYaw = p.prevHeadYaw = p.getYaw(); p.networkHandler.requestTeleport(x, y, z, p.getYaw(), p.getPitch()); // the client has to hear of it, or it walks back
 	}
 	private static MobEntity put(MinecraftServer s, EntityType<?> type, double x, double z, boolean calm) {
 		if (!(type.create(s.getOverworld(), SpawnReason.COMMAND) instanceof MobEntity m)) return null; m.refreshPositionAndAngles(x, Y, z, 0, 0); m.bodyYaw = m.headYaw = 0; m.setPersistent(); m.setAiDisabled(calm); s.getOverworld().spawnEntity(m); return m;
