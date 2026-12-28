@@ -297,7 +297,7 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 		AXE_CAPTAIN(280, 14, .28, 1.3f, 3.0f, t -> t.like("chitinknight", .9).armor(12)), CROW_CAPTAIN(230, 12, .30, 1.1f, 3.2f, t -> t.like("puppeteer", .8).armor(6)), NOOSE_CAPTAIN(250, 13, .28, 1.1f, 3.4f, t -> t.like("gravewarden", 1.2).armor(8)),
 		SIEGEBREAKER(850, 20, .27, 3.6f, 4.6f, t -> t.like("mawking", .55).armor(14)), CHAINED_KING(1100, 19, .27, 3.0f, 5.0f, t -> t.like("gravewarden", .55).armor(12)),
 		/** the islands and the hall at the end of the thread */
-		KEEPER(700, 18, .27, 1.7f, 4.4f, t -> t.like("ashlich", .8).armor(9)), WRECKBACK(1000, 20, .26, 4.6f, 4.6f, t -> t.like("mawking", .6).armor(16)), WEAVER(1900, 23, .29, 3.8f, 6.4f, t -> t.like("mawking", 1.2).armor(12));
+		KEEPER(700, 18, .27, 1.7f, 4.4f, t -> t.like("ashlich", .8).armor(9)), WRECKBACK(1000, 20, .26, 4.6f, 4.6f, t -> t.like("mawking", .6).armor(16)), FATEWEAVER(1900, 23, .29, 3.8f, 6.4f, t -> t.like("mawking", 1.2).armor(12));
 
 		/** One of the great guards. */
 		public boolean golem() { return ordinal() >= IRON_COLOSSUS.ordinal() && ordinal() <= COPPER_SENTINEL.ordinal(); }
@@ -356,7 +356,7 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 			case GREAT_WHITE, TIGER_SHARK, HAMMERHEAD, WHALE_SHARK -> "shark"; case OCTOPUS, GIANT_SQUID, KRAKEN_ARM -> "squid"; case VELOCIRAPTOR, COMPSOGNATHUS, DILOPHOSAURUS, PTERANODON -> "raptor"; case TRICERATOPS, STEGOSAURUS, ANKYLOSAURUS, HIPPO, BISON -> "horned"; case BRACHIOSAURUS, PARASAUROLOPHUS -> "longneck"; case CROCODILE, KOMODO, SPINOSAURUS -> "croc";
 			case ABYSSAL -> "whale"; case MEGALODON -> "megalodon"; case KRAKEN -> "kraken"; case TYRANT_REX -> "tyrant"; case CROC_KING -> "nileking"; case SNOW_MOOSE -> "wintermoose"; default -> lord() ? id() : sea() ? "fish" : null; }; }
 		/** Has recordings of its own: calls, a cry, a last breath, a roar and the sound of its blow. */
-		boolean lord() { return switch (this) { case BUTCHER, BRIDE, HEADSMAN, ASHLICH, CLOCKMAKER, MOTHQUEEN, ICEGIANT, HYDRA, MIRRORKNIGHT, ROTTREE, VOIDHERALD, ORGANIST, PHARAOH, SWARMQUEEN, TIDELORD, DEADLAMP, ELDERPEDE, PYREMARSHAL, JUNGLE_KING, TITANOBOA, AXE_CAPTAIN, CROW_CAPTAIN, NOOSE_CAPTAIN, SIEGEBREAKER, CHAINED_KING, PROGENITOR, KEEPER, WRECKBACK, WEAVER -> true; default -> false; }; }
+		boolean lord() { return switch (this) { case BUTCHER, BRIDE, HEADSMAN, ASHLICH, CLOCKMAKER, MOTHQUEEN, ICEGIANT, HYDRA, MIRRORKNIGHT, ROTTREE, VOIDHERALD, ORGANIST, PHARAOH, SWARMQUEEN, TIDELORD, DEADLAMP, ELDERPEDE, PYREMARSHAL, JUNGLE_KING, TITANOBOA, AXE_CAPTAIN, CROW_CAPTAIN, NOOSE_CAPTAIN, SIEGEBREAKER, CHAINED_KING, PROGENITOR, KEEPER, WRECKBACK, FATEWEAVER -> true; default -> false; }; }
 		float key() { return switch (this) { case BLACK_BEAR -> 1.15f; case WHITE_BEAR -> .88f; case ABYSSAL -> .5f; case LIONESS -> 1.1f; case TIGER -> .95f; case SNOW_LEOPARD -> 1.35f; case RHINO -> .72f; case NARWHAL -> 1.35f; case TIGER_SHARK -> 1.1f; case HAMMERHEAD -> 1.2f; case WHALE_SHARK -> .7f; case GIANT_SQUID -> .75f; case OCTOPUS -> 1.3f; case COMPSOGNATHUS -> 1.7f; case DILOPHOSAURUS -> .85f; case PTERANODON -> 1.2f;
 			case STEGOSAURUS -> .85f; case ANKYLOSAURUS -> .78f; case PARASAUROLOPHUS -> 1.45f; case KOMODO -> 1.35f; case SPINOSAURUS -> .8f; default -> 1; }; }
 		/** What it does besides biting. */

@@ -647,6 +647,32 @@
   ],
   "subtitle": "subtitles.arachnophobia_nightmare.embertort_idle"
  },
+ "fateweaver_death": {
+  "sounds": [
+   "arachnophobia_nightmare:fateweaver_death1"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.fateweaver_death"
+ },
+ "fateweaver_hurt": {
+  "sounds": [
+   "arachnophobia_nightmare:fateweaver_hurt1",
+   "arachnophobia_nightmare:fateweaver_hurt2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.fateweaver_hurt"
+ },
+ "fateweaver_idle": {
+  "sounds": [
+   "arachnophobia_nightmare:fateweaver_idle1",
+   "arachnophobia_nightmare:fateweaver_idle2"
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.fateweaver_idle"
+ },
+ "fateweaver_strike": {
+  "sounds": [
+   "arachnophobia_nightmare:fateweaver_strike1",
+   "arachnophobia_nightmare:fateweaver_strike2"
+  ]
+ },
  "fish_death": {
   "sounds": [
    "arachnophobia_nightmare:fish_death"
@@ -2007,6 +2033,15 @@
   ],
   "subtitle": "subtitles.arachnophobia_nightmare.roar_emperor"
  },
+ "roar_fateweaver": {
+  "sounds": [
+   {
+    "name": "arachnophobia_nightmare:roar_fateweaver1",
+    "attenuation_distance": 64
+   }
+  ],
+  "subtitle": "subtitles.arachnophobia_nightmare.roar_fateweaver"
+ },
  "roar_gravewarden": {
   "sounds": [
    {
@@ -2348,15 +2383,6 @@
    }
   ],
   "subtitle": "subtitles.arachnophobia_nightmare.roar_voidmother"
- },
- "roar_weaver": {
-  "sounds": [
-   {
-    "name": "arachnophobia_nightmare:roar_weaver1",
-    "attenuation_distance": 64
-   }
-  ],
-  "subtitle": "subtitles.arachnophobia_nightmare.roar_weaver"
  },
  "roar_wintermoose": {
   "sounds": [
@@ -3038,32 +3064,6 @@
    "arachnophobia_nightmare:walrus_idle2"
   ],
   "subtitle": "subtitles.arachnophobia_nightmare.walrus_idle"
- },
- "weaver_death": {
-  "sounds": [
-   "arachnophobia_nightmare:weaver_death1"
-  ],
-  "subtitle": "subtitles.arachnophobia_nightmare.weaver_death"
- },
- "weaver_hurt": {
-  "sounds": [
-   "arachnophobia_nightmare:weaver_hurt1",
-   "arachnophobia_nightmare:weaver_hurt2"
-  ],
-  "subtitle": "subtitles.arachnophobia_nightmare.weaver_hurt"
- },
- "weaver_idle": {
-  "sounds": [
-   "arachnophobia_nightmare:weaver_idle1",
-   "arachnophobia_nightmare:weaver_idle2"
-  ],
-  "subtitle": "subtitles.arachnophobia_nightmare.weaver_idle"
- },
- "weaver_strike": {
-  "sounds": [
-   "arachnophobia_nightmare:weaver_strike1",
-   "arachnophobia_nightmare:weaver_strike2"
-  ]
  },
  "web_shoot": {
   "sounds": [

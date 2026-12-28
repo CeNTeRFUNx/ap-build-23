@@ -589,7 +589,7 @@
       "b": "progenitor"
      },
      {
-      "b": "weaver"
+      "b": "fateweaver"
      }
     ]
    }
@@ -964,7 +964,7 @@
     "h": "The Weaver",
     "x": [
      {
-      "m": "arachnophobia_nightmare:weaver",
+      "m": "arachnophobia_nightmare:fateweaver",
       "t": "The last one. At two thirds and at one third she hides her life in four spindles."
      },
      {

@@ -51,10 +51,10 @@ public final class Loom {
 		for (ServerPlayerEntity p : w.getPlayers()) if (p.getY() < Y - 30) { enter(p, w); p.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 60, 1)); }
 		long now = w.getServer().getOverworld().getTime(); // she is woven anew after a day
 		if (w.getPlayers().stream().noneMatch(p -> p.isAlive() && !p.isSpectator() && p.age > 60 && p.getZ() < 30 && now - p.getAttachedOrElse(DONE, -24000L) >= 24000)) return;
-		if (!w.getEntitiesByType(Arachnophobia.CRITTERS.get(Critter.Species.WEAVER), new Box(-70, 0, -70, 70, 190, 70), e -> true).isEmpty()) return;
-		Critter c = Arachnophobia.CRITTERS.get(Critter.Species.WEAVER).create(w, SpawnReason.TRIGGERED); if (c == null) return;
+		if (!w.getEntitiesByType(Arachnophobia.CRITTERS.get(Critter.Species.FATEWEAVER), new Box(-70, 0, -70, 70, 190, 70), e -> true).isEmpty()) return;
+		Critter c = Arachnophobia.CRITTERS.get(Critter.Species.FATEWEAVER).create(w, SpawnReason.TRIGGERED); if (c == null) return;
 		for (BlockPos q : BlockPos.iterate(-18, Y, -18, 18, Y + 3, 18)) if (w.getBlockState(q).isOf(spool())) w.removeBlock(q, false);
-		c.refreshPositionAndAngles(.5, Y, -14.5, 0, 0); c.addCommandTag(Brute.LORD); w.spawnEntity(c); w.playSound(null, new BlockPos(0, Y, -14), Arachnophobia.sound("roar_weaver"), SoundCategory.HOSTILE, 5, .8f);
+		c.refreshPositionAndAngles(.5, Y, -14.5, 0, 0); c.addCommandTag(Brute.LORD); w.spawnEntity(c); w.playSound(null, new BlockPos(0, Y, -14), Arachnophobia.sound("roar_fateweaver"), SoundCategory.HOSTILE, 5, .8f);
 		for (ServerPlayerEntity p : w.getPlayers()) { Net.send(p, new Net.Shake(0, Y, -14, 1)); p.sendMessage(Text.translatable("message.arachnophobia_nightmare.loom.awake").formatted(Formatting.DARK_RED), true); }
 	}
 	static Block spool() { return Props.ALL.get("fate_spindle"); }

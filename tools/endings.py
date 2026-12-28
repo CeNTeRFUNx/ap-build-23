@@ -228,11 +228,11 @@ def wreckback(s): # the ship he stole goes down at last, with him under it
     s.plant(72).m('body',0,14,r=(-14,0,0),p=(0,-6,0),e='o').m('arm[LR]',0,14,r=(-40,0,0),e='o').m('claw[LR]',0,14,r=(0,-30,0),mir=True).drop('mast',22,(1.8,-1.4,1),(1,0,4)).m('body',20,36,r=(8,0,12),p=(0,8,0)).m('body',38,54,r=(8,0,-22),p=(0,8,0)).m('ship',40,60,r=(-6,0,-26),e='i').drop('ship',60,(-1.6,-1.8,.6),(1,0,3)).m('body',60,76,r=(-2,0,10),p=(0,60,0),e='b').m('arm[LR]',60,78,r=(50,0,0),e='b').m('eye[LR]',70,88,r=(40,0,20),mir=True).shake('mp\\d',10,96,16,.8,0)
     snd(s,2,'wreckback_death',1.6,.8);snd(s,20,'h_creak',1.8,.5);thud(s,38,1.2,'WOOD',5);thud(s,73,2.,'DUST',8);pt(s,74,'splash',120,.6,3,.3)
 @d
-def weaver(s): # unravels: thread by thread, leg by leg, until only the mask looks up
+def fateweaver(s): # unravels: thread by thread, leg by leg, until only the mask looks up
     O=[2,5,0,7,3,4,1,6];s.plant(100).m('torso',0,16,r=(-16,0,0),e='o').m('head',0,16,r=(-30,0,0),e='o').m('ar[LR]|as[LR]',0,18,r=(-60,0,40),mir=True,e='o').shake('torso|head',12,60,5,1.7)
     for i,q in enumerate(O):s.m(f'leg{q}',18+i*5,32+i*5,k=.04,e='i');snd(s,18+i*5,'pw_slash',.7,1.5+i*.05);fx(s,18+i*5,'THREAD','WEB',3.4,.2,20);s.m('body',18+i*5,28+i*5,r=(1.4,0,4 if q%2 else -4),p=(0,3,0))
     s.m('v\\d',20,70,k=.1).m('tail',24,76,k=.3).m('ar[LR]|as[LR]|arf[LR]|asf[LR]',50,78,k=.2).m('body',60,82,p=(0,80,0),r=(10,0,0),e='b').drop('head',70,(0,-1.4,-1.6),(2,1,3)).m('torso|body',72,92,k=.3)
-    snd(s,2,'weaver_death',1.8,.8);snd(s,60,'h_scream',1.3,.8)
+    snd(s,2,'fateweaver_death',1.8,.8);snd(s,60,'h_scream',1.3,.8)
     for t in range(20,96,6):pt(s,t,'item_cobweb',24,2.6-t*.02,1.6,.1)
     thud(s,79,1.2,'WEB',6);fx(s,90,'RING','WEB',.1,9,40)
 def make(names=None):

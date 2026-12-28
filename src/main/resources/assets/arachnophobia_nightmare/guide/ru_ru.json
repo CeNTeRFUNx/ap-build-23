@@ -589,7 +589,7 @@
       "b": "progenitor"
      },
      {
-      "b": "weaver"
+      "b": "fateweaver"
      }
     ]
    }
@@ -964,7 +964,7 @@
     "h": "Ткачиха",
     "x": [
      {
-      "m": "arachnophobia_nightmare:weaver",
+      "m": "arachnophobia_nightmare:fateweaver",
       "t": "Последняя. На двух третях и на трети здоровья прячет жизнь в четыре веретена."
      },
      {

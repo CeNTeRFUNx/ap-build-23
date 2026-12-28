@@ -1,6 +1,6 @@
 """1.18: three who were not there before: the Keeper of the lighthouse, the Wreckback of the pirate bay, the Weaver. a, b, c are thoughts; PICK is the choice."""
 from arach23 import *
-VAR3={};PICK=dict(keeper='c',wreckback='a',weaver='a')
+VAR3={};PICK=dict(keeper='c',wreckback='a',fateweaver='a')
 def mk(n,v,wh,ru,en,parts,idle=(),walk=(),clips=None,tw=256):
     P=[]
     for p in parts:P+=p if isinstance(p,list) else [p]
@@ -108,7 +108,7 @@ TC=dict(arc=dict(arR=R2([0,0,0,0],[13,-60,0,-70],[17,-40,0,50],[28,0,0,0]),torso
  call=dict(arL=R2([0,0,0,0],[12,-140,0,20],[32,-150,0,10],[46,0,0,0]),arR=R2([0,0,0,0],[12,-140,0,-20],[32,-150,0,-10],[46,0,0,0]),asL=R2([0,0,0,0],[12,-90,0,60],[32,-90,0,70],[46,0,0,0]),asR=R2([0,0,0,0],[12,-90,0,-60],[32,-90,0,-70],[46,0,0,0]),head=R2([0,0,0,0],[12,-40,0,0],[32,-44,0,0],[46,0,0,0]),torso=R2([0,0,0,0],[12,-14,0,0],[32,-16,0,0],[46,0,0,0])),
  charge=dict(body=R2([0,0,0,0],[14,-14,0,0],[18,14,0,0],[34,12,0,0],[46,0,0,0]),torso=R2([0,0,0,0],[14,-10,0,0],[18,44,0,0],[34,40,0,0],[46,0,0,0]),head=R2([0,0,0,0],[18,-40,0,0],[34,-36,0,0],[46,0,0,0]),arL=R2([0,0,0,0],[14,40,0,0],[18,-80,0,20],[34,-76,0,20],[46,0,0,0]),arR=R2([0,0,0,0],[14,40,0,0],[18,-80,0,-20],[34,-76,0,-20],[46,0,0,0])))
 TC=dict(arc=TC['arc'],slam=TC['slam'],spit=TC['spit'],call=TC['call'],charge=TC['charge'],spikes=TC['slam'],pull=TC['call'],meteor=TC['spit'],dark=TC['call'])
-def weaver(v,parts):mk('weaver',v,(3.8,6.4),'Ткачиха','The Weaver',parts,TI,[w('torso',2,2,.3),w('tail',0,2,.3)],TC)
+def weaver(v,parts):mk('fateweaver',v,(3.8,6.4),'Ткачиха','The Weaver',parts,TI,[w('torso',2,2,.3),w('tail',0,2,.3)],TC)
 def veil(par,r,y,z,l,rr,t,k=8,arc=(90,270),flare=10,holes=.2):
     o=[]
     for i in range(k):a=np.radians(arc[0]+(arc[1]-arc[0])*i/(k-1));h=l*(.8+.2*((i*3)%4)/3);o+=[(f'v{i}',par,(np.sin(a)*r,y,z-np.cos(a)*r),(-flare,-np.degrees(a),0),[N(-3.6,-h*.55,-.4,7.2,h*.56,.8,rr,t,'cloth'),N(-3,-h,-.3,6,h*.47,.7,rr,t-1,'cloth',holes=holes)])]

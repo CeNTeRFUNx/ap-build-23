@@ -89,7 +89,7 @@ public final class Overlay {
 		if (!always && !Config.I.bossBars || !(bar.getName().getContent() instanceof TranslatableTextContent t) || !t.getKey().startsWith("entity." + Arachnophobia.ID + ".")) return null;
 		String id = t.getKey().substring(t.getKey().lastIndexOf('.') + 1);
 		for (Kind k : Kind.values()) if (k.boss && k.id().equals(id)) return new Style(id, k.tier == Kind.Tier.COLOSSAL ? 2 : k.tier == Kind.Tier.BOSS ? 1 : 0);
-		for (dev.center.arachnophobia.Critter.Species s : dev.center.arachnophobia.Critter.Species.values()) if (s.mini && s.id().equals(id)) return new Style(id, switch (s) { case PROGENITOR, WEAVER -> 2; case WRECKBACK -> 1; default -> 0; });
+		for (dev.center.arachnophobia.Critter.Species s : dev.center.arachnophobia.Critter.Species.values()) if (s.mini && s.id().equals(id)) return new Style(id, switch (s) { case PROGENITOR, FATEWEAVER -> 2; case WRECKBACK -> 1; default -> 0; });
 		return null;
 	}
 
