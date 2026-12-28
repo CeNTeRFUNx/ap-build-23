@@ -35,6 +35,7 @@ public class ArachnophobiaClient implements ClientModInitializer {
 		BlockRenderLayerMap.INSTANCE.putBlock(Content.PORTAL, RenderLayer.getTranslucent());
 
 		ClientPlayNetworking.registerGlobalReceiver(Net.Omen.ID, (p, c) -> c.client().execute(() -> Atmosphere.omen = p.what())); ClientPlayNetworking.registerGlobalReceiver(Net.Tally.ID, (p, c) -> c.client().execute(() -> Guide.KILLS.putAll(p.kills())));
+		ClientPlayNetworking.registerGlobalReceiver(Net.Notes.ID, (p, c) -> c.client().execute(() -> c.client().setScreen(new NoticeScreen(p))));
 		ClientPlayNetworking.registerGlobalReceiver(Net.Scare.ID, (p, c) -> c.client().execute(() -> Scares.play(p.face())));
 		ClientPlayNetworking.registerGlobalReceiver(Net.Cine.ID, (p, c) -> c.client().execute(() -> Cinema.play(p.keys(), p.focus())));
 		ClientPlayNetworking.registerGlobalReceiver(Net.Fear.ID, (p, c) -> c.client().execute(() -> { Atmosphere.sanity = p.sanity(); Atmosphere.threat = p.threat(); Audio.inLair = p.lair(); }));

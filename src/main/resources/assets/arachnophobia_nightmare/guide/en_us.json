@@ -329,6 +329,34 @@
       "t": "Foes nearby glow through walls."
      }
     ]
+   },
+   {
+    "h": "The notice board",
+    "x": [
+     {
+      "w": "arachnophobia_nightmare:notice_board",
+      "t": "Stands in the square. Three sheets: a hunt or a want, blood or a captive, a road. Take one."
+     },
+     {
+      "t": "The nomad follows you; two ambushes lie on the road. Word is given by itself when you enter the village."
+     },
+     {
+      "r": [
+       "minecraft:paper",
+       "minecraft:paper",
+       "minecraft:paper",
+       "minecraft:oak_planks",
+       "minecraft:oak_planks",
+       "minecraft:oak_planks",
+       "minecraft:stick",
+       "",
+       "minecraft:stick"
+      ],
+      "o": "arachnophobia_nightmare:notice_board",
+      "n": 1,
+      "l": "Craft one where somebody lives."
+     }
+    ]
    }
   ]
  },
@@ -850,6 +878,21 @@
      },
      {
       "t": "It guards the place where it was made. Mend it with its own stuff."
+     }
+    ]
+   },
+   {
+    "h": "An outpost of your own",
+    "x": [
+     {
+      "t": "Kill the captain in his outpost: the soldiers run, the flags change, a garrison comes with an iron colossus and traders."
+     },
+     {
+      "m": "arachnophobia_nightmare:silkguard",
+      "t": "Once a day he hands over the tribute: emeralds, iron, arrows, bread."
+     },
+     {
+      "t": "At night the Banner may come back. If the garrison dies, the outpost is lost."
      }
     ]
    }
@@ -1494,6 +1537,17 @@
       "t": "The Fathomless. It is dark down there, and it goes by. Not always by."
      }
     ]
+   },
+   {
+    "h": "The hall against you",
+    "x": [
+     {
+      "t": "In a lair, at half of the boss's health the torches go out and pillars fall. A red ring at the foot: step away."
+     },
+     {
+      "t": "At a quarter the floor cracks. Beneath is a pit with webs; one can climb out."
+     }
+    ]
    }
   ]
  },
@@ -1790,6 +1844,21 @@
      {
       "m": "arachnophobia_nightmare:hellhound",
       "t": "Hellhound. Two maws, a whole pack."
+     }
+    ]
+   },
+   {
+    "h": "Dread at home",
+    "x": [
+     {
+      "w": "arachnophobia_nightmare:spider_tracks",
+      "t": "From the fifth day something walks round your bed at night. It leaves tracks, later claws on the walls."
+     },
+     {
+      "t": "Then a villager goes missing. He hangs in a nest a hundred metres off; the line over your hotbar leads there. Kill the guards and use him. After three days he comes back himself."
+     },
+     {
+      "t": "A bed by a window: sometimes it waits until you sleep. The rule arachnophobiaEvents turns it off."
      }
     ]
    }

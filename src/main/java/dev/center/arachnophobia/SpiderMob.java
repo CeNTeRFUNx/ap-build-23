@@ -343,6 +343,7 @@ public class SpiderMob extends SpiderEntity implements Combat.Limbed, Plague.Hos
 		if (swing > 0 && --swing == 0 && prey != null) { land(world, prey); prey = null; }
 		LivingEntity target = getTarget();
 		if (bossBar != null) { bossBar.setPercent(getHealth() / getMaxHealth()); Combat.bar(bossBar, this, kind.tier.ordinal() >= 2); bossBar.setVisible(!isDormant() && (target != null || kind.tier.ordinal() >= 2)); }
+		if (kind.tier != Tier.COMMON) Arena.tick(world, this, Fx.WEB);
 		if (tickThread(world)) return;
 		if (tickLull()) return;
 		if (tickWake(world)) return;

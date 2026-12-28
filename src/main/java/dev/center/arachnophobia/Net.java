@@ -121,7 +121,21 @@ public final class Net {
 		@Override public Id<Tally> getId() { return ID; }
 	}
 
+	/** The board of a village: three notes, what the reader has taken already and how far he is. */
+	public record Notes(long at, List<String> notes, String mine, int done) implements CustomPayload {
+		public static final Id<Notes> ID = new Id<>(Arachnophobia.id("notes"));
+		public static final PacketCodec<RegistryByteBuf, Notes> CODEC = PacketCodec.of((v, buf) -> { buf.writeLong(v.at); buf.writeVarInt(v.notes.size()); for (String s : v.notes) buf.writeString(s); buf.writeString(v.mine); buf.writeInt(v.done); }, buf -> { long at = buf.readLong(); int n = Math.min(8, buf.readVarInt()); List<String> l = new java.util.ArrayList<>(); for (int i = 0; i < n; i++) l.add(buf.readString(128)); return new Notes(at, l, buf.readString(128), buf.readInt()); });
+		@Override public Id<Notes> getId() { return ID; }
+	}
+	/** Client to server: this note, or what to do with the one in hand. */
+	public record Pick(long at, int what) implements CustomPayload {
+		public static final Id<Pick> ID = new Id<>(Arachnophobia.id("pick"));
+		public static final PacketCodec<RegistryByteBuf, Pick> CODEC = PacketCodec.of((v, buf) -> { buf.writeLong(v.at); buf.writeVarInt(v.what); }, buf -> new Pick(buf.readLong(), buf.readVarInt()));
+		@Override public Id<Pick> getId() { return ID; }
+	}
+
 	static void register() {
+		PayloadTypeRegistry.playS2C().register(Notes.ID, Notes.CODEC); PayloadTypeRegistry.playC2S().register(Pick.ID, Pick.CODEC); ServerPlayNetworking.registerGlobalReceiver(Pick.ID, (m, c) -> { if (Tasks.pick(c.player(), net.minecraft.util.math.BlockPos.fromLong(m.at()), m.what())) Tasks.show(c.player(), net.minecraft.util.math.BlockPos.fromLong(m.at())); });
 		PayloadTypeRegistry.playS2C().register(Omen.ID, Omen.CODEC); PayloadTypeRegistry.playS2C().register(Tally.ID, Tally.CODEC);
 		PayloadTypeRegistry.playC2S().register(Open.ID, Open.CODEC); PayloadTypeRegistry.playC2S().register(Aimed.ID, Aimed.CODEC); PayloadTypeRegistry.playC2S().register(Heave.ID, Heave.CODEC); PayloadTypeRegistry.playS2C().register(Swing.ID, Swing.CODEC); PayloadTypeRegistry.playS2C().register(Tread.ID, Tread.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Aimed.ID, (a, c) -> Combat.aimed(c.player(), a));

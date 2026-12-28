@@ -156,14 +156,17 @@ public final class Props {
 		new Row("hanging_pots", "hang", 0, new double[] {0, 3, 4, 16, 16, 12}, "", "metal"),
 		new Row("wall_clock", "wall", 0, new double[] {3, 1, 12, 13, 16, 16}, "", "wood"),
 		new Row("iron_stove", "floor", 9, new double[] {1, 0, 1, 15, 16, 15}, "", "metal"),
-		new Row("spinning_wheel", "floor", 0, new double[] {1, 0, 5, 15, 16, 11}, "", "wood")
+		new Row("spinning_wheel", "floor", 0, new double[] {1, 0, 5, 15, 16, 11}, "", "wood"),
+		new Row("notice_board", "floor", 0, new double[] {0, 0, 6, 16, 16, 10}, "", "wood"),
+		new Row("claw_marks", "wall", 0, new double[] {1, 1, 15.6, 15, 15, 16}, "", "stone"),
+		new Row("spider_tracks", "floor", 0, new double[] {0, 0, 0, 16, 0.3, 16}, "", "wool")
 		// end
 	};
 	public static final Map<String, Block> ALL = new LinkedHashMap<>();
 	static List<Block> register() {
 		for (Row r : ROWS) {
 			BlockSoundGroup g = switch (r.sound) { case "bone" -> BlockSoundGroup.BONE; case "metal" -> BlockSoundGroup.CHAIN; case "wool" -> BlockSoundGroup.WOOL; case "wood" -> BlockSoundGroup.WOOD; case "glass" -> BlockSoundGroup.AMETHYST_BLOCK; case "pot" -> BlockSoundGroup.DECORATED_POT; default -> BlockSoundGroup.DEEPSLATE_BRICKS; };
-			ALL.put(r.name, Content.block(r.name, s -> r.name.equals("sarcophagus") || r.name.equals("standing_coffin") ? new Tomb(s, r) : r.name.equals("signpost") ? new Sign(s, r) : r.name.equals("king_lock") ? new Lock(s, r) : new Prop(s, r), AbstractBlock.Settings.create().mapColor(MapColor.STONE_GRAY).strength(r.sound.equals("pot") ? .2f : 1.4f, r.sound.equals("pot") ? .2f : 5).sounds(g).nonOpaque().luminance(s -> r.light).pistonBehavior(PistonBehavior.DESTROY)));
+			ALL.put(r.name, Content.block(r.name, s -> r.name.equals("sarcophagus") || r.name.equals("standing_coffin") ? new Tomb(s, r) : r.name.equals("signpost") ? new Sign(s, r) : r.name.equals("king_lock") ? new Lock(s, r) : r.name.equals("notice_board") ? new Board(s, r) : new Prop(s, r), AbstractBlock.Settings.create().mapColor(MapColor.STONE_GRAY).strength(r.sound.equals("pot") ? .2f : 1.4f, r.sound.equals("pot") ? .2f : 5).sounds(g).nonOpaque().luminance(s -> r.light).pistonBehavior(PistonBehavior.DESTROY)));
 		}
 		return new ArrayList<>(ALL.values());
 	}
@@ -219,6 +222,17 @@ public final class Props {
 			int dx = at.getFirst().getX() - p.getX(), dz = at.getFirst().getZ() - p.getZ(), way = Math.floorMod((int) Math.round(Math.atan2(dx, -dz) / Math.PI * 4), 8); var id = at.getSecond().getKey().orElseThrow().getValue();
 			user.sendMessage(net.minecraft.text.Text.translatable("message.arachnophobia_nightmare.sign", net.minecraft.text.Text.translatable(id.toTranslationKey("structure")), Math.round(Math.hypot(dx, dz) / 10) * 10, net.minecraft.text.Text.translatable("way.arachnophobia_nightmare." + way)), false);
 			w.playSound(null, p, net.minecraft.sound.SoundEvents.ITEM_BOOK_PAGE_TURN, SoundCategory.BLOCKS, 1, .9f); return net.minecraft.util.ActionResult.SUCCESS;
+		}
+	}
+
+	/** Where a village writes down what it needs. Somebody has to live near it. */
+	public static class Board extends Prop {
+		Board(Settings s, Row r) { super(s, r); }
+		@Override protected ActionResult onUse(BlockState s, World world, BlockPos p, net.minecraft.entity.player.PlayerEntity user, BlockHitResult hit) {
+			if (!(user instanceof ServerPlayerEntity q)) return ActionResult.SUCCESS;
+			if (q.getServerWorld().getEntitiesByClass(net.minecraft.entity.LivingEntity.class, new net.minecraft.util.math.Box(p).expand(48, 20, 48), e -> e.isAlive() && (e instanceof Folk || e instanceof net.minecraft.entity.passive.VillagerEntity)).isEmpty()) { user.sendMessage(net.minecraft.text.Text.translatable("message.arachnophobia_nightmare.board_empty"), true); return ActionResult.SUCCESS; }
+			if (Folk.fame(q) <= -10) { user.sendMessage(net.minecraft.text.Text.translatable("message.arachnophobia_nightmare.board_foe"), true); return ActionResult.SUCCESS; }
+			Tasks.show(q, p); world.playSound(null, p, net.minecraft.sound.SoundEvents.ITEM_BOOK_PAGE_TURN, SoundCategory.BLOCKS, 1, .8f); return ActionResult.SUCCESS;
 		}
 	}
 

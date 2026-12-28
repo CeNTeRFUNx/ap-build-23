@@ -56,7 +56,7 @@ public class Snuffed extends Block {
 		if (best == null) return false; w.setBlockState(best, out(w.getBlockState(best)), Block.NOTIFY_LISTENERS | Block.FORCE_STATE); w.scheduleBlockTick(best, BLOCK, 200 + w.random.nextInt(80));
 		w.spawnParticles(ParticleTypes.LARGE_SMOKE, best.getX() + .5, best.getY() + .7, best.getZ() + .5, 8, .08, .1, .08, .01); w.playSound(null, best, SoundEvents.BLOCK_CANDLE_EXTINGUISH, SoundCategory.BLOCKS, 1.4f, .6f); return true;
 	}
-	@Override protected void scheduledTick(BlockState s, ServerWorld w, BlockPos p, Random r) { if (Omens.now == Omens.Omen.BLACK_NIGHT) w.scheduleBlockTick(p, this, 200 + r.nextInt(80)); else light(w, p, s); }
+	@Override protected void scheduledTick(BlockState s, ServerWorld w, BlockPos p, Random r) { if (Omens.now == Omens.Omen.BLACK_NIGHT || Arena.dark(w, p)) w.scheduleBlockTick(p, this, 200 + r.nextInt(80)); else light(w, p, s); }
 	private static void light(ServerWorld w, BlockPos p, BlockState s) { w.setBlockState(p, lit(s), Block.NOTIFY_LISTENERS | Block.FORCE_STATE); w.spawnParticles(ParticleTypes.FLAME, p.getX() + .5, p.getY() + .7, p.getZ() + .5, 5, .1, .1, .1, .01); w.playSound(null, p, SoundEvents.ITEM_FLINTANDSTEEL_USE, SoundCategory.BLOCKS, .5f, 1.2f); }
 	@Override protected ActionResult onUseWithItem(ItemStack st, BlockState s, World world, BlockPos p, PlayerEntity player, Hand hand, BlockHitResult hit) {
 		if (!st.isOf(Items.FLINT_AND_STEEL) && !st.isOf(Items.TORCH) && !st.isOf(Items.FIRE_CHARGE) && !st.isOf(Items.SOUL_TORCH)) return super.onUseWithItem(st, s, world, p, player, hand, hit);

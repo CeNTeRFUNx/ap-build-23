@@ -134,6 +134,7 @@ public class Brute extends Critter {
 			shake(world, .6f); playSound(roar(), 3, 1);
 			if (!sea() && ghost == 0) { move = null; waking = WAKE; for (int i = 0; i < moves.size(); i++) if (moves.get(i).act == Act.ROAR || moves.get(i).act == Act.SUMMON) { world.sendEntityStatus(this, (byte) (101 + i)); break; } }
 		}
+		if (!sea() && ghost == 0) Arena.tick(world, this, tone());
 		for (java.util.Iterator<double[]> i = falls.iterator(); i.hasNext();) {
 			double[] f = i.next(); boolean soul = species == Species.HEADSMAN;
 			if (f.length < 5 || f[4] == 0) { Fx.at(world, Fx.Kind.RUNE, tone(), new Vec3d(f[0], f[1], f[2]), 2.6, (int) f[3]); if (f.length < 6 || f[5] == 0) Fx.at(world, Fx.Kind.COMET, tone(), soul ? getPos().add(0, 3, 0) : new Vec3d(f[0] + 3, f[1] + 15, f[2] + 2), new Vec3d(f[0], f[1] + .3, f[2]), soul ? .7 : 1.1, (int) f[3]); f[4] = 1; }

@@ -78,6 +78,7 @@ public class Folk extends Critter implements Merchant {
 
 	@Override
 	protected void mobTick(ServerWorld world) {
+		if (getCommandTags().contains(Tasks.ESCORT)) { if (age % 20 == 0) Tasks.escort(world, this); if (age % 100 == 0) { home = getBlockPos(); setPositionTarget(home, 64); } }
 		if (home == null) { home = getBlockPos(); setPositionTarget(home, species == Species.NOMAD ? 40 : 12); }
 		if (customer != null) { getNavigation().stop(); getLookControl().lookAt(customer, 30, 30); if (!customer.isAlive() || squaredDistanceTo(customer) > 64) setCustomer(null); }
 		if (world.getTime() > fresh + 24000 && offers != null && customer == null) { for (TradeOffer o : offers) o.resetUses(); fresh = world.getTime(); }
@@ -90,6 +91,7 @@ public class Folk extends Critter implements Merchant {
 	protected ActionResult interactMob(PlayerEntity player, Hand hand) {
 		if (hand == Hand.OFF_HAND) return ActionResult.PASS;
 		if (getWorld().isClient) return ActionResult.SUCCESS;
+		if (War.tribute(this, player)) { playSound(getYesSound(), 1, 1); return ActionResult.SUCCESS; }
 		if (species == Species.ELDER && player.isSneaking() && isAlive() && fame(player) > -10 && player instanceof net.minecraft.server.network.ServerPlayerEntity sp) { Tasks.talk(sp); playSound(getYesSound(), 1, 1); return ActionResult.SUCCESS; }
 		if (!isAlive() || customer != null || player.shouldCancelInteraction()) return ActionResult.PASS;
 		int f = fame(player);

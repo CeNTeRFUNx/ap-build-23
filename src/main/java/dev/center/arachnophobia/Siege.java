@@ -83,6 +83,7 @@ public final class Siege {
 		born = Math.max(1, born); w.playSound(null, heart, Arachnophobia.sound("nova"), SoundCategory.HOSTILE, 3, .8f);
 	}
 	private static void end(ServerWorld w, boolean won) {
+		if (!won && banner && folk(w, heart, 60).isEmpty()) War.lost(w, heart);
 		for (MobEntity m : foes(w)) m.discard();
 		for (ServerPlayerEntity p : w.getPlayers(q -> q.squaredDistanceTo(heart.toCenterPos()) < 80 * 80)) {
 			p.sendMessage(Text.translatable(key(won ? ".won" : ".lost")).formatted(won ? Formatting.GOLD : Formatting.GRAY, Formatting.BOLD), true);
