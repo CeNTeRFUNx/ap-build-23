@@ -25,6 +25,7 @@ def words_():
     t=lambda k,r,e:nm(k.replace('@',M),r,e)
     t('structure.@.lighthouse','Мёртвый маяк','The Dead Light');t('structure.@.piratebay','Пиратская бухта','The Pirates\' Bay');t('structure.@.loom','Зал Ткачихи','The Weaver\'s Hall')
     t('biome.@.loom','Зал Ткачихи','The Weaver\'s Hall');t('dimension.@.loom','Зал Ткачихи','The Weaver\'s Hall')
+    t('entity.@.weaver','Ткач','Weaver')
     t('tooltip.@.weaver_thread','ПКМ: в зал Ткачихи. ПКМ там: домой','Use: to the Weaver\'s hall. Use it there: home')
     t('message.@.loom.awake','Она откладывает иглу','She lays her needle down');t('message.@.loom.bound','Её жизнь намотана на веретёна. Руби их','Her life is wound on the spindles. Cut them down');t('message.@.loom.spools','Удар уходит в нить. Веретён осталось: %s','The blow runs off along the thread. Spindles left: %s');t('message.@.loom.over','Нитей больше нет. Никто никого не держит','There are no more threads. Nobody holds anybody')
 def icon():
