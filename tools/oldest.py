@@ -78,5 +78,7 @@ def run():
             if a_ is not None:v=v+(mir(T(a_)) if k[-1]=='R' and '+'+k not in D else T(a_))
             P.append((k,par,pv,rot,v))
         P+=D.get('xt',[]);have={p[0] for p in P};assert len(have)==len(P) and all(p[1] in have or p[1] is None for p in P),n
-        MOB[n]={**q,'parts':P,'tw':max(q['tw'],256 if n in('mammoth','crystalman','lion') else 128),'idle':q['idle']+list(IW)};IW.clear()
+        mine={p[0] for p in D.get('xt',[])}
+        MOB[n]={**q,'parts':P,'tw':max(q['tw'],256 if n in('mammoth','crystalman','lion') else 128),'idle':q['idle']+[i for i in IW if i[0] in mine]}
+    IW.clear()
 import re as re_

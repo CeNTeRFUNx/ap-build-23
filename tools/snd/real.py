@@ -111,6 +111,31 @@ R.update(h_whisper=lambda i:mix(L(GV,i*4+1,1.15,1,cut=2.2,hp=900),L(GV,i*4+2,1.3
  heavy_hit=lambda i:mix(L(IMP+'Meat*',i,.7),L(DUL,i*2,.75,.7),L(WB,i,.85,.8,.01),L('150-combat-sound-effects/**/impact_punch_heavy*',i,.8,1),rev=.08),
  heavy_slam=lambda i:mix(L(HV,i+1,1.2,1,cut=1.8),L(IMP+'Stone*',0,.55,1.2),L(MET,i*4,.55,.55,.01,cut=1.6),L('breaking-rock/*',0,.8,.7,.05),L('cave-in/*',0,1.25,.45,.12,cut=1.8),rev=.28,size=1.6,dark=2800,dur=2.8))
 NEWN=dict(heavy_lift=3,heavy_swing=4,heavy_hit=4,heavy_slam=3)
+# ---- 1.17: every lord a throat of its own. body, throat, and the thing it is made of; then what its blow sounds like
+SPR='100-cc0-metal-and-wood-sfx/**/metal_spring*';KEY='100-cc0-metal-and-wood-sfx/**/keys*';CHN='chain-winch-sounds/**/*';FIR='fire-crackling/*';MUD='10-slimewater-monsterwater/**/*';BNS='bones-rattle/*';FLP='dragon-flap-0/*';RCK='breaking-rock/*';GRW='growl/**/*';ZM='zombie-moans/**/*';ZS='zombie-skeleton-monster-voice-effects/**/*';ALN='alien-animal-sounds/**/*'
+def rev_(q):return dict(q,a=q['a'][::-1])
+def lord(n,A,ak,B,bk,X,xk,hit,xg=.4,room_=(.28,1.4),hurt=None,seed=0,back=False,buzz=False):
+    f=lambda q:rev_(q) if back else q;H=hurt or B
+    R[n+'_idle']=lambda i:mix(f(L(A,i+seed,ak*(1-.08*i),1,cut=2.8)),L(B,i*2+seed,bk,.45,.12,cut=2.),L(X,i+seed,xk,xg,.05+.2*i,cut=1.8),rev=room_[0],size=room_[1],dark=2800,dur=4.2,drive=.45 if n in('mirrorknight','tidelord','clockmaker','elderpede') else 0)
+    R[n+'_hurt']=lambda i:mix(L(H,i+3+seed,bk*1.12,1,cut=.7),L(X,i+2,xk*1.2,xg*1.1,.02,cut=.5),L(WB,i+seed,.9,.3,cut=.35),rev=room_[0]*.6,size=.8,dur=1.6)
+    R[n+'_death']=lambda i:mix(L(A,1+seed,ak*.68,1,cut=2.2),L(B,4+seed,bk*.62,.8,.35,cut=2.4),L(X,3,xk*.7,xg*1.4,.9,cut=2.),L(HV,seed,.8,.7,1.7,cut=2.6),rev=room_[0]+.15,size=room_[1]*1.7,dark=2600,dur=6.5,drive=.35 if n in('tidelord','elderpede') else 0)
+    R[n+'_strike']=lambda i:mix(L(A,i+5+seed,ak*1.18,.8,cut=.8),*[L(h,i*3+seed,k*(1+.08*i),g,.05+.05*j,cut=1.1) for j,(h,k,g) in enumerate(hit)],rev=.15,size=1.,dur=1.8)
+    R['roar_'+n]=lambda i:mix(f(L(A,seed+2,ak*.82,1,cut=3.4)),L(B,seed+1,bk*.8,.8,.1,cut=3.),L(X,seed,xk*.8,xg*1.3,.2,cut=2.6),L(HB,seed%11,.85,.4,0,cut=2.8,lp=420),rev=.44,size=2.4,dark=2800,drive=.22,dur=5.6)
+    NEWN.update({n+'_idle':2,n+'_hurt':2,n+'_death':1,n+'_strike':2,'roar_'+n:1});LORD.append(n)
+LORD=[]
+CUT=((SWD,.8,.8),(IMP+'Meat*',.8,.7));BLUNT=((SW,.55,.8),(DUL,.7,.8),(IMP+'Stone*',.6,.8))
+lord('butcher',ME,.62,ZB,.6,CHN,.8,CUT+((CR,.8,.6),),seed=1);lord('bride',MOAN,1.25,'high-pitch-scream-sounds2/*',.72,GV,1.3,((SW,1.2,.8),(SCR,.9,.5)),.35,(.6,2.6),seed=0)
+lord('headsman',ZS,.6,DEM,.8,GRIT,.7,((SWD,.55,1),(SW,.5,.8),(IMP+'Stone*',.7,.6)),.35,seed=2);lord('ashlich',GV,.62,ZS,.8,FIR,.8,((FIR,.7,1),(HH,1.2,.4)),.6,(.5,2.2),seed=5)
+lord('clockmaker',SPR,.55,GV,.8,KEY,.7,((SPR,.9,1),(MET,1.1,.5)),.7,(.35,1.6),hurt=MET,seed=1);lord('mothqueen',FLP,.6,BAT,.42,GV,1.5,((FLP,.9,1),(SW,.8,.6)),.3,(.45,2),seed=0)
+lord('icegiant',BEAR,.5,G16,.55,KEY,1.9,((RCK,.9,1),(HV,1.2,.8)),.35,(.4,2),seed=1);lord('hydra',SIL,.7,SNL,.75,SIL,1.15,(('crunchy-bite/*',.7,1),(SLM,.8,.6)),.6,seed=0)
+lord('mirrorknight',MET,.42,GV,.7,KEY,2.2,((SWD,1.1,1),(CLA,1.2,.6)),.4,(.55,2.4),hurt=MET,seed=3);lord('rottree',WD,.42,MOAN,.45,'cave-in/*',1.3,((IW,.6,1),(WD,.7,.8)),.3,(.35,1.8),hurt=WD,seed=2)
+lord('voidherald',CALL,.62,GV,.45,ALN,.6,((HH,.8,.7),(SW,.5,.8)),.4,(.65,3),seed=0,back=True);lord('organist','ghostmonster-sounds/**/*',.7,GV,.55,MOAN,.42,((HM,.8,.8),(MET,.5,.5)),.5,(.65,3.2),seed=1)
+lord('pharaoh',ZM,.6,INS,.42,BNS,.6,((SW,.55,.8),(IMP+'Stone*',.8,.8),(BUG,.8,.4)),.4,(.5,2.4),seed=1);lord('swarmqueen',INS,.55,SCR,.7,BUG,.6,((SW,1.1,.8),(SLM,1.2,.6)),.6,seed=3)
+lord('tidelord',MUD,.6,SIL,.6,BNS,.55,((SLM,.6,1),(CR,.8,.8)),.4,(.4,1.8),hurt=YUK,seed=1);lord('deadlamp',ALN,.75,INS,.5,SPR,.9,((SW,1.2,.7),(KEY,.7,.8)),.45,(.4,1.8),seed=2)
+lord('elderpede',SNL,.5,GRW,.6,BNS,.8,(('crunchy-bite/*',.62,1),(CR,.7,.8)),.6,seed=1);lord('pyremarshal',ANI,.72,SCR,.6,FIR,.75,((SWD,.62,1),(FIR,.8,.8)),.6,seed=1)
+lord('jungle_king',BEAR,.78,ANI,.8,GRW,.7,((SW,.8,.8),(IMP+'Meat*',.7,.9)),.4,seed=2);lord('titanoboa',SIL,.48,'ghost-breath/**/*',.7,GRIT,.6,(('crunchy-bite/*',.55,1),(HV,1.3,.7)),.3,seed=3)
+lord('axe_captain',ZB,.92,ME,.9,KEY,.8,CUT,.3,(.15,.7),seed=4);lord('crow_captain',ZB,1.12,BAT,.8,FLP,1.5,((SW,1.4,.9),(SWD,1.2,.7)),.3,(.15,.7),seed=9);lord('noose_captain',ZS,.95,ZB,.75,'100-cc0-metal-and-wood-sfx/**/*',.6,((SW,.7,1),(WD,1.3,.5)),.25,(.18,.8),seed=6)
+lord('siegebreaker',BEAR,.58,ZB,.5,CHN,.6,BLUNT,.45,(.25,1.2),seed=0);lord('chained_king',DEM,.55,ZS,.55,CHN,.5,BLUNT+((MET,.6,.5),),.6,(.5,2.4),seed=1);lord('progenitor',BST,.42,MV1,.4,WET,.55,((WET,.6,1),(HV,1.,.9),(CR,.6,.7)),.5,(.45,2.6),hurt=YUK,seed=3)
 # ---- the air of each land: a bed, a wind, something now and then; the end runs into the beginning
 AT='4-atmospheric-ghostly-loops/**/*';WI='wind1/**/*'
 def bed(seed,base,k,wind,wk,wg,now,T=44,lp=0):
@@ -135,7 +160,7 @@ if __name__=='__main__':
         if not names:print('nobody',g)
         J+=[(n,g,i) for i,n in enumerate(names)]
     if want:J=[j for j in J if any(j[1].startswith(w) for w in want)]
-    def one(j):n,g,i=j;save(n,R[g](i),.2 if g in NEWN else None);return n
+    def one(j):n,g,i=j;save(n,R[g](i),(.26 if g.startswith('roar_') else .2) if g in NEWN else None);return n
     bad=0
     for j in J:
         try:one(j)

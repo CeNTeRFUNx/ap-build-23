@@ -7,6 +7,8 @@
 
 ## Звуки / Sounds
 
+С версии 1.5 голоса и удары собираются из записей с OpenGameArt под **CC0** (в 1.17.0 — и собственные голоса 26 боссов). Использованные наборы: 10-slimewater-monsterwater, 100-cc0-metal-and-wood-sfx, 16-monster-growls, 20-sword-sound-effects, 27-metal-audio-samples, 33-metal-clang-sounds, 35-wooden-cracks, 40-cc0-water-splash-slime, 5-break-crunch-impacts, 8-wet-squish-slurp-impacts, 80-cc0-creature-sfx, alien-animal-sounds, animal-or-beast-sounds, bat-screeches, bear-growls, bones-rattle, breaking-rock, cave-in, chain-winch-sounds, crunchy-bite, deep-bone-crack, dragon-flap, fire-crackling, fleshy-bone-breaksnap, ghost-breath, ghost-monster-voice, ghost-voice-pack, ghostmonster-sounds, growl, high-pitch-scream-sounds, horror-hit-soundpack-1, insect-sounds, monster-or-beast-sounds, monster-snarls, monster-sound-pack, silent-beast-growls, small-pest-aliencreature, swish-bamboo-stick, zombie-moans, zombie-skeleton-monster-voice-effects, zombies-sound-pack.
+
 Голоса, шаги, удары и фон собраны из записей freesound.org под **CC0**, взятых из набора **ESC-50** (Karol J. Piczak, https://github.com/karolpiczak/ESC-50; использованы только записи с пометкой CC0). Записи очищены, замедлены, наложены и переозвучены скриптами из `tools/snd`. Музыка написана и синтезирована там же.
 
 - Bassdrum_Shell_Ticks.aif — RutgerMuller (`1-103995-A`)

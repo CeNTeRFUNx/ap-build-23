@@ -269,7 +269,7 @@ public class Brute extends Critter {
 		playSound(move.act == Act.SUMMON ? roar() : Arachnophobia.sound((species.own() != null ? species.own() : species.voice()) + "_idle"), 1.8f, .8f + random.nextFloat() * .15f);
 	}
 
-	private net.minecraft.sound.SoundEvent roar() { return Arachnophobia.sound("roar_" + switch (species) { case TIDELORD -> "leviathan"; case DEADLAMP -> "reaper"; case ELDERPEDE -> "scolomother"; case TITANOBOA -> "serpentmother"; case SNOW_MOOSE, CROC_KING, MEGALODON, KRAKEN, TYRANT_REX -> species.own(); default -> species.voice(); }); }
+	private net.minecraft.sound.SoundEvent roar() { if (species.lord()) return Arachnophobia.sound("roar_" + species.id()); return Arachnophobia.sound("roar_" + switch (species) { case SNOW_MOOSE, CROC_KING, MEGALODON, KRAKEN, TYRANT_REX -> species.own(); default -> species.voice(); }); }
 	private int phase, fed;
 	private int walled; private Vec3d spot = Vec3d.ZERO;
 	private static Vec3d flat(Vec3d v) { Vec3d f = v.multiply(1, 0, 1); return f.lengthSquared() < 1e-4 ? new Vec3d(0, 0, 1) : f.normalize(); }
@@ -282,6 +282,7 @@ public class Brute extends Critter {
 		bodyYaw = headYaw = getYaw();
 		if (m.act == Act.CHARGE && tick == m.hit - 5) Fx.at(world, Fx.Kind.BEAM, 0xFF3A28, getPos().add(0, .25, 0), getPos().add(dash.multiply(Math.min(18, m.max))).add(0, .25, 0), .22, 9);
 		boolean now = tick == m.hit, during = tick >= m.hit && tick <= m.until;
+		if (now && species.lord()) playSound(Arachnophobia.sound(species.id() + "_strike"), 1.6f, .92f + random.nextFloat() * .16f);
 		switch (m.act) {
 			case ARC -> { if (now) { playSound(Arachnophobia.sound("pw_slash"), 1.6f, .75f); Fx.at(world, Fx.Kind.SLASH, tone(), getPos().add(0, getHeight() * .5, 0), dash.add(0, -.05, 0), reach(m.max) + getWidth() * .4, 11); hurt(world, reach(m.max), .1, m.power, .9, species == Species.CINDERBULL ? .75 : .25); } }
 			case SPIN -> { if (during && (tick - m.hit) % 4 == 0) { playSound(Arachnophobia.sound("pw_slash"), 1.3f, .9f); Fx.at(world, Fx.Kind.WHIRL, tone(), getPos().add(0, getHeight() * .45, 0), reach(m.max) + getWidth() * .4, 9); hurt(world, reach(m.max), -1, m.power * .6f, .7, .2); } }
