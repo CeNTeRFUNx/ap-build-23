@@ -1,4 +1,10 @@
-# Arachnophobia 1.19.2 (Fabric 1.21.4)
+# Arachnophobia 1.20.0 (Fabric 1.21.4)
+
+## 1.20.0
+
+Harder: creatures and lords of the mod have more health, armour and a heavier hand; one blow of a player takes at most a fixed share of them. `/gamerule arachnophobiaHardship 0..300` (100 by default, 0: as before).
+Two new suits (the Weaver of Fate, the Mother of Night) and two arms (the Shears of Fate, the Reaper of Night) above everything else; older suits a little lower, the strong ones need ichor or a lord's seal, lords leave less of themselves.
+Riders sit where the body really is, a ridden spider climbs while the forward key is held. Chests open, close and join into large ones. Four more furnaces. Fur seal, leopard seal, elephant seal, sea cow; seals live half in the water, half on the shore. More small animals can be carried.
 
 ## 1.19.2
 

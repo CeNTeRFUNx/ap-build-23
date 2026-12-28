@@ -31,7 +31,7 @@ public final class Arms {
 	public static final AttachmentType<NbtCompound> HELD = AttachmentRegistry.create(Arachnophobia.id("held"), b -> b.persistent(NbtCompound.CODEC).copyOnDeath().syncWith(PacketCodecs.NBT_COMPOUND, AttachmentSyncPredicate.all()));
 
 	public static boolean holds(PlayerEntity p) { NbtCompound n = p.getAttached(HELD); return n != null && !n.isEmpty(); }
-	private static boolean mine(PlayerEntity p, Entity e) { return e instanceof MobEntity m && m.isAlive() && !m.hasPassengers() && !m.hasVehicle() && (e instanceof CatEntity c && c.isOwner(p) || e instanceof Critter k && k.species.lap() && p.getUuid().equals(k.owner())); }
+	private static boolean mine(PlayerEntity p, Entity e) { return e instanceof MobEntity m && m.isAlive() && !m.hasPassengers() && !m.hasVehicle() && (e instanceof net.minecraft.entity.passive.TameableEntity c && c.isTamed() ? c.isOwner(p) && c.getWidth() < .8f && c.getHeight() < 1 : e instanceof Critter k ? k.species.carried() && p.getUuid().equals(k.owner()) : e instanceof net.minecraft.entity.passive.PassiveEntity a && !(e instanceof net.minecraft.entity.passive.MerchantEntity) && !(e instanceof net.minecraft.entity.passive.TameableEntity) && !m.isAttacking() && a.getWidth() < .8f && a.getHeight() < 1); }
 
 	static void register() {
 		UseEntityCallback.EVENT.register((p, w, hand, e, hit) -> {
@@ -43,7 +43,7 @@ public final class Arms {
 			if (hand != Hand.MAIN_HAND || p.isSpectator() || !p.isSneaking() || !p.getMainHandStack().isEmpty() || !holds(p)) return ActionResult.PASS;
 			if (p instanceof ServerPlayerEntity q) { Vec3d at = Vec3d.ofBottomCenter(hit.getBlockPos().offset(hit.getSide())); if (!put(q, at)) q.sendMessage(Text.translatable("message.arachnophobia_nightmare.no_room"), true); } return ActionResult.SUCCESS;
 		});
-		ServerTickEvents.END_WORLD_TICK.register(w -> { if (w.getTime() % 40 == 0) for (ServerPlayerEntity p : w.getPlayers()) if (holds(p)) { Fear.add(p, .012f); if (w.random.nextInt(4) == 0) w.playSound(null, p.getX(), p.getY() + 1, p.getZ(), SoundEvents.ENTITY_CAT_PURR, SoundCategory.NEUTRAL, .6f, 1); } });
+		ServerTickEvents.END_WORLD_TICK.register(w -> { if (w.getTime() % 40 == 0) for (ServerPlayerEntity p : w.getPlayers()) if (holds(p)) { Fear.add(p, .012f); if (w.random.nextInt(4) == 0 && p.getAttached(HELD).getString("id").matches(".*(cat|_fold|_coon|_blue|shlepa|caracal|serval|lynx|manul|nekomata).*")) w.playSound(null, p.getX(), p.getY() + 1, p.getZ(), SoundEvents.ENTITY_CAT_PURR, SoundCategory.NEUTRAL, .6f, 1); } });
 	}
 
 	/** An ocelot becomes a cat of one's own again, as it did long ago. */

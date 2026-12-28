@@ -130,7 +130,7 @@ public final class Content {
 		CHITIN = item("chitin", Rarity.COMMON), STRONG_SILK = item("strong_silk", Rarity.COMMON), FANG = item("fang", Rarity.COMMON), VENOM_GLAND = item("venom_gland", Rarity.COMMON),
 		WEB_BALL = item("web_ball", Rarity.COMMON), EMBER_GLOB = item("ember_glob", Rarity.COMMON), CRYSTAL_SHARD = item("crystal_shard", Rarity.UNCOMMON), DUSK_WING = item("dusk_wing", Rarity.COMMON), PEARL_BUBBLE = item("pearl_bubble", Rarity.UNCOMMON),
 		VENISON = item("venison", Item::new, new Item.Settings().food(new net.minecraft.component.type.FoodComponent.Builder().nutrition(3).saturationModifier(.3f).build())), COOKED_VENISON = item("cooked_venison", Item::new, new Item.Settings().food(new net.minecraft.component.type.FoodComponent.Builder().nutrition(8).saturationModifier(.8f).build())),
-		ICHOR = item("ichor", Rarity.UNCOMMON), ROYAL_CHITIN = item("royal_chitin", Rarity.RARE), COLOSSUS_HEART = item("colossus_heart", Rarity.EPIC),
+		ICHOR = item("ichor", Rarity.UNCOMMON), FATE_THREAD = item("fate_thread", Rarity.EPIC), NIGHT_SHARD = item("night_shard", Rarity.EPIC), ROYAL_CHITIN = item("royal_chitin", Rarity.RARE), COLOSSUS_HEART = item("colossus_heart", Rarity.EPIC),
 		VENOM_HEART = item("venom_heart", s -> new SpiderItems.VenomHeart(s), new Item.Settings().maxCount(16).rarity(Rarity.RARE)),
 		ABYSSAL_LURE = item("abyssal_lure", s -> new SpiderItems.Lure(s), new Item.Settings().maxCount(16).rarity(Rarity.RARE)),
 		CALMING_TEA = item("calming_tea", s -> new SpiderItems.Tea(s), new Item.Settings().maxCount(16)),
@@ -168,7 +168,7 @@ public final class Content {
 	}
 
 	/** What a whole suit is worth by its rarity: 22, 27, 34, 42 points; the shape of its four numbers stays. */
-	private static int[] worth(int[] def, Rarity r) { int sum = 0; for (int q : def) sum += q; double k = switch (r) { case COMMON -> 22; case UNCOMMON -> 27; case RARE -> 34; default -> 42; } * (.8 + .2 * sum / 20.) / sum; int[] out = new int[4]; for (int i = 0; i < 4; i++) out[i] = (int) Math.round(def[i] * k); return out; }
+	private static int[] worth(int[] def, Rarity r) { if (def[1] > 10) return def.clone(); int sum = 0; for (int q : def) sum += q; double k = switch (r) { case COMMON -> 20; case UNCOMMON -> 25; case RARE -> 31; default -> 38; } * (.8 + .2 * sum / 20.) / sum; int[] out = new int[4]; for (int i = 0; i < 4; i++) out[i] = (int) Math.round(def[i] * k); return out; }
 	private static ArmorMaterial strong(String name, int durability, int[] def, int ench, float tough, float knock, TagKey<Item> repair, Rarity r) { int up = r.ordinal(); return armor(name, durability * 2, worth(def, r), ench, tough * 1.5f + up, knock + up * .03f, repair); }
 	private static ArmorMaterial armor(String name, int durability, int[] def, int ench, float tough, float knock, TagKey<Item> repair) {
 		return new ArmorMaterial(durability, Map.of(EquipmentType.HELMET, def[0], EquipmentType.CHESTPLATE, def[1], EquipmentType.LEGGINGS, def[2], EquipmentType.BOOTS, def[3], EquipmentType.BODY, def[1]),
@@ -203,6 +203,7 @@ public final class Content {
 		more("grave", 22, 2, 6, 5, 2, 14, 0, 0, Rarity.UNCOMMON); more("powder", 24, 2, 7, 5, 2, 12, .5f, .05f, Rarity.UNCOMMON); more("eagle", 26, 3, 6, 5, 3, 22, .5f, 0, Rarity.UNCOMMON); more("bear", 30, 3, 8, 6, 3, 10, 2, .1f, Rarity.UNCOMMON); more("stag", 28, 3, 7, 6, 3, 24, 1, 0, Rarity.UNCOMMON);
 		more("croc", 36, 3, 8, 6, 3, 10, 2.5f, .08f, Rarity.RARE); more("ivory", 42, 4, 9, 7, 3, 9, 3, .15f, Rarity.RARE); more("raptor", 32, 3, 7, 6, 4, 18, 1.5f, 0, Rarity.RARE); more("ender", 34, 3, 8, 6, 3, 26, 1.5f, 0, Rarity.RARE); more("guardian", 36, 3, 8, 6, 3, 14, 2.5f, .05f, Rarity.RARE); more("blaze", 34, 3, 8, 6, 3, 20, 2, 0, Rarity.RARE);
 		more("orca", 30, 3, 7, 6, 3, 16, 2, .1f, Rarity.RARE); more("shark", 34, 3, 8, 6, 3, 14, 2, .05f, Rarity.RARE); more("mega", 58, 5, 10, 8, 4, 14, 4.5f, .2f, Rarity.EPIC); more("kraken", 54, 4, 10, 8, 4, 24, 4, .15f, Rarity.EPIC);
+		more("fate", 66, 9, 18, 15, 8, 28, 5.5f, .20f, Rarity.EPIC); more("night", 74, 10, 20, 16, 9, 20, 6.5f, .24f, Rarity.EPIC); // the Weaver and the Mother of Night
 		more("banner", 46, 4, 9, 7, 4, 16, 3.5f, .15f, Rarity.EPIC);
 		more("winter", 50, 4, 9, 7, 4, 20, 3.5f, .12f, Rarity.EPIC); more("nile", 52, 4, 10, 7, 4, 18, 4, .15f, Rarity.EPIC); more("tyrant", 56, 5, 10, 8, 4, 14, 4.5f, .2f, Rarity.EPIC);
 		more("formic", 44, 4, 9, 7, 4, 16, 3, .1f, Rarity.EPIC); more("mantid", 40, 4, 8, 7, 4, 24, 3, 0, Rarity.EPIC); more("scolo", 46, 4, 9, 7, 4, 14, 3.5f, .1f, Rarity.EPIC); more("serpentine", 40, 4, 8, 7, 4, 28, 3, 0, Rarity.EPIC); more("lunamoth", 36, 3, 8, 7, 3, 30, 2.5f, 0, Rarity.EPIC);

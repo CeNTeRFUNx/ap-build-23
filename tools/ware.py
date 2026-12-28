@@ -138,12 +138,37 @@ def turns(n,st,_=None):
     for k,m in st.items():
         for f,y in(('north',0),('east',90),('south',180),('west',270)):V_[f'facing={f}'+(','+k if k else '')]=dict(model=f'{ID_}:block/{m(k)}',**({'y':y} if y else {}))
     json.dump({'variants':V_},open(A0+f'blockstates/{n}.json','w'))
+HG=(8,9,14.6)
+def halves(n):
+    """From the closed and the open model: base and lid apart, and each of them as the left and the right half of a double chest."""
+    P=A0+'models/block/prop_';shut=json.load(open(P+n+'.json'));op=json.load(open(P+n+'_open.json'))
+    base=[e for e in op['elements'] if not e.get('rotation')];lid=[{k:v for k,v in e.items() if k!='rotation'} for e in op['elements'] if e.get('rotation')]
+    def half(E,side): # side 1: the neighbour stands at x=16
+        o=[]
+        for e in E:
+            a,b=list(e['from']),list(e['to']);m=(a[0]+b[0])/2;w=b[0]-a[0]
+            if side<0:a[0],b[0],m=16-b[0],16-a[0],16-m
+            if w>9:b[0]=16.
+            elif m>11.4:continue # corners and handles where the two meet
+            elif abs(m-8)<1.8 and b[2]<3.2:
+                if side<0:continue
+                a[0]+=8;b[0]+=8 # one lock for both, on the seam
+            elif b[0]>16:b[0]=16.
+            if side<0:a[0],b[0]=16-b[0],16-a[0]
+            o.append({**e,'from':a,'to':b})
+        return o
+    def out(k,src,E):json.dump({**{q:v for q,v in src.items() if q!='display'},'elements':E},open(P+n+k+'.json','w'))
+    drop=lambda E:[{**e,'from':[round(e['from'][i]-HG[i]+8,3) for i in range(3)],'to':[round(e['to'][i]-HG[i]+8,3) for i in range(3)]} for e in E]
+    for k,f in(('',lambda E:E),('_l',lambda E:half(E,1)),('_r',lambda E:half(E,-1))):
+        if k:out(k,shut,f(shut['elements']))
+        out('_base'+k,op,f(base));out('_lid'+k,op,drop(f(lid)))
+    turns(n,{f'open={o},lid={l},type={t}':(lambda _,m=('_lid' if l=='true' else '_base' if o=='true' else '')+q:'prop_'+n+m) for o in('false','true') for l in('false','true') for t,q in(('single',''),('left','_l'),('right','_r'))})
 def main():
     D=A0.replace('assets','data');q=lambda n:'prop_'+n
     for n in PR:block_model(n)
     for n,(ru,en,s) in VAR.items():
         LR_(n,ru,en);json.dump({'model':{'type':'minecraft:model','model':f'{ID_}:block/prop_{n}'}},open(A0+f'items/{n}.json','w'))
-        if n.endswith('_chest'):turns(n,{'open=false':lambda k:q(n),'open=true':lambda k:q(n+'_open')})
+        if n.endswith('_chest'):halves(n)
         elif n in('swinging_blade','floor_saw','crusher','spitting_face','flame_vent'):
             P=n+('_part' if '_part' in s else '');H=n+('_hot' if '_hot' in s else '');turns(n,{f'part={p},hot={h}':(lambda k,m=(P if p=='true' and '_part' in s else H if h=='true' else n):q(m)) for p in('false','true') for h in('false','true')})
         else:json.dump({'variants':{'extended=false':{'model':f'{ID_}:block/{q(n)}'},'extended=true':{'model':f'{ID_}:block/{q(n+"_up")}'}} if '_up' in s else {'stage=0':{'model':f'{ID_}:block/{q(n)}'},'stage=1':{'model':f'{ID_}:block/{q(n+"_crack")}'},'stage=2':{'model':f'{ID_}:block/{q(n+"_crack")}'}} if '_crack' in s else {'':[dict(model=f'{ID_}:block/{q(n)}',**({'y':y} if y else {})) for y in(0,90,180,270)]}},open(A0+f'blockstates/{n}.json','w'))

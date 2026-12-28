@@ -1,1 +1,1 @@
-{"type":"minecraft:crafting_shaped","category":"equipment","pattern":["#C#","# #"],"key":{"#":"arachnophobia_nightmare:ender_hide","C":"minecraft:ender_pearl"},"result":{"id":"arachnophobia_nightmare:ender_boots","count":1}}
+{"type":"minecraft:crafting_shaped","category":"equipment","pattern":["#C#","# #"],"key":{"#":"arachnophobia_nightmare:ender_hide","C":"minecraft:ender_eye"},"result":{"id":"arachnophobia_nightmare:ender_boots","count":1}}

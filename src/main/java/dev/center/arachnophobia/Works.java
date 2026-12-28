@@ -92,8 +92,11 @@ public final class Works {
 	private static final String I = "minecraft:iron_ingot", IB = "minecraft:iron_block", P = "#minecraft:planks", L = "#minecraft:logs", W = "#minecraft:wool", G = "minecraft:gold_ingot", D = "minecraft:diamond";
 	public static final List<Plan> PLANS = List.of(
 		plan(4, "grand_bench", 1, "GPPG/IBBI/LTTL/L  L", 'G', "minecraft:gold_block", 'P', P, 'I', IB, 'B', "royal_chitin", 'L', L, 'T', "minecraft:crafting_table"),
-		plan(4, "master_rune", 2, " DI /IRCI/ICRI/ ID ", 'D', D, 'I', "moonsilver_ingot", 'R', "royal_chitin", 'C', "ichor"),
+		plan(4, "master_rune", 1, " DI /IRCI/ICRI/ ID ", 'D', D, 'I', "moonsilver_ingot", 'R', "royal_chitin", 'C', "ichor"),
 		plan(4, "brisk_furnace", 1, "BIIB/BFFB/BLLB/BBBB", 'B', "minecraft:polished_blackstone_bricks", 'I', I, 'F', "minecraft:furnace", 'L', "ember_glob"),
+		plan(4, "bone_smokehouse", 1, "LLLL/BMMB/BFFB/BBBB", 'L', "minecraft:dark_oak_log", 'B', "minecraft:bone_block", 'M', "strong_silk", 'F', "minecraft:smoker"),
+		plan(4, "chitin_forge", 1, "CCCC/CIIC/CFFC/BBBB", 'C', "chitin", 'I', IB, 'F', "minecraft:blast_furnace", 'B', "minecraft:polished_blackstone_bricks"),
+		plan(4, "geode_furnace", 1, "AAAA/APPA/AFFA/BBBB", 'A', "minecraft:amethyst_block", 'P', "prismite", 'F', "brisk_furnace", 'B', "minecraft:polished_blackstone_bricks"),
 		plan(4, "great_chest", 1, "PIIP/ICCI/PPPP/PIIP", 'P', P, 'I', I, 'C', "big_chest"),
 		plan(4, "pack_voyager", 1, "LSSL/LVVL/LPCL/LLLL", 'L', "minecraft:leather", 'S', "strong_silk", 'V', "royal_chitin", 'P', "pack_chitin", 'C', "great_chest"),
 		plan(4, "sailboat", 1, " W  / WWL/P  P/PPPP", 'W', W, 'L', L, 'P', P),
@@ -106,6 +109,9 @@ public final class Works {
 		plan(4, "ship_hull", 2, "LIIL/PPPP/PPPP/LIIL", 'L', L, 'I', I, 'P', P),
 		plan(4, "ship_cannon", 1, "III /IGB /III /P P ", 'I', I, 'G', "minecraft:gunpowder", 'B', IB, 'P', P),
 		plan(5, "infernal_furnace", 1, "GOOOG/OBFBO/OFVFO/OBFBO/GOOOG", 'G', "minecraft:gold_block", 'O', "minecraft:obsidian", 'B', "minecraft:blaze_rod", 'F', "brisk_furnace", 'V', "ember_heart"),
+		plan(5, "heart_furnace", 1, "NOOON/OSHSO/OGFGO/OSISO/NOOON", 'N', "minecraft:netherite_ingot", 'O', "minecraft:crying_obsidian", 'S', "lord_seal", 'H', "colossus_heart", 'G', "geode_furnace", 'F', "infernal_furnace", 'I', "ichor"),
+		plan(5, "night_reaper", 1, " NNNN/NNSRN/N  B /  B  / B   ", 'N', "night_shard", 'S', "lord_seal", 'R', "colossus_heart", 'B', "minecraft:netherite_ingot"),
+		plan(5, "fate_shears", 1, "T   T/TT TT/ TST /GTRTG/GG GG", 'T', "fate_thread", 'S', "lord_seal", 'R', "loom_needle", 'G', "minecraft:gold_block"),
 		plan(5, "vault_chest", 1, "GIIIG/IC CI/I V I/IC CI/GIIIG", 'G', "minecraft:gold_block", 'I', I, 'C', "great_chest", 'V', "lord_seal"),
 		plan(5, "pack_titan", 1, "KSSSK/SBBBS/SBPBS/SBCBS/KSSSK", 'K', "royal_chitin", 'S', "strong_silk", 'B', "giant_bristle", 'P', "pack_voyager", 'C', "vault_chest"),
 		plan(5, "lord_greatblade", 1, "   VV/  VDV/N VDV/ NLV /RL N ", 'V', "voidsteel_ingot", 'D', "minecraft:diamond_block", 'N', "minecraft:netherite_ingot", 'L', "lord_seal", 'R', "colossus_heart"),
@@ -124,6 +130,8 @@ public final class Works {
 	static void register() {
 		GREAT = Content.block("great_bench", s -> new Bench(s, 4), set(MapColor.OAK_TAN, 2.5f, BlockSoundGroup.WOOD)); GRAND = Content.block("grand_bench", s -> new Bench(s, 5), set(MapColor.OAK_TAN, 3, BlockSoundGroup.WOOD).luminance(s -> 8));
 		KILNS.put(3, Content.block("brisk_furnace", s -> new Kiln(s, 3), set(MapColor.STONE_GRAY, 3.5f, BlockSoundGroup.STONE).requiresTool().luminance(s -> s.get(AbstractFurnaceBlock.LIT) ? 13 : 0))); KILNS.put(8, Content.block("infernal_furnace", s -> new Kiln(s, 8), set(MapColor.BLACK, 5, BlockSoundGroup.NETHERITE).requiresTool().luminance(s -> s.get(AbstractFurnaceBlock.LIT) ? 15 : 0)));
+		KILNS.put(101, Content.block("bone_smokehouse", s -> new Kiln(s, 3, 2, 0), set(MapColor.PALE_YELLOW, 3.5f, BlockSoundGroup.BONE).requiresTool().luminance(s -> s.get(AbstractFurnaceBlock.LIT) ? 12 : 0))); KILNS.put(102, Content.block("chitin_forge", s -> new Kiln(s, 3, 1, 15), set(MapColor.BLACK, 4, BlockSoundGroup.NETHERITE).requiresTool().luminance(s -> s.get(AbstractFurnaceBlock.LIT) ? 14 : 0)));
+		KILNS.put(103, Content.block("geode_furnace", s -> new Kiln(s, 5, 0, 30), set(MapColor.PURPLE, 4, BlockSoundGroup.AMETHYST_BLOCK).requiresTool().luminance(s -> s.get(AbstractFurnaceBlock.LIT) ? 14 : 5))); KILNS.put(104, Content.block("heart_furnace", s -> new Kiln(s, 16, 0, 60), set(MapColor.DARK_RED, 6, BlockSoundGroup.NETHERITE).requiresTool().luminance(s -> s.get(AbstractFurnaceBlock.LIT) ? 15 : 7)));
 		KILN = Registry.register(Registries.BLOCK_ENTITY_TYPE, Arachnophobia.id("kiln"), FabricBlockEntityTypeBuilder.create(KilnEntity::new, KILNS.values().toArray(new Block[0])).build());
 		DESK4 = type("great_bench", (id, inv) -> new Desk(4, id, inv, ScreenHandlerContext.EMPTY)); DESK5 = type("grand_bench", (id, inv) -> new Desk(5, id, inv, ScreenHandlerContext.EMPTY));
 		HOARD14 = type("hoard_14", (id, inv) -> new Hoard(id, inv, new SimpleInventory(84), null)); HOARD18 = type("hoard_18", (id, inv) -> new Hoard(id, inv, new SimpleInventory(108), null));
@@ -224,13 +232,15 @@ public final class Works {
 
 	/** Everything a furnace does, so many times a tick: the fuel lasts for as many things as ever. */
 	public static final class Kiln extends AbstractFurnaceBlock {
-		final int haste;
-		Kiln(Settings s, int haste) { super(s); this.haste = haste; }
-		@Override protected MapCodec<? extends AbstractFurnaceBlock> getCodec() { return createCodec(s -> new Kiln(s, haste)); }
+		/** kind: 0 everything, 1 ores and metal, 2 food. gift: in so many of a hundred an ore gives one more. */
+		final int haste, kind, gift;
+		Kiln(Settings s, int haste) { this(s, haste, 0, 0); }
+		Kiln(Settings s, int haste, int kind, int gift) { super(s); this.haste = haste; this.kind = kind; this.gift = gift; }
+		@Override protected MapCodec<? extends AbstractFurnaceBlock> getCodec() { return createCodec(s -> new Kiln(s, haste, kind, gift)); }
 		@Override public BlockEntity createBlockEntity(BlockPos p, BlockState s) { return new KilnEntity(p, s); }
 		@Override protected void openScreen(World w, BlockPos p, PlayerEntity player) { if (w.getBlockEntity(p) instanceof KilnEntity k) player.openHandledScreen(k); }
 		@Override public <T extends BlockEntity> BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> t) {
-			return world instanceof ServerWorld w ? validateTicker(t, KILN, (a, p, s, k) -> { for (int i = 0; i < haste && !k.isRemoved(); i++) AbstractFurnaceBlockEntity.tick(w, p, w.getBlockState(p), k); }) : null;
+			return world instanceof ServerWorld w ? validateTicker(t, KILN, (a, p, s, k) -> { for (int i = 0; i < haste && !k.isRemoved(); i++) k.work(w, p); }) : null;
 		}
 		@Override public void randomDisplayTick(BlockState s, World w, BlockPos p, net.minecraft.util.math.random.Random r) {
 			if (!s.get(LIT)) return; Direction d = s.get(FACING); double x = p.getX() + .5, z = p.getZ() + .5; if (r.nextInt(10) == 0) w.playSound(x, p.getY(), z, SoundEvents.BLOCK_FURNACE_FIRE_CRACKLE, SoundCategory.BLOCKS, 1, haste > 3 ? .7f : 1, false);
@@ -238,9 +248,15 @@ public final class Works {
 		}
 	}
 	public static final class KilnEntity extends AbstractFurnaceBlockEntity {
-		public KilnEntity(BlockPos p, BlockState s) { super(KILN, p, s, RecipeType.SMELTING); }
+		public KilnEntity(BlockPos p, BlockState s) { super(KILN, p, s, kind(s) == 1 ? RecipeType.BLASTING : kind(s) == 2 ? RecipeType.SMOKING : RecipeType.SMELTING); }
+		private static int kind(BlockState s) { return s.getBlock() instanceof Kiln k ? k.kind : 0; }
+		void work(ServerWorld w, BlockPos p) {
+			int gift = getCachedState().getBlock() instanceof Kiln k ? k.gift : 0; ItemStack in = getStack(0); boolean ore = gift > 0 && !in.isEmpty() && Registries.ITEM.getId(in.getItem()).getPath().matches("raw_.*|.*_ore"); int had = getStack(2).getCount();
+			AbstractFurnaceBlockEntity.tick(w, p, w.getBlockState(p), this); ItemStack out = getStack(2); if (ore && out.getCount() > had && out.getCount() < out.getMaxCount() && w.random.nextInt(100) < gift) { out.increment(1); w.spawnParticles(ParticleTypes.WAX_ON, p.getX() + .5, p.getY() + 1.1, p.getZ() + .5, 6, .3, .1, .3, .1); }
+		}
+		@Override protected int getFuelTime(net.minecraft.item.FuelRegistry r, ItemStack s) { return super.getFuelTime(r, s) / (kind(getCachedState()) == 0 ? 1 : 2); }
 		@Override protected Text getContainerName() { return Text.translatable(getCachedState().getBlock().getTranslationKey()); }
-		@Override protected ScreenHandler createScreenHandler(int id, PlayerInventory inv) { return new FurnaceScreenHandler(id, inv, this, propertyDelegate); }
+		@Override protected ScreenHandler createScreenHandler(int id, PlayerInventory inv) { return switch (kind(getCachedState())) { case 1 -> new net.minecraft.screen.BlastFurnaceScreenHandler(id, inv, this, propertyDelegate); case 2 -> new net.minecraft.screen.SmokerScreenHandler(id, inv, this, propertyDelegate); default -> new FurnaceScreenHandler(id, inv, this, propertyDelegate); }; }
 	}
 
 	// ---- large boxes

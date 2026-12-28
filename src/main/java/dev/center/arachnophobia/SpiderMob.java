@@ -100,7 +100,7 @@ public class SpiderMob extends SpiderEntity implements Combat.Limbed, Plague.Hos
 	void grip() { hold = 3; }
 	private boolean mayClimb() { return slip <= 0 && (hold > 0 || getTarget() == null || hasPassengers()); }
 	@Override public void setClimbingWall(boolean on) { super.setClimbingWall(on && mayClimb()); }
-	@Override public boolean isClimbing() { return super.isClimbing() && (getWorld().isClient || mayClimb()); }
+	@Override public boolean isClimbing() { return !(hasPassengers() && isTame()) && super.isClimbing() && (getWorld().isClient || mayClimb()); }
 	/** Finds its way like everybody else; when to climb is decided by the hunt, not by the nearest wall. */
 	@Override protected net.minecraft.entity.ai.pathing.EntityNavigation createNavigation(World world) { return new Instinct.Paths(this, world); }
 	private void tickTight() {
@@ -204,7 +204,7 @@ public class SpiderMob extends SpiderEntity implements Combat.Limbed, Plague.Hos
 	@Override public void stay(boolean on) { byte b = dataTracker.get(FLAGS); dataTracker.set(FLAGS, (byte) (on ? b | 1 : b & ~1)); if (on) { getNavigation().stop(); setTarget(null); } }
 	/** Called out of the ground for a while. */
 	void serve(PlayerEntity p, int ticks) { tame(p); addCommandTag("a_legion"); }
-	public void tame(PlayerEntity p) { dataTracker.set(OWNER, java.util.Optional.of(p.getUuid())); settle(); }
+	public void tame(PlayerEntity p) { dataTracker.set(OWNER, java.util.Optional.of(p.getUuid())); settle(); if (getWorld() instanceof ServerWorld w) Hardship.apply(this, w); }
 	private void settle() {
 		setPersistent();
 		if (getWorld().isClient) return;
@@ -212,6 +212,7 @@ public class SpiderMob extends SpiderEntity implements Combat.Limbed, Plague.Hos
 		goalSelector.add(0, new SwimGoal(this)); goalSelector.add(1, new Wait(this)); goalSelector.add(3, new Instinct.Hunt(this, 1.2)); goalSelector.add(5, new Follow(this, 1.15)); goalSelector.add(6, new WanderAroundFarGoal(this, .6, .001f)); goalSelector.add(7, new LookAtEntityGoal(this, PlayerEntity.class, 12f)); goalSelector.add(7, new LookAroundGoal(this));
 		targetSelector.add(1, new Guard(this));
 		var hp = getAttributeInstance(net.minecraft.entity.attribute.EntityAttributes.MAX_HEALTH); if (hp != null && hp.getBaseValue() < 80) { hp.setBaseValue(80); setHealth(80); }
+		var step = getAttributeInstance(net.minecraft.entity.attribute.EntityAttributes.STEP_HEIGHT); if (step != null && step.getBaseValue() < 1.2) step.setBaseValue(1.2);
 	}
 	@Override public boolean canTarget(LivingEntity t) { return (!isTame() || !t.getUuid().equals(owner())) && !Tasks.spares(this, t) && super.canTarget(t); }
 	@Override protected boolean isDisallowedInPeaceful() { return !isTame() && super.isDisallowedInPeaceful(); }
@@ -225,18 +226,21 @@ public class SpiderMob extends SpiderEntity implements Combat.Limbed, Plague.Hos
 		return super.interactMob(player, hand);
 	}
 	@Override public LivingEntity getControllingPassenger() { return isTame() && getFirstPassenger() instanceof PlayerEntity p ? p : super.getControllingPassenger(); }
-	@Override protected Vec3d getPassengerAttachmentPos(Entity passenger, net.minecraft.entity.EntityDimensions d, float scale) { return new Vec3d(0, kind.height * .95, -.1).rotateY(-getYaw() * MathHelper.RADIANS_PER_DEGREE); }
+	/** Client: where the back is drawn just now, and when that was measured. */
+	public Vec3d seat; public int seatAge = -99;
+	@Override protected Vec3d getPassengerAttachmentPos(Entity passenger, net.minecraft.entity.EntityDimensions d, float scale) { if (getWorld().isClient && seat != null && age - seatAge < 4) return seat; return new Vec3d(0, kind.height * .95, -.1).rotateY(-getYaw() * MathHelper.RADIANS_PER_DEGREE); }
 	@Override
 	protected void tickControlled(PlayerEntity rider, Vec3d input) {
 		super.tickControlled(rider, input);
 		setRotation(rider.getYaw(), rider.getPitch() * .5f);
 		prevYaw = bodyYaw = headYaw = getYaw();
 		if (!isLogicalSideForUpdatingMovement()) return;
+		if (horizontalCollision && rider.forwardSpeed > 0 && canClimb()) { Vec3d v = getVelocity(); setVelocity(v.x, .24, v.z); fallDistance = 0; } // up the wall as long as the key is held, no word from the server needed
 		if (charge > 0 && (isOnGround() || isClimbing())) { double q = Math.toRadians(getYaw()), f = input.z > 0 ? .75 * charge : 0; Vec3d v = getVelocity(); setVelocity(v.x - Math.sin(q) * f, .85 * charge, v.z + Math.cos(q) * f); velocityDirty = true; }
 		charge = 0;
 	}
 	@Override protected Vec3d getControlledMovementInput(PlayerEntity rider, Vec3d input) { float f = rider.forwardSpeed; return new Vec3d(rider.sidewaysSpeed * .5f, 0, f <= 0 ? f * .4f : f); }
-	@Override protected float getSaddledSpeed(PlayerEntity rider) { return .31f; }
+	@Override protected float getSaddledSpeed(PlayerEntity rider) { return .34f; }
 	@Override public void setJumpStrength(int strength) { charge = strength >= 90 ? 1 : .4f + .4f * Math.max(0, strength) / 90f; }
 	@Override public boolean canJump() { return isTame(); }
 	@Override public void startJumping(int height) { }
@@ -767,7 +771,7 @@ public class SpiderMob extends SpiderEntity implements Combat.Limbed, Plague.Hos
 		if (kind == Kind.EMBER && source.isIn(DamageTypeTags.IS_FIRE)) return false;
 		if (kind.tier == Tier.COLOSSAL && source.getAttacker() instanceof PlayerEntity p && p.getMainHandStack().isIn(Content.COLOSSUS_SLAYERS)) amount *= 2f;
 		if (kind.tier == Tier.COLOSSAL && source.isOf(net.minecraft.entity.damage.DamageTypes.IN_WALL)) return false;
-		return super.damage(world, source, Combat.strike(this, world, source, amount, this, kind.boss));
+		return super.damage(world, source, Hardship.cap(this, world, source, Combat.strike(this, world, source, amount, this, kind.boss)));
 	}
 
 	@Override

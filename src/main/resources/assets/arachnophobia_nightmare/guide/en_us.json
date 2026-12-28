@@ -1358,6 +1358,19 @@
     ]
    },
    {
+    "h": "The last two",
+    "x": [
+     {
+      "s": "fate",
+      "t": "Strength iii, speed, resistance; a thread ties foes nearby; once in 5 minutes death snaps the thread instead of you."
+     },
+     {
+      "s": "night",
+      "t": "Strength iii, in the dark iv and resistance ii, wounds close; a fall does not hurt you but everyone around."
+     }
+    ]
+   },
+   {
     "h": "The Black Banner",
     "x": [
      {
@@ -2371,6 +2384,27 @@
      {
       "m": "arachnophobia_nightmare:walrus",
       "t": "Walrus and seal: snowy shores. Cod."
+     }
+    ]
+   },
+   {
+    "h": "The haul-out",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:fur_seal",
+      "t": "Fur seal: any shore, in crowds."
+     },
+     {
+      "m": "arachnophobia_nightmare:elephant_seal",
+      "t": "Elephant seal: cold shores. Do not start it."
+     },
+     {
+      "m": "arachnophobia_nightmare:leopard_seal",
+      "t": "The leopard seal attacks first. In water it is faster than you."
+     },
+     {
+      "m": "arachnophobia_nightmare:sea_cow",
+      "t": "Sea cow: warm seas. Eats kelp."
      }
     ]
    },
@@ -3900,6 +3934,27 @@
     ]
    },
    {
+    "h": "Furnaces with a trade",
+    "x": [
+     {
+      "w": "arachnophobia_nightmare:bone_smokehouse",
+      "t": "Smokehouse: food only, six times as fast."
+     },
+     {
+      "w": "arachnophobia_nightmare:chitin_forge",
+      "t": "Forge: ore and metal only, six times as fast, now and then an extra ingot."
+     },
+     {
+      "w": "arachnophobia_nightmare:geode_furnace",
+      "t": "Geode: everything, five times as fast. A third of the ore gives two."
+     },
+     {
+      "w": "arachnophobia_nightmare:heart_furnace",
+      "t": "Heart: sixteen times as fast, over half the ore doubled."
+     }
+    ]
+   },
+   {
     "h": "Smithing table",
     "x": [
      {
@@ -3932,7 +3987,7 @@
      },
      {
       "w": "arachnophobia_nightmare:great_chest",
-      "t": "Great Chest: 84. Vault: 108. All in one block."
+      "t": "Great Chest: 84. Vault: 108. Two plain ones side by side become a large one."
      },
      {
       "w": "arachnophobia_nightmare:pack_titan",
@@ -3952,8 +4007,8 @@
       "t": "The Timber Axe fells the whole tree."
      },
      {
-      "w": "arachnophobia_nightmare:lord_greatblade",
-      "t": "Greatblade and Maul of All Lords. Nothing is stronger."
+      "w": "arachnophobia_nightmare:night_reaper",
+      "t": "The Reaper of Night and the Shears of Fate: the 5 by 5 bench. Nothing is stronger."
      }
     ]
    },
@@ -4220,7 +4275,7 @@
       "t": "From beasts: stag, eagle, crocodile, ivory, raptor."
      },
      {
-      "t": "From lords: winter, Nile, tyrant. Up to 42 points, two rows."
+      "t": "From lords: winter, Nile, tyrant. Only the suits of the Weaver and of the Mother of Night are stronger."
      }
     ]
    },

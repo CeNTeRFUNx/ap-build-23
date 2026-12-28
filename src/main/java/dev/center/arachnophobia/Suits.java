@@ -39,6 +39,7 @@ final class Suits {
 				for (LivingEntity e : w.getEntitiesByClass(LivingEntity.class, p.getBoundingBox().expand(4, 1, 4), Arsenal.foe(p))) { e.damage(w, w.getDamageSources().playerAttack(p), Math.min(24, 4 + amount * 1.5f)); e.addVelocity(0, .5, 0); e.velocityModified = true; }
 				return false;
 			}
+			if ("night".equals(own) && source.isIn(net.minecraft.registry.tag.DamageTypeTags.IS_FALL)) { if (amount > 3) { Net.send(p, new Net.Shake(p.getX(), p.getY(), p.getZ(), 1.2f)); w.playSound(null, p.getBlockPos(), Arachnophobia.sound("heavy_slam"), net.minecraft.sound.SoundCategory.PLAYERS, 1.4f, .7f); near(w, p, 6, e -> { e.damage(w, w.getDamageSources().playerAttack(p), Math.min(30, 8 + amount)); Arsenal.push(e, e.getPos().subtract(p.getPos()).multiply(1, 0, 1).normalize().multiply(.9), .5); }); } return false; } // a hill does not fall, it arrives
 			if ("bride".equals(own) && source.getAttacker() instanceof LivingEntity by && by.squaredDistanceTo(p) < 100 && ready(p, "bride", 20 * 14)) { // the veil is empty
 				net.minecraft.util.math.Vec3d back = by.getPos().subtract(Arsenal.flat(by).multiply(by.getWidth() * .5 + 1.3)); if (!w.isSpaceEmpty(p, p.getDimensions(p.getPose()).getBoxAt(back))) return true;
 				w.spawnParticles(ParticleTypes.WHITE_ASH, p.getX(), p.getY() + 1, p.getZ(), 90, .4, .8, .4, .05); w.playSound(null, p.getBlockPos(), Arachnophobia.sound("void_blink"), net.minecraft.sound.SoundCategory.PLAYERS, 1, 1.3f); p.networkHandler.requestTeleport(back.x, back.y, back.z, by.getYaw(), 0); give(p, StatusEffects.STRENGTH, 60, 1); return false;
@@ -48,7 +49,7 @@ final class Suits {
 		});
 		ServerLivingEntityEvents.AFTER_DEATH.register(Suits::spoils);
 		ServerLivingEntityEvents.ALLOW_DEATH.register((entity, source, amount) -> { // the strings hold it up once more
-			if (!(entity instanceof ServerPlayerEntity p) || !"puppet".equals(worn(p)) || source.isOf(net.minecraft.entity.damage.DamageTypes.OUT_OF_WORLD) || !ready(p, "puppet", 20 * 60 * 10)) return true;
+			if (!(entity instanceof ServerPlayerEntity p) || !("puppet".equals(worn(p)) || "fate".equals(worn(p))) || source.isOf(net.minecraft.entity.damage.DamageTypes.OUT_OF_WORLD) || !ready(p, worn(p), 20 * 60 * ("fate".equals(worn(p)) ? 5 : 10))) return true;
 			p.setHealth(6); give(p, StatusEffects.REGENERATION, 160, 1); give(p, StatusEffects.INVISIBILITY, 100, 0); give(p, StatusEffects.SPEED, 160, 1);
 			p.getServerWorld().spawnParticles(ParticleTypes.WHITE_ASH, p.getX(), p.getY() + 1.6, p.getZ(), 80, .4, 1, .4, .05); p.getServerWorld().playSound(null, p.getBlockPos(), net.minecraft.sound.SoundEvents.ITEM_TOTEM_USE, net.minecraft.sound.SoundCategory.PLAYERS, .8f, 1.4f);
 			return false;
@@ -123,6 +124,8 @@ final class Suits {
 			case "bear" -> { p.setFrozenTicks(0); p.removeStatusEffect(StatusEffects.SLOWNESS); if (slow && p.getHealth() < p.getMaxHealth() * .5f) { give(p, StatusEffects.STRENGTH, 60, 1); give(p, StatusEffects.RESISTANCE, 60, 0); } }
 			case "guardian" -> { if (slow && p.isTouchingWater()) { give(p, StatusEffects.CONDUIT_POWER, 100, 0); give(p, StatusEffects.WATER_BREATHING, 100, 0); } }
 			case "blaze" -> { if (slow) { give(p, StatusEffects.FIRE_RESISTANCE, 100, 0); near(w, p, 3.6, e -> e.setOnFireFor(4)); } }
+			case "fate" -> { if (slow) { give(p, StatusEffects.STRENGTH, 60, 2); give(p, StatusEffects.SPEED, 60, 0); give(p, StatusEffects.RESISTANCE, 60, 0); } if (w.getTime() % 120 == 0) near(w, p, 8, e -> { e.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 50, 3), p); Arsenal.line(w, p.getEyePos().add(0, -.4, 0), e.getBoundingBox().getCenter(), ParticleTypes.CRIMSON_SPORE, .35); }); }
+			case "night" -> { boolean dark = w.isNight() || w.getLightLevel(p.getBlockPos()) < 6; if (slow) { give(p, StatusEffects.STRENGTH, 60, dark ? 3 : 2); give(p, StatusEffects.RESISTANCE, 60, dark ? 1 : 0); give(p, StatusEffects.NIGHT_VISION, 300, 0); p.removeStatusEffect(StatusEffects.DARKNESS); p.removeStatusEffect(StatusEffects.BLINDNESS); if (dark && p.getHealth() < p.getMaxHealth() && w.getTime() % 40 == 0) p.heal(1); } }
 			case "banner" -> { if (slow) { int n = w.getEntitiesByClass(LivingEntity.class, p.getBoundingBox().expand(9, 4, 9), Arsenal.foe(p)::test).size(); if (n > 0) give(p, StatusEffects.STRENGTH, 60, Math.min(2, (n - 1) / 2)); if (n > 2) give(p, StatusEffects.RESISTANCE, 60, 0); } }
 			case "winter" -> { p.setFrozenTicks(0); if (slow) { give(p, StatusEffects.RESISTANCE, 60, 0); near(w, p, 5, e -> { e.setFrozenTicks(260); e.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 60, 1), p); }); w.spawnParticles(ParticleTypes.SNOWFLAKE, p.getX(), p.getY() + 1, p.getZ(), 10, 2, 1, 2, .02); } }
 			case "orca" -> { p.setFrozenTicks(0); if (slow) { give(p, StatusEffects.WATER_BREATHING, 100, 0); if (p.isTouchingWater()) { give(p, StatusEffects.DOLPHINS_GRACE, 60, 0); give(p, StatusEffects.REGENERATION, 60, 0); } } }

@@ -397,11 +397,11 @@ public class Brute extends Critter {
 		int end = m.act == Act.LEAP ? tick >= 100 ? 110 : 90 : m.len;
 		if (m.act == Act.SLAM && tick == m.hit + 1 && missed > 0 && chain > 0 && t != null && distanceTo(t) < 12) { rest = 34; chain = 9; } // the last great blow went into the ground: now is your time
 		if (blow(m.act) && chain < (enraged ? 3 : 2) && tick >= m.until + 9 && t != null && t.isAlive() && ghost == 0) { // one blow out of another
-			if (tick == m.until + 9) chained = random.nextFloat() < (enraged ? .8f : .5f);
+			if (tick == m.until + 9) chained = random.nextFloat() < (enraged ? .85f : .6f);
 			double d = distanceTo(t) - getWidth() * .5; int next = -1; if (chained) for (int i = 0; i < moves.size(); i++) if (i != last && blow(moves.get(i).act) && d <= reach(moves.get(i).max) && (next < 0 || random.nextBoolean())) next = i;
 			if (next >= 0) { chain++; int c = chain; start(world, next, t); chain = c; return; }
 		}
-		if (tick >= end) { if (chain > 0) { rest = Math.max(rest, 24 + 8 * Math.min(3, chain)); world.spawnParticles(ParticleTypes.CLOUD, getX(), getEyeY(), getZ(), 8, .4, .2, .4, .02); } chain = 0; move = null; rest = Math.max(rest, enraged ? 6 : 16 + random.nextInt(14)); }
+		if (tick >= end) { if (chain > 0) { rest = Math.max(rest, 24 + 8 * Math.min(3, chain)); world.spawnParticles(ParticleTypes.CLOUD, getX(), getEyeY(), getZ(), 8, .4, .2, .4, .02); } chain = 0; move = null; rest = Math.max(rest, enraged ? 5 : 11 + random.nextInt(11)); }
 	}
 
 	private boolean chained;

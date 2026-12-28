@@ -316,6 +316,10 @@ public final class WorldGen {
 		critter(ice, dev.center.arachnophobia.Critter.Species.WHITE_BEAR, 6, 1, 2);
 		critter(icyShore, dev.center.arachnophobia.Critter.Species.SEAL, 8, 2, 4);
 		critter(icyShore, dev.center.arachnophobia.Critter.Species.WALRUS, 6, 2, 3);
+		critter(c -> icyShore.test(c) || shore.test(c), dev.center.arachnophobia.Critter.Species.FUR_SEAL, 6, 3, 6);
+		critter(icyShore, dev.center.arachnophobia.Critter.Species.ELEPHANT_SEAL, 4, 1, 3);
+		critter(icyShore, dev.center.arachnophobia.Critter.Species.LEOPARD_SEAL, 9, 1, 1);
+		critter(warmSea, dev.center.arachnophobia.Critter.Species.SEA_COW, 5, 1, 3);
 		critter(anySea, dev.center.arachnophobia.Critter.Species.GREAT_WHITE, 3, 1, 1);
 		critter(anySea, dev.center.arachnophobia.Critter.Species.HAMMERHEAD, 3, 1, 3);
 		critter(warmSea, dev.center.arachnophobia.Critter.Species.TIGER_SHARK, 4, 1, 1);

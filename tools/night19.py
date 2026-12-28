@@ -13,5 +13,20 @@ def words_():
 def loot():
     e_=lambda n,a,b,ch=None:{'rolls':1,'entries':[{'type':'minecraft:item','name':n,'functions':[{'function':'minecraft:set_count','count':{'type':'minecraft:uniform','min':a,'max':b}}]}],**({'conditions':[{'condition':'minecraft:random_chance','chance':ch}]} if ch else {})}
     J(D+'loot_table/entities/falseface.json',{'type':'minecraft:entity','pools':[e_('minecraft:emerald',2,6),e_(N('chitin'),1,4),e_(N('ichor'),1,1,.35),e_('minecraft:leather',0,2)]})
+BOSSY='mega_tooth kraken_hide winter_antler king_scale tyrant_bone queen_amber mantis_blade scolo_plate serpent_scale moth_silk captain_seal'.split()
+def rarer(): # 1.20: a lord leaves about a third less of himself; the numbers are set, not scaled, so running it twice changes nothing
+    import glob;n=0
+    for f in glob.glob(D+'loot_table/entities/*.json'):
+        o=json.load(open(f));hit=0
+        for p in o.get('pools',[]):
+            for e in p['entries']:
+                if e.get('name','').split(':')[-1] in BOSSY:
+                    for q in e.get('functions',[]):
+                        c=q.get('count')
+                        if isinstance(c,dict) and c.get('min',0)>=8:c.update(min=6,max=9);hit=1
+        if hit:J(f,o);n+=1
+    return n
+def words20():
+    t('container.@.double','Двойной: %s','Large %s');t('gamerule.arachnophobiaHardship','Арахнофобия: сложность мобов, %','Arachnophobia: how hard the mobs are, %');t('gamerule.arachnophobiaHardship.description','0: как раньше, 100: тяжело, 300: предел','0: as before, 100: heavy, 300: the limit')
 if __name__=='__main__':
-    words_();loot();home.T.clear();home.T.update(T);home.words();print('night ok',len(T))
+    words20();print('rarer',rarer());words_();loot();home.T.clear();home.T.update(T);home.words();print('night ok',len(T))

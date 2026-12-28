@@ -18,7 +18,7 @@ def loot():
     lt=lambda k,*q:J(D+f'loot_table/entities/{k}.json',{'type':'minecraft:entity','pools':[pool(1,q_) if isinstance(q_,dict) else pool(1,q_[0],ch=q_[1]) for q_ in q]})
     lt('keeper',it_('keeper_lamp'),it_('lord_seal'),it_('ichor',1,2,5),it_(V('heart_of_the_sea')),it_(V('glowstone'),1,4,9),it_(V('diamond'),1,3,7),it_(V('experience_bottle'),1,12,20))
     lt('wreckback',it_('wreck_cutlass'),it_('lord_seal'),it_('ichor',1,3,6),it_('chitin',1,14,24),it_(V('gold_block'),1,3,6),it_(V('nautilus_shell'),1,2,5),it_(V('netherite_scrap'),1,1,3),it_(V('experience_bottle'),1,12,20))
-    lt('fateweaver',it_('loom_needle'),it_('lord_seal',1,2,2),it_('strong_silk',1,40,64),it_('ichor',1,8,14),it_(V('netherite_ingot'),1,2,4),it_(V('nether_star')),it_(V('enchanted_golden_apple'),1,1,2),it_(V('experience_bottle'),1,32,48))
+    lt('fateweaver',it_('loom_needle'),it_('fate_thread',1,10,14),it_('lord_seal',1,2,2),it_('strong_silk',1,40,64),it_('ichor',1,8,14),it_(V('netherite_ingot'),1,2,4),it_(V('nether_star')),it_(V('enchanted_golden_apple'),1,1,2),it_(V('experience_bottle'),1,32,48))
     f=D+'loot_table/entities/chained_king.json';o=json.load(open(f));o['pools'].append(pool(1,it_('weaver_thread')));J(f,o)
 ex=lambda n:os.path.exists(A+f'items/{n}.json')
 def words_():

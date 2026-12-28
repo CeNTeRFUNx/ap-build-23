@@ -28,6 +28,7 @@ import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.Inventories;
+import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.loot.LootTable;
@@ -67,6 +68,8 @@ import net.minecraft.util.shape.VoxelShapes;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.StructureWorldAccess;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldView;
+import net.minecraft.world.tick.ScheduledTickView;
 
 /** What makes a dungeon a dungeon: chests of eight kinds, machines that kill, and webs that are not all the same. Models: tools/ware.py. */
 public final class Ware {
@@ -131,22 +134,39 @@ public final class Ware {
 	private static boolean prey(Entity e) { return e instanceof LivingEntity l && l.isAlive() && !spider(e) && !(e instanceof PlayerEntity p && (p.isCreative() || p.isSpectator())); }
 
 	// ---- chests
+	/** Where the lids turn, from the middle of the floor of the block. */
+	public static final double HINGE_Y = 9 / 16., HINGE_Z = 6.6 / 16;
 
 	public static class Chest extends BlockWithEntity {
-		public static final BooleanProperty OPEN = Properties.OPEN;
-		private static final VoxelShape SHAPE = VoxelShapes.cuboid(1 / 16., 0, 1 / 16., 15 / 16., 14 / 16., 15 / 16.);
+		public static final BooleanProperty OPEN = Properties.OPEN, LID = BooleanProperty.of("lid"); // LID: only ever drawn, never placed
+		public static final EnumProperty<net.minecraft.block.enums.ChestType> TYPE = Properties.CHEST_TYPE;
+		private static final VoxelShape SHAPE = VoxelShapes.cuboid(1 / 16., 0, 1 / 16., 15 / 16., 14 / 16., 15 / 16.); private static final Map<Direction, VoxelShape> WIDE = new java.util.EnumMap<>(Map.of(Direction.EAST, VoxelShapes.cuboid(1 / 16., 0, 1 / 16., 1, 14 / 16., 15 / 16.), Direction.WEST, VoxelShapes.cuboid(0, 0, 1 / 16., 15 / 16., 14 / 16., 15 / 16.), Direction.SOUTH, VoxelShapes.cuboid(1 / 16., 0, 1 / 16., 15 / 16., 14 / 16., 1), Direction.NORTH, VoxelShapes.cuboid(1 / 16., 0, 0, 15 / 16., 14 / 16., 15 / 16.)));
 		final int tint, room;
-		Chest(Settings s, int tint, int room) { super(s); this.tint = tint; this.room = room; setDefaultState(getDefaultState().with(FACING, Direction.NORTH).with(OPEN, false)); }
+		Chest(Settings s, int tint, int room) { super(s); this.tint = tint; this.room = room; setDefaultState(getDefaultState().with(FACING, Direction.NORTH).with(OPEN, false).with(LID, false).with(TYPE, net.minecraft.block.enums.ChestType.SINGLE)); }
 		@Override protected MapCodec<? extends BlockWithEntity> getCodec() { return createCodec(s -> new Chest(s, tint, room)); }
-		@Override protected void appendProperties(StateManager.Builder<Block, BlockState> b) { b.add(FACING, OPEN); }
+		@Override protected void appendProperties(StateManager.Builder<Block, BlockState> b) { b.add(FACING, OPEN, LID, TYPE); }
 		@Override protected BlockRenderType getRenderType(BlockState s) { return BlockRenderType.MODEL; }
-		@Override protected VoxelShape getOutlineShape(BlockState s, BlockView w, BlockPos p, ShapeContext c) { return SHAPE; }
+		@Override protected VoxelShape getOutlineShape(BlockState s, BlockView w, BlockPos p, ShapeContext c) { Direction o = other(s); return o == null ? SHAPE : WIDE.get(o); }
 		@Override public BlockEntity createBlockEntity(BlockPos p, BlockState s) { return new ChestEntity(p, s); }
-		@Override public BlockState getPlacementState(ItemPlacementContext c) { return getDefaultState().with(FACING, c.getHorizontalPlayerFacing().getOpposite()); }
+		/** Where its other half stands, null: it has none. */
+		public static Direction other(BlockState s) { return switch (s.get(TYPE)) { case LEFT -> s.get(FACING).rotateYClockwise(); case RIGHT -> s.get(FACING).rotateYCounterclockwise(); default -> null; }; }
+		private boolean pairs(WorldView w, BlockPos p, Direction to, Direction face) { BlockState n = w.getBlockState(p.offset(to)); return room <= 54 && n.isOf(this) && n.get(TYPE) == net.minecraft.block.enums.ChestType.SINGLE && n.get(FACING) == face; }
+		@Override public BlockState getPlacementState(ItemPlacementContext c) {
+			Direction f = c.getHorizontalPlayerFacing().getOpposite(); BlockState s = getDefaultState().with(FACING, f); if (c.shouldCancelInteraction()) return s;
+			return pairs(c.getWorld(), c.getBlockPos(), f.rotateYClockwise(), f) ? s.with(TYPE, net.minecraft.block.enums.ChestType.LEFT) : pairs(c.getWorld(), c.getBlockPos(), f.rotateYCounterclockwise(), f) ? s.with(TYPE, net.minecraft.block.enums.ChestType.RIGHT) : s;
+		}
+		@Override protected BlockState getStateForNeighborUpdate(BlockState s, WorldView w, ScheduledTickView t, BlockPos p, Direction d, BlockPos q, BlockState n, Random r) {
+			if (n.isOf(this) && d.getAxis().isHorizontal()) { if (s.get(TYPE) == net.minecraft.block.enums.ChestType.SINGLE && n.get(TYPE) != net.minecraft.block.enums.ChestType.SINGLE && n.get(FACING) == s.get(FACING) && other(n) == d.getOpposite()) return s.with(TYPE, n.get(TYPE).getOpposite()); }
+			else if (other(s) == d) return s.with(TYPE, net.minecraft.block.enums.ChestType.SINGLE);
+			return super.getStateForNeighborUpdate(s, w, t, p, d, q, n, r);
+		}
+		/** One box or both halves, the left one first. */
+		static Inventory whole(World w, BlockPos p, ChestEntity c) { Direction o = other(c.getCachedState()); if (o == null || !(w.getBlockEntity(p.offset(o)) instanceof ChestEntity e) || !e.getCachedState().isOf(c.getCachedState().getBlock())) return c; return c.getCachedState().get(TYPE) == net.minecraft.block.enums.ChestType.RIGHT ? new net.minecraft.inventory.DoubleInventory(c, e) : new net.minecraft.inventory.DoubleInventory(e, c); }
+		@Override public <T extends BlockEntity> BlockEntityTicker<T> getTicker(World w, BlockState s, BlockEntityType<T> t) { return w.isClient ? validateTicker(t, CHEST, (a, p, q, c) -> c.swing()) : null; }
 		@Override protected BlockState rotate(BlockState s, BlockRotation r) { return s.with(FACING, r.rotate(s.get(FACING))); }
 		@Override protected BlockState mirror(BlockState s, BlockMirror m) { return s.rotate(m.getRotation(s.get(FACING))); }
 		@Override protected boolean hasComparatorOutput(BlockState s) { return true; }
-		@Override protected int getComparatorOutput(BlockState s, World w, BlockPos p) { return ScreenHandler.calculateComparatorOutput(w.getBlockEntity(p)); }
+		@Override protected int getComparatorOutput(BlockState s, World w, BlockPos p) { return w.getBlockEntity(p) instanceof ChestEntity c ? ScreenHandler.calculateComparatorOutput(whole(w, p, c)) : 0; }
 		@Override protected void scheduledTick(BlockState s, ServerWorld w, BlockPos p, Random r) { if (w.getBlockEntity(p) instanceof ChestEntity c) c.look(); }
 		@Override protected void onStateReplaced(BlockState s, World w, BlockPos p, BlockState now, boolean moved) { ItemScatterer.onStateReplaced(s, now, w, p); super.onStateReplaced(s, w, p, now, moved); }
 		@Override
@@ -159,30 +179,42 @@ public final class Ware {
 					m.refreshPositionAndAngles(at.x, at.y + .9, at.z, w.random.nextFloat() * 360, 0); m.setVelocity(w.random.nextGaussian() * .16, .3, w.random.nextGaussian() * .16); w.spawnEntity(m); m.setTarget(player);
 				}
 			}
-			player.openHandledScreen(c); return ActionResult.SUCCESS;
+			Inventory all = whole(w, p, c); if (all == c) { player.openHandledScreen(c); return ActionResult.SUCCESS; }
+			if (c.checkUnlocked(player)) player.openHandledScreen(new net.minecraft.screen.SimpleNamedScreenHandlerFactory((id, inv, who) -> { if (all instanceof net.minecraft.inventory.DoubleInventory) for (ChestEntity e : new ChestEntity[] {c, (ChestEntity) w.getBlockEntity(p.offset(other(s)))}) if (e != null) e.generateLoot(who); return screen(id, inv, all); }, Text.translatable("container.arachnophobia_nightmare.double", c.getDisplayName()))); return ActionResult.SUCCESS;
 		}
 	}
 
+	static ScreenHandler screen(int id, PlayerInventory inv, Inventory in) { return in.size() > 54 ? new Works.Hoard(id, inv, in, null) : in.size() == 54 ? GenericContainerScreenHandler.createGeneric9x6(id, inv, in) : GenericContainerScreenHandler.createGeneric9x3(id, inv, in); }
 	public static class ChestEntity extends LootableContainerBlockEntity {
 		private DefaultedList<ItemStack> held;
 		private final ViewerCountManager viewers = new ViewerCountManager() {
 			@Override protected void onContainerOpen(World w, BlockPos p, BlockState s) { sound(s.getSoundGroup() == BlockSoundGroup.WOOL ? SoundEvents.BLOCK_WOOL_BREAK : s.getSoundGroup() == BlockSoundGroup.METAL ? SoundEvents.BLOCK_IRON_TRAPDOOR_OPEN : SoundEvents.BLOCK_CHEST_OPEN, .75f); w.setBlockState(p, s.with(Chest.OPEN, true), Block.NOTIFY_ALL); }
-			@Override protected void onContainerClose(World w, BlockPos p, BlockState s) { sound(SoundEvents.BLOCK_CHEST_CLOSE, .7f); w.setBlockState(p, s.with(Chest.OPEN, false), Block.NOTIFY_ALL); }
-			@Override protected void onViewerCountUpdate(World w, BlockPos p, BlockState s, int before, int now) { }
-			@Override protected boolean isPlayerViewing(PlayerEntity p) { return p.currentScreenHandler instanceof GenericContainerScreenHandler g && g.getInventory() == ChestEntity.this || p.currentScreenHandler instanceof Works.Hoard h && h.inside() == ChestEntity.this; }
+			@Override protected void onContainerClose(World w, BlockPos p, BlockState s) { sound(SoundEvents.BLOCK_CHEST_CLOSE, .7f); shut = w.getTime() + 11; w.scheduleBlockTick(p, s.getBlock(), 11); }
+			@Override protected void onViewerCountUpdate(World w, BlockPos p, BlockState s, int before, int now) { w.addSyncedBlockEvent(p, s.getBlock(), 1, now); }
+			@Override protected boolean isPlayerViewing(PlayerEntity p) { return p.currentScreenHandler instanceof GenericContainerScreenHandler g && mine(g.getInventory()) || p.currentScreenHandler instanceof Works.Hoard h && mine(h.inside()); }
 		};
 		public ChestEntity(BlockPos p, BlockState s) { super(CHEST, p, s); held = DefaultedList.ofSize(size(), ItemStack.EMPTY); }
 		private void sound(SoundEvent e, float pitch) { if (world != null) world.playSound(null, pos, e, SoundCategory.BLOCKS, .8f, pitch); }
 		@Override protected Text getContainerName() { return Text.translatable(getCachedState().getBlock().getTranslationKey()); }
 		@Override protected DefaultedList<ItemStack> getHeldStacks() { return held; }
 		@Override protected void setHeldStacks(DefaultedList<ItemStack> l) { held = l; }
-		@Override protected ScreenHandler createScreenHandler(int id, PlayerInventory inv) { return size() > 54 ? new Works.Hoard(id, inv, this, null) : size() == 54 ? GenericContainerScreenHandler.createGeneric9x6(id, inv, this) : GenericContainerScreenHandler.createGeneric9x3(id, inv, this); }
+		@Override protected ScreenHandler createScreenHandler(int id, PlayerInventory inv) { return screen(id, inv, this); }
 		@Override public int size() { return getCachedState().getBlock() instanceof Chest c ? c.room : 27; }
 		@Override protected void writeNbt(NbtCompound n, RegistryWrapper.WrapperLookup r) { super.writeNbt(n, r); if (!writeLootTable(n)) Inventories.writeNbt(n, held, r); }
 		@Override protected void readNbt(NbtCompound n, RegistryWrapper.WrapperLookup r) { super.readNbt(n, r); held = DefaultedList.ofSize(size(), ItemStack.EMPTY); if (!readLootTable(n)) Inventories.readNbt(n, held, r); }
 		@Override public void onOpen(PlayerEntity p) { if (!removed && !p.isSpectator()) viewers.openContainer(p, world, pos, getCachedState()); }
 		@Override public void onClose(PlayerEntity p) { if (!removed && !p.isSpectator()) viewers.closeContainer(p, world, pos, getCachedState()); }
-		void look() { if (!removed) viewers.updateViewerCount(world, pos, getCachedState()); }
+		private boolean mine(Inventory i) { return i == this || i instanceof net.minecraft.inventory.DoubleInventory d && d.isPart(this); }
+		private long shut = -1;
+		void look() {
+			if (removed) return; viewers.updateViewerCount(world, pos, getCachedState()); if (viewers.getViewerCount() > 0 || !getCachedState().get(Chest.OPEN)) return;
+			if (world.getTime() < shut) world.scheduleBlockTick(pos, getCachedState().getBlock(), (int) (shut - world.getTime())); else world.setBlockState(pos, getCachedState().with(Chest.OPEN, false), Block.NOTIFY_ALL); // the lid has fallen, the whole box is drawn again
+		}
+		/** Client: the lid. */
+		private float lid, lidWas; private int eyes;
+		@Override public boolean onSyncedBlockEvent(int type, int data) { if (type == 1) { eyes = data; return true; } return super.onSyncedBlockEvent(type, data); }
+		void swing() { lidWas = lid; lid = MathHelper.clamp(lid + (eyes > 0 ? .1f : -.1f), 0, 1); }
+		public float lid(float delta) { float o = 1 - MathHelper.lerp(delta, lidWas, lid); return 1 - o * o * o; }
 	}
 
 	// ---- machines

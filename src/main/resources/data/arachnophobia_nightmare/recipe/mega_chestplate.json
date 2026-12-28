@@ -1,1 +1,1 @@
-{"type":"minecraft:crafting_shaped","category":"equipment","pattern":["#C#","###","###"],"key":{"#":"arachnophobia_nightmare:mega_tooth","C":"minecraft:netherite_scrap"},"result":{"id":"arachnophobia_nightmare:mega_chestplate","count":1}}
+{"type":"minecraft:crafting_shaped","category":"equipment","pattern":["#C#","###","###"],"key":{"#":"arachnophobia_nightmare:mega_tooth","C":"arachnophobia_nightmare:lord_seal"},"result":{"id":"arachnophobia_nightmare:mega_chestplate","count":1}}

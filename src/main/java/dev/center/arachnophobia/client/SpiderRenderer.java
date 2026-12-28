@@ -141,6 +141,7 @@ public class SpiderRenderer extends EntityRenderer<SpiderMob, SpiderRenderer.Sta
 		World world = entity.getWorld();
 		double floor = pos.y; boolean plain = state.lod >= 2 && entity.isOnGround() && !in.climbing && in.hang == 0; // from afar nobody sees which pebble the foot stands on
 		state.bones = gait.update(in, plain ? (a, b) -> a[1] < floor || b[1] > floor ? null : new double[] {a[0] + (b[0] - a[0]) * (a[1] - floor) / Math.max(1e-6, a[1] - b[1]), floor, a[2] + (b[2] - a[2]) * (a[1] - floor) / Math.max(1e-6, a[1] - b[1]), 0, 1, 0} : (a, b) -> ray(world, a, b), state.lod);
+		if (entity.hasPassengers()) for (Gait.Bone b : state.bones) if (mesh.lods[state.lod][b.part].name.equals("ceph") && mesh.lods[state.lod][b.part].pos.length > 0) { Saddle.spider(entity, b, mesh.lods[state.lod][b.part], mesh.scale); break; }
 		if (!entity.stage) remains(entity, gait, state, pos);
 		state.top = (float) (state.thread - pos.y);
 		entity.seenAge = entity.age;

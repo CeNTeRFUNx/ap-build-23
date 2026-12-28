@@ -46,7 +46,7 @@ public final class LastNight {
 	/** 0 the mountain, 1 the reaper, 2 the brood. */
 	public static final int LOOK = 0, EVERY = 30, WALKS = 1, SETTLES = 2, STANDS = 3;
 	private static final int SET = Block.NOTIFY_LISTENERS | Block.FORCE_STATE | Block.SKIP_DROPS, PER = 900;
-	private static final float VEIN = 110, HEART = 420;
+	private static final float VEIN = 200, HEART = 850;
 	/** on, day (the last one that was answered), x y z, state, hp0..hp4; kept with the world, so a night survives a restart. */
 	private static final AttachmentType<NbtCompound> NIGHT = AttachmentRegistry.<NbtCompound>builder().persistent(NbtCompound.CODEC).buildAndRegister(Arachnophobia.id("last_night"));
 	private static final class Her { double x, y, z, yaw, aim; int state = WALKS, clock, away, shake = 300; final float[] hp = new float[5]; int[] order; int laid; boolean falls; ServerBossBar bar; }
@@ -140,14 +140,14 @@ public final class LastNight {
 	private static void strike(ServerWorld w, ServerPlayerEntity p, BlockPos b) {
 		Mother m = body.join(); Her h = her; if (h.falls || h.laid < order(m).length) return; int i = soft(m, (int) Math.floor(b.getX() + 1 - h.x), (int) Math.floor(b.getY() - h.y + .01), (int) Math.floor(b.getZ() + 1 - h.z)); if (i < 0 || h.hp[i] <= 0) return; float ready = p.getAttackCooldownProgress(.5f); if (ready < .35f) return; p.resetLastAttackedTicks();
 		int left = 0; for (int k = 0; k < 4; k++) if (h.hp[k] > 0) left++; if (i == 4 && left > 0) { p.sendMessage(Text.translatable("last_night.arachnophobia_nightmare.shut", left).formatted(Formatting.GRAY), true); return; }
-		float hit = (float) p.getAttributeValue(EntityAttributes.ATTACK_DAMAGE) * (.2f + ready * ready * .8f) / (1 + .5f * (Math.max(1, w.getPlayers(q -> inside(h, q.getPos(), 20)).size()) - 1)); hurt(w, i, hit); w.spawnParticles(ParticleTypes.DAMAGE_INDICATOR, b.getX() + .5, b.getY() + .8, b.getZ() + .5, Math.min(12, 2 + (int) (hit / 3)), .5, .4, .5, .1); w.playSound(null, b, net.minecraft.sound.SoundEvents.ENTITY_SLIME_HURT, SoundCategory.HOSTILE, 1.4f, .6f);
+		float hit = (float) p.getAttributeValue(EntityAttributes.ATTACK_DAMAGE) * (.2f + ready * ready * .8f) / (1 + .5f * (Math.max(1, w.getPlayers(q -> inside(h, q.getPos(), 20)).size()) - 1)); hurt(w, i, Math.min(hit, 34)); w.spawnParticles(ParticleTypes.DAMAGE_INDICATOR, b.getX() + .5, b.getY() + .8, b.getZ() + .5, Math.min(12, 2 + (int) (hit / 3)), .5, .4, .5, .1); w.playSound(null, b, net.minecraft.sound.SoundEvents.ENTITY_SLIME_HURT, SoundCategory.HOSTILE, 1.4f, .6f);
 	}
 	/** Public for the tests. */
 	public static void hurt(ServerWorld w, int i, float hit) {
 		Her h = her; if (h == null || h.state != STANDS || h.falls || h.hp[i] <= 0) return; Mother m = body.join(); h.hp[i] -= hit; if (h.hp[i] > 0) return; bulb(w, m, h, i); save(w); int[] v = i < 4 ? m.veins[i] : m.heart; BlockPos b = at(h, v[0], v[1] + 1, v[2]); w.spawnParticles(ParticleTypes.EXPLOSION, b.getX(), b.getY(), b.getZ(), 6, 1.5, 1, 1.5, 0); w.playSound(null, b, Arachnophobia.sound("h_scream"), SoundCategory.HOSTILE, 6, i < 4 ? .55f : .35f); h.shake = Math.min(h.shake, 60);
 		int left = 0; for (int k = 0; k < 4; k++) if (h.hp[k] > 0) left++; if (i < 4) { if (left == 0) bulb(w, m, h, 4); for (ServerPlayerEntity p : w.getPlayers(q -> inside(h, q.getPos(), 60))) p.sendMessage(Text.translatable(left == 0 ? "last_night.arachnophobia_nightmare.open" : "last_night.arachnophobia_nightmare.vein", left).formatted(Formatting.GOLD), true); return; }
 		h.falls = true; h.away = 0; h.bar.clearPlayers();
-		for (ServerPlayerEntity p : w.getPlayers(q -> inside(h, q.getPos(), 60))) { p.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOW_FALLING, 900, 0, true, false)); p.sendMessage(Text.translatable("last_night.arachnophobia_nightmare.falls").formatted(Formatting.GOLD, Formatting.BOLD), true); p.giveOrDropStack(new ItemStack(Items.NETHER_STAR)); p.giveOrDropStack(new ItemStack(Items.NETHERITE_INGOT, 3)); p.giveOrDropStack(new ItemStack(Items.ENCHANTED_GOLDEN_APPLE, 2)); p.giveOrDropStack(new ItemStack(Items.DIAMOND, 16)); p.giveOrDropStack(new ItemStack(Content.ICHOR, 12)); p.addExperience(3000); Fear.add(p, 1); }
+		for (ServerPlayerEntity p : w.getPlayers(q -> inside(h, q.getPos(), 60))) { p.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOW_FALLING, 900, 0, true, false)); p.sendMessage(Text.translatable("last_night.arachnophobia_nightmare.falls").formatted(Formatting.GOLD, Formatting.BOLD), true); p.giveOrDropStack(new ItemStack(Items.NETHER_STAR)); p.giveOrDropStack(new ItemStack(Items.NETHERITE_INGOT, 3)); p.giveOrDropStack(new ItemStack(Items.ENCHANTED_GOLDEN_APPLE, 2)); p.giveOrDropStack(new ItemStack(Items.DIAMOND, 16)); p.giveOrDropStack(new ItemStack(Content.ICHOR, 12)); p.giveOrDropStack(new ItemStack(Content.NIGHT_SHARD, 26)); p.addExperience(3000); Fear.add(p, 1); }
 	}
 	private static boolean fall(ServerWorld w, Mother m) {
 		Her h = her; if (h.away++ < 50) { if (h.away % 10 == 0) for (ServerPlayerEntity p : w.getPlayers(q -> inside(h, q.getPos(), 60))) Net.send(p, new Net.Shake(p.getX(), p.getY(), p.getZ(), 1.2f)); return false; }
