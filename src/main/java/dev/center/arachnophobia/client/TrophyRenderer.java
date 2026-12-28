@@ -29,7 +29,7 @@ public class TrophyRenderer implements BlockEntityRenderer<Trophy.Entity> {
 		if (e.getWorld() == null) return; Entity a = who(e); if (a == null) return; var d = MinecraftClient.getInstance().getEntityRenderDispatcher(); int lit = WorldRenderer.getLightmapCoordinates(e.getWorld(), e.getPos());
 		m.push(); m.translate(.5, .5, .5); m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180 - e.getCachedState().get(Ware.FACING).getPositiveHorizontalDegrees())); // out of the wall is -z now
 		if (a instanceof SpiderMob) { float k = .46f / Math.max(.4f, a.getWidth()); m.translate(0, 0, .38); m.multiply(RotationAxis.NEGATIVE_X.rotationDegrees(90)); m.scale(k, k, k); d.setRenderShadows(false); d.render(a, 0, 0, 0, 0, m, v, lit); d.setRenderShadows(true); }
-		else if (d.getRenderer(a) instanceof CritterRenderer r) { m.translate(0, 0, .36); r.bust(m, v, lit, OverlayTexture.DEFAULT_UV); }
+		else if ((Object) d.getRenderer(a) instanceof CritterRenderer r) { m.translate(0, 0, .36); r.bust(m, v, lit, OverlayTexture.DEFAULT_UV); }
 		m.pop();
 	}
 	@Override public boolean rendersOutsideBoundingBox(Trophy.Entity e) { return true; }
