@@ -3507,6 +3507,50 @@
       "t": "Planks mend the hull. Sneak + use with an axe: take it apart."
      }
     ]
+   },
+   {
+    "h": "Fit out the ship",
+    "x": [
+     {
+      "w": "arachnophobia_nightmare:ship_plating",
+      "t": "Copper Plating: use it on the ship. The hull is nearly twice as strong."
+     },
+     {
+      "w": "arachnophobia_nightmare:ghost_sails",
+      "t": "Ghost Sails from the ghost ship: half as fast again."
+     },
+     {
+      "w": "arachnophobia_nightmare:hot_shot",
+      "t": "Hot Shot: a third stronger, and sets on fire."
+     }
+    ]
+   },
+   {
+    "h": "The Shoreless Ship",
+    "x": [
+     {
+      "t": "Comes by night to those who sail. Goes round and fires its guns. Gone by morning."
+     },
+     {
+      "t": "Takes some ten shots. Come close and the crew leaps aboard."
+     },
+     {
+      "w": "arachnophobia_nightmare:ghost_sails",
+      "t": "What it carried floats up where it sank."
+     }
+    ]
+   },
+   {
+    "h": "Letter in a bottle",
+    "x": [
+     {
+      "w": "arachnophobia_nightmare:treasure_note",
+      "t": "Fishing, chests of the sea, the ghost ship. Use: read it. Hold it: an arrow and the distance."
+     },
+     {
+      "t": "A red cross on the ground: dig three blocks down. Those who buried it will rise behind you."
+     }
+    ]
    }
   ]
  },
