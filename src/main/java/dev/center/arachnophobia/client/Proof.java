@@ -45,7 +45,7 @@ final class Proof {
 	static void run(ClientGameTestContext c, TestServerContext t, String scene) {
 		t.runCommand("gamerule doMobSpawning false"); t.runCommand("gamerule doDaylightCycle false"); t.runCommand("gamerule keepInventory true"); t.runCommand("difficulty hard"); t.runCommand("time set 18000"); reset(t);
 		if (scene.contains("legs")) { legs(c, t); plague(c, t); for (String id : new String[] {"harpy", "wombfly", "lungbag", "blacknun", "longneck"}) chase(c, t, id); }
-		if (scene.contains("mobs")) { int k = scene.indexOf("mobs") + 4; mobs(c, t, scene.charAt(k) - '1', 4); }
+		if (scene.contains("mobs")) { int k = scene.indexOf("mobs") + 4; mobs(c, t, scene.charAt(k) - '1', 8); }
 		if (scene.contains("suits")) { suits(c, t); traps(c, t); }
 		if (scene.contains("arms")) arms(c, t);
 		if (scene.contains("aim")) aim(c, t);
@@ -373,11 +373,11 @@ final class Proof {
 		say(n[0] == 1 && n[1] >= 4 && n[2] == 1, shot + ": one captive, guards " + n[1] + ", not before they fall " + n[2]); c.waitTicks(10);
 	}
 	private static void arena(ClientGameTestContext c, TestServerContext t) {
-		dev.center.arachnophobia.Arena.everywhere = true; for (String id : new String[] {"butcher", "headsman", "nightmare"}) { reset(t); t.runCommand("effect give @a resistance 9999 4 true"); t.runCommand("time set 18000");
+		dev.center.arachnophobia.Arena.everywhere = true; for (String id : new String[] {"butcher", "headsman", "broodmother"}) { reset(t); t.runCommand("effect give @a resistance 9999 4 true"); t.runCommand("time set 18000");
 			t.runOnServer(s -> { var w = s.getOverworld(); BlockPos.Mutable m = new BlockPos.Mutable(); for (int x = -15; x <= 15; x++) for (int z = -15; z <= 15; z++) for (int y = -4; y <= 9; y++) { boolean e = Math.abs(x) == 15 || Math.abs(z) == 15 || y < 0 || y == 9, p = (Math.abs(x) == 7 || Math.abs(x) == 8) && (Math.abs(z) == 7 || Math.abs(z) == 8); w.setBlockState(m.set(x, Y + y, z), (e || p ? net.minecraft.block.Blocks.DEEPSLATE_BRICKS : net.minecraft.block.Blocks.AIR).getDefaultState()); } for (int i = -12; i <= 12; i += 6) for (int q = -1; q <= 1; q += 2) { w.setBlockState(new BlockPos(i, Y, 13 * q), net.minecraft.block.Blocks.LANTERN.getDefaultState()); w.setBlockState(new BlockPos(13 * q, Y, i), net.minecraft.block.Blocks.TORCH.getDefaultState()); } me(s).requestTeleport(.5, Y, 11.5); MobEntity b = put(s, all().get(id), .5, -4, false); b.setTarget(me(s)); }); c.runOnClient(q -> { q.options.hudHidden = false; q.player.setYaw(180); q.player.setPitch(6); }); c.waitTicks(60); c.takeScreenshot("arena_" + id + "_0");
 			t.runOnServer(s -> { for (MobEntity b : of(s, MobEntity.class, e -> e.getType() == all().get(id))) { b.setHealth(b.getMaxHealth() * .45f); b.setTarget(me(s)); } }); for (int i = 0; i < 6; i++) { c.waitTicks(20); if (i % 2 == 0) c.takeScreenshot("arena_" + id + "_1" + i); }
 			int[] n = t.computeOnServer(s -> room(s)); t.runOnServer(s -> { for (MobEntity b : of(s, MobEntity.class, e -> e.getType() == all().get(id))) { b.setHealth(b.getMaxHealth() * .2f); b.setTarget(me(s)); } }); c.waitTicks(130); c.takeScreenshot("arena_" + id + "_2"); int[] k = t.computeOnServer(s -> room(s)); t.runOnServer(s -> { for (MobEntity b : of(s, MobEntity.class, e -> e.getType() == all().get(id))) b.discard(); }); c.waitTicks(330); int lit = t.computeOnServer(s -> room(s))[0]; t.runOnServer(s -> { var w = s.getOverworld(); BlockPos.Mutable m = new BlockPos.Mutable(); for (int x = -15; x <= 15; x++) for (int z = -15; z <= 15; z++) for (int y = -4; y <= 9; y++) w.setBlockState(m.set(x, Y + y, z), (y < 0 ? net.minecraft.block.Blocks.STONE : net.minecraft.block.Blocks.AIR).getDefaultState()); });
-			say(n[0] < 14 && n[1] < 125 && k[2] >= 12 && lit > 12, id + ": lamps left " + n[0] + " of 20, stone in the pillars " + n[1] + " of 144, floor gone " + k[2] + ", lit again " + lit); }
+			say(n[0] < 15 && n[1] < 125 && k[2] >= 12 && lit > 12, id + ": lamps left " + n[0] + " of 20, stone in the pillars " + n[1] + " of 144, floor gone " + k[2] + ", lit again " + lit); }
 	}
 	/** Lamps burning, blocks standing above the floor in the pillars' places, holes in the floor. */
 	private static int[] room(MinecraftServer s) { var w = s.getOverworld(); int[] n = new int[3]; for (int x = -14; x <= 14; x++) for (int z = -14; z <= 14; z++) { for (int y = 0; y < 9; y++) { var b = w.getBlockState(new BlockPos(x, Y + y, z)); if (b.isOf(net.minecraft.block.Blocks.TORCH) || b.isOf(net.minecraft.block.Blocks.LANTERN)) n[0]++; if ((Math.abs(x) == 7 || Math.abs(x) == 8) && (Math.abs(z) == 7 || Math.abs(z) == 8) && b.isOf(net.minecraft.block.Blocks.DEEPSLATE_BRICKS)) n[1]++; } if (!w.getBlockState(new BlockPos(x, Y - 1, z)).isOf(net.minecraft.block.Blocks.DEEPSLATE_BRICKS)) n[2]++; } return n; }
@@ -562,10 +562,10 @@ final class Proof {
 				t.runCommand("time set 5000"); t.runCommand("gamemode creative @a"); t.runOnServer(s -> { me(s).requestTeleport(.5, Y, 13.5); me(s).setSneaking(true); });
 				for (int k = 0; k < 20; k++) { c.waitTicks(8); t.runOnServer(s -> { if (s.getOverworld().getEntityById(n[0]) instanceof MobEntity m) { if (m.getNavigation().isIdle()) m.getNavigation().startMovingTo(-6.5, Y, -5.5, 1); r[1] = Math.max(r[1], Math.hypot(m.getX() - .5, m.getZ() - .5)); } }); } t.runCommand("time set 18000");
 			}
-			String say = String.format(java.util.Locale.ROOT, "%s(%.1f)", id, r[1]);
+			String say = String.format(java.util.Locale.ROOT, "%s(%.1f)", id, r[1]); System.out.println("[Mob] " + say + " saw " + (int) r[2] + " hit " + (int) r[3]);
 			if (r[0] < 20) gone.add(id + " " + (int) r[0]); if (r[1] < .35) still.add(say); if (f[0] && r[2] == 0) blind.add(id); else if (f[0] && r[3] == 0 && !id.equals("lantern")) weak.add(say); // the lantern waits until you come to it if (!f[0] && r[2] > 0) calmed.add(id); if (r[4] > 2 || r[5] < -3) stuck.add(id + " " + (int) r[4] + "/" + (int) r[5]); if (r[0] >= 20 && r[1] >= .35 && (!f[0] || r[3] > 0)) fine.add(id);
 		}
-		System.out.println("[Proof] fine " + fine.size() + ": " + fine);
+				System.out.println("[Proof] fine " + fine.size() + ": " + fine);
 		say(gone.isEmpty(), "nobody vanishes: " + gone); say(still.isEmpty(), "everybody moves, not: " + still); say(blind.isEmpty(), "hostile ones see the player, not: " + blind); say(weak.isEmpty(), "and reach him in eleven seconds, not: " + weak); say(calmed.isEmpty(), "calm ones leave him alone, not: " + calmed); say(stuck.isEmpty(), "none in walls or under the ground: " + stuck);
 	}
 

@@ -33,12 +33,12 @@ public final class Arena {
 	static void tick(ServerWorld w, MobEntity boss, int tone) {
 		if (boss.age % 10 != 0 || boss.getTarget() == null || !boss.isAlive()) return; float k = boss.getHealth() / boss.getMaxHealth();
 		if (k >= .5f || boss.getCommandTags().contains(k < .25f ? TWO : ONE) || !ours(w, boss)) return;
-		if (boss.addCommandTag(ONE)) { dim(w, boss); topple(w, boss, boss.getTarget(), 3); } if (k < .25f && boss.addCommandTag(TWO)) { dim(w, boss); open(w, boss, tone); }
+		if (boss.addCommandTag(ONE)) { dim(w, boss, 8); topple(w, boss, boss.getTarget(), 3); } if (k < .25f && boss.addCommandTag(TWO)) { dim(w, boss, 8); open(w, boss, tone); }
 	}
 	private static boolean ours(ServerWorld w, MobEntity b) { return w.getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING) && (everywhere || w.getStructureAccessor().getStructureContaining(b.getBlockPos(), s -> s.getKey().isPresent() && s.getKey().get().getValue().getNamespace().equals(Arachnophobia.ID)).hasChildren()); }
 	/** The lamps do not come back while the master of the hall stands. */
 	static boolean dark(ServerWorld w, BlockPos p) { return !w.getEntitiesByClass(MobEntity.class, new Box(p).expand(40), e -> e.isAlive() && e.getCommandTags().contains(ONE)).isEmpty(); }
-	private static void dim(ServerWorld w, MobEntity b) { for (int i = 0; i < 14; i++) { int at = i * 5; Arsenal.later(t -> { if (t < at) return true; Snuffed.snuff(w, b.getBlockPos(), 18); return false; }); } }
+	private static void dim(ServerWorld w, MobEntity b, int n) { for (int i = 0; i < n; i++) { int at = i * 8; Arsenal.later(t -> { if (t < at) return true; Snuffed.snuff(w, b.getBlockPos(), 18); return false; }); } }
 
 	private static boolean stone(ServerWorld w, BlockPos p) { BlockState s = w.getBlockState(p); return s.isFullCube(w, p) && !s.hasBlockEntity() && s.getHardness(w, p) >= 0 && s.getHardness(w, p) < 60; }
 	/** The cells of a pillar at this height, null for a wall or nothing. */
