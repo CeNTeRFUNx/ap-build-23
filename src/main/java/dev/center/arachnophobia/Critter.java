@@ -657,7 +657,7 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 	private void mouser() { if (species.cat()) targetSelector.add(3, new ActiveTargetGoal<>(this, LivingEntity.class, 20, true, false, (e, w) -> e instanceof SpiderMob q && q.kind == Kind.SPIDERLING || e instanceof Critter c && !c.isTame() && (c.species == Species.DUST_SPIDER || c.species == Species.BARKBEETLE || c.species == Species.GNAWER) || e instanceof net.minecraft.entity.mob.SilverfishEntity)); }
 	private void habits() {
 		Traits t = species.traits(); mouser();
-		if (species.golem()) { goalSelector.add(3, new MeleeAttackGoal(this, 1.15, true)); goalSelector.add(5, new net.minecraft.entity.ai.goal.GoToWalkTargetGoal(this, .9)); targetSelector.add(1, new RevengeGoal(this)); targetSelector.add(2, new ActiveTargetGoal<>(this, LivingEntity.class, 5, true, false, (e, w) -> Folk.foe(e) && !(e instanceof Critter c && (c.isTame() || c.getCommandTags().contains(Banner.CAPTIVE))))); return; }
+		if (species.golem()) { goalSelector.add(3, new MeleeAttackGoal(this, 1.5, true)); goalSelector.add(5, new net.minecraft.entity.ai.goal.GoToWalkTargetGoal(this, .9)); targetSelector.add(1, new RevengeGoal(this)); targetSelector.add(2, new ActiveTargetGoal<>(this, LivingEntity.class, 5, true, false, (e, w) -> Folk.foe(e) && !(e instanceof Critter c && (c.isTame() || c.getCommandTags().contains(Banner.CAPTIVE))))); return; }
 		if (species.temper() > 0) targetSelector.add(2, new ActiveTargetGoal<>(this, PlayerEntity.class, 10, true, false, (e, w) -> squaredDistanceTo(e) < species.temper() && !e.isSneaking()));
 		if (t.is(Habit.SHY) || t.is(Habit.GREEDY)) { goalSelector.add(1, new EscapeDangerGoal(this, 1.6)); goalSelector.add(2, new FleeEntityGoal<>(this, PlayerEntity.class, 8f, 1.2, 1.6, e -> !e.isSneaking())); }
 		if (species.flies) { if (species.hostile || sick()) hunt(); return; }
@@ -836,6 +836,12 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 
 	/** The blow itself, after the wind-up. */
 	private void land(ServerWorld world, LivingEntity t) {
+		if (species.golem()) { // two fists on the ground: nobody in front of them walks away
+			Vec3d f = Vec3d.fromPolar(0, getYaw()), at = getPos().add(f.multiply(getWidth() * .5 + 1.2)); boolean any = false;
+			for (LivingEntity e : world.getEntitiesByClass(LivingEntity.class, new net.minecraft.util.math.Box(at, at).expand(2.6, 2.4, 2.6), e -> e == t || e != this && e.isAlive() && Folk.foe(e) && !(e instanceof Critter c && c.isTame()))) { e.timeUntilRegen = 0; strike(world, e); any = true; }
+			if (any || squaredDistanceTo(t) < 64) { playSound(Arachnophobia.sound("slam"), 1.3f, 1.1f); Fx.at(world, Fx.Kind.CRACK, tone(), at, 2.2, 60); Fx.at(world, Fx.Kind.RING, tone(), at, 2.8, 10); }
+			return;
+		}
 		if (species == Species.WEBPRIEST) {
 			for (int i = -1; i <= 1; i++) {
 				WebShot s = new WebShot(world, this, i == 0 ? WebShot.Type.VENOM : WebShot.Type.WEB);
