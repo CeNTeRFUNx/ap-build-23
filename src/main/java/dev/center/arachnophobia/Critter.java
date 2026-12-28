@@ -422,7 +422,7 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 		this.species = species;
 		this.experiencePoints = species.hostile ? 5 : 2;
 		if (species.flies) setNoGravity(true);
-		if (wet()) { setPathfindingPenalty(net.minecraft.entity.ai.pathing.PathNodeType.WATER, 0); setPathfindingPenalty(net.minecraft.entity.ai.pathing.PathNodeType.WATER_BORDER, 0); }
+		if (wet() || species.hauls()) { setPathfindingPenalty(net.minecraft.entity.ai.pathing.PathNodeType.WATER, 0); setPathfindingPenalty(net.minecraft.entity.ai.pathing.PathNodeType.WATER_BORDER, 0); }
 		if (!world.isClient) goals();
 	}
 

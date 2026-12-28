@@ -9,7 +9,8 @@ def ware(n,ru,en,*states):
     for s,parts in states:prop(n+s,ru,en,parts,tw=128 if n in('great_chest','vault_chest') else 64)
 # ------------------------------------------------------------ chests
 def chest(n,ru,en,body,lid,extra=lambda:[],inner='gold',hinge=(0,9,6.6),ropen=45):
-    hoard=[B(-5.6,7,-5.6,11.2,2.4,11.2,inner,5,'scale',x='spots'),B(-3,9,-3,3,1.4,3,inner,6,'plate'),B(1,9,0,2.4,2,2.4,'ghost',6,'ice',x='glow')]
+    m=max((q['b'] for q in body if q['b'][3]>9 and q['b'][5]>9),key=lambda q:q[1]+q[4]);d=m[1]+m[4]-9 # a dark hollow with a rim, the hoard in it
+    hoard=[B(m[0]+1.3,8.9+d,m[2]+1.3,m[3]-2.6,.3,m[5]-2.6,'void',0,'void'),B(-5,7+d,-5,10,2.5,10,inner,3,'scale',x='spots'),B(-3,9+d,-3,3,1.4,3,inner,6,'plate'),B(1,9+d,0,2.4,2,2.4,'ghost',6,'ice',x='glow')]
     ware(n,ru,en,('',[V('a',P0,P0,*body,*extra(),*lid)]),('_open',[V('a',P0,P0,*body,*hoard,*extra()),V('lid',(ropen,0,0),hinge,*lid)]))
 bx=lambda r,t,p,x='',h=9:[B(-7,0,-6.6,14,h,13.2,r,t,p,x=x)]
 chest('bone_chest','Костяной ларь','Bone Chest',bx('oldbone',3,'bone','ribs')+[B(x,0,z,2,10,2,'bone',5,'bone') for x in(-7.6,5.6) for z in(-7.2,5.2)],[B(-7.4,9,-7,14.8,3,14,'bone',4,'bone',x='bands'),skull(0,8.4,-7.8,5,'gore'),*[B(x,12,-1,1.4,1.8,1.4,'bone',5,'bone') for x in(-6,-2,2,5)]])

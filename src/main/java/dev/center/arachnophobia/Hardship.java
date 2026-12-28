@@ -23,6 +23,7 @@ public final class Hardship {
 
 	static void register() { ServerEntityEvents.ENTITY_LOAD.register((e, w) -> { if (e instanceof MobEntity m) apply(m, w); }); }
 	private static boolean foe(MobEntity m) { return m instanceof SpiderMob s ? !s.isTame() && !s.kind.calm() : m instanceof Critter c && c.species.hostile && !c.isTame() && !c.species.folk() && !c.species.exo(); }
+	static boolean on(ServerWorld w) { return w.getGameRules().getInt(RULE) > 0; }
 	static boolean boss(MobEntity m) { return m instanceof SpiderMob s ? s.kind.boss : m instanceof Critter c && c.species.mini; }
 	/** Sets the share anew; whole ones stay whole, wounded ones keep their share of wounds. */
 	public static void apply(MobEntity m, ServerWorld w) {

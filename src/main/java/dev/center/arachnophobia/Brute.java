@@ -119,10 +119,12 @@ public class Brute extends Critter {
 	/** What a lord leaves behind does not burn in the lava of his own hall. */
 	@Override public net.minecraft.entity.ItemEntity dropStack(ServerWorld w, net.minecraft.item.ItemStack k, float up) { net.minecraft.entity.ItemEntity i = super.dropStack(w, k, up); if (i != null) { i.setInvulnerable(true); i.setGlowing(true); } return i; }
 	@Override
+	private int lone;
 	protected void mobTick(ServerWorld world) {
 		grow(world);
 		if (getCommandTags().contains(Banner.CAPTIVE)) { setTarget(null); getNavigation().stop(); setVelocity(0, getVelocity().y, 0); bar.setVisible(false); if (age % 160 == 0) playSound(SoundEvents.BLOCK_CHAIN_HIT, 2, .5f); if (age % 700 == 0) playSound(roar(), 1.2f, .5f); return; }
 		super.mobTick(world);
+		if (age % 20 == 0 && Hardship.on(world)) { lone = world.getClosestPlayer(getX(), getY(), getZ(), 52, q -> q.isAlive() && !q.isSpectator()) == null ? lone + 1 : 0; if (lone > 10 && getHealth() < getMaxHealth()) heal(getMaxHealth() * .025f); } // left alone, it licks its wounds: nobody is worn down one death at a time
 		if (getTarget() != null) seen = 600; else if (seen > 0 && --seen % 15 == 0) { PlayerEntity p = world.getClosestPlayer(getX(), getY(), getZ(), 36, true); if (p != null && canTarget(p) && Math.abs(p.getY() - getY()) < 14) setTarget(p); } // once woken it does not forget you behind a column
 		if (ghost > 0 && --ghost == 0) { shatter(world); return; }
 		if (age == 40 && !getCommandTags().contains(LORD) && !world.getStructureAccessor().hasStructureReferences(getBlockPos())) addCommandTag(WANDERER); // from worlds where nobody wrote down who belongs to a lair
