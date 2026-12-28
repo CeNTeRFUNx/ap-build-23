@@ -837,7 +837,7 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 	/** The blow itself, after the wind-up. */
 	private void land(ServerWorld world, LivingEntity t) {
 		if (species.golem()) { // two fists on the ground: nobody in front of them walks away
-			Vec3d f = Vec3d.fromPolar(0, getYaw()), at = getPos().add(f.multiply(getWidth() * .5 + 1.2)); boolean any = false;
+			Vec3d f = t.getPos().subtract(getPos()).multiply(1, 0, 1); double far = Math.min(getWidth() * .5 + 1.4, f.length()); Vec3d at = getPos().add(f.normalize().multiply(far)); boolean any = false;
 			for (LivingEntity e : world.getEntitiesByClass(LivingEntity.class, new net.minecraft.util.math.Box(at, at).expand(2.6, 2.4, 2.6), e -> e == t || e != this && e.isAlive() && Folk.foe(e) && !(e instanceof Critter c && c.isTame()))) { e.timeUntilRegen = 0; strike(world, e); any = true; }
 			if (any || squaredDistanceTo(t) < 64) { playSound(Arachnophobia.sound("slam"), 1.3f, 1.1f); Fx.at(world, Fx.Kind.CRACK, tone(), at, 2.2, 60); Fx.at(world, Fx.Kind.RING, tone(), at, 2.8, 10); }
 			return;

@@ -59,7 +59,7 @@ public class Arachnophobia implements ModInitializer {
 			EntityType<Critter> type = Registry.register(Registries.ENTITY_TYPE, key, b.build(key));
 			CRITTERS.put(sp, type);
 			FabricDefaultAttributeRegistry.register(type, net.minecraft.entity.mob.MobEntity.createMobAttributes().add(EntityAttributes.MAX_HEALTH, sp.health).add(EntityAttributes.ATTACK_DAMAGE, sp.damage)
-					.add(EntityAttributes.MOVEMENT_SPEED, sp.speed).add(EntityAttributes.FOLLOW_RANGE, sp.mini ? 40 : 28).add(EntityAttributes.TEMPT_RANGE, 10).add(EntityAttributes.ARMOR, sp.armor())
+					.add(EntityAttributes.MOVEMENT_SPEED, sp.speed).add(EntityAttributes.FOLLOW_RANGE, sp.mini || sp.golem() ? 40 : 28).add(EntityAttributes.TEMPT_RANGE, 10).add(EntityAttributes.ARMOR, sp.armor())
 					.add(EntityAttributes.KNOCKBACK_RESISTANCE, sp.mini ? 1 : sp.width >= 1.6f ? .7 : 0).add(EntityAttributes.STEP_HEIGHT, sp.mini || sp.height > 2.2f ? 1.1 : .6));
 		}
 		RegistryKey<EntityType<?>> shot = RegistryKey.of(RegistryKeys.ENTITY_TYPE, id("web_shot"));
