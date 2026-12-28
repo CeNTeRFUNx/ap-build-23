@@ -885,7 +885,8 @@ public final class Gait {
 		double[][] chain = shape(in, rear); double H = mesh.height * S;
 		for (int k = 0; k <= SEGMENTS; k++) {
 			double[] f = k == 0 ? add(chain[0], add(scale(unit(sub(chain[0], chain[1])), .5), scale(apply(frame, 0, 0, 1), .5))) : chain[k - 1], q = k == SEGMENTS ? chain[k] : k == 0 ? chain[0] : chain[k + 1];
-			ups[k] = linkUp[k]; pos[k] = scale(sub(mad(chain[k], ups[k], -H), pos0), 1 / S); rot[k] = basisUp(sub(f, q), ups[k]);
+			ups[k] = k == 0 ? linkUp[0] : bent(unit(add(linkUp[k], scale(ups[k - 1], .6))), ups[k - 1], .42); // neighbours never twist far apart
+			rot[k] = basisUp(sub(f, q), ups[k]); pos[k] = scale(sub(mad(chain[k], new double[] {rot[k][1], rot[k][4], rot[k][7]}, -H), pos0), 1 / S); // the plate turns round the joint, not beside it
 		}
 		double[] r0 = mul(rot[0], rx(-.5 * rear));
 		for (int i = 0; i < parts.length; i++) {

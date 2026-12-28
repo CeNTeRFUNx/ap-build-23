@@ -14,7 +14,7 @@ final class Realm {
 		if (Town.is(s) || Lair.is(s)) return new Object[0][];
 		return switch (s) {
 			case "anthill" -> new Object[][] {{14, 1, -14, "larder"}, {-14, 1, -14, "barracks"}, {5, 8, -30, "nest"}, {-5, 8, -30, "garden"}, {5, 15, -30, "armory"}, {-5, 15, -14, "shrine"}, {30, 1, 28, "treasury"}, {-7, -17, -16, "realm_anthill"}, {7, -17, -16, "treasury"}};
-			case "garden" -> new Object[][] {{23, 1, -8, "garden"}, {-23, 1, -8, "alchemy"}, {23, 7, 4, "library"}, {-23, 7, 4, "shrine"}, {16, 13, 34, "nest"}, {-22, 13, 30, "crypt"}, {7, 4, -36, "realm_garden"}, {-7, 4, -36, "treasury"}};
+			case "garden" -> new Object[][] {{23, 1, -8, "garden"}, {-23, 1, -8, "alchemy"}, {23, 7, 4, "library"}, {-23, 7, 4, "shrine"}, {16, 13, 34, "nest"}, {-20, 13, 28, "crypt"}, {7, 4, -36, "realm_garden"}, {-7, 4, -36, "treasury"}};
 			case "pagoda" -> new Object[][] {{16, 1, 24, "larder"}, {-16, 1, 24, "nest"}, {27, 1, -3, "garden"}, {-27, 1, -3, "alchemy"}, {16, 1, -30, "treasury"}, {-16, 1, -30, "crypt"}, {16, 11, 26, "library"}, {-16, 11, 26, "shrine"}, {16, 11, -28, "armory"}, {-16, 11, -28, "barracks"}, {7, 29, -12, "realm_pagoda"}, {-7, 29, -12, "treasury"}};
 			case "bed" -> new Object[][] {{28, 1, -20, "forge"}, {-28, 1, -20, "mine"}, {28, 1, 20, "armory"}, {-28, 1, 20, "barracks"}, {14, 10, -20, "traps"}, {-14, 10, -20, "crypt"}, {-6, -21, -8, "treasury"}, {6, -21, -8, "realm_bed"}};
 			case "womb" -> new Object[0][];
