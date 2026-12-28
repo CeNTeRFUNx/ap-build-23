@@ -1,0 +1,1 @@
+{"structures":[{"structure":"arachnophobia_nightmare:lighthouse","weight":1},{"structure":"arachnophobia_nightmare:piratebay","weight":1}],"placement":{"type":"minecraft:random_spread","spacing":22,"separation":9,"salt":318820117,"exclusion_zone":{"other_set":"arachnophobia_nightmare:open_sea","chunk_count":8}}}

@@ -6,6 +6,9 @@ for n_ in KINDS:MOB[n_]=VAR[n_,KINDS[n_][0]]
 evolve.run(MOB,evolve.ordinary(MOB,set(CHOSEN)|set(KINDS)))
 import oldest
 oldest.run()
+import isles23
+for k_,v_ in isles23.PICK.items():MOB[k_]=isles23.VAR3[k_,v_]
+BOSS=BOSS+['keeper','wreckback','weaver']
 def breeds(): # the other builds of a creature: <id>_2.json and on, the renderer picks one by the uuid
     import beasts
     for n,vs in KINDS.items():

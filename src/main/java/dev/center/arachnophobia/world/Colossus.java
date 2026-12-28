@@ -62,7 +62,7 @@ public class Colossus extends Structure {
 			int even = (int) (sum / 19);
 			if (shape.equals("sunken")) { if (hi > 43 || hi - lo > 18) return Optional.empty(); return found(c, x, Math.min(even, 40), z); }
 			if (shape.equals("seacity")) { if (hi > 44 || hi - lo > 13) return Optional.empty(); return found(c, x, Math.min(even, 38), z); } if (shape.equals("grotto")) { if (mid > 43 || h[24] > 52) return Optional.empty(); return found(c, x, Math.min(mid, 42), z); }
-			if (shape.equals("whalers") || shape.equals("wrecks")) { if (h[24] > 49 || mid > 46) return Optional.empty(); return found(c, x, 64, z); } // the open sea, deep enough to hide in
+			if (shape.equals("whalers") || shape.equals("wrecks") || Isle.is(shape)) { if (h[24] > 49 || mid > 46) return Optional.empty(); return found(c, x, 64, z); } // the open sea, deep enough to hide in
 			int dry = switch (shape) { case "hamlet", "cattown", "oasis", "longhouses", "croft", "camp", "lodge", "burrows", "burgh", "bazaar", "tollgate", "stockade", "gallowsyard", "rookery", "slagworks", "blackkeep" -> 62; case "piles" -> 54; case "mastaba", "apiary", "lanternmine", "viaduct" -> 63; case "pride", "icering", "crater" -> 62; case "drowned" -> 62; case "coil" -> 56; default -> 58; }, slope = switch (shape) { case "croft", "camp", "lodge", "burrows" -> 10; case "tollgate", "stockade", "gallowsyard", "rookery", "slagworks" -> 12; case "blackkeep" -> 19; case "hamlet", "cattown", "longhouses" -> 11; case "oasis", "burgh" -> 13; case "bazaar" -> 16; case "piles" -> 12; case "mastaba", "apiary" -> 17; case "lanternmine" -> 18; case "viaduct" -> 22; case "coil" -> 12; case "pride" -> 26; default -> 24; };
 			if (lo < dry || hi - lo > slope || h[0] < dry - 6) return Optional.empty();
 			at = shape.equals("piles") ? Math.max(even, 62) + 3 : shape.equals("coil") ? Math.max(even, 62) : even;
@@ -170,7 +170,7 @@ public class Colossus extends Structure {
 					case "mastaba" -> rank == 2 ? c.apply(Critter.Species.EMPTYARMOR) : k.apply(rank == 1 ? Kind.STAGBEETLE : Kind.SCARAB);
 					case "sunken" -> c.apply(rank == 1 ? Critter.Species.WATERSCORPION : i % 2 == 0 ? Critter.Species.BUBBLE_SPIDER : Critter.Species.WATERSCORPION);
 					case "lanternmine" -> rank == 1 ? c.apply(Critter.Species.WHIPSPIDER) : i % 3 == 0 ? c.apply(Critter.Species.SCULKROACH) : c.apply(i % 3 == 1 ? Critter.Species.TAIL_SPIDER : Critter.Species.BONE_SNAKE);
-					case "whalers", "wrecks" -> EntityType.DROWNED;
+					case "whalers", "wrecks" -> EntityType.DROWNED; case "lighthouse" -> rank == 1 ? c.apply(Critter.Species.WRAITH) : EntityType.DROWNED; case "piratebay" -> rank == 2 ? EntityType.PARROT : rank == 1 ? EntityType.VINDICATOR : i % 2 == 0 ? EntityType.PILLAGER : c.apply(Critter.Species.DECKHAND);
 					case "seacity" -> rank == 2 ? EntityType.DROWNED : rank == 1 ? EntityType.GUARDIAN : i % 3 == 0 ? c.apply(Critter.Species.GIANT_SQUID) : EntityType.DROWNED; case "grotto" -> c.apply(rank == 1 ? Critter.Species.OCTOPUS : Critter.Species.SEAHORSE);
 					case "icering" -> c.apply(rank == 1 ? Critter.Species.FROSTWIGHT : i % 3 == 0 ? Critter.Species.FROSTWIGHT : Critter.Species.REINDEER);
 					case "drowned" -> c.apply(rank == 1 ? Critter.Species.EMPTYARMOR : i % 2 == 0 ? Critter.Species.CROCODILE : Critter.Species.KOMODO);

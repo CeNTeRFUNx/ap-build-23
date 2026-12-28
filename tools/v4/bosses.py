@@ -1,8 +1,8 @@
 from sculpt import *
 from concurrent.futures import ProcessPoolExecutor as PE
 G='/home/claude/work/mod/src/main/resources/assets/arachnophobia_nightmare/textures/gui/bossbar/'
-E_=dict(**{q:75 for q in 'clockmaker mothqueen icegiant hydra mirrorknight rottree voidherald organist'.split()},emperor=75,colossus=75,reaper=75,thousand=75,hive=75,skullback=75,broodmother=91,twin=91,abyss=91,boneking=91,antqueen=91,mantisdragon=91,scolomother=91,serpentmother=91,skyqueen=91,mawking=91,leviathan=110,sleeper=110,voidmother=110,mirequeen=75,gravewarden=75,chitinknight=75,puppeteer=75,cinderbull=75,butcher=75,bride=75,headsman=75,ashlich=75,progenitor=110,pharaoh=75,swarmqueen=75,tidelord=75,deadlamp=75,elderpede=75,pyremarshal=75,jungle_king=75,titanoboa=75,snow_moose=75,croc_king=75,tyrant_rex=75,megalodon=75,kraken=75,axe_captain=75,crow_captain=75,noose_captain=75,siegebreaker=75,chained_king=75)
-FILL=dict(clockmaker='gold',mothqueen='pink',icegiant='frost',hydra='venom',mirrorknight='ghost',rottree='moss',voidherald='vio',organist='gold',broodmother='blood',twin='purple',abyss='teal',boneking='fire',antqueen='fire',mantisdragon='venom',scolomother='gore',serpentmother='amber',skyqueen='teal',mawking='gore',hive='amber',skullback='gore',colossus='moss',reaper='gore',thousand='fire',leviathan='ghost',sleeper='teal',voidmother='vio',emperor='venom',mirequeen='venom',gravewarden='gore',chitinknight='blood',puppeteer='gold',cinderbull='fire',butcher='gore',bride='silk',headsman='ghost',ashlich='fire',progenitor='gore',pharaoh='gold',swarmqueen='amber',tidelord='teal',deadlamp='fire',elderpede='gold',pyremarshal='fire',jungle_king='gold',titanoboa='venom',snow_moose='frost',croc_king='venom',tyrant_rex='gore',megalodon='frost',kraken='blood',axe_captain='ghost',crow_captain='purple',noose_captain='amber',siegebreaker='fire',chained_king='gore')
+E_=dict(keeper=75,wreckback=91,weaver=110,**{q:75 for q in 'clockmaker mothqueen icegiant hydra mirrorknight rottree voidherald organist'.split()},emperor=75,colossus=75,reaper=75,thousand=75,hive=75,skullback=75,broodmother=91,twin=91,abyss=91,boneking=91,antqueen=91,mantisdragon=91,scolomother=91,serpentmother=91,skyqueen=91,mawking=91,leviathan=110,sleeper=110,voidmother=110,mirequeen=75,gravewarden=75,chitinknight=75,puppeteer=75,cinderbull=75,butcher=75,bride=75,headsman=75,ashlich=75,progenitor=110,pharaoh=75,swarmqueen=75,tidelord=75,deadlamp=75,elderpede=75,pyremarshal=75,jungle_king=75,titanoboa=75,snow_moose=75,croc_king=75,tyrant_rex=75,megalodon=75,kraken=75,axe_captain=75,crow_captain=75,noose_captain=75,siegebreaker=75,chained_king=75)
+FILL=dict(keeper='fire',wreckback='teal',weaver='gore',clockmaker='gold',mothqueen='pink',icegiant='frost',hydra='venom',mirrorknight='ghost',rottree='moss',voidherald='vio',organist='gold',broodmother='blood',twin='purple',abyss='teal',boneking='fire',antqueen='fire',mantisdragon='venom',scolomother='gore',serpentmother='amber',skyqueen='teal',mawking='gore',hive='amber',skullback='gore',colossus='moss',reaper='gore',thousand='fire',leviathan='ghost',sleeper='teal',voidmother='vio',emperor='venom',mirequeen='venom',gravewarden='gore',chitinknight='blood',puppeteer='gold',cinderbull='fire',butcher='gore',bride='silk',headsman='ghost',ashlich='fire',progenitor='gore',pharaoh='gold',swarmqueen='amber',tidelord='teal',deadlamp='fire',elderpede='gold',pyremarshal='fire',jungle_king='gold',titanoboa='venom',snow_moose='frost',croc_king='venom',tyrant_rex='gore',megalodon='frost',kraken='blood',axe_captain='ghost',crow_captain='purple',noose_captain='amber',siegebreaker='fire',chained_king='gore')
 RP['mane_']=RP['rust'] if 'rust' in RP else RP['chitin']
 S=np.sin;C=np.cos;pit=mat('pit',0,spec=0)
 def eye(r,b=.45):return mat(r,0,kind=1,glow=1,bias=b)
@@ -663,6 +663,32 @@ def chained_king(s,t,E): # an old grey face under a crown that has grown in, cha
     s.both(lambda X,q:(s.ell(X(2,9.6,18),(.9,.8,.7),eye('gore',.8),0),s.tube([X(3.,-4.6,18),X(3.6,-9.4,17)],[1.1,.2],mat('blkb',.1,.4,bias=.1),.1,n=4)));s.tube([(-10.4,11.4,13),(0,12.6,20),(10.4,11.4,13)],[2.6,3.,2.6],g,.3)
     for x in(-9.6,-4.8,0,4.8,9.6):s.tube([(x,12,19-abs(x)*.5),(x*1.14,23+(9-abs(x))*.5,18-abs(x)*.5)],[2.1,.5],g,.2,n=5)
     s.ell((0,13,23),(1.8,1.8,1.2),eye('gore',.85),0)
+def keeper(s,t,E): # a round window with a light that turns, a red and white tower for a rail
+    r=mat('crimson',.3,.5,bias=-.04);w=mat('silk',.3,.5,bias=.04);ir=mat('iron',.25,.5,spec=.9);g=mat('gold',.2,.5,spec=1.);z=6
+    for i in range(9):
+        for q in(-1,1):s.tube([(q*(14+i*7),0,-2),(q*(20.6+i*7),0,-2)],[4.6-i*.28]*2,r if i%2 else w,.3,n=5)
+    s.both(lambda X,q:(s.tube([X(E,-6,0),X(E,8,0)],[1.4,1.4],ir,.2,n=5),s.ell(X(E,10,1),(2.6,2.6,2.6),eye('fire',.8+.2*S(t+q)),0)))
+    s.ell((0,4,z),(16,15,7),ir,.4);s.ell((0,4,z+3),(13,12.4,6),g,.4);s.ell((0,4,z+8),(9.6,9.4,2.4),pit,.1);s.ell((5.4*S(t),4,z+10),(4.6,6.4,1.6),eye('fire',.95),0);s.ell((5.4*S(t),4,z+11.6),(1.4,4.6,.8),pit,0)
+    for x in(-6.4,0,6.4):s.tube([(x,-7+abs(x)*.3,z+11),(x,15-abs(x)*.3,z+11)],[.8,.8],ir,.1,n=6)
+    s.tube([(-14,17,z),(0,20,z+2),(14,17,z)],[2.8,3.4,2.8],r,.3);s.tube([(-8,21,z),(8,21,z)],[2.6,2.6],r,.3,n=5);s.tube([(0,22,z),(0,31,z)],[1.6,.5],ir,.2,n=6)
+def wreckback(s,t,E): # two claws hold the bar, planks between, a mast in the middle
+    c=mat('rust',.35,.5,bias=-.06);w=mat('clay',.35,.5);b=mat('bone',.15,.4,bias=.06);z=5
+    for i in range(11):
+        for q in(-1,1):s.tube([(q*(16+i*6.2),3.6+(i%3)*.5,-1),(q*(22+i*6.2),3.4+(i%2)*.7,-1)],[1.8,1.7],w,.4,n=5);s.tube([(q*(16+i*6.2),-3.8,-1),(q*(22+i*6.2),-4.2+(i%2)*.6,-1)],[1.8,1.7],w,.4,n=5)
+    j=2.4*S(t)
+    s.both(lambda X,q:(s.ell(X(E+1,0,2),(10,8.4,6),c,.9),s.tube([X(E+5,5,2),X(E+14,12+j,2),X(E+20,6+j*.6,2)],[5,4,.8],c,.6),s.tube([X(E+5,-4,2),X(E+14,-9-j,2),X(E+19,-3-j*.6,2)],[4,3,.7],c,.6),s.ell(X(E-2,3,7),(1.8,1.8,1),b,.3)))
+    legs(s,[(10,2,26,18,40,-12),(10,0,34,10,54,-18)],c,t);s.ell((0,2,z),(16,10,8),c,1.);s.ell((0,-3,z+5),(12,5.6,6),c,.8);s.both(lambda X,q:(s.tube([X(6,8,z+4),X(8,15+S(t+q),z+6)],[1.8,1.6],c,.3),s.ell(X(8,18+S(t+q),z+6),(3.2,3,3),c,.4),s.ell(X(8,18.4+S(t+q),z+8.6),(2,1.7,1),eye('fire',.9),0),s.tube([X(3,-6,z+9),X(5,-13+S(t),z+9)],[1.8,.5],b,.2,n=5),s.tube([X(8,-5,z+8),X(10,-10-S(t),z+8)],[1.6,.5],b,.2,n=5)))
+    s.tube([(0,8,z-4),(1,36,z-5)],[2.,1.4],w,.3);s.tube([(-12,27,z-4),(13,28.5,z-4)],[1.2,1.2],w,.3);[s.tube([(x,27,z-4),(x+S(t+x*.2),17-(x%3),z-3)],[2.2,1.8],mat('silk',.35,.6,bias=-.2),.6,n=7) for x in(-9,-5.4,4.4,8)]
+def weaver(s,t,E): # six slits in a white mask, spindles for a crown, eight black legs that hold her own thread
+    bk=mat('blkb',.35,.6);b=mat('bone',.15,.4,bias=.06);g=mat('gold',.2,.5,spec=1.);si=mat('silk',.3,.6);z=8
+    for q in(-1,1):
+        for y in(5,-5):s.tube([(q*x,y+1.4*S(x*.12+t+(y>0)),0) for x in np.linspace(14,E+4,14)],[1.]*14,si,.3,n=14)
+        for i in range(8):x=q*(26+i*11);s.tube([(x,5,0),(x+q*3,-5,0)],[.6,.6],si,.1,n=5)
+    legs(s,[(9,10,24,34,40,8),(10,8,42,30,64,7),(10,2,36,-16,56,-22),(10,6,62,24,88,6)],bk,t,g,2.6);s.both(lambda X,q:(s.ell(X(E+4,0,2),(6,9,5),si,1.),s.tube([X(E+4,9,2),X(E+4,16,2)],[1.2,.6],mat('clay',.2),.2,n=5),s.tube([X(E+4,-9,2),X(E+4,-16,2)],[1.2,.6],mat('clay',.2),.2,n=5)))
+    s.ell((0,6,z-3),(14,17,7),bk,1.);s.tube([(0,17,z+4),(0,-11,z+6)],[11,5.4],b,.4,n=12)
+    for i,(y,h) in enumerate(((9,4.6),(5.6,3.6),(1.4,2.6))):s.both(lambda X,q:(s.ell(X(3.+i*1.9,y+2,z+12.4-i*.8),(1.05,h*.62,1.2),pit,0),s.ell(X(3.+i*1.9,y+2,z+13.6-i*.8),(.6,h*.46,.7),eye('gore',.85+.2*S(t+i)),0)))
+    s.tube([(-11.6,18.4,z+6),(0,20,z+12),(11.6,18.4,z+6)],[2.4,2.8,2.4],g,.3)
+    for i,x in enumerate((-9,-4.5,0,4.5,9)):h=33-abs(x)*.9;s.tube([(x,19,z+8-abs(x)*.3),(x*1.2,h,z+6)],[1.1,.8],mat('clay',.2),.2,n=6);s.ell((x*1.1,(19+h)/2+1,z+8-abs(x)*.3),(2.1,3.8,2.1),mat(('crimson','silk','gold','silk','crimson')[i],.3,.5),.5)
 def bar(n,po=None):
     fr=list((po.map if po else map)(frame,[(n,k) for k in range(NF)]));E=E_[n];h=4 if E<110 else 5;y0=44-h//2;r=RP[FILL[n]];F=np.zeros((84,320,4),np.uint8);b=np.zeros_like(F);bd={4:[6,5,4,3],5:[5,6,5,4,3]}[h]
     for k,q in enumerate(bd):F[y0+k,160-E:160+E]=np.r_[r[q],255]

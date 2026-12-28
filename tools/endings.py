@@ -217,6 +217,24 @@ def abyssal(s): # the lure is the last to go out
 def hunter(s): # the mask comes off and there is no face to remember
     s.plant(48).m('body',0,16,r=(-24,0,0),p=(0,-4,0),e='o').shake('mask',10,26,8,2.6).drop('mask',28,(0,-2.2,-1.6),(6,2,3)).m('head',30,44,r=(-30,0,0)).m('body',44,58,r=(24,0,160),p=(0,60,0),e='b').m('leg\\d',56,82,r=(0,0,0)).m('shin\\d',54,84,r=(0,0,0),k=.9).shake('leg\\d',58,84,8,2.2,0).m('tail',50,80,r=(-20,0,0))
     snd(s,4,'large_death',1.2,.8);snd(s,28,'burst',.8,1.3);pt(s,30,'large_smoke',24,1.2,.3,.04);thud(s,56,1.)
+@d
+def keeper(s): # the light turns once more; then the tower that he is comes down stone by stone
+    s.plant(0).m('head',0,30,r=(0,360,0),e='io').m('arm[LR]',0,16,r=(-60,0,-30),mir=True,e='o').shake('body',20,46,2.6,2.4).drop('pole',26,(-.8,-.6,-.6),(3,0,4)).m('body',30,48,r=(0,0,-10)).drop('head',46,(1.6,-2.2,-1),(3,2,5)).drop('armL',52,(1.2,-1,0),(4,2,5)).drop('ar2L|ar2R',56,(0,-1,-.6),(5,3,4),out=1.).m('body',50,74,r=(66,0,-20),p=(0,70,0),e='b').m('h\\d|g\\d',46,72,k=.1)
+    snd(s,2,'keeper_idle',1.4,.7)
+    for t in(4,14,24):fx(s,t,'BURST','CINDER',4.,2.4,14)
+    snd(s,46,'h_creak',1.6,.5);thud(s,68,1.6,'DUST',5);fx(s,70,'BURST','CINDER',.6,2,30);snd(s,86,'pw_hole',1.2,.5)
+@d
+def wreckback(s): # the ship he stole goes down at last, with him under it
+    s.plant(72).m('body',0,14,r=(-14,0,0),p=(0,-6,0),e='o').m('arm[LR]',0,14,r=(-40,0,0),e='o').m('claw[LR]',0,14,r=(0,-30,0),mir=True).drop('mast',22,(1.8,-1.4,1),(1,0,4)).m('body',20,36,r=(8,0,12),p=(0,8,0)).m('body',38,54,r=(8,0,-22),p=(0,8,0)).m('ship',40,60,r=(-6,0,-26),e='i').drop('ship',60,(-1.6,-1.8,.6),(1,0,3)).m('body',60,76,r=(-2,0,10),p=(0,60,0),e='b').m('arm[LR]',60,78,r=(50,0,0),e='b').m('eye[LR]',70,88,r=(40,0,20),mir=True).shake('mp\\d',10,96,16,.8,0)
+    snd(s,2,'wreckback_death',1.6,.8);snd(s,20,'h_creak',1.8,.5);thud(s,38,1.2,'WOOD',5);thud(s,73,2.,'DUST',8);pt(s,74,'splash',120,.6,3,.3)
+@d
+def weaver(s): # unravels: thread by thread, leg by leg, until only the mask looks up
+    O=[2,5,0,7,3,4,1,6];s.plant(100).m('torso',0,16,r=(-16,0,0),e='o').m('head',0,16,r=(-30,0,0),e='o').m('ar[LR]|as[LR]',0,18,r=(-60,0,40),mir=True,e='o').shake('torso|head',12,60,5,1.7)
+    for i,q in enumerate(O):s.m(f'leg{q}',18+i*5,32+i*5,k=.04,e='i');snd(s,18+i*5,'pw_slash',.7,1.5+i*.05);fx(s,18+i*5,'THREAD','WEB',3.4,.2,20);s.m('body',18+i*5,28+i*5,r=(1.4,0,4 if q%2 else -4),p=(0,3,0))
+    s.m('v\\d',20,70,k=.1).m('tail',24,76,k=.3).m('ar[LR]|as[LR]|arf[LR]|asf[LR]',50,78,k=.2).m('body',60,82,p=(0,80,0),r=(10,0,0),e='b').drop('head',70,(0,-1.4,-1.6),(2,1,3)).m('torso|body',72,92,k=.3)
+    snd(s,2,'weaver_death',1.8,.8);snd(s,60,'h_scream',1.3,.8)
+    for t in range(20,96,6):pt(s,t,'item_cobweb',24,2.6-t*.02,1.6,.1)
+    thud(s,79,1.2,'WEB',6);fx(s,90,'RING','WEB',.1,9,40)
 def make(names=None):
     for n,f in D.items():
         if names and n not in names:continue

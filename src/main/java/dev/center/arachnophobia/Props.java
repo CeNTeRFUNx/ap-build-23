@@ -161,6 +161,7 @@ public final class Props {
 		new Row("claw_marks", "wall", 0, new double[] {1, 1, 15.6, 15, 15, 16}, "", "stone"),
 		new Row("spider_tracks", "floor", 0, new double[] {0, 0, 0, 16, 0.3, 16}, "", "wool"),
 		new Row("war_table", "floor", 8, new double[] {0, 0, 0, 16, 13, 16}, "", "wood"),
+		new Row("fate_spindle", "floor", 9, new double[] {3, 0, 3, 13, 16, 13}, "", "wood"),
 		new Row("ballista", "floor", 0, new double[] {2, 0, 0, 14, 14, 16}, "", "wood")
 		// end
 	};

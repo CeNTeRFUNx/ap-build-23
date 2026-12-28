@@ -55,7 +55,7 @@ jobs:
       fail-fast: false
       max-parallel: 7
       matrix:
-        scenes: [proofcraft, proofends1, proofends2, proofends3]
+        scenes: [proofcraft, proofends1, proofends2, proofends3, proofisles, proofloom, vastisles]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4

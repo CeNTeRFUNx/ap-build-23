@@ -149,9 +149,9 @@ public final class Net {
 	}
 
 	/** What stands round an outpost of ours; opens the table. */
-	public record Works(long at, int walls, int ballistas, int men, int might, int wait) implements CustomPayload {
+	public record Works(long at, int walls, int ballistas, int men, int might, int rest) implements CustomPayload {
 		public static final Id<Works> ID = new Id<>(Arachnophobia.id("works"));
-		public static final PacketCodec<RegistryByteBuf, Works> CODEC = PacketCodec.of((v, buf) -> { buf.writeLong(v.at); for (int i : new int[] {v.walls, v.ballistas, v.men, v.might, v.wait}) buf.writeVarInt(i); }, buf -> new Works(buf.readLong(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt()));
+		public static final PacketCodec<RegistryByteBuf, Works> CODEC = PacketCodec.of((v, buf) -> { buf.writeLong(v.at); for (int i : new int[] {v.walls, v.ballistas, v.men, v.might, v.rest}) buf.writeVarInt(i); }, buf -> new Works(buf.readLong(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt()));
 		@Override public Id<Works> getId() { return ID; }
 	}
 	/** Client to server: build the next of these. */

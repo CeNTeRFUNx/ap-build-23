@@ -136,6 +136,8 @@ lord('elderpede',SNL,.5,GRW,.6,BNS,.8,(('crunchy-bite/*',.62,1),(CR,.7,.8)),.6,s
 lord('jungle_king',BEAR,.78,ANI,.8,GRW,.7,((SW,.8,.8),(IMP+'Meat*',.7,.9)),.4,seed=2);lord('titanoboa',SIL,.48,'ghost-breath/**/*',.7,GRIT,.6,(('crunchy-bite/*',.55,1),(HV,1.3,.7)),.3,seed=3)
 lord('axe_captain',ZB,.92,ME,.9,KEY,.8,CUT,.3,(.15,.7),seed=4);lord('crow_captain',ZB,1.12,BAT,.8,FLP,1.5,((SW,1.4,.9),(SWD,1.2,.7)),.3,(.15,.7),seed=9);lord('noose_captain',ZS,.95,ZB,.75,'100-cc0-metal-and-wood-sfx/**/*',.6,((SW,.7,1),(WD,1.3,.5)),.25,(.18,.8),seed=6)
 lord('siegebreaker',BEAR,.58,ZB,.5,CHN,.6,BLUNT,.45,(.25,1.2),seed=0);lord('chained_king',DEM,.55,ZS,.55,CHN,.5,BLUNT+((MET,.6,.5),),.6,(.5,2.4),seed=1);lord('progenitor',BST,.42,MV1,.4,WET,.55,((WET,.6,1),(HV,1.,.9),(CR,.6,.7)),.5,(.45,2.6),hurt=YUK,seed=3)
+lord('keeper',MOAN,.6,GV,.62,KEY,.55,((SW,.6,.8),(MET,.7,.6)),.45,(.6,3),seed=2);lord('wreckback',MUD,.5,SIL,.5,WD,.5,((WD,.6,1),(IMP+'Stone*',.6,.9),(CR,.7,.6)),.6,(.35,1.8),hurt=WD,seed=3)
+lord('weaver',SIL,.55,GV,.8,INS,.45,((SW,1.2,.9),(SWD,1.3,.5),(BUG,.7,.6)),.5,(.6,3),hurt=SCR,seed=4)
 # ---- the air of each land: a bed, a wind, something now and then; the end runs into the beginning
 AT='4-atmospheric-ghostly-loops/**/*';WI='wind1/**/*'
 def bed(seed,base,k,wind,wk,wg,now,T=44,lp=0):

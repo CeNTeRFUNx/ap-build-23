@@ -36,6 +36,6 @@ final class FortScreen extends Screen {
 			if (full) { Text t = say("full"); c.drawText(textRenderer, t, x + (PW - textRenderer.getWidth(t)) / 2, y + PH - 16, 0xFF4C6A2C, false); continue; }
 			int[] p = War.price(i, have[i]); int tone = rich(i) ? ink : 0xFFA03028; c.drawItem(new ItemStack(Items.EMERALD), x + 6, y + PH - 21); c.drawText(textRenderer, "" + p[0], x + 23, y + PH - 16, tone, false); if (p[1] > 0) { c.drawItem(new ItemStack(Banner.STEEL), x + 42, y + PH - 21); c.drawText(textRenderer, "" + p[1], x + 60, y + PH - 16, tone, false); }
 		}
-		Text a = say("might", has.might()), b = has.wait() > 0 ? say("wait", has.wait()) : say("ready"); c.drawText(textRenderer, a, x0 + 18, y0 + 151, 0xFFE8D8B4, true); c.drawText(textRenderer, b, x0 + 18, y0 + 165, 0xFFC8B890, true);
+		Text a = say("might", has.might()), b = has.rest() > 0 ? say("wait", has.rest()) : say("ready"); c.drawText(textRenderer, a, x0 + 18, y0 + 151, 0xFFE8D8B4, true); c.drawText(textRenderer, b, x0 + 18, y0 + 165, 0xFFC8B890, true);
 	}
 }

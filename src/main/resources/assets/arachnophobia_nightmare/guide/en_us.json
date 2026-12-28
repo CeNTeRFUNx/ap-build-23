@@ -357,6 +357,44 @@
       "l": "Craft one where somebody lives."
      }
     ]
+   },
+   {
+    "h": "A companion",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:silkguard",
+      "t": "A village of the six-eyed. Crouch with twenty emeralds in hand and use them on a guard or a trapper."
+     },
+     {
+      "t": "Fights beside you, carries 27 things, grows to level ten. Crouching: wait or follow. Food heals."
+     },
+     {
+      "g": "If he dies it is for good. A cross remains, and his things."
+     }
+    ]
+   },
+   {
+    "h": "The hunter's craft",
+    "x": [
+     {
+      "w": "arachnophobia_nightmare:lord_seal",
+      "t": "Points come from lords, the notice board and outposts taken. Key K."
+     },
+     {
+      "t": "Three branches: blade, snare, venom. Key Z lays a snare."
+     }
+    ]
+   },
+   {
+    "h": "Living catacombs",
+    "x": [
+     {
+      "t": "In the catacombs walls move while you are not looking. The way back will be another one."
+     },
+     {
+      "t": "One way shuts, another opens. The wall goes by itself in a minute, or break it."
+     }
+    ]
    }
   ]
  },
@@ -523,6 +561,17 @@
     "h": "Step 6",
     "x": [
      {
+      "b": "keeper"
+     },
+     {
+      "b": "wreckback"
+     }
+    ]
+   },
+   {
+    "h": "Step 6",
+    "x": [
+     {
       "b": "siegebreaker"
      },
      {
@@ -538,6 +587,9 @@
      },
      {
       "b": "progenitor"
+     },
+     {
+      "b": "weaver"
      }
     ]
    }
@@ -893,6 +945,61 @@
      },
      {
       "t": "At night the Banner may come back. If the garrison dies, the outpost is lost."
+     }
+    ]
+   },
+   {
+    "h": "The thread",
+    "x": [
+     {
+      "w": "arachnophobia_nightmare:weaver_thread",
+      "t": "The King in Chains always drops it. Use it to stand in her hall. Use it there to go home."
+     },
+     {
+      "g": "He asked for an army. She gave him one. It remains to ask what she took from everybody else."
+     }
+    ]
+   },
+   {
+    "h": "The Weaver",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:weaver",
+      "t": "The last one. At two thirds and at one third she hides her life in four spindles."
+     },
+     {
+      "w": "arachnophobia_nightmare:fate_spindle",
+      "t": "While they stand she can hardly be hurt. Cut them all: she is down for five seconds."
+     },
+     {
+      "t": "Then she calls on strings those you have killed already. One blow and they are rags."
+     }
+    ]
+   },
+   {
+    "h": "A fortress of your own",
+    "x": [
+     {
+      "r": [
+       "minecraft:map",
+       "arachnophobia_nightmare:banner_steel",
+       "minecraft:map",
+       "minecraft:oak_planks",
+       "minecraft:oak_planks",
+       "minecraft:oak_planks",
+       "minecraft:oak_planks",
+       "",
+       "minecraft:oak_planks"
+      ],
+      "o": "arachnophobia_nightmare:war_table",
+      "n": 1,
+      "l": "War Table"
+     },
+     {
+      "t": "Put it in an outpost you hold. Walls, engines, men: for emeralds and banner steel."
+     },
+     {
+      "t": "The longer you hold it the more of the Banner come, and the better it pays."
      }
     ]
    }
@@ -1546,6 +1653,30 @@
      },
      {
       "t": "At a quarter the floor cracks. Beneath is a pit with webs; one can climb out."
+     }
+    ]
+   },
+   {
+    "h": "The Dead Light",
+    "x": [
+     {
+      "t": "Open ocean. A rock with a tower, the lamp on top, a wind rose with the altar at its foot."
+     },
+     {
+      "m": "arachnophobia_nightmare:keeper",
+      "t": "His light goes round: walk behind it, not into it. Then he puts everything out."
+     }
+    ]
+   },
+   {
+    "h": "The Pirates' Bay",
+    "x": [
+     {
+      "t": "Warm ocean. A horseshoe with a ship, a tavern and a cave under the rock. The altar is on the sand bar at its mouth."
+     },
+     {
+      "m": "arachnophobia_nightmare:wreckback",
+      "t": "The guns on his back still fire: red rings. When he spins the water run from its middle."
      }
     ]
    }

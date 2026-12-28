@@ -1,7 +1,7 @@
 package dev.center.arachnophobia;
 
-/** How a great spider goes: wait seconds it still stands and sways, fall seconds it takes to come down, over: 0 flat on its belly, .5 on its side, 1 on its back; rear: how far it lifts its front before; lift: it rises first; twitch and curl: what the legs do afterwards. */
-public record Exit(double wait, double fall, double over, double rear, double sway, double lift, double twitch, double curl) {
+/** How a great spider goes: still seconds it still stands and sways, fall seconds it takes to come down, over: 0 flat on its belly, .5 on its side, 1 on its back; rear: how far it lifts its front before; lift: it rises first; twitch and curl: what the legs do afterwards. */
+public record Exit(double still, double fall, double over, double rear, double sway, double lift, double twitch, double curl) {
 	private static final Exit PLAIN = new Exit(0, .42, 1, 0, 0, 0, 1, 1);
 	public static Exit of(Kind k) {
 		return switch (k) {
@@ -14,6 +14,6 @@ public record Exit(double wait, double fall, double over, double rear, double sw
 		};
 	}
 	/** Ticks until it hits the ground, and until nothing is left of it. */
-	public int hit() { return (int) ((wait + fall * .8) * 20); }
+	public int hit() { return (int) ((still + fall * .8) * 20); }
 	public int end() { return hit() + 52; }
 }

@@ -515,14 +515,14 @@ public final class Gait {
 		Mesh.Part[] parts = mesh.lods[lod];
 		double a = in.attack, h0 = mesh.height, z = mesh.cephZ * 2, big = mesh.legs[mesh.legs[0].arm ? 1 : 0].len[0] / .62;
 		double W = kind.windup() / 20.0, fall = .045 + W * .27, rest = .30 + W * .75, up = smooth(a / (W * .84)) * (1 - smooth((a - W + fall * .4) / fall)), hit = smooth((a - W + fall * .4) / fall) * (1 - smooth((a - W - fall * 1.1) / rest)); // raise, hold, strike, stay, let go
-		dev.center.arachnophobia.Exit out = dev.center.arachnophobia.Exit.of(kind); double gone = in.death < 0 ? -1 : Math.max(0, in.death - out.wait()), dying = in.death < 0 || out.wait() == 0 ? 0 : clamp(in.death / out.wait(), 0, 1);
-		double flip = gone < 0 ? 0 : smooth(gone / out.fall()), dead = gone < 0 ? 0 : smooth(gone / (out.fall() + 1.1)), live = 1 - flip;
+		dev.center.arachnophobia.Exit exit = dev.center.arachnophobia.Exit.of(kind); double gone = in.death < 0 ? -1 : Math.max(0, in.death - exit.still()), dying = in.death < 0 || exit.still() == 0 ? 0 : clamp(in.death / exit.still(), 0, 1);
+		double flip = gone < 0 ? 0 : smooth(gone / exit.fall()), dead = gone < 0 ? 0 : smooth(gone / (exit.fall() + 1.1)), live = 1 - flip;
 		double sl = smooth(in.sleep), swim = Math.max(free, hang), hung = smooth(hang), pace = Math.min(1, lastSpeed / (1.4 * S)), leap = smooth(air) * (1 - swim), wait = habit == 0 ? 0 : Math.sin(Math.PI * clamp(habitT / (habit == 1 ? 2.4 : habit == 2 ? 1.5 : 1.8), 0, 1));
 		int blow = mesh.legs[0].arm || kind.centipede() || kind == Kind.BELLYMAW || in.fuse >= 0 ? 0 : in.blow % 3;
 		double bite = blow == 1 ? hit : 0, slash = blow == 2 ? 1 : 0, hand = (in.blow / 3 & 1) == 0 ? 1 : -1;
 		double h = h0 * (1 + .035 * Math.sin(t * 3)) + bodyDrop / S * live * (1 - swim) + (.10 * up - .06 * hit) * big;
-		double pit = (pitch * (1 - swim) + (in.flying ? -.18 : in.swimming ? clamp(-vy * .25, -.8, .8) : 0) * swim - .10 * aggro - .28 * up + .20 * hit) * live, roll = Math.PI * out.over() * flip + this.roll * live * (1 - swim) + out.sway() * Math.sin(in.death * 5.5) * dying * live; pit -= out.rear() * smooth(dying) * live * .8;
-		h = h * live + Math.min(h0, out.over() == 0 ? .30 : .42) * flip + (.45 * big * out.over() * Math.sin(Math.PI * clamp(gone / out.fall(), 0, 1)) + out.lift() * big * smooth(dying) * live) * (gone >= 0 ? 1 : 0);
+		double pit = (pitch * (1 - swim) + (in.flying ? -.18 : in.swimming ? clamp(-vy * .25, -.8, .8) : 0) * swim - .10 * aggro - .28 * up + .20 * hit) * live, roll = Math.PI * exit.over() * flip + this.roll * live * (1 - swim) + exit.sway() * Math.sin(in.death * 5.5) * dying * live; pit -= exit.rear() * smooth(dying) * live * .8;
+		h = h * live + Math.min(h0, exit.over() == 0 ? .30 : .42) * flip + (.45 * big * exit.over() * Math.sin(Math.PI * clamp(gone / exit.fall(), 0, 1)) + exit.lift() * big * smooth(dying) * live) * (gone >= 0 ? 1 : 0);
 		h = h * (1 - .24 * squeeze) + (crouch * big + .026 * manner.weight * Math.sin(stride * 9) * pace * big - manner.low * h0 * Math.max(pace * .6, aggro) - .16 * leap * h0 - .05 * flinch * big) * live;
 		pit += (clamp(-lag * .30, -.12, .12) + .018 * Math.sin(stride * 9 + 1.2) * pace - clamp(vy * .05, -.35, .35) * leap + .16 * bite) * live; roll += (leaning + .030 * manner.weight * Math.sin(stride * 4.5) * pace + .16 * side * flinch) * live * (1 - swim);
 		h *= 1 - sag * live * (1 - swim); roll += limp * live * (1 - swim); pit += in.stun * .20 * live;
@@ -649,9 +649,9 @@ public final class Gait {
 					if (b_ != a_ || r_ != far_) f = new double[] {q * (hub[0] + Math.sin(b_) * r_), f[1], hub[1] + Math.cos(b_) * r_};
 				}
 				if (flip > 0) { // a dead spider curls: no blood pressure left to hold the legs open
-					double tw = .05 * out.twitch() * Math.sin(t * 38 + i) * Math.exp(-Math.max(0, gone - .9) * 1.6);
+					double tw = .05 * exit.twitch() * Math.sin(t * 38 + i) * Math.exp(-Math.max(0, gone - .9) * 1.6);
 					double[] cur = {-q * .13 * big, h + (.55 + .05 * i) * big, (.32 + .16 * cs) * big}, wide = {-q * sn * .95 * big, h + .75 * big, (.3 + cs * .95) * big};
-					gn = null; double[] g = lerp(wide, cur, dead * out.curl()); if (out.over() < 1) g = lerp(new double[] {q * sn * (1.15 - .5 * out.curl() * dead) * big, .05, (.1 + cs * 1.1) * big}, g, out.over()); g[0] += tw; g[1] += tw;
+					gn = null; double[] g = lerp(wide, cur, dead * exit.curl()); if (exit.over() < 1) g = lerp(new double[] {q * sn * (1.15 - .5 * exit.curl() * dead) * big, .05, (.1 + cs * 1.1) * big}, g, exit.over()); g[0] += tw; g[1] += tw;
 					f = lerp(f, g, flip); if (dead > .3) arm = null;
 				}
 				if (solid && !(swim > .4)) {
