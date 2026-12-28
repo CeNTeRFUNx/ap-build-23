@@ -290,12 +290,12 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 		/** The crew of the ship that has no shore. See GhostShip. */
 		DECKHAND(true, 34, 6, .29, .8f, 2.3f, t -> t.size(1).pitch(.6).armor(4).touch(StatusEffects.MINING_FATIGUE, 80, 0)), GHOST_CAPTAIN(true, 170, 12, .30, .9f, 2.6f, t -> t.size(1.25).pitch(.45).armor(12).wind(8).touch(StatusEffects.WITHER, 60, 0)),
 		/** They stand guard over the great towns. See Banner. */
-		IRON_COLOSSUS(false, 320, 19, .23, 2.0f, 4.3f, t -> t.wind(10).armor(12)), SAND_GUARDIAN(false, 280, 17, .24, 2.1f, 4.4f, t -> t.wind(10).armor(10).touch(StatusEffects.SLOWNESS, 60, 1).touch(StatusEffects.BLINDNESS, 40, 0)),
-		SNOW_TITAN(false, 260, 16, .22, 2.2f, 4.4f, t -> t.wind(10).armor(4).chills(200).touch(StatusEffects.SLOWNESS, 100, 2)), COPPER_SENTINEL(false, 260, 15, .26, 1.9f, 4.4f, t -> t.wind(10).armor(8)),
+		IRON_COLOSSUS(false, 320, 19, .23, 2.2f, 4.5f, t -> t.wind(12).armor(12)), SAND_GUARDIAN(false, 280, 17, .24, 2.3f, 4.8f, t -> t.wind(12).armor(10).touch(StatusEffects.SLOWNESS, 60, 1).touch(StatusEffects.BLINDNESS, 40, 0)),
+		SNOW_TITAN(false, 260, 16, .22, 2.4f, 4.7f, t -> t.wind(12).armor(4).chills(200).touch(StatusEffects.SLOWNESS, 100, 2)), COPPER_SENTINEL(false, 260, 15, .26, 2.0f, 4.8f, t -> t.wind(12).armor(8)),
 		/** The Black Banner. */
-		SHIELDBEARER(true, 46, 8, .27, .9f, 2.2f, t -> t.wind(8).armor(8)), BOLTSMAN(true, 30, 7, .28, .7f, 2.15f, t -> t.wind(11).armor(2).be(Habit.VIAL)), FIREBRAND(true, 32, 7, .29, .7f, 2.15f, t -> t.wind(12).burns(3).fireproof().be(Habit.VIAL)), SILKCALLER(true, 38, 6, .25, .7f, 2.3f, t -> t.wind(8).be(Habit.WEB)),
-		AXE_CAPTAIN(280, 14, .28, 1.1f, 2.9f, t -> t.like("chitinknight", .9).armor(12)), CROW_CAPTAIN(230, 12, .30, 1.0f, 2.8f, t -> t.like("puppeteer", .8).armor(6)), NOOSE_CAPTAIN(250, 13, .28, 1.0f, 2.9f, t -> t.like("gravewarden", 1.2).armor(8)),
-		SIEGEBREAKER(850, 20, .27, 3.4f, 4.6f, t -> t.like("mawking", .55).armor(14)), CHAINED_KING(1100, 19, .27, 2.8f, 4.8f, t -> t.like("gravewarden", .55).armor(12));
+		SHIELDBEARER(true, 46, 8, .27, .9f, 2.3f, t -> t.wind(8).armor(8)), BOLTSMAN(true, 30, 7, .28, .7f, 2.3f, t -> t.wind(11).armor(2).be(Habit.VIAL)), FIREBRAND(true, 32, 7, .29, .8f, 2.3f, t -> t.wind(12).burns(3).fireproof().be(Habit.VIAL)), SILKCALLER(true, 38, 6, .25, .8f, 2.6f, t -> t.wind(8).be(Habit.WEB)),
+		AXE_CAPTAIN(280, 14, .28, 1.3f, 3.0f, t -> t.like("chitinknight", .9).armor(12)), CROW_CAPTAIN(230, 12, .30, 1.1f, 3.2f, t -> t.like("puppeteer", .8).armor(6)), NOOSE_CAPTAIN(250, 13, .28, 1.1f, 3.4f, t -> t.like("gravewarden", 1.2).armor(8)),
+		SIEGEBREAKER(850, 20, .27, 3.6f, 4.6f, t -> t.like("mawking", .55).armor(14)), CHAINED_KING(1100, 19, .27, 3.0f, 5.0f, t -> t.like("gravewarden", .55).armor(12));
 
 		/** One of the great guards. */
 		public boolean golem() { return ordinal() >= IRON_COLOSSUS.ordinal() && ordinal() <= COPPER_SENTINEL.ordinal(); }

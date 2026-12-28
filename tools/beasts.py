@@ -61,6 +61,7 @@ def flywing(w,h,b,side,v,rs): # root on the left, leading edge at the top; wg=(h
         for i in range(max(2,w//4)):x,y=rs.uniform(.2,.85),rs.uniform(.15,.75);e=d(x,y);put(e<.10,mk);put(e<.05,li);G|=e<.05
     return C.astype(np.uint8),G&A,A
 def face(w,h,b,side,rs):
+    if 'N' in b:import neoskin;return neoskin.neo(w,h,b,side,rs)
     w=max(1,int(np.ceil(w)));h=max(1,int(np.ceil(h)));n,c=PAT[b['p']];q=patch(n);q=np.rot90(q) if b.get('rot') else q;ox,oy=rs.integers(16,size=2);yy,xx=np.mgrid[0:h,0:w];v=q[(yy+oy)%16,(xx+ox)%16]*c;base=b['t']+dict(top=.8,down=-1.3,front=.1,back=-.2,side=0)[side];f=base+v;A=np.ones((h,w),bool);G=np.zeros((h,w),bool);al={}
     if side not in('top','down') and h>3:f+=np.linspace(.55,-.75,h)[:,None];f[0]+=.5;f[-1]-=.7
     if w>4 and side!='down':f[:,0]-=.55;f[:,-1]-=.55
