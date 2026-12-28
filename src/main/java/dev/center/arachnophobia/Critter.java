@@ -722,7 +722,7 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 		if (feat(world)) return;
 		if (nature(world)) return;
 		if (species.flies && !asleep()) fly(world);
-		if ((wet() && !species.is(Habit.BOTTOM) || dives()) && afloat()) paddle(world); else if (dives() && (age + getId()) % 40 == 0 && getTarget() == null && !stays() && !isTame() && getNavigation().isIdle()) BlockPos.findClosest(getBlockPos(), 16, 4, p -> world.getFluidState(p).isIn(net.minecraft.registry.tag.FluidTags.WATER)).ifPresent(p -> getNavigation().startMovingTo(p.getX() + .5, p.getY(), p.getZ() + .5, 1));
+		if ((wet() && !species.is(Habit.BOTTOM) || dives()) && afloat()) paddle(world); else if (dives() && (age + getId()) % 40 == 0 && getTarget() == null && !stays() && !isTame() && getNavigation().isIdle()) BlockPos.findClosest(getBlockPos(), 16, 4, p -> world.getFluidState(p).isIn(net.minecraft.registry.tag.FluidTags.WATER)).ifPresent(p -> { Vec3d d = p.toCenterPos().subtract(getPos()).multiply(1, 0, 1); if (d.length() < getWidth() * .5 + 2 && isOnGround()) { setVelocity(d.normalize().multiply(.42).add(0, .3, 0)); velocityModified = true; } /* slides in */ else getNavigation().startMovingTo(p.getX() + .5, p.getY(), p.getZ() + .5, 1); });
 		if (swing > 0 && --swing == 0 && prey != null && prey.isAlive()) land(world, prey);
 		switch (species) {
 			case MIMIC -> { if (asleep()) { getNavigation().stop(); setTarget(null); PlayerEntity p = world.getClosestPlayer(this, 2.6); if (p != null && !p.isCreative() && !p.isSpectator()) wake(world, p); } }
