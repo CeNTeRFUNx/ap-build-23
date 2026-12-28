@@ -33,7 +33,7 @@ import net.minecraft.util.math.MathHelper;
 
 /** Box mobs. Geometry comes from assets/.../fauna/*.json, animation from the names of the parts. */
 public class CritterRenderer extends MobEntityRenderer<Critter, CritterRenderer.State, CritterRenderer.Model> {
-	public static class State extends LivingEntityRenderState { float attack, since; int clip; boolean angry, asleep, saddled, laden, sick; float hang, sit; int lost, drop, light; boolean shatter, gone, inside; net.minecraft.util.math.Vec3d at; Critter.Species species; Motion m; float death; }
+	public static class State extends LivingEntityRenderState { float attack, since, sinceWas; int clip, clipWas; boolean angry, asleep, saddled, laden, sick; float hang, sit; int lost, drop, light; boolean shatter, gone, inside; net.minecraft.util.math.Vec3d at; Critter.Species species; Motion m; float death; }
 
 	private final Identifier texture;
 
@@ -96,7 +96,7 @@ public class CritterRenderer extends MobEntityRenderer<Critter, CritterRenderer.
 		s.species = e.species; s.angry = e.isAttacking();
 		float a = (e.age + delta - e.attackAge) / 9f;
 		s.attack = a >= 0 && a < 1 ? MathHelper.sin(a * MathHelper.PI) : 0;
-		s.since = e.age + delta - e.attackAge; s.clip = e.clip; s.asleep = e.asleep();
+		s.since = e.age + delta - e.attackAge; s.clip = e.clip; s.clipWas = e.clipWas; s.sinceWas = e.age + delta - e.clipAge; s.asleep = e.asleep();
 		s.laden = e.laden(); s.saddled = e.saddled() && !e.species.exo(); if (e.species == Critter.Species.EXO_SPIDER) { long now = System.nanoTime(); float dt = Math.min(.1f, (now - e.hangAt) / 1e9f); e.hangAt = now; e.hang += ((e.hangs() ? 1 : 0) - e.hang) * Math.min(1, dt * 7); s.hang = e.hang; } else s.hang = 0; s.death = e.deathTime > 0 ? e.deathTime + delta : 0;
 		if (e.species.mini && s.death > 0) { s.deathTime = 0; s.hurt = s.death < 8; } // mini bosses go down on their knees instead of tipping over, see Model.fall
 		{ long now = System.nanoTime(); float dt = Math.min(.1f, (now - e.sitAt) / 1e9f); e.sitAt = now; e.sit += ((e.stays() && !e.hasPassengers() || e.species.bird() && (e.isOnGround() || e.isTouchingWater()) ? 1 : 0) - e.sit) * Math.min(1, dt * 7); s.sit = e.sit; }
@@ -188,7 +188,7 @@ public class CritterRenderer extends MobEntityRenderer<Critter, CritterRenderer.
 			if (rig.legs.isEmpty() && rig.spine.isEmpty()) return; if (stride == null) stride = new Stride(rig);
 			double now = (e.age + delta) / 20.0, dt = now - stept; stept = now; net.minecraft.util.math.Vec3d p = e.getLerpedPos(delta);
 			boolean stands = (e.isOnGround() || air < .5 && Math.abs(vy) < 6 || e.hasVehicle()) && !e.species.flies && !(e.isTouchingWater() && !e.isOnGround()) && hang < .1f && bent < .4;
-			stride.step(Double.isNaN(dt) ? -1 : dt, p.x, p.y, p.z, Math.toRadians(MathHelper.lerpAngleDegrees(delta, e.prevBodyYaw, e.bodyYaw)), e.species.size() / 16.0, stands, near ? (x, y, z) -> under(e, x, y, z) : (x, y, z) -> y);
+			stride.step(Double.isNaN(dt) ? -1 : dt, p.x, p.y, p.z, Math.toRadians(MathHelper.lerpAngleDegrees(delta, e.prevBodyYaw, e.bodyYaw)), e.species.size() * e.getScale() / 16.0, stands, near ? (x, y, z) -> under(e, x, y, z) : (x, y, z) -> y);
 		}
 		private static double under(Critter e, double x, double y, double z) {
 			net.minecraft.util.hit.BlockHitResult h = e.getWorld().raycast(new net.minecraft.world.RaycastContext(new net.minecraft.util.math.Vec3d(x, y + 1.25, z), new net.minecraft.util.math.Vec3d(x, y - 1.35, z), net.minecraft.world.RaycastContext.ShapeType.COLLIDER, net.minecraft.world.RaycastContext.FluidHandling.NONE, net.minecraft.block.ShapeContext.absent()));
@@ -267,16 +267,16 @@ public class CritterRenderer extends MobEntityRenderer<Critter, CritterRenderer.
 		private record Track(ModelPart part, float[][] keys) {
 			/** The first key as a whole pose, more or less of it. */
 			void hold(float k) { float[] a = keys[0]; part.pitch += a[1] * k; part.yaw += a[2] * k; part.roll += a[3] * k; if (a.length > 6) { part.pivotX += a[4] * k; part.pivotY += a[5] * k; part.pivotZ += a[6] * k; } }
-			void add(float t) {
+			void add(float t, float k) {
 				int i = 0;
 				while (i < keys.length - 1 && keys[i + 1][0] <= t) i++;
 				if (i >= keys.length - 1) return;
 				float[] a = keys[i], b = keys[i + 1];
 				float u = (t - a[0]) / (b[0] - a[0]);
 				u = b[0] - a[0] < 5.5f ? 1 - (1 - u) * (1 - u) : u * u * (3 - 2 * u); // blows snap, the rest eases
-				part.pitch += a[1] + (b[1] - a[1]) * u; part.yaw += a[2] + (b[2] - a[2]) * u; part.roll += a[3] + (b[3] - a[3]) * u;
-				if (a.length > 6) { part.pivotX += a[4] + (b[4] - a[4]) * u; part.pivotY += a[5] + (b[5] - a[5]) * u; part.pivotZ += a[6] + (b[6] - a[6]) * u; }
-				if (a.length > 7) part.zScale = a[7] + (b[7] - a[7]) * u;
+				part.pitch += (a[1] + (b[1] - a[1]) * u) * k; part.yaw += (a[2] + (b[2] - a[2]) * u) * k; part.roll += (a[3] + (b[3] - a[3]) * u) * k;
+				if (a.length > 6) { part.pivotX += (a[4] + (b[4] - a[4]) * u) * k; part.pivotY += (a[5] + (b[5] - a[5]) * u) * k; part.pivotZ += (a[6] + (b[6] - a[6]) * u) * k; }
+				if (a.length > 7 && k == 1) part.zScale = a[7] + (b[7] - a[7]) * u;
 			}
 		}
 		private final java.util.List<Wave> idle = new java.util.ArrayList<>(), walk = new java.util.ArrayList<>();
@@ -298,7 +298,7 @@ public class CritterRenderer extends MobEntityRenderer<Critter, CritterRenderer.
 		private static double[] turn(ModelPart p) { return Stride.turn(p.pitch, p.yaw, p.roll); }
 		/** Last of all: the spine follows the way the head went, and every foot goes where it stands. */
 		private void plant(State s) {
-			Motion m = s.m; if (m == null || m.stride == null || s.asleep || s.death > 0) return; double k = s.species.size() / 16.0;
+			Motion m = s.m; if (m == null || m.stride == null || s.asleep || s.death > 0) return; double k = s.species.size() * s.baseScale / 16.0;
 			if (!rig.spine.isEmpty()) { double[][] b = m.stride.bends(k); parts.get("body").pivotY -= (float) m.stride.front(k); for (int i = 0; i < b.length; i++) { ModelPart p = parts.get(rig.spine.get(i)); p.pitch += (float) b[i][0]; p.yaw += (float) b[i][1]; p.roll += (float) b[i][2]; } }
 			float w = (float) m.stride.weight(); if (rig.legs.isEmpty() || w < .01f) return;
 			Map<String, double[][]> frames = new HashMap<>();
@@ -358,7 +358,8 @@ public class CritterRenderer extends MobEntityRenderer<Critter, CritterRenderer.
 			for (Wave w : idle) w.add(s.age, s.species.bird() ? 1 - s.sit * .96f : 1);
 			if (amp > .01f) { for (Wave w : walk) w.add(step, amp); if (s.m != null && m_(s) < .99f) for (Wave w : steps) w.add(step, amp * (1 - m_(s))); }
 			int clip = s.species.mini ? s.clip - 1 : 0;
-			if (s.since >= 0 && clip >= 0 && clip < clips.size()) for (Track t : clips.get(clip)) t.add(s.since);
+			if (s.since >= 0 && clip >= 0 && clip < clips.size()) for (Track t : clips.get(clip)) t.add(s.since, 1);
+			int was = s.clipWas - 1; float fade = 1 - s.since / 6; if (s.species.mini && fade > 0 && fade <= 1 && was >= 0 && was < clips.size()) for (Track t : clips.get(was)) t.add(s.sinceWas - s.since, fade * fade * (3 - 2 * fade)); // a blow grows out of the one before it
 			if (s.sit > .01f) for (Track t : pose) t.hold(s.sit);
 			ModelPart head = parts.get("head"), neck = parts.get("neck");
 			if (head != null && s.species != Critter.Species.HOODSNAKE) { head.yaw += s.yawDegrees * MathHelper.RADIANS_PER_DEGREE * (neck == null ? .8f : .5f); head.pitch += s.pitch * MathHelper.RADIANS_PER_DEGREE * .6f; }

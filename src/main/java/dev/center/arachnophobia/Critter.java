@@ -395,6 +395,8 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 
 	public final Species species;
 	public int attackAge = -100;
+	/** The move before this one, so that the client can let it fade. */
+	public int clipWas, clipAge = -1000;
 	/** Client: weight and nerves of the body, owned by the renderer. */
 	public Object clientAnim; public float sit; public long sitAt;
 	private Vec3d goal = Vec3d.ZERO;
@@ -1062,7 +1064,7 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 		return true;
 	}
 
-	@Override public void handleStatus(byte status) { if (status == 60) return; if (status >= 100 && status < 110) { attackAge = age; clip = status - 100; } else super.handleStatus(status); }
+	@Override public void handleStatus(byte status) { if (status == 60) return; if (status >= 100 && status < 110) { clipWas = clip; clipAge = attackAge; attackAge = age; clip = status - 100; } else super.handleStatus(status); }
 
 	@Override
 	public boolean damage(ServerWorld world, DamageSource source, float amount) {

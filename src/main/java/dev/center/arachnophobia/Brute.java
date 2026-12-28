@@ -117,6 +117,7 @@ public class Brute extends Critter {
 	@Override public net.minecraft.entity.ItemEntity dropStack(ServerWorld w, net.minecraft.item.ItemStack k, float up) { net.minecraft.entity.ItemEntity i = super.dropStack(w, k, up); if (i != null) { i.setInvulnerable(true); i.setGlowing(true); } return i; }
 	@Override
 	protected void mobTick(ServerWorld world) {
+		grow(world);
 		if (getCommandTags().contains(Banner.CAPTIVE)) { setTarget(null); getNavigation().stop(); setVelocity(0, getVelocity().y, 0); bar.setVisible(false); if (age % 160 == 0) playSound(SoundEvents.BLOCK_CHAIN_HIT, 2, .5f); if (age % 700 == 0) playSound(roar(), 1.2f, .5f); return; }
 		super.mobTick(world);
 		if (getTarget() != null) seen = 600; else if (seen > 0 && --seen % 15 == 0) { PlayerEntity p = world.getClosestPlayer(getX(), getY(), getZ(), 36, true); if (p != null && canTarget(p) && Math.abs(p.getY() - getY()) < 14) setTarget(p); } // once woken it does not forget you behind a column
@@ -129,9 +130,9 @@ public class Brute extends Critter {
 		for (int i = 0; i < ready.length; i++) if (ready[i] > 0) ready[i]--;
 		if (species == Species.CINDERBULL && age % 5 == 0) world.spawnParticles(ParticleTypes.LAVA, getX(), getY() + 2.4, getZ(), 1, .5, .2, .8, 0);
 		if (!enraged && getHealth() < getMaxHealth() * .5f) { // second half: shorter rests, everything recharges
-			enraged = true; rest = 0; java.util.Arrays.fill(ready, 0);
+			enraged = true; rest = 0; chain = 0; java.util.Arrays.fill(ready, 0);
 			shake(world, .6f); playSound(roar(), 3, 1);
-			world.spawnParticles(ParticleTypes.ANGRY_VILLAGER, getX(), getEyeY(), getZ(), 12, 1, .6, 1, 0);
+			if (!sea() && ghost == 0) { move = null; waking = WAKE; for (int i = 0; i < moves.size(); i++) if (moves.get(i).act == Act.ROAR || moves.get(i).act == Act.SUMMON) { world.sendEntityStatus(this, (byte) (101 + i)); break; } }
 		}
 		for (java.util.Iterator<double[]> i = falls.iterator(); i.hasNext();) {
 			double[] f = i.next(); boolean soul = species == Species.HEADSMAN;
@@ -140,12 +141,14 @@ public class Brute extends Critter {
 			i.remove(); int how = f.length > 5 ? (int) f[5] : 0; if (how == 0) Fx.at(world, Fx.Kind.BURST, tone(), new Vec3d(f[0], f[1] + .6, f[2]), 3, 14); else Fx.at(world, how == 1 ? Fx.Kind.PILLAR : Fx.Kind.SHARDS, tone(), new Vec3d(f[0], f[1], f[2]), how == 1 ? 1 : 1.8, 16); Fx.at(world, Fx.Kind.CRACK, tone(), new Vec3d(f[0], f[1], f[2]), 2.2, 60); world.playSound(null, f[0], f[1], f[2], SoundEvents.ENTITY_GENERIC_EXPLODE.value(), net.minecraft.sound.SoundCategory.HOSTILE, 1.1f, 1.1f);
 			if (how == 3) { sprout(world, f[0], f[1], f[2]); }
 			if (how == 4) { world.spawnParticles(ParticleTypes.SPLASH, f[0], f[1] + .3, f[2], 120, 1.6, .6, 1.6, .4); world.spawnParticles(ParticleTypes.CLOUD, f[0], f[1] + .4, f[2], 20, 1.2, .3, 1.2, .1); shake(world, .9f); }
-			for (LivingEntity e : world.getEntitiesByClass(LivingEntity.class, new net.minecraft.util.math.Box(f[0] - 2.6, f[1] - 1, f[2] - 2.6, f[0] + 2.6, f[1] + 2.5, f[2] + 2.6), e -> e != this && !(e instanceof Critter c && c.species.hostile) && !(e instanceof SpiderMob))) { hit(world, e, .9f); if (how == 4) { push(e, .3, 1.05); continue; } if (how == 2) { e.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 60, 5), this); continue; } if (tone() == Fx.CINDER) e.setOnFireFor(4); push(e, .5, .4); }
+			for (LivingEntity e : world.getEntitiesByClass(LivingEntity.class, new net.minecraft.util.math.Box(f[0] - 2.6, f[1] - 1, f[2] - 2.6, f[0] + 2.6, f[1] + 2.5, f[2] + 2.6), e -> e != this && !(e instanceof Critter c && c.species.hostile) && !(e instanceof SpiderMob))) { hit(world, e, .9f); if (how == 4) { push(e, .3, 1.05); continue; } if (how == 5) { e.addStatusEffect(new StatusEffectInstance(StatusEffects.LEVITATION, 26, 3), this); e.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 50, 2), this); Fx.at(world, Fx.Kind.THREAD, tone(), Fx.middle(e).add(0, 9, 0), Fx.middle(e), .16, 26); world.playSound(null, e.getBlockPos(), SoundEvents.BLOCK_CHAIN_PLACE, net.minecraft.sound.SoundCategory.HOSTILE, 2, .5f); continue; } if (how == 2) { e.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 60, 5), this); continue; } if (tone() == Fx.CINDER) e.setOnFireFor(4); push(e, .5, .4); }
 		}
 		if (species == Species.PROGENITOR) { // at two thirds and one third it feeds from its hearts until they are torn out
 			float part = getHealth() / getMaxHealth(); if (phase < 1 && part < .66f || phase < 2 && part < .33f) { phase++; Womb.hearts(world, true); Fx.at(world, Fx.Kind.RUNE, tone(), getPos(), 9, 40); shake(world, 1); playSound(roar(), 4, .6f); for (ServerPlayerEntity p : world.getPlayers(p -> p.squaredDistanceTo(this) < 4096)) p.sendMessage(net.minecraft.text.Text.translatable("message.arachnophobia_nightmare.womb.hearts").formatted(net.minecraft.util.Formatting.RED), true); }
 			if (age % 20 == 0) { fed = Womb.beating(world); if (fed > 0) { heal(2.5f * fed); for (BlockPos h : Womb.HEARTS) if (world.getBlockState(h).isOf(Plague.HEART) && age % 40 == 0) Fx.at(world, Fx.Kind.THREAD, tone(), h.toCenterPos(), Fx.middle(this).subtract(h.toCenterPos()), 1, 20); } }
 		}
+		if (waking > 0) { wake(world, t); return; }
+		dread(world, t);
 		if (enraged && t != null && t.isAlive() && ghost == 0 && age % 130 == 0) fury(world, t);
 		if (move != null) { getNavigation().stop(); perform(world, t); return; }
 		if (t == null || !t.isAlive()) { if (sea() && !isTouchingWater()) flop(); return; }
@@ -163,6 +166,38 @@ public class Brute extends Critter {
 		if (walled > 40 && age % 6 == 0) { Instinct.breach(world, this, 3); if (walled > 90) walled = 30; }
 		if (walled > 40) { getNavigation().stop(); getMoveControl().moveTo(t.getX(), t.getY(), t.getZ(), 1); return; }
 		if (age % 8 == 0) { if (d > 1.6) getNavigation().startMovingTo(t, enraged ? 1.2 : 1); else getNavigation().stop(); }
+	}
+
+	/** How much larger than its model it stands. What lives in water keeps its measure: the ships were built for it. */
+	private double stature() { return sea() || ghost > 0 ? 1 : switch (species) { case SIEGEBREAKER, CHAINED_KING -> 1.4; case AXE_CAPTAIN, CROW_CAPTAIN, NOOSE_CAPTAIN -> 1.35; default -> species.height > 5 || species.width > 4 ? 1.12 : 1.25; } * (enraged ? 1.12 : 1); }
+	/** Never into a wall or a ceiling: it waits until there is room. */
+	private void grow(ServerWorld w) {
+		double want = stature(), now = getScale(); if (now > want - .004 || age > 10 && age % 2 != 0) return;
+		double next = age <= 10 ? want : Math.min(want, now + .02);
+		if (!w.isSpaceEmpty(this, getType().getDimensions().scaled((float) next).getBoxAt(getPos().add(0, .05, 0)))) { if (age > 10) return; next = Math.min(want, now + .05); if (!w.isSpaceEmpty(this, getType().getDimensions().scaled((float) next).getBoxAt(getPos().add(0, .05, 0)))) return; }
+		var a = getAttributeInstance(net.minecraft.entity.attribute.EntityAttributes.SCALE); if (a != null) a.setBaseValue(next);
+	}
+	/** Long arms on a tall body. */
+	private double reach(double r) { return r * (1 + (getScale() - 1) * .6); }
+
+	private static final int WAKE = 46;
+	private int waking, chain, last = -1, missed;
+	/** The middle of the fight: it stands, it swells, it throws everybody off. Blows hardly hurt it until it is done. */
+	private void wake(ServerWorld w, LivingEntity t) {
+		waking--; getNavigation().stop(); setVelocity(0, Math.min(0, getVelocity().y), 0); if (t != null) face(t); int k = WAKE - waking;
+		if (k % 6 == 1 && k < 24) { shake(w, .3f + k * .03f); Fx.at(w, Fx.Kind.RUNE, tone(), getPos(), 2 + k * .2, 16); playSound(SoundEvents.ENTITY_WARDEN_HEARTBEAT, 3, .6f + k * .01f); }
+		if (k != 24) return;
+		shake(w, 1.4f); playSound(roar(), 4, .7f); Fx.at(w, Fx.Kind.SHELL, tone(), Fx.middle(this), 7, 20); Fx.at(w, Fx.Kind.RING, tone(), getPos(), 11, 20); Fx.at(w, Fx.Kind.CRACK, tone(), getPos(), 6, 120);
+		for (int i = 0; i < 8; i++) { double a = i * .785; Fx.at(w, Fx.Kind.PILLAR, tone(), getPos().add(Math.cos(a) * 5, 0, Math.sin(a) * 5), 1, 22); }
+		for (LivingEntity e : near(w, 9)) { push(e, 1.3, .5); if (e instanceof PlayerEntity) e.addStatusEffect(new StatusEffectInstance(StatusEffects.DARKNESS, 70, 0), this); }
+	}
+	/** Steps one feels through the floor, a heart one hears, and no safety on top of a pillar. */
+	private void dread(ServerWorld w, LivingEntity t) {
+		if (ghost > 0 || sea()) return;
+		if (getHeight() > 3.4 && isOnGround() && age % 13 == 0 && getVelocity().horizontalLengthSquared() > .002) { shake(w, .16f); playSound(SoundEvents.ENTITY_WARDEN_STEP, 1.6f, .55f); dust(w, getX(), getY(), getZ(), 10); }
+		if (enraged && age % 5 == 0) w.spawnParticles(ParticleTypes.LARGE_SMOKE, getX(), getY() + getHeight() * .7, getZ(), 2, getWidth() * .3, getHeight() * .15, getWidth() * .3, .01);
+		if (enraged && t instanceof ServerPlayerEntity p && age % (int) (14 + 40 * getHealth() / getMaxHealth()) == 0) p.playSoundToPlayer(SoundEvents.ENTITY_WARDEN_HEARTBEAT, net.minecraft.sound.SoundCategory.HOSTILE, 1.4f, 1);
+		if (t != null && move == null && age % 50 == 0 && t.getY() - getY() > getHeight() + .5 && t.getPos().subtract(getPos()).multiply(1, 0, 1).length() < 14 && canSee(t)) { Fx.at(w, Fx.Kind.THREAD, tone(), getPos().add(0, getHeight() * .7, 0), Fx.middle(t), .14, 14); playSound(SoundEvents.BLOCK_CHAIN_PLACE, 2, .5f); hit(w, t, .35f); pull(t, .14); }
 	}
 
 	/** How much of it stays under. */
@@ -213,18 +248,24 @@ public class Brute extends Critter {
 			case TYRANT_REX -> { playSound(roar(), 3, 1.1f); shake(world, 1); for (int i = 0; i < 5; i++) { double a = random.nextDouble() * 6.28, r = i == 0 ? 0 : 2 + random.nextDouble() * 6; BlockPos b = ground(world, BlockPos.ofFloored(t.getX() + Math.cos(a) * r, t.getY() + 2, t.getZ() + Math.sin(a) * r)); if (b != null) falls.add(new double[] {b.getX() + .5, b.getY(), b.getZ() + .5, 24 + i * 5, 0}); } }
 			case MEGALODON -> falls.add(new double[] {t.getX(), t.getY(), t.getZ(), 26, 0, 4});
 			case KRAKEN -> arms(world, t, 1);
-			case SIEGEBREAKER -> { for (int i = 0; i < 4; i++) { double a = random.nextDouble() * 6.28, r = i == 0 ? 0 : 2 + random.nextDouble() * 6; BlockPos b = ground(world, BlockPos.ofFloored(t.getX() + Math.cos(a) * r, t.getY() + 2, t.getZ() + Math.sin(a) * r)); if (b != null) falls.add(new double[] {b.getX() + .5, b.getY(), b.getZ() + .5, 24 + i * 6, 0}); } }
-			case CHAINED_KING -> { playSound(SoundEvents.BLOCK_CHAIN_BREAK, 2, .5f); for (int i = 0; i < 2; i++) { SpiderMob s = Fear.spawn(world, Kind.SPIDERLING, getX() + i * 2 - 1, getY() + 1, getZ(), t instanceof ServerPlayerEntity p ? p : null); if (s != null) s.setTarget(t); } shoot(world, t, WebShot.Type.WEB, 1.5f, 2); }
+			case AXE_CAPTAIN -> { shake(world, .7f); playSound(Arachnophobia.sound("slam"), 2, .8f); double a0 = random.nextDouble() * 1.57; for (int arm = 0; arm < 4; arm++) for (int i = 0; i < 6; i++) fall(world, getX() + Math.cos(a0 + arm * 1.571) * (2.5 + i * 2.1), getZ() + Math.sin(a0 + arm * 1.571) * (2.5 + i * 2.1), getY(), 14 + i * 3, 1); } // a cross of steel out of the ground
+			case CROW_CAPTAIN -> { playSound(SoundEvents.ENTITY_PARROT_IMITATE_PHANTOM, 3, .5f); double gap = random.nextDouble() * 6.28; for (int i = 0; i < 9; i++) if (i > 1) fall(world, t.getX() + Math.cos(gap + i * .698) * 4.2, t.getZ() + Math.sin(gap + i * .698) * 4.2, t.getY(), 18 + i, 0); fall(world, t.getX(), t.getZ(), t.getY(), 34, 0); } // the flock closes a ring and then takes the middle; there is one way out
+			case NOOSE_CAPTAIN -> { for (int i = 0; i < 4; i++) { double a = random.nextDouble() * 6.28, q = i == 0 ? 0 : 2.8 + random.nextDouble() * 3; fall(world, t.getX() + Math.cos(a) * q, t.getZ() + Math.sin(a) * q, t.getY(), 24 + i * 5, 5); } }
+			case SIEGEBREAKER -> { for (int i = 0; i < 3; i++) Banner.bolt(world, this, t, species.damage * .4, 2.2f, 4 + i * 3); for (int i = 0; i < 4; i++) { double a = random.nextDouble() * 6.28, r = i == 0 ? 0 : 2 + random.nextDouble() * 6; BlockPos b = ground(world, BlockPos.ofFloored(t.getX() + Math.cos(a) * r, t.getY() + 2, t.getZ() + Math.sin(a) * r)); if (b != null) falls.add(new double[] {b.getX() + .5, b.getY(), b.getZ() + .5, 24 + i * 6, 0}); } }
+			case CHAINED_KING -> { playSound(SoundEvents.BLOCK_CHAIN_BREAK, 2, .5f); for (int i = 0; i < 2; i++) { SpiderMob s = Fear.spawn(world, Kind.SPIDERLING, getX() + i * 2 - 1, getY() + 1, getZ(), t instanceof ServerPlayerEntity p ? p : null); if (s != null) s.setTarget(t); } shoot(world, t, WebShot.Type.WEB, 1.5f, 2); double a0 = random.nextDouble() * 6.28; for (int i = 0; i < 12; i++) fall(world, t.getX() + Math.cos(a0 + i * .9) * (6.2 - i * .5), t.getZ() + Math.sin(a0 + i * .9) * (6.2 - i * .5), t.getY(), 14 + i * 3, 1); }
 			default -> { }
 		}
 	}
+
+	private void fall(ServerWorld w, double x, double z, double y, int ticks, int how) { BlockPos b = ground(w, BlockPos.ofFloored(x, y + 2, z)); if (b != null) falls.add(new double[] {x, b.getY(), z, ticks, 0, how}); }
 
 	private void start(ServerWorld world, int i, LivingEntity t) {
 		move = moves.get(i); tick = 0;
 		ready[i] = (int) (move.cooldown * (enraged ? .65 : 1));
 		world.sendEntityStatus(this, (byte) (101 + i));
 		face(t);
-		dash = flat(t.getPos().subtract(getPos()));
+		dash = flat(t.getPos().subtract(getPos())); last = i; missed = 1;
+		if (move.act == Act.SLAM) Fx.at(world, Fx.Kind.RUNE, 0xFF3A28, getPos().add(0, .06, 0), reach(move.max) * .8, move.hit + 2); // red ground: get off it, or jump
 		playSound(move.act == Act.SUMMON ? roar() : Arachnophobia.sound((species.own() != null ? species.own() : species.voice()) + "_idle"), 1.8f, .8f + random.nextFloat() * .15f);
 	}
 
@@ -239,11 +280,12 @@ public class Brute extends Critter {
 		Move m = move;
 		if (t != null && tick < m.hit - 5 && m.act != Act.SPIN) { face(t); dash = flat(t.getPos().subtract(getPos())); } // the aim locks shortly before the blow: step aside
 		bodyYaw = headYaw = getYaw();
+		if (m.act == Act.CHARGE && tick == m.hit - 5) Fx.at(world, Fx.Kind.BEAM, 0xFF3A28, getPos().add(0, .25, 0), getPos().add(dash.multiply(Math.min(18, m.max))).add(0, .25, 0), .22, 9);
 		boolean now = tick == m.hit, during = tick >= m.hit && tick <= m.until;
 		switch (m.act) {
-			case ARC -> { if (now) { playSound(Arachnophobia.sound("pw_slash"), 1.6f, .75f); Fx.at(world, Fx.Kind.SLASH, tone(), getPos().add(0, getHeight() * .5, 0), dash.add(0, -.05, 0), m.max + getWidth() * .4, 11); hurt(world, m.max, .1, m.power, .9, species == Species.CINDERBULL ? .75 : .25); } }
-			case SPIN -> { if (during && (tick - m.hit) % 4 == 0) { playSound(Arachnophobia.sound("pw_slash"), 1.3f, .9f); Fx.at(world, Fx.Kind.WHIRL, tone(), getPos().add(0, getHeight() * .45, 0), m.max + getWidth() * .4, 9); hurt(world, m.max, -1, m.power * .6f, .7, .2); } }
-			case SLAM -> { if (now) slam(world, m.max, m.power, species == Species.CHITINKNIGHT ? .35 : -1); }
+			case ARC -> { if (now) { playSound(Arachnophobia.sound("pw_slash"), 1.6f, .75f); Fx.at(world, Fx.Kind.SLASH, tone(), getPos().add(0, getHeight() * .5, 0), dash.add(0, -.05, 0), reach(m.max) + getWidth() * .4, 11); hurt(world, reach(m.max), .1, m.power, .9, species == Species.CINDERBULL ? .75 : .25); } }
+			case SPIN -> { if (during && (tick - m.hit) % 4 == 0) { playSound(Arachnophobia.sound("pw_slash"), 1.3f, .9f); Fx.at(world, Fx.Kind.WHIRL, tone(), getPos().add(0, getHeight() * .45, 0), reach(m.max) + getWidth() * .4, 9); hurt(world, reach(m.max), -1, m.power * .6f, .7, .2); } }
+			case SLAM -> { if (now) slam(world, reach(m.max), m.power, species == Species.CHITINKNIGHT ? .35 : -1); }
 			case LEAP -> {
 				if (tick == 11 && t != null) { Vec3d d = t.getPos().subtract(getPos()); setVelocity(d.x * .085, sea() ? 1.3 : .95, d.z * .085); velocityModified = true; playSound(SoundEvents.ENTITY_FROG_LONG_JUMP, 2, .5f); }
 				if (tick >= m.hit && (isOnGround() || sea() && isTouchingWater() && getVelocity().y <= 0) && tick < 100) { slam(world, 5, m.power, -1); tick = Math.max(tick, 100); }
@@ -340,12 +382,20 @@ public class Brute extends Critter {
 			}
 		}
 		int end = m.act == Act.LEAP ? tick >= 100 ? 110 : 90 : m.len;
-		if (tick >= end) { move = null; rest = Math.max(rest, enraged ? 6 : 16 + random.nextInt(14)); }
+		if (m.act == Act.SLAM && tick == m.hit + 1 && missed > 0 && chain > 0 && t != null && distanceTo(t) < 12) { rest = 34; chain = 9; } // the last great blow went into the ground: now is your time
+		if (blow(m.act) && chain < (enraged ? 3 : 2) && tick >= m.until + 9 && t != null && t.isAlive() && ghost == 0) { // one blow out of another
+			if (tick == m.until + 9) chained = random.nextFloat() < (enraged ? .8f : .5f);
+			double d = distanceTo(t) - getWidth() * .5; int next = -1; if (chained) for (int i = 0; i < moves.size(); i++) if (i != last && blow(moves.get(i).act) && d <= reach(moves.get(i).max) && (next < 0 || random.nextBoolean())) next = i;
+			if (next >= 0) { chain++; int c = chain; start(world, next, t); chain = c; return; }
+		}
+		if (tick >= end) { if (chain > 0) { rest = Math.max(rest, 24 + 8 * Math.min(3, chain)); world.spawnParticles(ParticleTypes.CLOUD, getX(), getEyeY(), getZ(), 8, .4, .2, .4, .02); } chain = 0; move = null; rest = Math.max(rest, enraged ? 6 : 16 + random.nextInt(14)); }
 	}
 
+	private boolean chained;
+	private static boolean blow(Act a) { return a == Act.ARC || a == Act.SLAM || a == Act.SPIN; }
 	private List<LivingEntity> near(ServerWorld world, double r) { return world.getEntitiesByClass(LivingEntity.class, getBoundingBox().expand(r, 2.5, r), e -> e != this && e.isAlive() && !e.getCommandTags().contains(RETINUE) && !(e instanceof SpiderMob) && !(e instanceof Critter c && c.species.hostile) && !(e instanceof PlayerEntity p && (p.isCreative() || p.isSpectator())) && distanceTo(e) - e.getWidth() * .5 < r + getWidth() * .5); }
 	private boolean facing(LivingEntity e, double cos) { double a = Math.toRadians(getYaw()); return flat(e.getPos().subtract(getPos())).dotProduct(new Vec3d(-Math.sin(a), 0, Math.cos(a))) > cos; }
-	private void hit(ServerWorld world, LivingEntity e, float power) { e.damage(world, getDamageSources().mobAttack(this), (float) (species.damage * power * (enraged ? 1.15 : 1) * Lords.wrath(this))); }
+	private void hit(ServerWorld world, LivingEntity e, float power) { missed = 0; if (chain > 0) power *= .8f; e.damage(world, getDamageSources().mobAttack(this), (float) (species.damage * power * (enraged ? 1.15 : 1) * Lords.wrath(this))); }
 	private void push(LivingEntity e, double far, double up) { Vec3d d = flat(e.getPos().subtract(getPos())); e.addVelocity(d.x * far, up, d.z * far); e.velocityModified = true; }
 	private void pull(LivingEntity e, double k) { Vec3d d = getPos().subtract(e.getPos()); e.addVelocity(d.x * k, .18, d.z * k); e.velocityModified = true; }
 	private void hurt(ServerWorld world, double r, double cos, float power, double far, double up) { for (LivingEntity e : near(world, r)) if (facing(e, cos)) { hit(world, e, power); push(e, far, up); } }
@@ -420,6 +470,7 @@ public class Brute extends Critter {
 	public boolean damage(ServerWorld world, DamageSource source, float amount) {
 		if (species == Species.PROGENITOR && fed > 0 && !source.isIn(net.minecraft.registry.tag.DamageTypeTags.BYPASSES_INVULNERABILITY)) amount *= .2f;
 		if (ghost > 0) { shatter(world); return true; }
+		if (waking > 0 && !source.isIn(net.minecraft.registry.tag.DamageTypeTags.BYPASSES_INVULNERABILITY)) amount *= .2f;
 		if (getCommandTags().contains(Banner.CAPTIVE) && !source.isIn(net.minecraft.registry.tag.DamageTypeTags.BYPASSES_INVULNERABILITY)) { playSound(SoundEvents.BLOCK_CHAIN_HIT, 2, .6f); if (source.getAttacker() instanceof PlayerEntity p) p.sendMessage(net.minecraft.text.Text.translatable("message.arachnophobia_nightmare.king.chained"), true); return false; }
 		if (move != null && move.act == Act.GUARD && tick >= move.hit && tick <= move.until && source.getSource() != null) { // the shield holds the front, the back is open
 			if (facing2(source.getSource().getPos())) {
