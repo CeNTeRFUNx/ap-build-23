@@ -89,7 +89,7 @@ public final class Dread {
 		p.sendMessage(Text.translatable("message.arachnophobia_nightmare.stolen", name).formatted(Formatting.DARK_RED), false); return true;
 	}
 	/** The bed stands by a window. */
-	private static void window(ServerPlayerEntity p, BlockPos bed) {
+	public static void window(ServerPlayerEntity p, BlockPos bed) {
 		ServerWorld w = p.getServerWorld(); if (!p.isSleeping()) return;
 		for (BlockPos b : BlockPos.iterateOutwards(bed, 5, 3, 5)) {
 			if (!w.getBlockState(b).getBlock().getTranslationKey().contains("glass")) continue;

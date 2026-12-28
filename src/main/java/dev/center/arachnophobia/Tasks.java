@@ -38,6 +38,7 @@ public final class Tasks {
 
 	static void register() { ServerLivingEntityEvents.AFTER_DEATH.register((e, by) -> { if (!(e.getWorld() instanceof ServerWorld w)) return; if (e.getCommandTags().contains(ESCORT)) for (ServerPlayerEntity p : w.getPlayers()) if (p.squaredDistanceTo(e) < 128 * 128 && task(p).startsWith("e:")) fail(p); if (by.getAttacker() instanceof ServerPlayerEntity p) slain(p, e); queen(w, e); }); }
 	public static String task(PlayerEntity p) { return p.getAttachedOrElse(TASK, ""); }
+	public static BlockPos goal(PlayerEntity p) { Long l = p.getAttached(WHERE); return l == null ? null : BlockPos.fromLong(l); }
 	public static int crowns(PlayerEntity p) { return p.getAttachedOrElse(CROWNS, 0); }
 	public static boolean crowned(PlayerEntity p) { return crowns(p) == 31; }
 	private static String[] parts(String t) { int a = t.indexOf(':'), b = t.lastIndexOf(':'); return new String[] {t.substring(0, a), t.substring(a + 1, b), t.substring(b + 1)}; }

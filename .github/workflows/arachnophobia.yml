@@ -53,9 +53,9 @@ jobs:
     timeout-minutes: 50
     strategy:
       fail-fast: false
-      max-parallel: 7
+      max-parallel: 12
       matrix:
-        scenes: [proofisles, proofloom]
+        scenes: [prooftrophy, prooftails, vastgate, proofmobsx, proofmobs1, proofmobs2, proofmobs3, proofmobs4, proofmobs5, proofmobs6, proofmobs7, proofmobs8]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4

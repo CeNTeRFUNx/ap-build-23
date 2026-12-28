@@ -31,6 +31,7 @@ public class ArachnophobiaClient implements ClientModInitializer {
 		BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getCutout(), dev.center.arachnophobia.Ware.ALL.values().toArray(new net.minecraft.block.Block[0])); BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getCutout(), dev.center.arachnophobia.Works.GREAT, dev.center.arachnophobia.Works.GRAND); dev.center.arachnophobia.Works.KILNS.values().forEach(b -> BlockRenderLayerMap.INSTANCE.putBlock(b, RenderLayer.getCutout()));
 		net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(dev.center.arachnophobia.Ware.GEAR, GearRenderer::new);
 		net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(dev.center.arachnophobia.Stands.ENTITY, StandRenderer::new); BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getCutout(), dev.center.arachnophobia.Stands.MANNEQUIN, dev.center.arachnophobia.Stands.RACK, dev.center.arachnophobia.Stands.DOME);
+		net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(dev.center.arachnophobia.Trophy.ENTITY, TrophyRenderer::new);
 		BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getCutout(), dev.center.arachnophobia.Props.ALL.values().toArray(net.minecraft.block.Block[]::new));
 		BlockRenderLayerMap.INSTANCE.putBlock(Content.PORTAL, RenderLayer.getTranslucent());
 

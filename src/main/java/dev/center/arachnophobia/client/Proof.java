@@ -53,6 +53,7 @@ final class Proof {
 		if (scene.contains("bars")) bars(c, t);
 		if (scene.contains("home")) home(c, t); if (scene.contains("wild")) wild(c, t); if (scene.contains("deep")) deep(c, t); if (scene.contains("sea")) sea(c, t); if (scene.contains("fight")) fight(c, t); if (scene.contains("night")) night(c, t); if (scene.contains("work")) work(c, t); if (scene.contains("hunt")) hunt(c, t);
 		if (scene.contains("raid")) raid(c, t);
+		if (scene.contains("trophy")) trophy(c, t); if (scene.contains("tails")) tails(c, t);
 		if (scene.contains("isles")) isles(c, t); if (scene.contains("loom")) loom(c, t);
 		if (scene.contains("pack")) pack(c, t);
 		if (scene.contains("lairs")) lairs(c, t, scene);
@@ -417,6 +418,24 @@ final class Proof {
 		t.runOnServer(s -> me(s).requestTeleport(60, 20, 0)); c.waitTicks(30); say(t.computeOnServer(s -> me(s).getY() > 60), "the void gives one back"); t.runOnServer(s -> { me(s).getItemCooldownManager().remove(Arachnophobia.id("weaver_thread")); new ItemStack(net.minecraft.registry.Registries.ITEM.get(Arachnophobia.id("weaver_thread"))).use(s.getWorld(key), me(s), net.minecraft.util.Hand.MAIN_HAND); }); c.waitTicks(60); say(t.computeOnServer(s -> me(s).getServerWorld().getRegistryKey() == net.minecraft.world.World.OVERWORLD), "and the thread leads home");
 		c.runOnClient(q -> q.options.setPerspective(net.minecraft.client.option.Perspective.FIRST_PERSON)); t.runCommand("tp @a 0 -60 0");
 	}
+	/** Everybody's head on one wall, and what they do for whoever lives under them. */
+	private static void trophy(ClientGameTestContext c, TestServerContext t) {
+		reset(t); t.runCommand("time set 6000"); t.runCommand("gamemode survival @a"); var board = dev.center.arachnophobia.Trophy.BLOCK; List<String> all = dev.center.arachnophobia.Trophy.all(); int n = all.size();
+		t.runOnServer(s -> { var w = s.getOverworld(); for (int x = -15; x <= 15; x++) for (int y = 0; y < 10; y++) w.setBlockState(new BlockPos(x, Y + y, -9), net.minecraft.block.Blocks.SPRUCE_PLANKS.getDefaultState()); for (int i = 0; i < n; i++) { BlockPos b = new BlockPos(-14 + i % 15 * 2, Y + 1 + i / 15 * 2, -8); var st = board.getDefaultState().with(dev.center.arachnophobia.Ware.FACING, net.minecraft.util.math.Direction.SOUTH); w.setBlockState(b, st); board.onPlaced(w, b, st, me(s), dev.center.arachnophobia.Trophy.of(all.get(i))); } });
+		c.runOnClient(q -> q.options.hudHidden = true); for (int k = 0; k < 4; k++) { int x = -11 + k * 7; t.runOnServer(s -> { me(s).changeGameMode(net.minecraft.world.GameMode.SPECTATOR); stand(me(s), x + .5, Y + 2.6, -2.2, new Vec3d(x + .5, Y + 4.2, -8)); }); c.waitTicks(k == 0 ? 60 : 16); c.takeScreenshot("trophy_wall" + k); } c.runOnClient(q -> q.options.hudHidden = false);
+		t.runCommand("gamemode survival @a"); c.waitTicks(50); double[] v = t.computeOnServer(s -> new double[] {me(s).getMaxHealth(), me(s).getArmor(), me(s).getAttributeValue(EntityAttributes.ATTACK_DAMAGE)}); say(v[0] > 24 && v[1] > 2 && v[2] > 1.05, n + " trophies: health " + v[0] + ", armour " + v[1] + ", damage " + v[2]);
+		int items = t.computeOnServer(s -> { var w = s.getOverworld(); for (int i = 0; i < n; i++) w.breakBlock(new BlockPos(-14 + i % 15 * 2, Y + 1 + i / 15 * 2, -8), true); TreeSet<String> got = new TreeSet<>(); for (var e : of(s, net.minecraft.entity.ItemEntity.class, e -> e.getStack().isOf(board.asItem()))) got.add(e.getStack().getName().getString()); return got.size(); }); say(items >= n - 2, "each comes off as itself: " + items); // two of the lords share a name
+		c.waitTicks(50); say(t.computeOnServer(s -> me(s).getMaxHealth()) > 24, "and it lasts away from home");
+		reset(t); t.runOnServer(s -> { MobEntity m = put(s, all().get("hive"), 3, 0, true); m.damage(s.getOverworld(), s.getOverworld().getDamageSources().playerAttack(me(s)), 1e6f); put(s, all().get("butcher"), -4, 0, true).damage(s.getOverworld(), s.getOverworld().getDamageSources().playerAttack(me(s)), 1e6f); }); c.waitTicks(10); say(t.computeOnServer(s -> of(s, net.minecraft.entity.ItemEntity.class, e -> e.getStack().isOf(board.asItem())).size()) == 2, "every boss leaves one"); t.runCommand("fill -15 -60 -9 15 -50 -8 air");
+	}
+	/** Word carried to another village, and the thing at the window. */
+	private static void tails(ClientGameTestContext c, TestServerContext t) {
+		reset(t); t.runCommand("gamemode survival @a"); t.runOnServer(s -> { dev.center.arachnophobia.Tasks.begin(me(s), "d:word:1", new BlockPos(120, Y, 0)); }); c.waitTicks(130); boolean waits = t.computeOnServer(s -> dev.center.arachnophobia.Tasks.task(me(s)).equals("d:word:1")); c.takeScreenshot("tail_way");
+		t.runOnServer(s -> me(s).requestTeleport(100.5, Y, .5)); c.waitTicks(50); boolean alone = t.computeOnServer(s -> dev.center.arachnophobia.Tasks.task(me(s)).equals("d:word:1")); t.runOnServer(s -> put(s, all().get("spinner"), 104.5, 3.5, true)); c.waitTicks(50); String r = t.computeOnServer(s -> dev.center.arachnophobia.Tasks.task(me(s)) + "/" + me(s).getInventory().count(net.minecraft.item.Items.EMERALD)); say(waits && alone && r.equals("/11"), "word is given where somebody hears it: " + r);
+		reset(t); t.runCommand("time set 18000"); t.runCommand("fill -3 -60 -3 3 -56 3 oak_planks hollow"); t.runCommand("setblock 0 -58 3 glass"); t.runCommand("setblock 0 -60 0 red_bed[facing=north,part=foot]"); t.runCommand("setblock 0 -60 -1 red_bed[facing=north,part=head]"); BlockPos bed = new BlockPos(0, Y, -1);
+		t.runOnServer(s -> { me(s).requestTeleport(1.5, Y, .5); }); c.waitTicks(5); t.runOnServer(s -> me(s).sleep(bed)); c.waitTicks(10); String how = t.computeOnServer(s -> { boolean slept = me(s).isSleeping(); dev.center.arachnophobia.Dread.window(me(s), bed); return slept + " " + !me(s).isSleeping() + " " + of(s, all().get("wolfspider")).size(); }); c.waitTicks(4); c.takeScreenshot("tail_window"); say(how.equals("true true 1"), "slept, woke, one at the window: " + how); t.runCommand("fill -3 -60 -3 3 -56 3 air");
+	}
+	private static List<MobEntity> of(MinecraftServer s, EntityType<?> k) { return of(s, MobEntity.class, e -> e.getType() == k); }
 	private static void craft(ClientGameTestContext c, TestServerContext t) {
 		// the hunter's craft
 		reset(t); t.runCommand("effect give @a resistance 9999 4 true"); String m = t.computeOnServer(s -> { var p = me(s); boolean no = dev.center.arachnophobia.Mastery.learn(p, 0); dev.center.arachnophobia.Mastery.earn(p, 40); int n = 0; for (int b = 0; b < 3; b++) for (int i = 0; i < 6; i++) if (dev.center.arachnophobia.Mastery.learn(p, b)) n++; return no + " " + n + " " + dev.center.arachnophobia.Mastery.points(p); }); say(m.equals("false 15 4"), "fifteen steps for thirty six points: " + m);
@@ -608,7 +627,7 @@ final class Proof {
 
 	// ---- every creature by itself
 	private static void mobs(ClientGameTestContext c, TestServerContext t, int part, int parts) {
-		var list = new ArrayList<>(all().entrySet()); if (parts == 1) list.removeIf(e -> !java.util.Set.of("harvestman", "sparrow", "stork", "crane", "bullfinch", "pelican").contains(e.getKey())); List<String> still = new ArrayList<>(), blind = new ArrayList<>(), weak = new ArrayList<>(), stuck = new ArrayList<>(), fine = new ArrayList<>(), gone = new ArrayList<>(), calmed = new ArrayList<>();
+		var list = new ArrayList<>(all().entrySet()); if (parts == 1) list.removeIf(e -> !java.util.Set.of("rhino", "hippo", "elephant").contains(e.getKey())); List<String> still = new ArrayList<>(), blind = new ArrayList<>(), weak = new ArrayList<>(), stuck = new ArrayList<>(), fine = new ArrayList<>(), gone = new ArrayList<>(), calmed = new ArrayList<>();
 		for (int i = part; i < list.size(); i += parts) {
 			var e = list.get(i); String id = e.getKey(); reset(t); double[] r = new double[6]; boolean[] f = new boolean[2]; int[] n = {-1};
 			t.runOnServer(s -> { MobEntity m = put(s, e.getValue(), .5, .5, false); if (m == null) return; n[0] = m.getId(); if (m instanceof SpiderMob q) q.setDormant(false); f[0] = m instanceof SpiderMob q ? !q.kind.calm() && (q.kind.boss || q.getAttributeValue(EntityAttributes.ATTACK_DAMAGE) > 0) : m instanceof Critter k && k.species.hostile; var p = me(s); p.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 9000, 3)); p.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 9000, 4)); stand(p, .5, Y, 8.5 + m.getWidth() * .5, new Vec3d(.5, Y + 1, .5)); });

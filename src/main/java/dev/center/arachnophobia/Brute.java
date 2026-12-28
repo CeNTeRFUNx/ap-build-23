@@ -504,7 +504,7 @@ public class Brute extends Critter {
 	}
 	private boolean facing2(Vec3d p) { double a = Math.toRadians(getYaw()); return flat(p.subtract(getPos())).dotProduct(new Vec3d(-Math.sin(a), 0, Math.cos(a))) > .1; }
 
-	@Override public void onDeath(DamageSource s) { super.onDeath(s); if (species == Species.PROGENITOR && getWorld() instanceof ServerWorld w && w.getRegistryKey() == Womb.WORLD) Womb.slain(w); if (species == Species.FATEWEAVER && getWorld() instanceof ServerWorld w) { Loom.unwind(w, spools); if (w.getRegistryKey() == Loom.WORLD) Loom.slain(w); } }
+	@Override public void onDeath(DamageSource s) { super.onDeath(s); if (species == Species.PROGENITOR && getWorld() instanceof ServerWorld w && w.getRegistryKey() == Womb.WORLD) Womb.slain(w); if (species == Species.FATEWEAVER && getWorld() instanceof ServerWorld w) { Loom.unwind(w, spools); for (Brute b : w.getEntitiesByClass(Brute.class, getBoundingBox().expand(80), b -> b.ghost > 0)) b.shatter(w); if (w.getRegistryKey() == Loom.WORLD) Loom.slain(w); } }
 	@Override public boolean handleFallDamage(float distance, float multiplier, DamageSource source) { return false; }
 	@Override public void onStartedTrackingBy(ServerPlayerEntity player) { super.onStartedTrackingBy(player); }
 	@Override public void onStoppedTrackingBy(ServerPlayerEntity player) { super.onStoppedTrackingBy(player); bar.removePlayer(player); }
