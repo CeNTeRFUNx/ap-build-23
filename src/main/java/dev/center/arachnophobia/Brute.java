@@ -493,14 +493,8 @@ public class Brute extends Critter {
 	/** For the picture tests: play a given move now. */
 	public void demo(int i, LivingEntity t) { if (getWorld() instanceof ServerWorld w) start(w, i, t); }
 
-	/** On its knees, then on its face; the ground feels it. */
 	@Override
-	protected void updatePostDeath() {
-		if (++deathTime == 33) {
-			if (getWorld() instanceof ServerWorld w) { shake(w, .8f); playSound(Arachnophobia.sound("slam"), 1.6f, 1.2f); w.spawnParticles(net.minecraft.particle.ParticleTypes.CAMPFIRE_COSY_SMOKE, getX(), getY() + .2, getZ(), 14, 1.1, .1, 1.1, .01); }
-		}
-		if (deathTime >= 62 && !getWorld().isClient && !isRemoved()) { getWorld().sendEntityStatus(this, (byte) 60); if (species == Species.JUNGLE_KING && getWorld() instanceof ServerWorld w) heir(w); remove(net.minecraft.entity.Entity.RemovalReason.KILLED); }
-	}
+	protected void updatePostDeath() { if (deathTime == SCENE - 1 && species == Species.JUNGLE_KING && getWorld() instanceof ServerWorld w) heir(w); super.updatePostDeath(); }
 	/** The cub that was hiding behind the throne goes with whoever beat its father. */
 	private void heir(ServerWorld w) {
 		if (!(Arachnophobia.CRITTERS.get(Species.LION_CUB).create(w, SpawnReason.TRIGGERED) instanceof Critter cub)) return; cub.refreshPositionAndAngles(getX(), getY() + .2, getZ(), getYaw(), 0); cub.setPersistent();

@@ -159,14 +159,16 @@ public final class Props {
 		new Row("spinning_wheel", "floor", 0, new double[] {1, 0, 5, 15, 16, 11}, "", "wood"),
 		new Row("notice_board", "floor", 0, new double[] {0, 0, 6, 16, 16, 10}, "", "wood"),
 		new Row("claw_marks", "wall", 0, new double[] {1, 1, 15.6, 15, 15, 16}, "", "stone"),
-		new Row("spider_tracks", "floor", 0, new double[] {0, 0, 0, 16, 0.3, 16}, "", "wool")
+		new Row("spider_tracks", "floor", 0, new double[] {0, 0, 0, 16, 0.3, 16}, "", "wool"),
+		new Row("war_table", "floor", 8, new double[] {0, 0, 0, 16, 13, 16}, "", "wood"),
+		new Row("ballista", "floor", 0, new double[] {2, 0, 0, 14, 14, 16}, "", "wood")
 		// end
 	};
 	public static final Map<String, Block> ALL = new LinkedHashMap<>();
 	static List<Block> register() {
 		for (Row r : ROWS) {
 			BlockSoundGroup g = switch (r.sound) { case "bone" -> BlockSoundGroup.BONE; case "metal" -> BlockSoundGroup.CHAIN; case "wool" -> BlockSoundGroup.WOOL; case "wood" -> BlockSoundGroup.WOOD; case "glass" -> BlockSoundGroup.AMETHYST_BLOCK; case "pot" -> BlockSoundGroup.DECORATED_POT; default -> BlockSoundGroup.DEEPSLATE_BRICKS; };
-			ALL.put(r.name, Content.block(r.name, s -> r.name.equals("sarcophagus") || r.name.equals("standing_coffin") ? new Tomb(s, r) : r.name.equals("signpost") ? new Sign(s, r) : r.name.equals("king_lock") ? new Lock(s, r) : r.name.equals("notice_board") ? new Board(s, r) : new Prop(s, r), AbstractBlock.Settings.create().mapColor(MapColor.STONE_GRAY).strength(r.sound.equals("pot") ? .2f : 1.4f, r.sound.equals("pot") ? .2f : 5).sounds(g).nonOpaque().luminance(s -> r.light).pistonBehavior(PistonBehavior.DESTROY)));
+			ALL.put(r.name, Content.block(r.name, s -> r.name.equals("sarcophagus") || r.name.equals("standing_coffin") ? new Tomb(s, r) : r.name.equals("signpost") ? new Sign(s, r) : r.name.equals("king_lock") ? new Lock(s, r) : r.name.equals("notice_board") ? new Board(s, r) : r.name.equals("war_table") ? new Table(s, r) : new Prop(s, r), AbstractBlock.Settings.create().mapColor(MapColor.STONE_GRAY).strength(r.sound.equals("pot") ? .2f : 1.4f, r.sound.equals("pot") ? .2f : 5).sounds(g).nonOpaque().luminance(s -> r.light).pistonBehavior(PistonBehavior.DESTROY)));
 		}
 		return new ArrayList<>(ALL.values());
 	}
@@ -234,6 +236,12 @@ public final class Props {
 			if (Folk.fame(q) <= -10) { user.sendMessage(net.minecraft.text.Text.translatable("message.arachnophobia_nightmare.board_foe"), true); return ActionResult.SUCCESS; }
 			Tasks.show(q, p); world.playSound(null, p, net.minecraft.sound.SoundEvents.ITEM_BOOK_PAGE_TURN, SoundCategory.BLOCKS, 1, .8f); return ActionResult.SUCCESS;
 		}
+	}
+
+	/** From here an outpost is made into a fortress. */
+	public static class Table extends Prop {
+		Table(Settings s, Row r) { super(s, r); }
+		@Override protected ActionResult onUse(BlockState s, World world, BlockPos p, PlayerEntity user, BlockHitResult hit) { if (user instanceof ServerPlayerEntity q) War.show(q, p); return ActionResult.SUCCESS; }
 	}
 
 	/** What holds the king. It wants three seals. */

@@ -24,7 +24,7 @@ import net.minecraft.world.World;
 /** Some nights the swarm comes for a village of the Spinners. Three waves; those who stood with them are not forgotten. */
 public final class Siege {
 	private Siege() { }
-	private static BlockPos heart; private static int wave, clock, born; private static ServerBossBar bar; private static boolean banner;
+	private static BlockPos heart; private static int wave, clock, born; private static ServerBossBar bar; private static boolean banner; private static int might;
 	public static boolean on() { return heart != null; }
 	public static int wave() { return wave; }
 
@@ -40,7 +40,7 @@ public final class Siege {
 	/** under: the Black Banner comes instead of the swarm. */
 	public static boolean begin(ServerWorld w, BlockPos p, boolean under) {
 		if (heart != null) return false; List<Folk> l = folk(w, p, 44); if (l.size() < 4) return false; double x = 0, z = 0; for (Folk f : l) { x += f.getX(); z += f.getZ(); }
-		heart = w.getTopPosition(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, BlockPos.ofFloored(x / l.size(), 0, z / l.size())); wave = 0; clock = 0; born = 1; banner = under;
+		heart = w.getTopPosition(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, BlockPos.ofFloored(x / l.size(), 0, z / l.size())); wave = 0; clock = 0; born = 1; banner = under; might = under ? War.might(w, heart) : 0;
 		bar = new ServerBossBar(Text.translatable(key(""), 1), BossBar.Color.RED, BossBar.Style.NOTCHED_10);
 		for (ServerPlayerEntity q : w.getPlayers(q -> q.squaredDistanceTo(heart.toCenterPos()) < 90 * 90)) { q.sendMessage(Text.translatable(key(".begins")).formatted(Formatting.DARK_RED, Formatting.BOLD), true); w.playSound(null, q.getBlockPos(), Arachnophobia.sound("nova"), SoundCategory.HOSTILE, 1.4f, .6f); }
 		return true;
@@ -56,7 +56,7 @@ public final class Siege {
 		for (ServerPlayerEntity p : w.getPlayers()) if (p.squaredDistanceTo(heart.toCenterPos()) < 80 * 80) bar.addPlayer(p); else bar.removePlayer(p);
 		List<MobEntity> l = foes(w); bar.setPercent(Math.max(0, Math.min(1, l.size() / (float) born)));
 		if (folk(w, heart, 60).isEmpty() || clock > 20 * 60 * 9) { end(w, false); return; }
-		if (l.isEmpty() && clock >= 100) { if (wave == 3) { end(w, true); return; } if (clock % 100 == 0 || wave == 0) spawn(w); return; }
+		if (l.isEmpty() && clock >= 100) { if (wave == 3 + might / 4) { end(w, true); return; } if (clock % 100 == 0 || wave == 0) spawn(w); return; }
 		if (clock % 100 == 0) for (MobEntity m : l) if (m.getTarget() == null || !m.getTarget().isAlive()) aim(w, m);
 	}
 	private static void aim(ServerWorld w, MobEntity m) {
@@ -67,8 +67,8 @@ public final class Siege {
 		wave++; born = 0; double side = w.random.nextDouble() * 6.283; bar.setName(Text.translatable(key(""), wave));
 		if (banner) {
 			BlockPos from = BlockPos.ofFloored(heart.getX() + Math.cos(side) * 34, heart.getY(), heart.getZ() + Math.sin(side) * 34); Critter.Species[] all = {Critter.Species.SHIELDBEARER, Critter.Species.BOLTSMAN, Critter.Species.BOLTSMAN, Critter.Species.FIREBRAND, Critter.Species.SHIELDBEARER, Critter.Species.SILKCALLER};
-			for (int i = 0; i < 4 + wave * 3; i++) { Critter c = Banner.enlist(w, all[i % all.length], from, 9, "siege"); if (c != null) { aim(w, c); born++; } }
-			if (wave == 2) { Critter c = Banner.enlist(w, new Critter.Species[] {Critter.Species.AXE_CAPTAIN, Critter.Species.CROW_CAPTAIN, Critter.Species.NOOSE_CAPTAIN}[w.random.nextInt(3)], from, 9, "siege"); if (c != null) { aim(w, c); born++; } }
+			for (int i = 0; i < Math.min(26, 4 + wave * 3 + might * 2); i++) { Critter c = Banner.enlist(w, all[i % all.length], from, 9, "siege"); if (c != null) { aim(w, c); born++; } }
+			for (int i = 0; i < (wave == 2 ? 1 + might / 3 : wave > 3 ? 1 : 0); i++) { Critter c = Banner.enlist(w, new Critter.Species[] {Critter.Species.AXE_CAPTAIN, Critter.Species.CROW_CAPTAIN, Critter.Species.NOOSE_CAPTAIN}[w.random.nextInt(3)], from, 9, "siege"); if (c != null) { aim(w, c); born++; } }
 			if (wave == 3) { Critter c = Banner.enlist(w, Critter.Species.SIEGEBREAKER, from, 12, "siege"); if (c == null) c = Banner.enlist(w, Critter.Species.SIEGEBREAKER, heart, 30, "siege"); if (c != null) { aim(w, c); born++; } Banner.proclaim(w, heart); }
 			born = Math.max(1, born); w.playSound(null, heart, net.minecraft.sound.SoundEvents.EVENT_RAID_HORN.value(), SoundCategory.HOSTILE, 60, 1); return;
 		}
@@ -84,10 +84,11 @@ public final class Siege {
 	}
 	private static void end(ServerWorld w, boolean won) {
 		if (!won && banner && folk(w, heart, 60).isEmpty()) War.lost(w, heart);
+		if (won && banner) War.held(w, heart);
 		for (MobEntity m : foes(w)) m.discard();
 		for (ServerPlayerEntity p : w.getPlayers(q -> q.squaredDistanceTo(heart.toCenterPos()) < 80 * 80)) {
 			p.sendMessage(Text.translatable(key(won ? ".won" : ".lost")).formatted(won ? Formatting.GOLD : Formatting.GRAY, Formatting.BOLD), true);
-			if (won) { Folk.fame(p, 12); p.giveOrDropStack(new ItemStack(Items.EMERALD, 14)); p.giveOrDropStack(new ItemStack(Content.ICHOR, 2)); p.addExperience(180); if (banner) p.giveOrDropStack(new ItemStack(Banner.STEEL, 6)); }
+			if (won) { Folk.fame(p, 12); p.giveOrDropStack(new ItemStack(Items.EMERALD, 14 + might * 3)); p.giveOrDropStack(new ItemStack(Content.ICHOR, 2)); p.addExperience(180); if (banner) p.giveOrDropStack(new ItemStack(Banner.STEEL, 6 + might)); }
 		}
 		if (won) for (Folk f : folk(w, heart, 60)) f.heal(40);
 		bar.clearPlayers(); bar = null; heart = null;

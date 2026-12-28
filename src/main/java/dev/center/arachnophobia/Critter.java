@@ -1021,6 +1021,12 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 		return hit;
 	}
 
+	/** Client: up to which tick of its end the noises have been made. */
+	public int cued;
+	/** Those whose end is a scene of its own: a hundred ticks of it, see endings.py. */
+	public static final int SCENE = 100;
+	public boolean staged() { return species.mini || species == Species.HUNTER || species == Species.ABYSSAL || species == Species.GHOST_CAPTAIN; }
+	@Override protected void updatePostDeath() { if (!staged()) { super.updatePostDeath(); return; } if (++deathTime >= SCENE && !getWorld().isClient && !isRemoved()) { getWorld().sendEntityStatus(this, (byte) 60); remove(net.minecraft.entity.Entity.RemovalReason.KILLED); } }
 	@Override
 	public void onDeath(DamageSource source) {
 		super.onDeath(source);

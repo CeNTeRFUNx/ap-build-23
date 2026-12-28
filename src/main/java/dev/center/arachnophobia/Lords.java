@@ -39,7 +39,7 @@ public final class Lords {
 	static void register() {
 		ServerLivingEntityEvents.AFTER_DEATH.register((dead, source) -> {
 			if (!(dead.getWorld() instanceof ServerWorld w)) return; String id = id(dead); if (STEPS.stream().noneMatch(s -> s.contains(id))) return;
-			for (ServerPlayerEntity p : w.getPlayers(p -> p.isAlive() && !p.isSpectator() && p.squaredDistanceTo(dead) < 72 * 72)) { if (p != source.getAttacker()) Gift.count(p, dead.getType()); told(p, id); }
+			for (ServerPlayerEntity p : w.getPlayers(p -> p.isAlive() && !p.isSpectator() && p.squaredDistanceTo(dead) < 72 * 72)) { if (p != source.getAttacker()) Gift.count(p, dead.getType()); told(p, id); Mastery.earn(p, Gift.tally(p).getOrDefault(id, 0) <= 1 ? 2 : 1); }
 		});
 		ServerPlayConnectionEvents.JOIN.register((h, sender, server) -> server.execute(() -> pay(h.player)));
 	}

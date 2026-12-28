@@ -82,7 +82,7 @@ public final class Dread {
 	}
 	/** Somebody who lives near the house is carried off. Three days nobody comes: then he comes home by himself. */
 	private static boolean steal(ServerWorld w, ServerPlayerEntity p, BlockPos bed) {
-		if (p.hasAttached(NEST)) return false; List<MobEntity> l = w.getEntitiesByClass(MobEntity.class, new Box(bed).expand(56, 24, 56), e -> e.isAlive() && !e.isBaby() && !e.hasVehicle() && !e.isLeashed() && (e instanceof VillagerEntity || e instanceof Folk f && f.species != Critter.Species.ELDER && !f.getCommandTags().contains(Tasks.ESCORT) && !f.getCommandTags().contains("caravan"))); if (l.isEmpty()) return false;
+		if (p.hasAttached(NEST)) return false; List<MobEntity> l = w.getEntitiesByClass(MobEntity.class, new Box(bed).expand(56, 24, 56), e -> e.isAlive() && !e.isBaby() && !e.hasVehicle() && !e.isLeashed() && (e instanceof VillagerEntity || e instanceof Folk f && f.mate == null && f.species != Critter.Species.ELDER && !f.getCommandTags().contains(Tasks.ESCORT) && !f.getCommandTags().contains("caravan"))); if (l.isEmpty()) return false;
 		MobEntity e = l.get(w.random.nextInt(l.size())); NbtCompound who = new NbtCompound(); if (e instanceof VillagerEntity v && v.hasCustomer() || !e.saveSelfNbt(who)) return false;
 		double a = w.random.nextDouble() * 6.283; int r = 100 + w.random.nextInt(50); BlockPos at = bed.add((int) (Math.cos(a) * r), 0, (int) (Math.sin(a) * r)); if (w.getBlockState(e.getBlockPos()).isAir()) w.setBlockState(e.getBlockPos(), Blocks.COBWEB.getDefaultState());
 		tracks(w, bed, a, 26, 4); record(p, at, who, e.getBlockPos()); w.playSound(null, e.getBlockPos(), Arachnophobia.sound("h_scream"), SoundCategory.HOSTILE, 3, 1); Text name = e.getDisplayName(); e.discard();

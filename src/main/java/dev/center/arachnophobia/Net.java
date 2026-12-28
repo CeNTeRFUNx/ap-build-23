@@ -134,7 +134,36 @@ public final class Net {
 		@Override public Id<Pick> getId() { return ID; }
 	}
 
+	/** Client to server: 0-2 the next step of a branch, or one of these. */
+	public record Learn(int what) implements CustomPayload {
+		public static final int SHOW = 8, SNARE = 9;
+		public static final Id<Learn> ID = new Id<>(Arachnophobia.id("learn"));
+		public static final PacketCodec<RegistryByteBuf, Learn> CODEC = PacketCodec.of((v, buf) -> buf.writeVarInt(v.what), buf -> new Learn(buf.readVarInt()));
+		@Override public Id<Learn> getId() { return ID; }
+	}
+	/** Free points and how far each branch has grown; opens the page. */
+	public record Learned(int points, int blade, int snare, int venom) implements CustomPayload {
+		public static final Id<Learned> ID = new Id<>(Arachnophobia.id("learned"));
+		public static final PacketCodec<RegistryByteBuf, Learned> CODEC = PacketCodec.of((v, buf) -> { buf.writeVarInt(v.points); buf.writeVarInt(v.blade); buf.writeVarInt(v.snare); buf.writeVarInt(v.venom); }, buf -> new Learned(buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt()));
+		@Override public Id<Learned> getId() { return ID; }
+	}
+
+	/** What stands round an outpost of ours; opens the table. */
+	public record Works(long at, int walls, int ballistas, int men, int might, int wait) implements CustomPayload {
+		public static final Id<Works> ID = new Id<>(Arachnophobia.id("works"));
+		public static final PacketCodec<RegistryByteBuf, Works> CODEC = PacketCodec.of((v, buf) -> { buf.writeLong(v.at); for (int i : new int[] {v.walls, v.ballistas, v.men, v.might, v.wait}) buf.writeVarInt(i); }, buf -> new Works(buf.readLong(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt()));
+		@Override public Id<Works> getId() { return ID; }
+	}
+	/** Client to server: build the next of these. */
+	public record Order(long at, int what) implements CustomPayload {
+		public static final Id<Order> ID = new Id<>(Arachnophobia.id("order"));
+		public static final PacketCodec<RegistryByteBuf, Order> CODEC = PacketCodec.of((v, buf) -> { buf.writeLong(v.at); buf.writeVarInt(v.what); }, buf -> new Order(buf.readLong(), buf.readVarInt()));
+		@Override public Id<Order> getId() { return ID; }
+	}
+
 	static void register() {
+		PayloadTypeRegistry.playC2S().register(Order.ID, Order.CODEC); PayloadTypeRegistry.playS2C().register(Works.ID, Works.CODEC);
+		PayloadTypeRegistry.playC2S().register(Learn.ID, Learn.CODEC); PayloadTypeRegistry.playS2C().register(Learned.ID, Learned.CODEC);
 		PayloadTypeRegistry.playS2C().register(Notes.ID, Notes.CODEC); PayloadTypeRegistry.playC2S().register(Pick.ID, Pick.CODEC); ServerPlayNetworking.registerGlobalReceiver(Pick.ID, (m, c) -> { if (Tasks.pick(c.player(), net.minecraft.util.math.BlockPos.fromLong(m.at()), m.what())) Tasks.show(c.player(), net.minecraft.util.math.BlockPos.fromLong(m.at())); });
 		PayloadTypeRegistry.playS2C().register(Omen.ID, Omen.CODEC); PayloadTypeRegistry.playS2C().register(Tally.ID, Tally.CODEC);
 		PayloadTypeRegistry.playC2S().register(Open.ID, Open.CODEC); PayloadTypeRegistry.playC2S().register(Aimed.ID, Aimed.CODEC); PayloadTypeRegistry.playC2S().register(Heave.ID, Heave.CODEC); PayloadTypeRegistry.playS2C().register(Swing.ID, Swing.CODEC); PayloadTypeRegistry.playS2C().register(Tread.ID, Tread.CODEC);

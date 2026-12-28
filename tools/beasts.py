@@ -170,18 +170,18 @@ def build(n):
     for nm,par,pv,rot,bx in m['parts']:P.append(dict(name=nm,parent=par or '',pivot=[pv[0],(24-pv[1]) if par is None else -pv[1],pv[2]],rot=[float(np.radians(r)) for r in rot],boxes=[dict(uv=list(b['uv']),box=[b['b'][0],-(b['b'][1]+b['b'][4]),b['b'][2]]+list(b['b'][3:]),**({'k':b['k']} if 'k' in b else {})) for b in bx]))
     json.dump(dict(tw=TW,th=TH,parts=P,idle=m['idle'],walk=m['walk'],clips=m['clips']),open(A_+f'fauna/{n}.json','w'));return P,T
 rx=lambda a:np.array([[1,0,0],[0,np.cos(a),-np.sin(a)],[0,np.sin(a),np.cos(a)]]);ry=lambda a:np.array([[np.cos(a),0,np.sin(a)],[0,1,0],[-np.sin(a),0,np.cos(a)]]);rz=lambda a:np.array([[np.cos(a),-np.sin(a),0],[np.sin(a),np.cos(a),0],[0,0,1]])
-def preview(n,S=420,yaw=-38,clip=None,at=0,ground=True,k=None):
+def preview(n,S=420,yaw=-38,clip=None,at=0,ground=True,k=None,cen0=None):
     P,T=build(n);m=MOB[n];tf={};F=[];V=rx(np.radians(20))@ry(np.radians(yaw));cl=m['clips'].get(clip,{}) if clip else {}
     for p in P:
         R0,t0=tf.get(p['parent'],(np.eye(3),np.zeros(3)));r=np.array(p['rot']);mv=np.zeros(3);sz=1.
         if p['name'] in cl:
             K=np.array(cl[p['name']],float);r=r+np.radians([np.interp(at,K[:,0],K[:,i]) for i in(1,2,3)]);mv=np.array([np.interp(at,K[:,0],K[:,i]) for i in(4,5,6)]) if K.shape[1]>4 else mv;sz=np.interp(at,K[:,0],K[:,7]) if K.shape[1]>7 else 1.
-        Rm=R0@rz(r[2])@ry(r[1])@rx(r[0])@np.diag([1,1,sz]);t=t0+R0@(np.array(p['pivot'],float)+mv);tf[p['name']]=(Rm,t)
+        Rm=R0@rz(r[2])@ry(r[1])@rx(r[0])@np.diag([sz,sz,sz] if clip=='end' else [1,1,sz]);t=t0+R0@(np.array(p['pivot'],float)+mv);tf[p['name']]=(Rm,t)
         for b in p['boxes']:
             x,y,z,w,h,d=b['box'];iw,ih,id_=[int(np.ceil(q-1e-6))*b.get('k',1) for q in(w,h,d)];u,v=b['uv'];c=lambda i,j,k_:t+Rm@np.array([x+w*i,y+h*j,z+d*k_])
             for (X,Y,fw,fh),o,ex,ey,sh in(((u+id_,v,iw,id_),c(0,0,1),c(1,0,1),c(0,0,0),1.),((u+id_+iw,v,iw,id_),c(0,1,0),c(1,1,0),c(0,1,1),.5),((u,v+id_,id_,ih),c(1,0,1),c(1,0,0),c(1,1,1),.68),((u+id_,v+id_,iw,ih),c(1,0,0),c(0,0,0),c(1,1,0),.84),((u+id_+iw,v+id_,id_,ih),c(0,0,0),c(0,0,1),c(0,1,0),.68),((u+2*id_+iw,v+id_,iw,ih),c(0,0,1),c(1,0,1),c(0,1,1),.84)):
                 if fw and fh:F.append((o,ex-o,ey-o,(X,Y,fw,fh),sh))
-    A=[];Pt=np.array([V@q for o,e1,e2,_,_ in F for q in(o,o+e1,o+e2,o+e1+e2)]);lo,hi=Pt.min(0),Pt.max(0);k=k or (S-24)/max(hi[0]-lo[0],hi[1]-lo[1]);cen=(lo+hi)/2;Z=np.full((S,S),-1e9);I=np.zeros((S,S,4),np.uint8)
+    A=[];Pt=np.array([V@q for o,e1,e2,_,_ in F for q in(o,o+e1,o+e2,o+e1+e2)]);lo,hi=Pt.min(0),Pt.max(0);k=k or (S-24)/max(hi[0]-lo[0],hi[1]-lo[1]);cen=(lo+hi)/2 if cen0 is None else V@np.array(cen0,float);Z=np.full((S,S),-1e9);I=np.zeros((S,S,4),np.uint8)
     yy,xx=np.mgrid[0:S,0:S]
     for o,e1,e2,(X,Y,fw,fh),sh in F:
         o2,a,b=V@o,V@e1,V@e2;ox,oy=(o2[0]-cen[0])*k+S/2,(o2[1]-cen[1])*k+S/2;ax,ay,bx,by=a[0]*k,a[1]*k,b[0]*k,b[1]*k;det=ax*by-ay*bx

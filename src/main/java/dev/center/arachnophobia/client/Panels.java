@@ -35,6 +35,9 @@ final class Panels {
 	static void register() {
 		HandledScreens.register(Jewels.PANEL_TYPE, Worn::new); HandledScreens.register(Bench.FORGE, Forge::new); HandledScreens.register(Bench.SPLICE, Splice::new);
 		key = KeyBindingHelper.registerKeyBinding(new KeyBinding("key." + Arachnophobia.ID + ".jewels", org.lwjgl.glfw.GLFW.GLFW_KEY_B, "key.categories.inventory"));
+		KeyBinding craft = KeyBindingHelper.registerKeyBinding(new KeyBinding("key." + Arachnophobia.ID + ".mastery", org.lwjgl.glfw.GLFW.GLFW_KEY_K, "key.categories.inventory")), snare = KeyBindingHelper.registerKeyBinding(new KeyBinding("key." + Arachnophobia.ID + ".snare", org.lwjgl.glfw.GLFW.GLFW_KEY_Z, "key.categories.gameplay"));
+		ClientTickEvents.END_CLIENT_TICK.register(c -> { while (craft.wasPressed()) if (c.player != null && c.currentScreen == null && ClientPlayNetworking.canSend(Net.Learn.ID)) ClientPlayNetworking.send(new Net.Learn(Net.Learn.SHOW)); while (snare.wasPressed()) if (c.player != null && c.currentScreen == null && ClientPlayNetworking.canSend(Net.Learn.ID)) ClientPlayNetworking.send(new Net.Learn(Net.Learn.SNARE)); });
+		ClientPlayNetworking.registerGlobalReceiver(Net.Learned.ID, (p, c) -> c.client().execute(() -> c.client().setScreen(new MasteryScreen(p))));
 		ClientTickEvents.END_CLIENT_TICK.register(c -> { while (key.wasPressed()) if (c.player != null && c.currentScreen == null) ask(); });
 		ScreenEvents.AFTER_INIT.register((c, screen, w, h) -> { // a small door next to the recipe book
 			if (!(screen instanceof InventoryScreen s) || c.player == null || c.player.isCreative()) return;

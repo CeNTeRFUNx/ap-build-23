@@ -68,7 +68,7 @@ public final class Tasks {
 	/** Emeralds for a job done. */
 	public static int pay(String t) { return switch (parts(t)[0]) { case "r" -> 18; case "e" -> 16; case "d" -> 11; default -> t.startsWith("k:captain") ? 26 : 8; }; }
 	static void finish(ServerPlayerEntity p) {
-		String t = task(p); if (t.isEmpty()) return; int pay = pay(t); drop(p); p.setAttached(TALLY, p.getAttachedOrElse(TALLY, 0) + 1); Folk.fame(p, pay > 12 ? 10 : 6); p.giveOrDropStack(new ItemStack(Items.EMERALD, pay)); if (p.getRandom().nextInt(4) == 0 || pay > 20) p.giveOrDropStack(new ItemStack(Content.ICHOR)); p.addExperience(pay * 7);
+		String t = task(p); if (t.isEmpty()) return; int pay = pay(t); drop(p); p.setAttached(TALLY, p.getAttachedOrElse(TALLY, 0) + 1); Folk.fame(p, pay > 12 ? 10 : 6); p.giveOrDropStack(new ItemStack(Items.EMERALD, pay)); if (p.getRandom().nextInt(4) == 0 || pay > 20) p.giveOrDropStack(new ItemStack(Content.ICHOR)); p.addExperience(pay * 7); Mastery.earn(p, 1);
 		p.sendMessage(Text.translatable("task.arachnophobia_nightmare.done").formatted(Formatting.GOLD), false); p.getServerWorld().playSound(null, p.getBlockPos(), net.minecraft.sound.SoundEvents.ENTITY_PLAYER_LEVELUP, SoundCategory.PLAYERS, .8f, 1.2f);
 	}
 	private static void fail(ServerPlayerEntity p) { drop(p); Folk.fame(p, -4); p.sendMessage(Text.translatable("task.arachnophobia_nightmare.failed").formatted(Formatting.RED), false); }

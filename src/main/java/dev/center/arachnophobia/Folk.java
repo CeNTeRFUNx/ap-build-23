@@ -53,6 +53,8 @@ public class Folk extends Critter implements Merchant {
 		for (int step : new int[] {-10, 10, 25, 40}) if (was < step != now < step) p.sendMessage(Text.translatable("message.arachnophobia_nightmare.fame." + (now < -10 ? "foe" : now < 10 ? "stranger" : now < 25 ? "guest" : now < 40 ? "friend" : "kin")).formatted(now < was ? Formatting.RED : Formatting.GOLD), true);
 	}
 
+	/** Not null: he goes with somebody. */
+	public Mate mate;
 	private PlayerEntity customer;
 	private TradeOfferList offers;
 	private long seed, fresh;
@@ -79,6 +81,7 @@ public class Folk extends Critter implements Merchant {
 	@Override
 	protected void mobTick(ServerWorld world) {
 		if (getCommandTags().contains(Tasks.ESCORT)) { if (age % 20 == 0) Tasks.escort(world, this); if (age % 100 == 0) { home = getBlockPos(); setPositionTarget(home, 64); } }
+		if (mate != null) { mate.tick(world, this); if (age % 60 == 0 && getHealth() < getMaxHealth()) heal(1); super.mobTick(world); return; }
 		if (home == null) { home = getBlockPos(); setPositionTarget(home, species == Species.NOMAD ? 40 : 12); }
 		if (customer != null) { getNavigation().stop(); getLookControl().lookAt(customer, 30, 30); if (!customer.isAlive() || squaredDistanceTo(customer) > 64) setCustomer(null); }
 		if (world.getTime() > fresh + 24000 && offers != null && customer == null) { for (TradeOffer o : offers) o.resetUses(); fresh = world.getTime(); }
@@ -91,6 +94,8 @@ public class Folk extends Critter implements Merchant {
 	protected ActionResult interactMob(PlayerEntity player, Hand hand) {
 		if (hand == Hand.OFF_HAND) return ActionResult.PASS;
 		if (getWorld().isClient) return ActionResult.SUCCESS;
+		if (mate != null && player instanceof net.minecraft.server.network.ServerPlayerEntity sp) { mate.use(this, sp); return ActionResult.SUCCESS; }
+		if (player instanceof net.minecraft.server.network.ServerPlayerEntity sp && Mate.hire(this, sp)) return ActionResult.SUCCESS;
 		if (War.tribute(this, player)) { playSound(getYesSound(), 1, 1); return ActionResult.SUCCESS; }
 		if (species == Species.ELDER && player.isSneaking() && isAlive() && fame(player) > -10 && player instanceof net.minecraft.server.network.ServerPlayerEntity sp) { Tasks.talk(sp); playSound(getYesSound(), 1, 1); return ActionResult.SUCCESS; }
 		if (!isAlive() || customer != null || player.shouldCancelInteraction()) return ActionResult.PASS;
@@ -105,6 +110,7 @@ public class Folk extends Critter implements Merchant {
 
 	@Override
 	public boolean damage(ServerWorld world, DamageSource source, float amount) {
+		if (mate != null) return !(source.getAttacker() instanceof PlayerEntity p && p.getUuid().equals(mate.owner)) && super.damage(world, source, amount);
 		boolean hit = super.damage(world, source, amount);
 		if (hit && source.getAttacker() instanceof PlayerEntity p && !p.isCreative()) {
 			fame(p, isDead() ? -14 : -3);
@@ -112,6 +118,9 @@ public class Folk extends Critter implements Merchant {
 		}
 		return hit;
 	}
+
+	@Override public boolean onKilledOther(ServerWorld w, LivingEntity e) { if (mate != null) mate.killed(this, e); return super.onKilledOther(w, e); }
+	@Override public void onDeath(DamageSource s) { boolean first = !dead; super.onDeath(s); if (first && mate != null && getWorld() instanceof ServerWorld w) mate.died(w, this); }
 
 	// ---- trade
 	/** what they ask, how many, what else, how many, what they give, how many, how often. */
@@ -150,8 +159,8 @@ public class Folk extends Critter implements Merchant {
 	@Override public boolean isClient() { return getWorld().isClient; }
 	@Override public boolean canInteract(PlayerEntity p) { return customer == p && isAlive() && p.canInteractWithEntity(this, 4); }
 
-	@Override public void writeCustomDataToNbt(NbtCompound n) { super.writeCustomDataToNbt(n); n.putLong("Seed", seed); if (home != null) n.putLong("Home", home.asLong()); }
-	@Override public void readCustomDataFromNbt(NbtCompound n) { super.readCustomDataFromNbt(n); if (n.contains("Seed")) seed = n.getLong("Seed"); if (n.contains("Home")) { home = BlockPos.fromLong(n.getLong("Home")); setPositionTarget(home, species == Species.NOMAD ? 40 : 12); } }
+	@Override public void writeCustomDataToNbt(NbtCompound n) { super.writeCustomDataToNbt(n); n.putLong("Seed", seed); if (home != null) n.putLong("Home", home.asLong()); if (mate != null) n.put("Mate", mate.save(getRegistryManager())); }
+	@Override public void readCustomDataFromNbt(NbtCompound n) { super.readCustomDataFromNbt(n); mate = n.contains("Mate") ? Mate.load(n.getCompound("Mate"), getRegistryManager()) : null; if (n.contains("Seed")) seed = n.getLong("Seed"); if (n.contains("Home")) { home = BlockPos.fromLong(n.getLong("Home")); setPositionTarget(home, species == Species.NOMAD ? 40 : 12); } }
 	@Override public boolean canImmediatelyDespawn(double d) { return false; }
 	@Override public void sicken() { }
 	@Override protected SoundEvent getAmbientSound() { return customer != null ? null : SoundEvents.ENTITY_WANDERING_TRADER_AMBIENT; }

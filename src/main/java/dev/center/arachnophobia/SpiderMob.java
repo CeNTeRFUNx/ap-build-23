@@ -782,7 +782,8 @@ public class SpiderMob extends SpiderEntity implements Combat.Limbed, Plague.Hos
 
 	@Override
 	protected void updatePostDeath() { // long enough for the legs to curl up
-		if (++deathTime >= DEATH_TICKS && !getWorld().isClient && !isRemoved()) {
+		Exit out = Exit.of(kind); if (++deathTime == out.hit() && kind.boss && getWorld() instanceof ServerWorld w) { shake(w, 1.4f); playSound(Arachnophobia.sound("heavy_slam"), 2.4f, .7f); Fx.at(w, Fx.Kind.SMOKE, 0x8A8070, getPos().add(0, .2, 0), getWidth(), 34); Fx.at(w, Fx.Kind.RING, 0x8A8070, getPos().add(0, .1, 0), getWidth() * 1.7, 14); }
+		if (deathTime >= Math.max(DEATH_TICKS, out.end()) && !getWorld().isClient && !isRemoved()) {
 			getWorld().sendEntityStatus(this, (byte) 60);
 			remove(Entity.RemovalReason.KILLED);
 		}

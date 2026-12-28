@@ -147,7 +147,7 @@ public class SpiderRenderer extends EntityRenderer<SpiderMob, SpiderRenderer.Sta
 		if (kind.heavy() && entity.isAlive()) steps(entity, gait, world); else gait.landed.clear();
 		entity.farBones = state.lod >= 2 ? state.bones : null; entity.farAge = age;
 		state.hurt = entity.hurtTime > 0 && entity.deathTime == 0;
-		float alive = entity.isDormant() ? .12f : entity.deathTime > 0 ? Math.max(0, 1 - entity.deathTime / 30f) : 1;
+		float alive = entity.isDormant() ? .12f : entity.deathTime > 0 ? Math.max(0, 1 - entity.deathTime / (dev.center.arachnophobia.Exit.of(kind).hit() + 22f)) : 1;
 		state.pulse = alive * (.75f + .25f * MathHelper.sin(age * .17f));
 		state.eyes = entity.actor ? 1 : alive * (kind == Kind.THOUSAND ? (in.aggressive ? 1f : .55f) : kind.tier == Kind.Tier.COLOSSAL ? .9f : kind.boss || kind == Kind.NIGHTMARE ? .55f : .26f);
 	}
@@ -182,7 +182,7 @@ public class SpiderRenderer extends EntityRenderer<SpiderMob, SpiderRenderer.Sta
 		if (fresh != 0 && gait.shown != null && e.isAlive()) for (Gait.Bone b : gait.shown) if (b.limb >= 0 && (fresh >> b.limb & 1) != 0) Gibs.bone(mesh.lods[gait.shownLod][b.part], b, mesh.scale, pos, texture, pos.add(0, kind.height * .4, 0), Gibs.Way.FALL, 1.5, light);
 		gait.shown = state.bones; gait.shownLod = state.lod;
 		Gibs.Way way = switch (kind) { case CRYSTAL -> Gibs.Way.SHATTER; case EMBER, PUSTULE, SPIDERLING, STAGBEETLE, SCARAB -> Gibs.Way.BURST; case VOIDMOTHER, NIGHTMARE, ABYSS, THOUSAND, GHOSTMANTIS -> Gibs.Way.DISSOLVE; case BONEKING, SKULLBACK, REAPER, COLOSSUS, SLEEPER -> Gibs.Way.COLLAPSE; default -> Gibs.Way.FALL; };
-		int when = way == Gibs.Way.SHATTER || way == Gibs.Way.BURST ? 5 : kind.tier.ordinal() >= 2 ? 58 : 32;
+		int when = way == Gibs.Way.SHATTER || way == Gibs.Way.BURST ? 5 : Math.max(kind.tier.ordinal() >= 2 ? 58 : 32, dev.center.arachnophobia.Exit.of(kind).end() - 12);
 		if (!Config.I.gibs || e.deathTime < when) return;
 		gait.fallen = true;
 		for (Gait.Bone b : state.bones) Gibs.bone(mesh.lods[state.lod][b.part], b, mesh.scale, pos, texture, pos.add(0, kind.height * .1, 0), way, Math.sqrt(kind.width), light);
