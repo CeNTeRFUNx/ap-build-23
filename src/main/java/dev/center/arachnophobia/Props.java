@@ -119,6 +119,7 @@ public final class Props {
 		new Row("street_lamp", "floor", 15, new double[] {5, 0, 5, 11, 16, 11}, "", "metal"),
 		new Row("wood_lamp", "floor", 15, new double[] {5, 0, 5, 11, 16, 11}, "", "wood"),
 		new Row("flower_cart", "floor", 0, new double[] {0, 0, 0, 16, 12, 16}, "", "wood"),
+		new Row("king_lock", "floor", 6, new double[] {2, 0, 2, 14, 16, 14}, "", "metal"),
 		new Row("hay_cart", "floor", 0, new double[] {0, 0, 0, 16, 16, 16}, "", "wood"),
 		new Row("fruit_crate", "floor", 0, new double[] {1, 0, 1, 15, 9, 15}, "", "wood"),
 		new Row("veg_crate", "floor", 0, new double[] {1, 0, 1, 15, 10, 15}, "", "wood"),
@@ -162,7 +163,7 @@ public final class Props {
 	static List<Block> register() {
 		for (Row r : ROWS) {
 			BlockSoundGroup g = switch (r.sound) { case "bone" -> BlockSoundGroup.BONE; case "metal" -> BlockSoundGroup.CHAIN; case "wool" -> BlockSoundGroup.WOOL; case "wood" -> BlockSoundGroup.WOOD; case "glass" -> BlockSoundGroup.AMETHYST_BLOCK; case "pot" -> BlockSoundGroup.DECORATED_POT; default -> BlockSoundGroup.DEEPSLATE_BRICKS; };
-			ALL.put(r.name, Content.block(r.name, s -> r.name.equals("sarcophagus") || r.name.equals("standing_coffin") ? new Tomb(s, r) : r.name.equals("signpost") ? new Sign(s, r) : new Prop(s, r), AbstractBlock.Settings.create().mapColor(MapColor.STONE_GRAY).strength(r.sound.equals("pot") ? .2f : 1.4f, r.sound.equals("pot") ? .2f : 5).sounds(g).nonOpaque().luminance(s -> r.light).pistonBehavior(PistonBehavior.DESTROY)));
+			ALL.put(r.name, Content.block(r.name, s -> r.name.equals("sarcophagus") || r.name.equals("standing_coffin") ? new Tomb(s, r) : r.name.equals("signpost") ? new Sign(s, r) : r.name.equals("king_lock") ? new Lock(s, r) : new Prop(s, r), AbstractBlock.Settings.create().mapColor(MapColor.STONE_GRAY).strength(r.sound.equals("pot") ? .2f : 1.4f, r.sound.equals("pot") ? .2f : 5).sounds(g).nonOpaque().luminance(s -> r.light).pistonBehavior(PistonBehavior.DESTROY)));
 		}
 		return new ArrayList<>(ALL.values());
 	}
@@ -219,6 +220,12 @@ public final class Props {
 			user.sendMessage(net.minecraft.text.Text.translatable("message.arachnophobia_nightmare.sign", net.minecraft.text.Text.translatable(id.toTranslationKey("structure")), Math.round(Math.hypot(dx, dz) / 10) * 10, net.minecraft.text.Text.translatable("way.arachnophobia_nightmare." + way)), false);
 			w.playSound(null, p, net.minecraft.sound.SoundEvents.ITEM_BOOK_PAGE_TURN, SoundCategory.BLOCKS, 1, .9f); return net.minecraft.util.ActionResult.SUCCESS;
 		}
+	}
+
+	/** What holds the king. It wants three seals. */
+	public static class Lock extends Prop {
+		Lock(Settings s, Row r) { super(s, r); }
+		@Override protected ActionResult onUse(BlockState s, World world, BlockPos p, PlayerEntity user, BlockHitResult hit) { if (world instanceof ServerWorld w) Banner.free(w, p, user); return ActionResult.SUCCESS; }
 	}
 
 	/** Opens once. Something may be lying on the gold. */

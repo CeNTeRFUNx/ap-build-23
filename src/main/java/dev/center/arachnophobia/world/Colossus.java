@@ -63,7 +63,7 @@ public class Colossus extends Structure {
 			if (shape.equals("sunken")) { if (hi > 43 || hi - lo > 18) return Optional.empty(); return found(c, x, Math.min(even, 40), z); }
 			if (shape.equals("seacity")) { if (hi > 44 || hi - lo > 13) return Optional.empty(); return found(c, x, Math.min(even, 38), z); } if (shape.equals("grotto")) { if (mid > 43 || h[24] > 52) return Optional.empty(); return found(c, x, Math.min(mid, 42), z); }
 			if (shape.equals("whalers") || shape.equals("wrecks")) { if (h[24] > 49 || mid > 46) return Optional.empty(); return found(c, x, 64, z); } // the open sea, deep enough to hide in
-			int dry = switch (shape) { case "hamlet", "cattown", "oasis", "longhouses", "croft", "camp", "lodge", "burrows", "burgh", "bazaar" -> 62; case "piles" -> 54; case "mastaba", "apiary", "lanternmine", "viaduct" -> 63; case "pride", "icering", "crater" -> 62; case "drowned" -> 62; case "coil" -> 56; default -> 58; }, slope = switch (shape) { case "croft", "camp", "lodge", "burrows" -> 10; case "hamlet", "cattown", "longhouses" -> 11; case "oasis", "burgh" -> 13; case "bazaar" -> 16; case "piles" -> 12; case "mastaba", "apiary" -> 17; case "lanternmine" -> 18; case "viaduct" -> 22; case "coil" -> 12; case "pride" -> 26; default -> 24; };
+			int dry = switch (shape) { case "hamlet", "cattown", "oasis", "longhouses", "croft", "camp", "lodge", "burrows", "burgh", "bazaar", "tollgate", "stockade", "gallowsyard", "rookery", "slagworks", "blackkeep" -> 62; case "piles" -> 54; case "mastaba", "apiary", "lanternmine", "viaduct" -> 63; case "pride", "icering", "crater" -> 62; case "drowned" -> 62; case "coil" -> 56; default -> 58; }, slope = switch (shape) { case "croft", "camp", "lodge", "burrows" -> 10; case "tollgate", "stockade", "gallowsyard", "rookery", "slagworks" -> 12; case "blackkeep" -> 19; case "hamlet", "cattown", "longhouses" -> 11; case "oasis", "burgh" -> 13; case "bazaar" -> 16; case "piles" -> 12; case "mastaba", "apiary" -> 17; case "lanternmine" -> 18; case "viaduct" -> 22; case "coil" -> 12; case "pride" -> 26; default -> 24; };
 			if (lo < dry || hi - lo > slope || h[0] < dry - 6) return Optional.empty();
 			at = shape.equals("piles") ? Math.max(even, 62) + 3 : shape.equals("coil") ? Math.max(even, 62) : even;
 		}
@@ -150,12 +150,18 @@ public class Colossus extends Structure {
 		private EntityType<?> who(int rank, int i) {
 			if (Realm.is(shape)) {
 				java.util.function.Function<Kind, EntityType<?>> k = Arachnophobia.TYPES::get; java.util.function.Function<Critter.Species, EntityType<?>> c = Arachnophobia.CRITTERS::get;
+				if (rank >= 120) return c.apply(Critter.Species.values()[Critter.Species.IRON_COLOSSUS.ordinal() + rank - 120]);
 				if (rank >= 110) return switch (rank) { case 110 -> EntityType.SHEEP; case 111 -> EntityType.COW; case 112 -> EntityType.CHICKEN; case 113 -> EntityType.PIG; case 114 -> c.apply(Critter.Species.ALPACA); default -> c.apply(Critter.Species.GOOSE); };
 				if (rank >= 100) { // cats of the house
 					Critter.Species[] all = Critter.Species.values(); int first = Critter.Species.TABBY_CAT.ordinal(), last = Critter.Species.SPIDER_CAT.ordinal(), roll = (int) Math.floorMod(seed / 7 + i * 7919L, 1 << 20);
 					Critter.Species[] own = switch (shape) { case "oasis", "bazaar", "camp" -> new Critter.Species[] {Critter.Species.SPHYNX_CAT, Critter.Species.SCORPION_CAT, Critter.Species.CACTUS_CAT, Critter.Species.BANANA_CAT}; case "piles" -> new Critter.Species[] {Critter.Species.SLIME_CAT, Critter.Species.AXOLOTL_CAT, Critter.Species.BOBTAIL_CAT, Critter.Species.SNAIL_CAT}; case "longhouses", "lodge" -> new Critter.Species[] {Critter.Species.PERSIAN_CAT, Critter.Species.MAINE_COON, Critter.Species.STAR_CAT, Critter.Species.FOREST_LYNX}; default -> null; };
 					return c.apply(own == null ? all[first + roll % (last - first + 1)] : own[roll % own.length]);
 				}
+				if (Fort.is(shape)) return switch (rank) {
+					case 3 -> c.apply(shape.equals("blackkeep") ? Critter.Species.CHAINED_KING : shape.equals("gallowsyard") ? Critter.Species.NOOSE_CAPTAIN : shape.equals("rookery") ? Critter.Species.CROW_CAPTAIN : shape.equals("slagworks") ? new Critter.Species[] {Critter.Species.AXE_CAPTAIN, Critter.Species.NOOSE_CAPTAIN}[(int) Math.floorMod(seed / 11, 2)] : shape.equals("stockade") ? new Critter.Species[] {Critter.Species.AXE_CAPTAIN, Critter.Species.CROW_CAPTAIN}[(int) Math.floorMod(seed / 11, 2)] : Critter.Species.AXE_CAPTAIN);
+					case 2 -> c.apply(Critter.Species.COCOONED); case 1 -> c.apply(i % 2 == 0 ? Critter.Species.SILKCALLER : Critter.Species.FIREBRAND);
+					default -> switch (i % 4) { case 0 -> c.apply(Critter.Species.SHIELDBEARER); case 1 -> EntityType.PILLAGER; case 2 -> c.apply(Critter.Species.BOLTSMAN); default -> EntityType.VINDICATOR; };
+				};
 				if (rank >= 4) return c.apply(Critter.Species.values()[Critter.Species.SPINNER.ordinal() + rank - 4]);
 				return switch (shape) {
 					case "anthill" -> rank == 3 ? c.apply(Critter.Species.HERCULESBEETLE) : rank == 1 ? k.apply(Kind.STAGBEETLE) : rank == 2 ? k.apply(Kind.WORKER) : k.apply(i % 3 == 2 ? Kind.ANT : Kind.FIREANT);
@@ -199,6 +205,7 @@ public class Colossus extends Structure {
 			m.refreshPositionAndAngles(at.getX() + .5, at.getY(), at.getZ() + .5, (at.getX() * 31 + at.getZ() * 17) % 360, 0);
 			m.setPersistent();
 			if (!(m instanceof SpiderMob)) m.initialize(w, w.getLocalDifficulty(at), SpawnReason.STRUCTURE, null);
+			if (m instanceof Critter c && c.species == Critter.Species.CHAINED_KING) c.addCommandTag(dev.center.arachnophobia.Banner.CAPTIVE);
 			w.spawnEntityAndPassengers(m);
 		}
 	}

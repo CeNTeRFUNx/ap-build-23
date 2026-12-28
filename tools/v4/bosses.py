@@ -1,8 +1,8 @@
 from sculpt import *
 from concurrent.futures import ProcessPoolExecutor as PE
 G='/home/claude/work/mod/src/main/resources/assets/arachnophobia_nightmare/textures/gui/bossbar/'
-E_=dict(**{q:75 for q in 'clockmaker mothqueen icegiant hydra mirrorknight rottree voidherald organist'.split()},emperor=75,colossus=75,reaper=75,thousand=75,hive=75,skullback=75,broodmother=91,twin=91,abyss=91,boneking=91,antqueen=91,mantisdragon=91,scolomother=91,serpentmother=91,skyqueen=91,mawking=91,leviathan=110,sleeper=110,voidmother=110,mirequeen=75,gravewarden=75,chitinknight=75,puppeteer=75,cinderbull=75,butcher=75,bride=75,headsman=75,ashlich=75,progenitor=110,pharaoh=75,swarmqueen=75,tidelord=75,deadlamp=75,elderpede=75,pyremarshal=75,jungle_king=75,titanoboa=75,snow_moose=75,croc_king=75,tyrant_rex=75,megalodon=75,kraken=75)
-FILL=dict(clockmaker='gold',mothqueen='pink',icegiant='frost',hydra='venom',mirrorknight='ghost',rottree='moss',voidherald='vio',organist='gold',broodmother='blood',twin='purple',abyss='teal',boneking='fire',antqueen='fire',mantisdragon='venom',scolomother='gore',serpentmother='amber',skyqueen='teal',mawking='gore',hive='amber',skullback='gore',colossus='moss',reaper='gore',thousand='fire',leviathan='ghost',sleeper='teal',voidmother='vio',emperor='venom',mirequeen='venom',gravewarden='gore',chitinknight='blood',puppeteer='gold',cinderbull='fire',butcher='gore',bride='silk',headsman='ghost',ashlich='fire',progenitor='gore',pharaoh='gold',swarmqueen='amber',tidelord='teal',deadlamp='fire',elderpede='gold',pyremarshal='fire',jungle_king='gold',titanoboa='venom',snow_moose='frost',croc_king='venom',tyrant_rex='gore',megalodon='frost',kraken='blood')
+E_=dict(**{q:75 for q in 'clockmaker mothqueen icegiant hydra mirrorknight rottree voidherald organist'.split()},emperor=75,colossus=75,reaper=75,thousand=75,hive=75,skullback=75,broodmother=91,twin=91,abyss=91,boneking=91,antqueen=91,mantisdragon=91,scolomother=91,serpentmother=91,skyqueen=91,mawking=91,leviathan=110,sleeper=110,voidmother=110,mirequeen=75,gravewarden=75,chitinknight=75,puppeteer=75,cinderbull=75,butcher=75,bride=75,headsman=75,ashlich=75,progenitor=110,pharaoh=75,swarmqueen=75,tidelord=75,deadlamp=75,elderpede=75,pyremarshal=75,jungle_king=75,titanoboa=75,snow_moose=75,croc_king=75,tyrant_rex=75,megalodon=75,kraken=75,axe_captain=75,crow_captain=75,noose_captain=75,siegebreaker=75,chained_king=75)
+FILL=dict(clockmaker='gold',mothqueen='pink',icegiant='frost',hydra='venom',mirrorknight='ghost',rottree='moss',voidherald='vio',organist='gold',broodmother='blood',twin='purple',abyss='teal',boneking='fire',antqueen='fire',mantisdragon='venom',scolomother='gore',serpentmother='amber',skyqueen='teal',mawking='gore',hive='amber',skullback='gore',colossus='moss',reaper='gore',thousand='fire',leviathan='ghost',sleeper='teal',voidmother='vio',emperor='venom',mirequeen='venom',gravewarden='gore',chitinknight='blood',puppeteer='gold',cinderbull='fire',butcher='gore',bride='silk',headsman='ghost',ashlich='fire',progenitor='gore',pharaoh='gold',swarmqueen='amber',tidelord='teal',deadlamp='fire',elderpede='gold',pyremarshal='fire',jungle_king='gold',titanoboa='venom',snow_moose='frost',croc_king='venom',tyrant_rex='gore',megalodon='frost',kraken='blood',axe_captain='ghost',crow_captain='purple',noose_captain='amber',siegebreaker='fire',chained_king='gore')
 RP['mane_']=RP['rust'] if 'rust' in RP else RP['chitin']
 S=np.sin;C=np.cos;pit=mat('pit',0,spec=0)
 def eye(r,b=.45):return mat(r,0,kind=1,glow=1,bias=b)
@@ -624,6 +624,45 @@ def kraken(s,t,E): # an eye in a hood, and arms that hold the bar from both ends
 NF=8
 def frame(a):
     n,k=a;s=Sculpt();globals()[n](s,k*2*np.pi/NF,E_[n]);o,z=s.render();E=E_[n];h=4 if E<110 else 5;y0=44-h//2;w=o[y0:y0+h,160-E:160+E];zz=z[y0:y0+h,160-E:160+E];w[zz<4.5]=0;return o
+RP.update(clay=H('24140c 3e2616 5c3c24 7c5636 9c724a bc9264 d8b688 f0dcb8'),illf=H('23262a 3c4246 5c6468 7e888a 9ea8a6 bcc4c0 d8dcd6 f2f4f0'),blkb=H('08070c 13111a 221e2c 342e42 4a425c 675d7c 8e84a4 c4bcd4')) if 'illf' not in RP else None
+def ill_face(s,z,t,y=2,k=1.,e='gore',beard=False):
+    f=mat('illf',.12,.5);s.tube([(0,y+8*k,z),(0,y-5*k,z)],[8.4*k,7.2*k],f,.5,n=8);s.ell((0,y-1.6*k,z+8*k),(2.*k,4.2*k,2.4*k),mat('illf',.1,.5,bias=-.08),.3)
+    s.tube([(-7*k,y+4.6*k,z+6.4*k),(0,y+3.6*k,z+8.4*k),(7*k,y+4.6*k,z+6.4*k)],[1.5*k,1.7*k,1.5*k],pit,.3,n=8)
+    s.both(lambda X,q:(s.ell(X(3.8*k,y+1.4*k,z+7.4*k),(1.9*k,1.2*k,1),pit,.1),s.ell(X(3.6*k,y+1.4*k,z+8.2*k),(1.1*k,.9*k,.8),eye(e,.8+.15*S(t)),0)));s.tube([(-3*k,y-7.4*k,z+7*k),(0,y-6.8*k,z+7.6*k),(3*k,y-7.4*k,z+7*k)],[.7*k,.8*k,.7*k],pit,.1,n=5)
+def flags(s,E,t,trim='gore'):
+    w=mat('clay',.25,.5);b=mat('blkb',.4,.6);rail(s,E,mat('iron',.3,.5,bias=-.04),1.4)
+    for i in range(3):
+        x=E-6-i*17;h=[13,10,12][i]
+        for q in(-1,1):
+            s.tube([(q*x,-5,-2),(q*x,12+i,-2)],[1.1,1.],w,.2,n=6);[s.tube([(q*(x-1-j*2.2),9+i,-1),(q*(x-1-j*2.2)+.8*S(t+j*.6+i),9+i-h*(1-.1*(j%2)),-1+S(t+j*.8+i)*.8)],[1.5,1.2],b,.5,n=8) for j in range(4)];s.ell((q*(x-4.4),4+i,.8),(1.9,1.8,.6),mat('illf',.1,.4),.1);s.ell((q*x,13.4+i,-2),(1.4,2.,1.4),mat('gold',.1,.4),.1)
+def axe_captain(s,t,E): # horns, a helm, two crossed axes
+    flags(s,E,t);ir=mat('iron',.2,.5,spec=.9);w=mat('clay',.25,.5)
+    for q in(-1,1):s.tube([(q*-16,-15,0),(q*15,17,2)],[1.3,1.4],w,.3);s.tri((q*10,10,4),(q*25,9,3),(q*20,24,3),ir,1.6,.8);s.tri((q*10,10,4),(q*20,24,3),(q*9,20,3),ir,1.6,.8)
+    ill_face(s,8,t);s.tube([(-9.4,9.6,8),(0,10.6,12),(9.4,9.6,8)],[3.4,3.8,3.4],ir,.3);s.tube([(0,13,8),(0,15,6)],[7,4],ir,.3,n=6);s.both(lambda X,q:s.tube([X(8,11,8),X(15,12,7),X(18,19,6),X(16,24,6)],[2.4,2.1,1.5,.3],mat('bone',.15,.4),.3))
+def crow_captain(s,t,E): # a broad hat, a bone beak, three crows on the bar
+    flags(s,E,t);b=mat('blkb',.4,.6);bn=mat('bone',.15,.4);ill_face(s,6,t);s.tube([(0,0,14),(0,-4,19),(0,-10,21)],[3.4,2.6,.5],bn,.3,n=10);s.tube([(-17,10+S(t)*.4,6),(0,8.6,11),(17,10-S(t)*.4,6)],[1.9,3.,1.9],b,.4);s.tube([(0,11,6),(0,19,5),(3,24,4)],[8,6.4,2.],b,.6);s.tube([(-7.4,12,9),(0,11.4,13),(7.4,12,9)],[1.3,1.4,1.3],mat('gore',.1,.4),.1)
+    for x,g in((-29,0),(31,1.6),(-46,3)):
+        y=8+.6*S(t+g);s.ell((x,y,0),(5,3.8,3.4),b,.6);s.ell((x+4*(1 if x<0 else -1),y+4,1),(2.8,2.6,2.6),b,.4);d=1 if x<0 else -1;s.tube([(x+6*d,y+4,1),(x+10*d,y+3,1)],[1.2,.2],bn,.1,n=4);s.ell((x+4.6*d,y+4.8,3.2),(.7,.7,.6),eye('gore',.9),0);s.tube([(x-3*d,y,0),(x-10*d,y-1+S(t*2+g),-1)],[2.4,.6],b,.4,n=5)
+def noose_captain(s,t,E): # a sack for a face, ropes along the bar
+    r=mat('bone',.25,.5,ring=.4,rfreq=2.2,bias=-.12);sk=mat('clay',.4,.6,bias=.04);rail(s,E,r,1.6,wob=.5)
+    for i,x in enumerate((24,38,52)):
+        for q in(-1,1):a=.5*S(t+i+q);s.tube([(q*x,4,0),(q*(x+a),-7,0)],[1.,1.],r,.1,n=6);[s.tube([(q*(x+a)+3.4*C(u),-11+4*S(u),0),(q*(x+a)+3.4*C(u+.7),-11+4*S(u+.7),0)],[1.,1.],r,.1,n=4) for u in np.arange(0,6.3,.63)]
+    s.tube([(0,13,8),(0,-6,8)],[8.6,9.4],sk,1.,n=9);s.tube([(-9,-9,8),(0,-11,14),(9,-9,8)],[2.,2.2,2.],r,.2);s.tube([(0,14,8),(2,20,6),(-3,23,5)],[5.,2.6,3.4],sk,.8,n=8);s.both(lambda X,q:(s.ell(X(4.,3,15),(2.6,2.2,1.6),pit,.3),s.ell(X(4.,3,16.4),(1.2,1.2,.8),eye('fire',.85+.15*S(t)),0)));[s.tube([(x-1.2,-3.4,17),(x+1.2,-1.4,17)],[.5,.5],pit,.1,n=3) for x in(-4,-2,0,2,4)];s.ell((0,-.6,16.6),(1.7,3.2,1.8),mat('illf',.1,.4),.2)
+def siegebreaker(s,t,E): # the beast's head under its plate, chains for a rail, legs that are not a ravager's
+    h=mat('clay',.45,.6,bias=-.12);ir=mat('iron',.25,.5,spec=.9);b=mat('bone',.2,.4)
+    for i in range(12):
+        for q in(-1,1):x=q*(18+i*4.8);s.tube([(x-1.8,3.6,0),(x+1.8,4.2,0)],[1.7 if i%2 else 1.1]*2,ir,.1,n=5);s.tube([(x-1.8,-4,0),(x+1.8,-3.6,0)],[1.1 if i%2 else 1.7]*2,ir,.1,n=5)
+    legs(s,[(12,6,30,22,44,10),(12,0,28,-14,46,-19)],mat('blkb',.3,.5),t);d=mat('illf',.35,.6,bias=-.16);s.ell((0,5,6),(15,12,8),d,1.2);s.ell((0,-3,11),(12,6,7),d,1.);s.ell((0,-8,13),(9.6,4.2,5),pit,.2);s.ell((0,-13.4+S(t),12),(10.6,3.4,7),d,.6);s.tube([(0,8,14),(0,-1,20)],[2.6,4.],d,.5,n=8);s.tube([(-14,14,8),(0,16.4,13),(14,14,8)],[3.6,4.2,3.6],ir,.4);s.tube([(0,18,13),(0,27,12)],[2.6,.4],ir,.2,n=6);s.tube([(-12,9.6,14),(0,7.4,18),(12,9.6,14)],[2.,2.4,2.],mat('blkb',.2,.4),.4)
+    s.both(lambda X,q:(s.ell(X(7.4,5,15.4),(2.6,1.9,1.6),pit,.2),s.ell(X(7.2,5,17),(1.7,1.2,1.1),eye('gore',.95+.15*S(t)),0),s.tube([X(13,12,6),X(23,14,6),X(27,22,5),X(23,28,5)],[4,3.2,2.2,.4],b,.5),[s.tube([X(1.6+i*2.5,-4.6,21-i),X(1.6+i*2.5,-9.4+(i%2)*1.6,21-i)],[1.3,.3],b,.1,n=3) for i in range(4)],[s.tube([X(2.8+i*2.8,-11.4+S(t),21-i),X(2.8+i*2.8,-7.8+S(t),21-i)],[1.2,.3],b,.1,n=3) for i in range(3)],s.tube([X(8.6,-12,17),X(10,-3,17)],[1.8,.4],b,.2,n=5)))
+def chained_king(s,t,E): # an old grey face under a crown that has grown in, chains to both ends, legs folded behind
+    ir=mat('iron',.25,.5,spec=.9);g=mat('gold',.2,.5,spec=1.);b=mat('silk',.4,.6,bias=-.04);bk=mat('blkb',.35,.6)
+    for i in range(14):
+        for q in(-1,1):x=q*(15+i*4.6);y=1.2*S(t*.5+i*.5);s.tube([(x-1.8,4+y,2),(x+1.8,4.4+y,2)],[1.8 if i%2 else 1.1]*2,ir,.1,n=5)
+    rail(s,E,bk,1.3);legs(s,[(9,8,27,26,46,20),(10,3,32,15,58,-14),(9,-4,24,-13,38,-20)],bk,t);ill_face(s,9,t,y=3,k=1.12)
+    for x in(-6,-3,0,3,6):s.tube([(x,-6,14),(x*.9,-13,13),(x*.6+S(t+x),-20+abs(x)*.7,11)],[2.6,2.2,.6],b,.7,n=9)
+    s.both(lambda X,q:(s.ell(X(2,9.6,18),(.9,.8,.7),eye('gore',.8),0),s.tube([X(3.,-4.6,18),X(3.6,-9.4,17)],[1.1,.2],mat('blkb',.1,.4,bias=.1),.1,n=4)));s.tube([(-10.4,11.4,13),(0,12.6,20),(10.4,11.4,13)],[2.6,3.,2.6],g,.3)
+    for x in(-9.6,-4.8,0,4.8,9.6):s.tube([(x,12,19-abs(x)*.5),(x*1.14,23+(9-abs(x))*.5,18-abs(x)*.5)],[2.1,.5],g,.2,n=5)
+    s.ell((0,13,23),(1.8,1.8,1.2),eye('gore',.85),0)
 def bar(n,po=None):
     fr=list((po.map if po else map)(frame,[(n,k) for k in range(NF)]));E=E_[n];h=4 if E<110 else 5;y0=44-h//2;r=RP[FILL[n]];F=np.zeros((84,320,4),np.uint8);b=np.zeros_like(F);bd={4:[6,5,4,3],5:[5,6,5,4,3]}[h]
     for k,q in enumerate(bd):F[y0+k,160-E:160+E]=np.r_[r[q],255]

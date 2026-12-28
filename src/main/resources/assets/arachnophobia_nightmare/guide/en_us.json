@@ -475,6 +475,17 @@
     ]
    },
    {
+    "h": "Step 6",
+    "x": [
+     {
+      "b": "siegebreaker"
+     },
+     {
+      "b": "chained_king"
+     }
+    ]
+   },
+   {
     "h": "Step 7",
     "x": [
      {
@@ -672,6 +683,162 @@
   ]
  },
  {
+  "i": "arachnophobia_nightmare:captain_seal",
+  "n": "The Black Banner",
+  "c": 4864606,
+  "l": [
+   {
+    "h": "Who they are",
+    "x": [
+     {
+      "t": "For three hungry years King Gard led his people after other men's bread. Then he went down a well to ask the Weaver for an army."
+     },
+     {
+      "t": "He got his army and paid with himself. His own men chained him beneath his throne."
+     },
+     {
+      "g": "Letters about it lie in the chests of their outposts."
+     }
+    ]
+   },
+   {
+    "h": "The way",
+    "x": [
+     {
+      "w": "arachnophobia_nightmare:signpost",
+      "t": "1. A village signpost names the nearest place. Or look for the flags."
+     },
+     {
+      "w": "arachnophobia_nightmare:captain_seal",
+      "t": "2. Kill three captains. Each leaves a seal."
+     },
+     {
+      "w": "arachnophobia_nightmare:king_lock",
+      "t": "3. The Black Keep, the cellar: stairs behind the throne to the right. Three seals in the lock."
+     }
+    ]
+   },
+   {
+    "h": "The outposts",
+    "x": [
+     {
+      "t": "There are five: the toll gate, the stockade, the gallows yard, the rookery and the siege works."
+     },
+     {
+      "t": "One captain. Four chests. Ladders lead up."
+     },
+     {
+      "w": "arachnophobia_nightmare:banner_steel",
+      "t": "Banner steel makes armour and arms."
+     }
+    ]
+   },
+   {
+    "h": "The soldiers",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:shieldbearer",
+      "t": "The shield stops blows from the front. Go round, or strike as he swings."
+     },
+     {
+      "m": "arachnophobia_nightmare:boltsman",
+      "t": "Shoots from afar, backs off when you are near."
+     },
+     {
+      "m": "arachnophobia_nightmare:firebrand",
+      "t": "The pot lands in the ring on the ground. Leave the ring."
+     },
+     {
+      "m": "arachnophobia_nightmare:silkcaller",
+      "t": "Calls spiderlings. Kill first."
+     }
+    ]
+   },
+   {
+    "h": "The captains",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:axe_captain",
+      "t": "Block: a whirl and a guard. Get behind him."
+     },
+     {
+      "m": "arachnophobia_nightmare:crow_captain",
+      "t": "Crowfeast: a rain of bolts and darkness. Use walls."
+     },
+     {
+      "m": "arachnophobia_nightmare:noose_captain",
+      "t": "Noose: a hook on a chain drags you in. Stand aside."
+     }
+    ]
+   },
+   {
+    "h": "The raid",
+    "x": [
+     {
+      "t": "An ordinary raid now marches under the Banner: its soldiers join the later waves."
+     },
+     {
+      "m": "arachnophobia_nightmare:siegebreaker",
+      "t": "The last wave. Breaks walls as he runs, the tower throws stones. Run sideways."
+     },
+     {
+      "w": "arachnophobia_nightmare:war_horn",
+      "t": "Blow it in a village of the six-eyed and they will come."
+     }
+    ]
+   },
+   {
+    "h": "The King in Chains",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:chained_king",
+      "t": "While chained he cannot be hurt. A whirl of the ball, spikes, web that drags you in, then the dark."
+     },
+     {
+      "t": "In the second half spiderlings gather to him."
+     },
+     {
+      "w": "arachnophobia_nightmare:king_flail",
+      "t": "His chain always drops."
+     }
+    ]
+   },
+   {
+    "h": "Golem guards",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:iron_colossus",
+      "t": "The market town. Throws foes up."
+     },
+     {
+      "m": "arachnophobia_nightmare:copper_sentinel",
+      "t": "Town and bazaar. Lightning jumps to the next."
+     },
+     {
+      "m": "arachnophobia_nightmare:sand_guardian",
+      "t": "The bazaar city. Blinds with sand."
+     },
+     {
+      "m": "arachnophobia_nightmare:snow_titan",
+      "t": "The longhouses. Freezes."
+     }
+    ]
+   },
+   {
+    "h": "A golem of your own",
+    "x": [
+     {
+      "w": "arachnophobia_nightmare:golem_heart",
+      "t": "Two of the same block, one on the other, and a heart. Iron, sandstone, snow, copper."
+     },
+     {
+      "t": "It guards the place where it was made. Mend it with its own stuff."
+     }
+    ]
+   }
+  ]
+ },
+ {
   "i": "arachnophobia_nightmare:egg_sac",
   "n": "Nests",
   "c": 9403734,
@@ -728,6 +895,17 @@
      {
       "w": "arachnophobia_nightmare:ember_web",
       "t": "Coloured web burns, poisons or weakens."
+     }
+    ]
+   },
+   {
+    "h": "Where the big spiders live",
+    "x": [
+     {
+      "t": "At night and in dark caves. Tarantulas nearly everywhere, most in woods. Bulwarks in mountains, wolf spiders on plains, in taiga and dark forest."
+     },
+     {
+      "t": "Scorpions in deserts and badlands, golden weavers and centipedes in jungles, pond spiders in swamps, widows everywhere but rarely."
      }
     ]
    }
@@ -1009,6 +1187,15 @@
      {
       "s": "raptor",
       "t": "Speed ii; every blow tears twice."
+     }
+    ]
+   },
+   {
+    "h": "The Black Banner",
+    "x": [
+     {
+      "s": "banner",
+      "t": "Every foe nearby makes you stronger; three or more: resistance too."
      }
     ]
    },

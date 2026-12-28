@@ -31,7 +31,7 @@ public final class Lords {
 			List.of("antqueen", "mantisdragon", "serpentmother", "scolomother"),
 			List.of("swarmqueen", "deadlamp", "tidelord", "jungle_king"),
 			List.of("pharaoh", "pyremarshal", "titanoboa", "elderpede"),
-			List.of("snow_moose", "croc_king", "tyrant_rex", "megalodon", "kraken"),
+			List.of("snow_moose", "croc_king", "tyrant_rex", "megalodon", "kraken", "siegebreaker", "chained_king"),
 			List.of("voidmother", "progenitor"));
 	/** How many steps have been paid for; one more when the crown is given. */
 	private static final AttachmentType<Integer> PAID = AttachmentRegistry.create(Arachnophobia.id("lords_paid"), b -> b.persistent(Codec.INT).copyOnDeath());

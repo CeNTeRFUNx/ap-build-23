@@ -46,6 +46,10 @@ final class Stage {
 			case "icering" -> old("tuff_brick", M + "packed_ice", M + "blue_ice", M + "sea_lantern", "spruce", "light_blue", "minecraft:fern", "knight_statue skull_pile", "fur_rug ale_keg wood_pile", "brazier", "crates fire crystal ruin");
 			case "whalers", "wrecks" -> old("cobblestone", M + "spruce_planks", M + "stripped_spruce_log[axis=y]", M + "sea_lantern", "spruce", "light_blue", "minecraft:fern", "fish_rack old_crate", "fish_trap buckets old_crate ale_keg fish_rack", "wood_lamp", "crates table racks");
 			case "crater" -> old("polished_blackstone_brick", M + "blackstone", M + "polished_basalt", M + "shroomlight", "jungle", "orange", "minecraft:fern minecraft:azalea", "skull_pile", "egg_basket leaf_stack", "brazier", "bones ruin bones pond_wild fire eggs");
+			case "tollgate", "gallowsyard" -> old("stone_brick", M + "cracked_stone_bricks", M + "stripped_dark_oak_log[axis=y]", M + "shroomlight", "dark_oak", "gray", "minecraft:fern minecraft:dead_bush", "skull_pile grave_cross", "old_crate minecraft:barrel wood_pile", "brazier", "crates fire racks table ruin");
+			case "stockade", "rookery" -> old("cobblestone", M + "mossy_cobblestone", M + "stripped_spruce_log[axis=y]", M + "shroomlight", "spruce", "black", "minecraft:fern minecraft:sweet_berry_bush", "duel_dummy skull_pile", "old_crate minecraft:barrel wood_pile grain_sacks", "brazier", "fire crates table racks crates");
+			case "slagworks" -> old("nether_brick", M + "nether_bricks", M + "polished_basalt", M + "magma_block", "dark_oak", "gray", "minecraft:dead_bush", "weapon_rack skull_pile", "old_crate minecraft:barrel wood_pile", "brazier", "crates hearth racks fire");
+			case "blackkeep" -> old("polished_blackstone_brick", M + "polished_blackstone_bricks", M + "polished_basalt[axis=y]", M + "shroomlight", "dark_oak", "red", "minecraft:dead_bush minecraft:fern", "knight_statue skull_pile iron_maiden", "old_crate minecraft:barrel weapon_rack wood_pile", "brazier", "racks crates table cage fire shelves hearth");
 			default -> null;
 		};
 	}
