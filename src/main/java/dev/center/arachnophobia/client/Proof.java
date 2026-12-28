@@ -58,6 +58,7 @@ final class Proof {
 		if (scene.contains("sky")) sky(c, t);
 		if (scene.contains("titan")) titans(c, t, scene);
 		if (scene.contains("load")) load(c, t);
+		if (scene.contains("zoo")) zoo(c, t);
 		System.out.println("[Proof] TOTAL " + scene + " good " + good + " bad " + bad);
 	}
 	private static void say(boolean ok, String what) { if (ok) good++; else bad++; System.out.println("[Proof] " + (ok ? "PASS " : "FAIL ") + what); }
@@ -161,7 +162,7 @@ final class Proof {
 
 	// ---- turning, stopping, turning back: seen from above and from the side
 	private static void gait(ClientGameTestContext c, TestServerContext t, String scene) {
-		String[] who = scene.endsWith("2") ? new String[] {"centipede", "azure_pede", "serpent", "sidewinder", "mawcrawler", "ribcrawler"} : new String[] {"widow", "harvester", "wolfspider", "amethyst_spider", "karakurt", "harvestman"};
+		String[] who = scene.endsWith("3") ? new String[] {"frost_spider", "skullcrab", "croc_king", "progenitor", "tidelord", "jungle_king", "elderpede", "titanoboa", "hellhound", "ashknight"} : scene.endsWith("2") ? new String[] {"centipede", "azure_pede", "serpent", "sidewinder", "mawcrawler", "ribcrawler"} : new String[] {"widow", "harvester", "wolfspider", "amethyst_spider", "karakurt", "harvestman"};
 		for (String id : who) {
 			reset(t); t.runCommand("gamemode spectator @a"); t.runCommand("time set 6000"); if (scene.endsWith("2")) t.runOnServer(s -> { for (int[] b : new int[][] {{0, 3}, {0, 2}, {-3, 0}, {-3, -1}, {0, -2}, {0, -3}, {1, -3}}) s.getOverworld().setBlockState(new BlockPos(b[0], (int) Y, b[1]), net.minecraft.block.Blocks.STONE_BRICKS.getDefaultState()); }); int n = t.computeOnServer(s -> { MobEntity m = put(s, all().get(id), 2.5, .5, false); if (m instanceof SpiderMob q) q.setDormant(false); return m.getId(); }); c.waitTicks(10);
 			float big = t.computeOnServer(s -> Math.max(1, s.getOverworld().getEntityById(n).getWidth())); c.runOnClient(q -> { Cinema.tour = true; Cinema.play(List.of(new dev.center.arachnophobia.Net.Key(0, .5, Y + 3.2 + big, 5.6 + big, .5, Y + .2, .5, 0, 60, 0), new dev.center.arachnophobia.Net.Key(170, 4.5 + big, Y + 2.2 + big, 4.6 + big, .5, Y + .2, .5, 0, 60, 0)), -1); });
@@ -239,6 +240,11 @@ final class Proof {
 	private static void line(ClientGameTestContext c, TestServerContext t, String name, double step, double back, boolean sit, String... ids) {
 		reset(t); t.runCommand("gamemode creative @a"); t.runOnServer(s -> { for (int i = 0; i < ids.length; i++) { MobEntity m = put(s, all().get(ids[i]), .5 + (i % 8 - Math.min(ids.length, 8) / 2. + .5) * step, .5 - i / 8 * step * 1.3, true); m.setYaw(28); m.bodyYaw = m.headYaw = m.prevBodyYaw = 28; if (sit && m instanceof Critter k) { k.tame(me(s)); k.stay(true); } } me(s).requestTeleport(.5, Y + back * .16, .5 + back); });
 		c.runOnClient(q -> { q.options.hudHidden = true; q.player.setYaw(180); q.player.setPitch(15); q.player.getAbilities().flying = true; }); t.runCommand("time set 5000"); c.waitTicks(40); c.runOnClient(q -> { q.player.setYaw(180); q.player.setPitch(15); }); c.waitTicks(3); c.takeScreenshot(name);
+	}
+	/** Everybody there is, eight in a row, the small before the large. */
+	private static void zoo(ClientGameTestContext c, TestServerContext t) {
+		List<Critter.Species> l = new ArrayList<>(List.of(Critter.Species.values())); l.sort(java.util.Comparator.comparingDouble(q -> Math.max(q.width, q.height * .6)));
+		for (int i = 0; i < l.size(); i += 8) { var q = l.subList(i, Math.min(l.size(), i + 8)); double w = Math.max(q.getLast().width * 1.35, q.getLast().height * .75) + .3; line(c, t, String.format(java.util.Locale.ROOT, "zoo_%03d", i), w, w * 5.2 + 1, false, q.stream().map(Critter.Species::id).toArray(String[]::new)); System.out.println("[Proof] zoo " + i + " " + q); }
 	}
 	// ---- 1.12: the road, company, the black night, the hunter, friends
 	private static int count(MinecraftServer s, Item i) { int n = me(s).getInventory().count(i); for (Entity e : s.getOverworld().iterateEntities()) if (e instanceof net.minecraft.entity.ItemEntity q && q.getStack().isOf(i)) n += q.getStack().getCount(); return n; }

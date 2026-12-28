@@ -89,7 +89,7 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 		GARGOYLE(true, true, 44, 8, .24, 1.2f, 1.9f, t -> t.like("crystalback", 1.15).armor(12).near(7).be(Habit.DORMANT)),
 		GRAVEGUARD(true, 36, 7, .25, .8f, 2.2f, t -> t.like("cocooned", .75).armor(12).wind(9).be(Habit.PACK)),
 		WRAITH(true, true, 26, 6, .15, .9f, 2.2f, t -> t.like("webpriest", 1.45).wind(8).touch(StatusEffects.WEAKNESS, 100, 0).be(Habit.PHASE).aura(5, () -> ParticleTypes.SOUL)),
-		WATCHER(true, true, 32, 7, .13, 1.1f, 1.2f, t -> t.like("mirelurk", .55).wind(11).be(Habit.BEAM)),
+		WATCHER(true, true, 32, 7, .13, 1.4f, 1.4f, t -> t.like("mirelurk", .55).wind(11).be(Habit.BEAM)),
 		SLAGGOLEM(true, 110, 14, .19, 1.8f, 2.6f, t -> t.like("crystalback", .7).armor(14).wind(12).fireproof().burns(3).be(Habit.SLAM).aura(6, () -> ParticleTypes.LARGE_SMOKE)),
 		LEECH(true, 8, 2, .26, .7f, .5f, t -> t.like("glowsnail", 1.3).wind(4).be(Habit.LEECH, Habit.PACK)),
 		BLOODBAT(true, true, 8, 3, .30, .6f, .6f, t -> t.like("shrieker", 2).wind(3).be(Habit.LEECH)),

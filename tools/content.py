@@ -247,7 +247,7 @@ for n in hand.FLAT:J(A_+f'items/{n}.json',{'model':{'type':'minecraft:model','mo
 hand.save_icons();import armor;armor.go()
 # boss bars: v4/bosses.py
 LR=json.load(open(A_+'lang/ru_ru.json'));LE=json.load(open(A_+'lang/en_us.json'))
-import beasts22 as BE,warnings;warnings.filterwarnings('ignore')
+import beasts23 as BE,warnings;warnings.filterwarnings('ignore')
 for q_ in [q for q in BE.MOB if q.startswith('gear_') or q=='tmp_']:BE.MOB.pop(q_)
 FA=[n for n in fauna.MOB if n not in BE.MOB]
 for n in FA+list(BE.MOB):
@@ -258,6 +258,7 @@ for n in FA+list(BE.MOB):
     J(A_+f'items/{n}_spawn_egg.json',{'model':{'type':'minecraft:model','model':N(f'item/{n}_spawn_egg')}});J(A_+f'models/item/{n}_spawn_egg.json',{'parent':'minecraft:item/generated','textures':{'layer0':N(f'item/{n}_spawn_egg')}})
     for L_,i,w in((LR,0,'Яйцо призыва: '),(LE,1,'Spawn Egg: ')):nm=(fauna.FN[n] if n in FA else BE.NM[n])[i];L_[f'entity.{M}.{n}']=nm;L_[f'item.{M}.{n}_spawn_egg']=w+nm
 
+BE.breeds()
 # ---- 0.6: loot of the second generation
 _d=lambda *a:drop(*a)
 def _v(i,a,b,c=None):return drop(i,a,b,c,False)

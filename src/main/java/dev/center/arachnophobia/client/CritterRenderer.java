@@ -33,20 +33,25 @@ import net.minecraft.util.math.MathHelper;
 
 /** Box mobs. Geometry comes from assets/.../fauna/*.json, animation from the names of the parts. */
 public class CritterRenderer extends MobEntityRenderer<Critter, CritterRenderer.State, CritterRenderer.Model> {
-	public static class State extends LivingEntityRenderState { float attack, since, sinceWas; int clip, clipWas; boolean angry, asleep, saddled, laden, sick; float hang, sit; int lost, drop, light; boolean shatter, gone, inside; net.minecraft.util.math.Vec3d at; Critter.Species species; Motion m; float death; }
+	public static class State extends LivingEntityRenderState { float attack, since, sinceWas; int clip, clipWas; boolean angry, asleep, saddled, laden, sick; float hang, sit; int lost, drop, light; boolean shatter, gone, inside; int breed; net.minecraft.util.math.Vec3d at; Critter.Species species; Motion m; float death; }
 
 	private final Identifier texture;
+	/** Creatures of one kind that are not built alike: the same animal, other models and coats. */
+	private record Breed(Model model, Identifier texture, Identifier glow) { }
+	private final java.util.List<Breed> breeds = new java.util.ArrayList<>();
 
 	public CritterRenderer(EntityRendererFactory.Context context, Critter.Species species) {
-		super(context, load(context, species), species.width * .5f);
+		super(context, load(context, species, ""), species.width * .5f);
 		texture = Arachnophobia.id("textures/entity/fauna/" + species.id() + ".png");
 		Identifier glow = Arachnophobia.id("textures/entity/fauna/" + species.id() + "_glow.png");
-		addFeature(new Glow(this, glow)); addFeature(new Remains(this)); addFeature(new Sick(this));
+		breeds.add(new Breed(model, texture, glow));
+		for (int i = 2; context.getResourceManager().getResource(Arachnophobia.id("fauna/" + species.id() + "_" + i + ".json")).isPresent(); i++) { String n = "textures/entity/fauna/" + species.id() + "_" + i; breeds.add(new Breed(load(context, species, "_" + i), Arachnophobia.id(n + ".png"), Arachnophobia.id(n + "_glow.png"))); }
+		addFeature(new Glow(this, breeds.stream().map(b -> RenderLayer.getEyes(b.glow)).toArray(RenderLayer[]::new))); addFeature(new Remains(this)); addFeature(new Sick(this));
 		if (species.mount()) addFeature(new Saddle(this)); if (species.porter()) addFeature(new Cargo(this));
 	}
 
-	private static Model load(EntityRendererFactory.Context context, Critter.Species species) {
-		Identifier file = Arachnophobia.id("fauna/" + species.id() + ".json");
+	private static Model load(EntityRendererFactory.Context context, Critter.Species species, String breed) {
+		Identifier file = Arachnophobia.id("fauna/" + species.id() + breed + ".json");
 		try (Reader in = context.getResourceManager().openAsReader(file)) {
 			JsonObject o = JsonParser.parseReader(in).getAsJsonObject();
 			ModelData data = new ModelData();
@@ -86,12 +91,14 @@ public class CritterRenderer extends MobEntityRenderer<Critter, CritterRenderer.
 	@Override protected float getShadowRadius(State s) { return s.gone ? 0 : super.getShadowRadius(s); }
 	@Override public State createRenderState() { return new State(); }
 	@Override public boolean shouldRender(Critter e, net.minecraft.client.render.Frustum f, double x, double y, double z) { return super.shouldRender(e, f, x, y, z) && Sight.of(e, x, y, z); }
-	@Override public Identifier getTexture(State state) { return texture; }
+	@Override public Identifier getTexture(State state) { return breeds.get(state.breed).texture; }
+	@Override public void render(State s, MatrixStack m, VertexConsumerProvider v, int light) { model = breeds.get(s.breed).model; super.render(s, m, v, light); }
 	/** Under a ceiling the frame walks with its belly up. */
 	@Override protected void setupTransforms(State s, MatrixStack m, float yaw, float base) { super.setupTransforms(s, m, yaw, base); if (s.hang > .002f) { m.translate(0, s.height * .5f, 0); m.multiply(net.minecraft.util.math.RotationAxis.POSITIVE_Z.rotationDegrees(180 * MathHelper.clamp(s.hang, 0, 1))); m.translate(0, -s.height * .5f, 0); } }
 
 	@Override
 	public void updateRenderState(Critter e, State s, float delta) {
+		s.breed = breeds.size() < 2 ? 0 : Math.floorMod(e.getUuid().hashCode(), breeds.size()); model = breeds.get(s.breed).model;
 		super.updateRenderState(e, s, delta);
 		s.species = e.species; s.angry = e.isAttacking();
 		float a = (e.age + delta - e.attackAge) / 9f;
@@ -142,8 +149,8 @@ public class CritterRenderer extends MobEntityRenderer<Critter, CritterRenderer.
 		Remains(FeatureRendererContext<State, Model> c) { super(c); }
 		@Override public void render(MatrixStack m, VertexConsumerProvider v, int light, State s, float a, float b) {
 			if (s.at == null) return;
-			if (s.drop != 0) for (int i = 0; i < 8; i++) if ((s.drop >> i & 1) != 0) { Model q = getContextModel(); ModelPart leg = q.parts.get("leg" + ((i >> 1) * 2 + ((i & 1) == 1 ? 0 : 1))); if (leg != null) { leg.visible = true; Gibs.boxes(q.getRootPart(), m, texture, s.at.add(0, s.height * .5, 0), Gibs.Way.FALL, 1.4, light, "leg" + ((i >> 1) * 2 + ((i & 1) == 1 ? 0 : 1)), 0); leg.visible = false; } }
-			if (s.shatter) Gibs.boxes(getContextModel().getRootPart(), m, texture, s.at.add(0, s.height * .15, 0), way(s.species), Math.max(.6, Math.sqrt(s.width) * 1.1), light, null, s.lost);
+			if (s.drop != 0) for (int i = 0; i < 8; i++) if ((s.drop >> i & 1) != 0) { Model q = getContextModel(); ModelPart leg = q.parts.get("leg" + ((i >> 1) * 2 + ((i & 1) == 1 ? 0 : 1))); if (leg != null) { leg.visible = true; Gibs.boxes(q.getRootPart(), m, breeds.get(s.breed).texture, s.at.add(0, s.height * .5, 0), Gibs.Way.FALL, 1.4, light, "leg" + ((i >> 1) * 2 + ((i & 1) == 1 ? 0 : 1)), 0); leg.visible = false; } }
+			if (s.shatter) Gibs.boxes(getContextModel().getRootPart(), m, breeds.get(s.breed).texture, s.at.add(0, s.height * .15, 0), way(s.species), Math.max(.6, Math.sqrt(s.width) * 1.1), light, null, s.lost);
 		}
 	}
 	/** The rot that grows on the infected: a second skin of threads and stalks out of the head and the back. */
@@ -460,7 +467,7 @@ public class CritterRenderer extends MobEntityRenderer<Critter, CritterRenderer.
 			Model m = getContextModel(); ModelPart body = m.parts.get("body"), hump = s.species.arachnid() ? m.parts.get("tail") : null;
 			if (body == null) return;
 			matrices.push(); m.getRootPart().rotate(matrices); body.rotate(matrices);
-			if (hump != null) { hump.rotate(matrices); matrices.translate(0, -4.4f / 16, 3 / 16f); matrices.scale(.72f, .72f, .72f); part.render(matrices, consumers.getBuffer(RenderLayer.getEntityCutoutNoCull(TEX)), light, OverlayTexture.DEFAULT_UV); matrices.pop(); return; }
+			if (hump != null) { hump.rotate(matrices); matrices.translate(0, -4f / 16, 5 / 16f); matrices.scale(.72f, .72f, .72f); part.render(matrices, consumers.getBuffer(RenderLayer.getEntityCutoutNoCull(TEX)), light, OverlayTexture.DEFAULT_UV); matrices.pop(); return; }
 			matrices.translate(0, (m.seat - .2f) / 16, .04f); float k = Math.max(.8f, m.wide / 11.2f); matrices.scale(k, Math.min(1.15f, k), Math.min(1.1f, k));
 			part.render(matrices, consumers.getBuffer(RenderLayer.getEntityCutoutNoCull(TEX)), light, OverlayTexture.DEFAULT_UV);
 			matrices.pop();
@@ -478,8 +485,8 @@ public class CritterRenderer extends MobEntityRenderer<Critter, CritterRenderer.
 		}
 	}
 	private static class Glow extends FeatureRenderer<State, Model> {
-		private final RenderLayer layer;
-		Glow(FeatureRendererContext<State, Model> context, Identifier texture) { super(context); layer = RenderLayer.getEyes(texture); }
-		@Override public void render(MatrixStack matrices, VertexConsumerProvider consumers, int light, State state, float yaw, float pitch) { if (!state.invisible && state.deathTime == 0) getContextModel().render(matrices, consumers.getBuffer(layer), 15728640, OverlayTexture.DEFAULT_UV); }
+		private final RenderLayer[] layer;
+		Glow(FeatureRendererContext<State, Model> context, RenderLayer[] layer) { super(context); this.layer = layer; }
+		@Override public void render(MatrixStack matrices, VertexConsumerProvider consumers, int light, State state, float yaw, float pitch) { if (!state.invisible && state.deathTime == 0) getContextModel().render(matrices, consumers.getBuffer(layer[state.breed]), 15728640, OverlayTexture.DEFAULT_UV); }
 	}
 }

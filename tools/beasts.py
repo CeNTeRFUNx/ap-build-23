@@ -62,6 +62,14 @@ def flywing(w,h,b,side,v,rs): # root on the left, leading edge at the top; wg=(h
     return C.astype(np.uint8),G&A,A
 def face(w,h,b,side,rs):
     if 'N' in b:import neoskin;return neoskin.neo(w,h,b,side,rs)
+    if 'NX' in b: # old drawing, new surface: the marks stay where they were, everything between them is made anew
+        import neoskin
+        if 'fly' in b.get('x',''):return face_(w,h,b,side,rs)[:3]
+        K_=b.get('k',1);w=max(1,int(w));h=max(1,int(h));c,g,a,m,d=face_(-(-w//K_),-(-h//K_),b,side,rs);up=lambda q:np.repeat(np.repeat(q,K_,0),K_,1)[:h,:w]
+        c,g,a,m,d=map(up,(c,g,a,m,d));q=dict(b,N=b['NX'],add=d);q.pop('k',0);C,G,A=neoskin.neo(w,h,q,side,rs);sh=np.ones((h,w))
+        C=np.where(m[...,None],(c*np.where(g,1,sh)[...,None]).clip(0,255),C).astype(np.uint8);return C,(G&~m)|g,A&a
+    return face_(w,h,b,side,rs)[:3]
+def face_(w,h,b,side,rs):
     w=max(1,int(np.ceil(w)));h=max(1,int(np.ceil(h)));n,c=PAT[b['p']];q=patch(n);q=np.rot90(q) if b.get('rot') else q;ox,oy=rs.integers(16,size=2);yy,xx=np.mgrid[0:h,0:w];v=q[(yy+oy)%16,(xx+ox)%16]*c;base=b['t']+dict(top=.8,down=-1.3,front=.1,back=-.2,side=0)[side];f=base+v;A=np.ones((h,w),bool);G=np.zeros((h,w),bool);al={}
     if side not in('top','down') and h>3:f+=np.linspace(.55,-.75,h)[:,None];f[0]+=.5;f[-1]-=.7
     if w>4 and side!='down':f[:,0]-=.55;f[:,-1]-=.55
@@ -81,6 +89,7 @@ def face(w,h,b,side,rs):
             m=(du>=0)&(du<2)&(dv>=0)&(dv<2)&(hsh!=5);al[k[0]]=m&((du+dv+hsh)%4!=0) if kind=='ros' else m&((du+dv)<2)
         if b.get('noface') and side=='front':
             for c_ in k:al[c_]=al[c_]&(yy<h*.30)
+    f0=f+0.
     if 'rings' in p:f-=1.5*((xx if side in('side',) else yy)%4==3)
     if 'bands' in p:f-=1.3*(yy%4==3);f+=.7*(yy%4==0)
     if 'ribs' in p and side!='top':f=np.where((yy%2==0),b['t']+1+(.0*v),0)
@@ -124,18 +133,19 @@ def face(w,h,b,side,rs):
         f=np.where(fin,b['t']+1.6,b['t']-.5+.6*v);A&=t<1-.20*np.abs(np.sin(u*np.pi*b.get('sc',3)))*(1)-.02;f=np.where(yy==0,b['t']+2,f)
     if 'moth' in p: # soft wing with an eye spot
         u=(xx+.5)/w;t=(yy+.5)/h;A&=((u-.42)/.60)**2+((t-.48)/.54)**2<1;d=np.hypot((u-.62)*w,(t-.42)*h);f=b['t']+v+1.4*(u<.25)-1.1*(np.sin((u*1.2+t*.4)*18)>.75);al[('gore',4)]=(d<3.4)&(d>=2.4);al[('gold',6)]=(d<2.4)&(d>=1.3);al[('void',1)]=d<1.3
-    if 'fly' in p:return flywing(w,h,b,side,v,rs)
+    if 'fly' in p:return (*flywing(w,h,b,side,v,rs),None,None)
     if 'feather' in p:u=np.abs(xx-(w-1)/2);A&=(u<.6)|(((yy+u.astype(int))%2==0)&(u<w/2*(1-abs(yy/h-.45))));f=np.where(u<.6,b['t']+1.6,b['t'])
     if 'web' in p:A&=((xx%4==0)|(yy%4==0)|((xx+yy)%7==0));f=b['t']+v
     if 'crater' in p and side=='top':d=np.maximum(np.abs(xx-(w-1)/2)/w,np.abs(yy-(h-1)/2)/h);m=d<.34;al[('fire',4)]=m;al[('fire',6)]=(d<.2);G|=m
     if 'rim' in p and side not in('top','down'):f[-1]=1;f[0]+=1
-    c=RP[b['r']][np.clip(np.round(f),0,7).astype(int)]
-    for (r_,i),m in al.items():c=np.where(m[...,None],RP[r_][i],c)
-    if b.get('mx') and side in('top','down','front','back'):c,G,A=c[:,::-1],G[:,::-1],A[:,::-1]
+    c=RP[b['r']][np.clip(np.round(f),0,7).astype(int)];mk_=np.zeros((h,w),bool);d_=np.zeros((h,w))+(f-f0)
+    for (r_,i),m in al.items():c=np.where(m[...,None],RP[r_][i],c);mk_=mk_|m
+    if b.get('mx') and side in('top','down','front','back'):c,G,A,mk_,d_=c[:,::-1],G[:,::-1],A[:,::-1],mk_[:,::-1],d_[:,::-1]
+    mk_=mk_.copy();c=c.copy();G=G.copy();A=A.copy()
     for x,y,(r_,i) in b.get(side,[]):
         i=5 if r_=='gore' and i>5 else i
-        if 0<=y<h and 0<=x<w:c[y,x]=RP[r_][i];A[y,x]=True;G[y,x]=i>=5 and r_ in('gore','fire','venom','vio','ghost','gold')
-    return c.astype(np.uint8),G,A
+        if 0<=y<h and 0<=x<w:c[y,x]=RP[r_][i];mk_[y,x]=True;A[y,x]=True;G[y,x]=i>=5 and r_ in('gore','fire','venom','vio','ghost','gold')
+    return c.astype(np.uint8),G,A,mk_,d_
 def build(n):
     m=MOB[n];rs=np.random.default_rng(sum(map(ord,n)));TW=m['tw'];x=y=rowh=0;al=[b for p in m['parts'] for b in p[4]]
     for b in sorted(al,key=lambda b:-(b['b'][4]+b['b'][5])):
