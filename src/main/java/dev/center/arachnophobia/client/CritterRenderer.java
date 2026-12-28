@@ -123,7 +123,7 @@ public class CritterRenderer extends MobEntityRenderer<Critter, CritterRenderer.
 		if (Config.I.gibs && !e.gone && e.deathTime >= (e.staged() ? Critter.SCENE - 4 : 9) && e.getWorld() instanceof net.minecraft.client.world.ClientWorld) { e.gone = true; s.shatter = true; remains(e); }
 		else if (e.gone) { s.invisible = true; s.invisibleToPlayer = true; s.gone = true; }
 		if (!(e.clientAnim instanceof Motion)) e.clientAnim = new Motion(e.getId());
-		s.m = (Motion) e.clientAnim; s.m.follow(e, delta, s.squaredDistanceToCamera < 40 * 40); if (e.hasPassengers() && !e.species.exo()) Saddle.beast(e, s.m); s.m.walk(getModel().rig, e, delta, s.squaredDistanceToCamera < 40 * 40, s.hang); shape(e, s);
+		s.m = (Motion) e.clientAnim; s.m.follow(e, delta, s.squaredDistanceToCamera < 40 * 40); if (e.hasPassengers() && !e.species.exo()) dev.center.arachnophobia.client.Saddle.beast(e, s.m); s.m.walk(getModel().rig, e, delta, s.squaredDistanceToCamera < 40 * 40, s.hang); shape(e, s);
 	}
 
 	/** Every box of the model where it is drawn, for whoever takes aim at it. */
