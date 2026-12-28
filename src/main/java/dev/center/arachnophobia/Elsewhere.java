@@ -67,10 +67,12 @@ public final class Elsewhere {
 		return null;
 	}
 	/** False: his home is no house, or there is no place for it here. */
-	public static boolean build(ServerPlayerEntity p, BlockPos bed) {
+	public static boolean build(ServerPlayerEntity p, BlockPos bed) { return build(p, bed, null); }
+	/** there: a place chosen by hand, null: look for one. */
+	public static boolean build(ServerPlayerEntity p, BlockPos bed, BlockPos there) {
 		ServerWorld w = p.getServerWorld(); BlockState b = w.getBlockState(bed); if (!(b.getBlock() instanceof BedBlock)) return false; if (b.get(BedBlock.PART) == BedPart.HEAD) { bed = bed.offset(b.get(BedBlock.FACING).getOpposite()); b = w.getBlockState(bed); if (!(b.getBlock() instanceof BedBlock)) return false; }
 		boolean[][] house = new boolean[2 * R + 1][2 * R + 1]; int n = 0; for (int x = -R; x <= R; x++) for (int z = -R; z <= R; z++) for (int y = 0; y <= HIGH; y++) if (!wild(w.getBlockState(bed.add(x, y, z)))) { house[x + R][z + R] = true; n++; } if (n < 30) return false;
-		BlockPos at = site(w, p); if (at == null) return false; Copy c = new Copy(w, p.getUuid(), at); Direction d = b.get(BedBlock.FACING).getOpposite(); BlockState bedFoot = b, bedHead = b.with(BedBlock.PART, BedPart.HEAD);
+		BlockPos at = there != null ? there : site(w, p); if (at == null) return false; Copy c = new Copy(w, p.getUuid(), at); Direction d = b.get(BedBlock.FACING).getOpposite(); BlockState bedFoot = b, bedHead = b.with(BedBlock.PART, BedPart.HEAD);
 		for (int x = -R; x <= R; x++) for (int z = -R; z <= R; z++) { if (!house[x + R][z + R]) continue; for (int y = LOW; y <= HIGH; y++) { BlockPos from = bed.add(x, y, z), to = at.add(x, y, z); BlockState s = w.getBlockState(from); if (s.getBlock() instanceof BedBlock) s = Blocks.AIR.getDefaultState(); if (y == LOW && wild(s)) continue; if (!s.getFluidState().isEmpty()) s = Blocks.AIR.getDefaultState(); set(c, to, false_(s)); if (s.getBlock() instanceof net.minecraft.block.ChestBlock || s.isOf(Blocks.BARREL)) fill(w, from, to); } for (int y = LOW - 1; y > LOW - 5 && w.getBlockState(at.add(x, y, z)).isReplaceable(); y--) set(c, at.add(x, y, z), Blocks.DIRT.getDefaultState()); }
 		BlockState plank = w.getBlockState(bed.down()); if (wild(plank) || !plank.isFullCube(w, bed.down()) || plank.hasBlockEntity()) plank = Blocks.SPRUCE_PLANKS.getDefaultState(); plank = false_(plank); if (plank.isOf(Blocks.COBWEB)) plank = Blocks.SPRUCE_PLANKS.getDefaultState();
 		// from where the bed should stand: six steps down, then a corridor that the house has no room for

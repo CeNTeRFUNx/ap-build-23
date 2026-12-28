@@ -399,7 +399,7 @@ public class CritterRenderer extends MobEntityRenderer<Critter, CritterRenderer.
 			if (s.sit > .01f) for (Track t : pose) t.hold(s.sit);
 			ModelPart head = parts.get("head"), neck = parts.get("neck");
 			if (head != null && s.species != Critter.Species.HOODSNAKE) { head.yaw += s.yawDegrees * MathHelper.RADIANS_PER_DEGREE * (neck == null ? .8f : .5f); head.pitch += s.pitch * MathHelper.RADIANS_PER_DEGREE * .6f; }
-			if (neck != null) neck.yaw += s.yawDegrees * MathHelper.RADIANS_PER_DEGREE * .35f;
+			if (neck != null) neck.yaw += s.yawDegrees * MathHelper.RADIANS_PER_DEGREE * .35f; if (head != null && s.species == Critter.Species.FALSEFACE) head.yaw += s.yawDegrees * MathHelper.RADIANS_PER_DEGREE * .15f; // all the way round
 		}
 
 		private static void tilt(ModelPart root, double pitch, double roll) { // around the ground under the feet, not around the shoulders

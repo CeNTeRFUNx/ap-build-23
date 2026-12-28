@@ -54,7 +54,7 @@ public final class Heavens {
 		long night_ = Math.floorDiv(w.getTimeOfDay() - 6000, 24000L); float curtain = (night_ * 40503L >>> 3 & 7) < 3 ? (1 - day) * (1 - smooth(dusk * 2)) * (1 - wet) * (1 - dread) : 0, cover = .535f + .045f * (float) Math.sin(t * .00021 + night_) - .055f * dread * .8f - .23f * wet;
 		if (Config.I.clouds > 0 && alive(t, sx, sy, fr, fg, fb, 0, curtain, cover, reach * .955)) RenderSystem.defaultBlendFunc(); else { RenderSystem.setShader(ShaderProgramKeys.POSITION_TEX_COLOR);
 		sheet(HIGH, .11, t * .0000070, t * .0000022, .97, .62f * (1 - .5f * wet), sx, sy); sheet(LOW, .15, t * .0000210, t * .0000090, .955, .94f, sx, sy); }
-		float giants = Math.max(dread, Math.max(wet * .6f, (1 - day) * .22f)); if (giants > .05f) for (int i = 0; i < 2; i++) giant(i, t, giants, fr, fg, fb);
+		float giants = Math.max(dread, Math.max(wet * .6f, (1 - day) * .22f)); if (giants > .05f && Atmosphere.omen != 8) for (int i = 0; i < 2; i++) giant(i, t, giants, fr, fg, fb);
 		haze(fr, fg, fb);
 		RenderSystem.enableCull(); RenderSystem.depthMask(true); RenderSystem.disableBlend();
 	}

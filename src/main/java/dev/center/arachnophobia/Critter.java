@@ -528,6 +528,8 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 		super.dropLoot(w, s, byPlayer); if (species.mini) for (int i = Lords.company(this); i > 1; i--) super.dropLoot(w, s, byPlayer); // everybody who came gets his share
 		if (laden()) { net.minecraft.util.ItemScatterer.spawn(w, this, cargo); dropStack(w, new ItemStack(Items.CHEST)); cargo.clear(); }
 	}
+	/** One that only stands there turns the head and nothing else. */
+	@Override protected float turnHead(float body, float walked) { return species == Species.FALSEFACE && isAiDisabled() ? walked : super.turnHead(body, walked); }
 	@Override public boolean shouldSave() { return species != Species.HUNTER && species != Species.FALSEFACE && super.shouldSave(); }
 	private void flag(int bit, boolean on) { byte b = dataTracker.get(FLAGS); dataTracker.set(FLAGS, (byte) (on ? b | bit : b & ~bit)); }
 
