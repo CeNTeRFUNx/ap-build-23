@@ -344,6 +344,7 @@ final class Keep {
 		for (int y = 1; y <= 15; y++) { s(0, y, 0, LOG); double w = y == 1 ? 3.3 : y >= 5 && y <= 11 ? 2.6 * Math.sin((y - 4) / 8. * Math.PI) + .4 : 0; for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) { double r = Math.hypot(x, z); if (r > 0 && r <= w) s(x, y, z, y == 1 ? r > 2.3 ? "silkstone_brick_slab" : "polished_silkstone" : mod(y, 3) == 0 ? "wing_silk" : "silk_block"); } }
 		for (int[] d : new int[][] {{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) { s(d[0], 2, d[1], "minecraft:lantern"); s(d[0], 13, d[1], "gloamwood_slab"); } s(0, 16, 0, "silk_lamp"); s(0, 17, 0, "minecraft:lightning_rod");
 		// six houses, each of another trade
+		s(-7, 1, 6, "notice_board[facing=south]");
 		int[][] H = {{17, 10}, {0, 0}, {-17, 10}, {-18, -9}, {0, -20}, {18, -9}}; int[] D = {1, 0, 3, 3, 0, 1}, W = {4, 0, 4, 4, 5, 4}, L = {5, 0, 5, 5, 5, 5};
 		for (int i = 0; i < 6; i++) if (i != 1) { house(H[i][0], H[i][1], D[i], W[i], L[i], i); thread(0, 14, 0, H[i][0], 6 + W[i], H[i][1]); }
 		// two posts and a beam: the gate; a low hedge of stakes on both sides
