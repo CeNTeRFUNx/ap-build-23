@@ -67,7 +67,7 @@ public final class Arena {
 	public static int open(ServerWorld w, MobEntity b, int tone) {
 		int n = 0; List<BlockPos> had = new ArrayList<>();
 		for (int i = 0; i < 60 && n < 6; i++) {
-			double a = w.random.nextDouble() * 6.283, r = 3 + w.random.nextDouble() * 9; BlockPos p = BlockPos.ofFloored(b.getX() + Math.cos(a) * r, b.getY() - .2, b.getZ() + Math.sin(a) * r); if (had.stream().anyMatch(q -> q.isWithinDistance(p, 5.5)) || !firm(w, p, 3)) continue; had.add(p); n++;
+			double a = w.random.nextDouble() * 6.283, r = 3 + w.random.nextDouble() * 9; BlockPos o = BlockPos.ofFloored(b.getX() + Math.cos(a) * r, b.getY() + .8, b.getZ() + Math.sin(a) * r); int d = 0; while (d < 5 && !firm(w, o.down(d), 3)) d++; BlockPos p = o.down(d); if (had.stream().anyMatch(q -> q.isWithinDistance(p, 5.5)) || d == 5) continue; had.add(p); n++;
 			int wait = 40 + n * 6; Fx.at(w, Fx.Kind.CRACK, tone, p.toCenterPos().add(0, .52, 0), 2.6, wait + 10);
 			Arsenal.later(t -> {
 				if (t < wait) return true; w.playSound(null, p, SoundEvents.BLOCK_DEEPSLATE_BREAK, SoundCategory.HOSTILE, 3, .5f);

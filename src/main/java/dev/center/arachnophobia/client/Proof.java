@@ -45,7 +45,7 @@ final class Proof {
 	static void run(ClientGameTestContext c, TestServerContext t, String scene) {
 		t.runCommand("gamerule doMobSpawning false"); t.runCommand("gamerule doDaylightCycle false"); t.runCommand("gamerule keepInventory true"); t.runCommand("difficulty hard"); t.runCommand("time set 18000"); reset(t);
 		if (scene.contains("legs")) { legs(c, t); plague(c, t); for (String id : new String[] {"harpy", "wombfly", "lungbag", "blacknun", "longneck"}) chase(c, t, id); }
-		if (scene.contains("mobs")) { int k = scene.indexOf("mobs") + 4; mobs(c, t, scene.charAt(k) - '1', 8); }
+		if (scene.contains("mobs")) { int k = scene.indexOf("mobs") + 4; if (scene.charAt(k) == 'x') for (int i = 0; i < 3; i++) mobs(c, t, 0, 1); else mobs(c, t, scene.charAt(k) - '1', 8); }
 		if (scene.contains("suits")) { suits(c, t); traps(c, t); }
 		if (scene.contains("arms")) arms(c, t);
 		if (scene.contains("aim")) aim(c, t);
@@ -553,7 +553,7 @@ final class Proof {
 
 	// ---- every creature by itself
 	private static void mobs(ClientGameTestContext c, TestServerContext t, int part, int parts) {
-		var list = new ArrayList<>(all().entrySet()); List<String> still = new ArrayList<>(), blind = new ArrayList<>(), weak = new ArrayList<>(), stuck = new ArrayList<>(), fine = new ArrayList<>(), gone = new ArrayList<>(), calmed = new ArrayList<>();
+		var list = new ArrayList<>(all().entrySet()); if (parts == 1) list.removeIf(e -> !java.util.Set.of("harvestman", "sparrow", "stork", "crane", "bullfinch", "pelican").contains(e.getKey())); List<String> still = new ArrayList<>(), blind = new ArrayList<>(), weak = new ArrayList<>(), stuck = new ArrayList<>(), fine = new ArrayList<>(), gone = new ArrayList<>(), calmed = new ArrayList<>();
 		for (int i = part; i < list.size(); i += parts) {
 			var e = list.get(i); String id = e.getKey(); reset(t); double[] r = new double[6]; boolean[] f = new boolean[2]; int[] n = {-1};
 			t.runOnServer(s -> { MobEntity m = put(s, e.getValue(), .5, .5, false); if (m == null) return; n[0] = m.getId(); if (m instanceof SpiderMob q) q.setDormant(false); f[0] = m instanceof SpiderMob q ? !q.kind.calm() && (q.kind.boss || q.getAttributeValue(EntityAttributes.ATTACK_DAMAGE) > 0) : m instanceof Critter k && k.species.hostile; var p = me(s); p.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 9000, 3)); p.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 9000, 4)); stand(p, .5, Y, 8.5 + m.getWidth() * .5, new Vec3d(.5, Y + 1, .5)); });
