@@ -108,11 +108,18 @@ public class LairPiece extends StructurePiece {
 		double age = noise(x * .34, y * .34, z * .34);
 		if (cave()) return (age > .80 ? Content.VENOM_CRYSTAL : age > .60 ? l.worn : age < .24 ? Blocks.TUFF : l.base).getDefaultState();
 		if (up == 1) return l.plinth.getDefaultState();
-		if (up == 2 && Math.floorMod(x + z, 7) == 0) return Content.SKULL_WALL.getDefaultState();
-		if (up == 4) return l.trim.getDefaultState();
+		int run = Math.floorMod(x + z, 6); boolean dead = kin.equals("bone") || kin.equals("catacombs") || kin.equals("web");
+		switch (pattern()) { // every room has walls of its own
+			case 0 -> { if (dead && up == 2 && Math.floorMod(x + z, 7) == 0) return Content.SKULL_WALL.getDefaultState(); if (up == 4) return l.trim.getDefaultState(); }
+			case 1 -> { if (run % 3 == 0 && up > 1) return l.pillar.getDefaultState(); if (up == 5) return l.plinth.getDefaultState(); }
+			case 2 -> { if (up == 2 || up == 3) return l.tile2.getDefaultState(); if (up == 4) return l.plinth.getDefaultState(); if (up == 7 && run == 3) return l.trim.getDefaultState(); }
+			case 3 -> { int d = Math.abs(run - 3) + Math.abs(up - 4); if (d == 0) return dead ? Content.SKULL_WALL.getDefaultState() : l.trim.getDefaultState(); if (d == 2) return l.plinth.getDefaultState(); if (d == 1) return l.tile.getDefaultState(); }
+			default -> { if (up == 3 || up == 6) return l.plinth.getDefaultState(); if (up == 8) return l.trim.getDefaultState(); }
+		}
 		if (age < .17) return l.rock.getDefaultState();
 		return (age > .66 ? l.worn : l.base).getDefaultState();
 	}
+	private int pattern() { return (int) (hash(seed, 2, 12, 2) * 5); }
 	private BlockState lamp() { return look().lamp.getDefaultState(); }
 	private static final BlockState AIR = Blocks.CAVE_AIR.getDefaultState(), WEB = Blocks.COBWEB.getDefaultState();
 	private BlockState web(BlockState s, int x, int y, int z) { return s != null && s.isOf(Blocks.COBWEB) ? dev.center.arachnophobia.Ware.web(kin, hash(seed, x, y + 7, z)) : s; }
