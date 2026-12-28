@@ -47,6 +47,7 @@ public class WebShot extends ThrownItemEntity {
 	protected void onEntityHit(EntityHitResult hit) {
 		super.onEntityHit(hit);
 		if (!(getWorld() instanceof ServerWorld world) || !(hit.getEntity() instanceof LivingEntity e) || e instanceof SpiderMob && getOwner() instanceof SpiderMob) return;
+		if (e instanceof net.minecraft.entity.player.PlayerEntity && getOwner() instanceof net.minecraft.entity.player.PlayerEntity) return;
 		if (type == Type.BOLT && getOwner() instanceof LivingEntity o && !Arsenal.foe(o).test(e)) return;
 		if (type == Type.BOLT) e.timeUntilRegen = 0;
 		e.damage(world, getDamageSources().thrown(this, getOwner()), damage);

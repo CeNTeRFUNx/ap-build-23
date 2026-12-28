@@ -100,6 +100,8 @@ public final class Arsenal {
 	private static final String[] PICKS = {"moon_pickaxe", "arachnite_pickaxe", "blood_pickaxe", "venom_pickaxe", "prism_pickaxe", "cinder_pickaxe", "void_pickaxe"};
 
 	static void register() {
+		// what finds its way round foe(): a power is its owner standing there, a splash potion is a thing in the air and still works
+		net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.ALLOW_DAMAGE.register((e, source, amount) -> !(e instanceof PlayerEntity && source.getSource() instanceof PlayerEntity by && by != e && (source.isOf(net.minecraft.entity.damage.DamageTypes.INDIRECT_MAGIC) || source.isOf(net.minecraft.entity.damage.DamageTypes.MAGIC))));
 		for (Arm a : ARMS) WEAPONS.put(a.name, Content.item(a.name, s -> new Relic(a, s), new Item.Settings().rarity(a.ore.ordinal() >= Ore.VOIDSTEEL.ordinal() ? Rarity.EPIC : a.ore.ordinal() > 3 ? Rarity.RARE : Rarity.UNCOMMON)));
 		for (Ore o : Ore.values()) if (o.ordinal() < PICKS.length) WEAPONS.put(PICKS[o.ordinal()], Content.item(PICKS[o.ordinal()], s -> new PickaxeItem(o.tool, 1, -2.8f, s), new Item.Settings()));
 		Engines.register();
@@ -187,10 +189,10 @@ public final class Arsenal {
 	static void give(LivingEntity e, RegistryEntry<StatusEffect> what, int ticks, int level, LivingEntity by) { e.addStatusEffect(new StatusEffectInstance(what, ticks, level), by); }
 	static void sound(ServerWorld w, LivingEntity a, SoundEvent s, float volume, float pitch) { w.playSound(null, a.getX(), a.getY(), a.getZ(), s, SoundCategory.PLAYERS, volume, pitch); }
 	static Vec3d flat(LivingEntity a) { double y = Math.toRadians(a.getYaw()); return new Vec3d(-Math.sin(y), 0, Math.cos(y)); }
-	/** Whom a power may hurt: never its owner, other players only where they fight, never somebody's pet. */
-	static Predicate<LivingEntity> foe(LivingEntity a) {
+	/** Whom a power may hurt: never its owner, never another player, never somebody's pet. */
+	public static Predicate<LivingEntity> foe(LivingEntity a) {
 		return e -> e != a && e.isAlive() && !e.isTeammate(a) && !e.isSpectator() && !(e instanceof net.minecraft.entity.decoration.ArmorStandEntity) && !(e instanceof net.minecraft.entity.passive.VillagerEntity) && !(e instanceof net.minecraft.entity.passive.TameableEntity p && p.isTamed()) && !(e instanceof Critter c && c.isTame()) && !(e instanceof SpiderMob s && s.isTame())
-				&& !(e instanceof PlayerEntity p && (p.isCreative() || !(a instanceof PlayerEntity me) || !me.shouldDamagePlayer(p) || a.getServer() == null || !a.getServer().isPvpEnabled())) && a.getVehicle() != e;
+				&& !(e instanceof PlayerEntity) && a.getVehicle() != e;
 	}
 	static List<LivingEntity> around(ServerWorld w, LivingEntity a, Vec3d c, double r) { Predicate<LivingEntity> ok = foe(a); return w.getEntitiesByClass(LivingEntity.class, new Box(c, c).expand(r + 3), e -> ok.test(e) && e.getBoundingBox().getCenter().distanceTo(c) < r + e.getWidth() * .5); }
 	static boolean hurt(ServerWorld w, LivingEntity a, LivingEntity t, float amount) { return t.damage(w, a instanceof PlayerEntity p ? w.getDamageSources().playerAttack(p) : w.getDamageSources().mobAttack(a), amount); }

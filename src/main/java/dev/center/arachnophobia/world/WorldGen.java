@@ -535,7 +535,7 @@ public final class WorldGen {
 	}
 
 	private static void critter(Predicate<BiomeSelectionContext> where, dev.center.arachnophobia.Critter.Species sp, int weight, int min, int max) {
-		BiomeModifications.addSpawn(where.and(c -> !c.getBiomeKey().getValue().getNamespace().equals(Arachnophobia.ID)), Arachnophobia.group(sp), Arachnophobia.CRITTERS.get(sp), weight, min, max);
+		BiomeModifications.addSpawn(where.and(c -> !c.getBiomeKey().getValue().getNamespace().equals(Arachnophobia.ID)), Arachnophobia.group(sp), Arachnophobia.CRITTERS.get(sp), sp.cat() ? (weight * 3 + 1) / 2 : weight, min, max); // half as many cats again
 	}
 
 	private static void spawn(Predicate<BiomeSelectionContext> where, Kind kind, int weight, int min, int max) {
