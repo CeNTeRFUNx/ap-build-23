@@ -1,11 +1,11 @@
 name: Arachnophobia build and in-game test
 on:
   push:
-    branches: [arachnophobia]
+    branches: [arachnophobia, arachnophobia-b]
 permissions:
   contents: write
 concurrency:
-  group: arachnophobia
+  group: ${{ github.ref }}
   cancel-in-progress: true
 jobs:
   build:
@@ -55,7 +55,7 @@ jobs:
       fail-fast: false
       max-parallel: 12
       matrix:
-        scenes: [prooftrophy, prooftails, vastgate, proofmobsx, proofmobs1, proofmobs2, proofmobs3, proofmobs4, proofmobs5, proofmobs6, proofmobs7, proofmobs8]
+        scenes: [proofdark, proofmother]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4

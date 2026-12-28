@@ -1679,6 +1679,34 @@
       "t": "The guns on his back still fire: red rings. When he spins the water run from its middle."
      }
     ]
+   },
+   {
+    "h": "The hall of trophies",
+    "x": [
+     {
+      "t": "Every slain boss leaves a trophy. Hang it on a wall at home."
+     },
+     {
+      "t": "Stand near: each different trophy gives a bonus for a day. Health, damage, armour or speed."
+     }
+    ]
+   },
+   {
+    "h": "The last night",
+    "x": [
+     {
+      "t": "Every thirtieth night does not end while the Mother of Night lives. Nobody can sleep."
+     },
+     {
+      "t": "She walks on the horizon. Come within 60 blocks and she stands."
+     },
+     {
+      "t": "Four legs have steps, each with a vein on top. Cut all four and the heart on her back opens."
+     },
+     {
+      "g": "She shudders: crouch or be thrown. The silk breaks your fall."
+     }
+    ]
    }
   ]
  },
@@ -1990,6 +2018,29 @@
      },
      {
       "t": "A bed by a window: sometimes it waits until you sleep. The rule arachnophobiaEvents turns it off."
+     }
+    ]
+   },
+   {
+    "h": "The mimicker",
+    "x": [
+     {
+      "m": "arachnophobia_nightmare:falseface",
+      "t": "Calls at night in a voice you know. Stands with his back to you, legs under the coat."
+     },
+     {
+      "t": "Stay away and he leaves. Come near and you fight or run, and he runs after you."
+     }
+    ]
+   },
+   {
+    "h": "The house that was not there",
+    "x": [
+     {
+      "t": "Far from home, after the sixth day. Your walls and chests, but the things in them are only almost yours."
+     },
+     {
+      "t": "Where the bed should be, steps go down. Somebody sleeps at the end of the corridor."
      }
     ]
    }

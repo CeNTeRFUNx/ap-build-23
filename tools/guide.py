@@ -301,5 +301,12 @@ def build():
             out.append({'i':N(ic),'n':(r,e)[i],'c':int(col[1:],16),'l':L})
         J(A+f'guide/{lg}.json',out)
     print(sum(len(b[4]) for b in B),'leaves')
+# ---- 1.19: trophies, the mimicker, the house, the last night
+more('altar',
+ ('Зал трофеев','The hall of trophies',[t('Каждый убитый босс оставляет трофей. Повесь его дома на стену.','Every slain boss leaves a trophy. Hang it on a wall at home.'),t('Постой рядом: каждый разный трофей даёт бонус на сутки. Здоровье, урон, броня или скорость.','Stand near: each different trophy gives a bonus for a day. Health, damage, armour or speed.')]),
+ ('Последняя ночь','The last night',[t('Каждая тридцатая ночь не кончается, пока жива Мать ночи. Спать нельзя.','Every thirtieth night does not end while the Mother of Night lives. Nobody can sleep.'),t('Она ходит на горизонте. Подойди ближе 60 блоков, и она встанет.','She walks on the horizon. Come within 60 blocks and she stands.'),t('По четырём лапам есть ступени. Наверху каждой жила. Перерубил четыре: открылось сердце на спине.','Four legs have steps, each with a vein on top. Cut all four and the heart on her back opens.'),g('Вздрагивает: присядь, иначе сбросит. Нить не даст разбиться.','She shudders: crouch or be thrown. The silk breaks your fall.')]))
+more('minecraft:wither_skeleton_skull',
+ ('Подражатель','The mimicker',[m('falseface','Ночью зовёт знакомым голосом. Стоит спиной, из-под полы торчат лапы.','Calls at night in a voice you know. Stands with his back to you, legs under the coat.'),t('Не подходи, и он уйдёт сам. Подошёл: дерись или беги, он побежит за тобой.','Stay away and he leaves. Come near and you fight or run, and he runs after you.')]),
+ ('Дом, которого не было','The house that was not there',[t('Далеко от дома, после шестого дня. Твои стены и сундуки, но вещи в них почти твои.','Far from home, after the sixth day. Your walls and chests, but the things in them are only almost yours.'),t('На месте кровати ступени вниз. В конце коридора кто-то спит.','Where the bed should be, steps go down. Somebody sleeps at the end of the corridor.')]))
 if 'art' in sys.argv:art()
 build()

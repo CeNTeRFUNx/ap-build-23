@@ -31,7 +31,7 @@ import net.minecraft.world.World;
 public final class Omens {
 	private Omens() { }
 	public static final GameRules.Key<GameRules.BooleanRule> EVENTS = GameRuleRegistry.register("arachnophobiaEvents", GameRules.Category.SPAWNING, GameRuleFactory.createBooleanRule(true)), CAVES = GameRuleRegistry.register("arachnophobiaCaves", GameRules.Category.MISC, GameRuleFactory.createBooleanRule(true));
-	public enum Omen { NONE, SWARM, BLOOD_MOON, SPIDER_RAIN, MOTH_ECLIPSE, GREAT_MOLT, COLOSSUS, BLACK_NIGHT }
+	public enum Omen { NONE, SWARM, BLOOD_MOON, SPIDER_RAIN, MOTH_ECLIPSE, GREAT_MOLT, COLOSSUS, BLACK_NIGHT, LAST_NIGHT }
 	/** One night in four, never the first, the sky goes bad; both sides count it for themselves. */
 	public static boolean dark(long time) { long d = Math.floorDiv(time - 6000, 24000L); return d > 1 && (d * 2654435761L >>> 9 & 3) == 0; }
 	public static Omen now = Omen.NONE;
@@ -45,6 +45,8 @@ public final class Omens {
 	}
 	private static void tick(ServerWorld w) {
 		long t = w.getTimeOfDay() % 24000, day = w.getTimeOfDay() / 24000;
+		if (LastNight.due(w) || LastNight.on(w)) { if (now != Omen.LAST_NIGHT) begin(w, Omen.LAST_NIGHT); }
+		if (now == Omen.LAST_NIGHT) { if (!LastNight.tick(w)) end(w); return; }
 		if (now == Omen.NONE) {
 			if (!w.getGameRules().getBoolean(EVENTS) || w.getPlayers().isEmpty() || day < 3) return;
 			if (t == 2400 && w.random.nextInt(100) < 18) caravan(w, w.getPlayers().get(w.random.nextInt(w.getPlayers().size())));
@@ -58,7 +60,7 @@ public final class Omens {
 		if (left % 50 == 0) for (ServerPlayerEntity p : w.getPlayers()) if (p.isAlive() && !p.isSpectator() && !p.isCreative() || p.isCreative() && Boolean.getBoolean("arachnophobia.showcase")) act(w, p);
 	}
 	public static void begin(ServerWorld w, Omen o) {
-		if (now != Omen.NONE) end(w); if (o == Omen.NONE) return; now = o; left = o == Omen.GREAT_MOLT ? 6000 : o == Omen.MOTH_ECLIPSE ? 5000 : 9600;
+		if (now == Omen.LAST_NIGHT && o != Omen.LAST_NIGHT) LastNight.stop(w); if (now != Omen.NONE) end(w); if (o == Omen.NONE) return; if (o == Omen.LAST_NIGHT) LastNight.start(w); now = o; left = o == Omen.GREAT_MOLT ? 6000 : o == Omen.MOTH_ECLIPSE ? 5000 : 9600;
 		for (ServerPlayerEntity p : w.getServer().getPlayerManager().getPlayerList()) { Net.send(p, new Net.Omen(o.ordinal())); if (p.getServerWorld() != w) continue; p.sendMessage(Text.translatable("omen.arachnophobia_nightmare." + id(o)).formatted(o == Omen.GREAT_MOLT ? Formatting.GOLD : Formatting.DARK_RED, Formatting.BOLD), true); p.sendMessage(Text.translatable("omen.arachnophobia_nightmare." + id(o) + ".hint").formatted(Formatting.GRAY, Formatting.ITALIC), false); w.playSound(null, p.getBlockPos(), Arachnophobia.sound(o == Omen.GREAT_MOLT ? "whisper" : "nova"), SoundCategory.AMBIENT, 1.4f, .6f); }
 	}
 	/** A nomad with two beetles of burden comes by and goes his way. */
@@ -71,7 +73,7 @@ public final class Omens {
 	private static String id(Omen o) { return o.name().toLowerCase(java.util.Locale.ROOT); }
 	private static void end(ServerWorld w) {
 		Omen was = now; now = Omen.NONE; left = 0;
-		for (ServerPlayerEntity p : w.getServer().getPlayerManager().getPlayerList()) { Net.send(p, new Net.Omen(0)); if (p.getServerWorld() != w || !p.isAlive() || was == Omen.GREAT_MOLT || was == Omen.MOTH_ECLIPSE) continue; p.sendMessage(Text.translatable("omen.arachnophobia_nightmare.over").formatted(Formatting.GRAY), true); p.addExperience(was == Omen.BLOOD_MOON || was == Omen.BLACK_NIGHT ? 120 : 70); if (was == Omen.BLACK_NIGHT) { p.giveOrDropStack(new ItemStack(Content.CALMING_TEA, 2)); Fear.add(p, .3f); } p.giveOrDropStack(new ItemStack(Content.ICHOR, was == Omen.BLOOD_MOON ? 2 : 1)); }
+		for (ServerPlayerEntity p : w.getServer().getPlayerManager().getPlayerList()) { Net.send(p, new Net.Omen(0)); if (p.getServerWorld() != w || !p.isAlive() || was == Omen.GREAT_MOLT || was == Omen.MOTH_ECLIPSE) continue; p.sendMessage(Text.translatable("omen.arachnophobia_nightmare.over").formatted(Formatting.GRAY), true); p.addExperience(was == Omen.LAST_NIGHT ? 0 : was == Omen.BLOOD_MOON || was == Omen.BLACK_NIGHT ? 120 : 70); if (was == Omen.BLACK_NIGHT) { p.giveOrDropStack(new ItemStack(Content.CALMING_TEA, 2)); Fear.add(p, .3f); } p.giveOrDropStack(new ItemStack(Content.ICHOR, was == Omen.BLOOD_MOON ? 2 : 1)); }
 	}
 	/** The shadow first, then the foot. It does not break anything: it does not even know that somebody lives here. */
 	public static void tread(ServerWorld w, ServerPlayerEntity p, double far, double way) {

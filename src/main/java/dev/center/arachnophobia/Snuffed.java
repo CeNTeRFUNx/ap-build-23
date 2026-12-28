@@ -46,7 +46,7 @@ public class Snuffed extends Block {
 	@Override protected VoxelShape getOutlineShape(BlockState s, BlockView w, BlockPos p, ShapeContext c) { return s.get(WAS) == 1 ? WallTorchBlock.getBoundingShape(s) : s.get(WAS) == 0 ? TORCH : LAMP; }
 	private static BlockState lit(BlockState s) { return switch (s.get(WAS)) { case 0 -> Blocks.TORCH.getDefaultState(); case 1 -> Blocks.WALL_TORCH.getDefaultState().with(WallTorchBlock.FACING, s.get(FACING)); default -> Blocks.LANTERN.getDefaultState().with(LanternBlock.HANGING, s.get(WAS) == 3); }; }
 	/** Null: this one does not go out. Soul fire never does. */
-	private static BlockState out(BlockState s) {
+	static BlockState out(BlockState s) {
 		if (s.isOf(Blocks.TORCH)) return BLOCK.getDefaultState(); if (s.isOf(Blocks.WALL_TORCH)) return BLOCK.getDefaultState().with(WAS, 1).with(FACING, s.get(WallTorchBlock.FACING));
 		return s.isOf(Blocks.LANTERN) && !s.get(LanternBlock.WATERLOGGED) ? BLOCK.getDefaultState().with(WAS, s.get(LanternBlock.HANGING) ? 3 : 2) : null;
 	}

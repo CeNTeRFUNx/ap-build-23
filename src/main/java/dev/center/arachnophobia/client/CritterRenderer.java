@@ -82,7 +82,7 @@ public class CritterRenderer extends MobEntityRenderer<Critter, CritterRenderer.
 	private float[] bust;
 	/** Its head alone, or whatever it has for one, with the back of it at z 0 and no larger than a block and a bit. */
 	void bust(MatrixStack m, VertexConsumerProvider v, int light, int overlay) {
-		Breed b = breeds.getFirst(); Model q = b.model; q.resetTransforms(); ModelPart p = null; for (String n : new String[] {"head", "mantle", "clawR", "body"}) if (p == null) p = q.parts.get(n); if (p == null) return;
+		Breed b = breeds.getFirst(); Model q = b.model; q.resetTransforms(); ModelPart p = q.parts.containsKey("nr") && q.parts.containsKey("b41") ? q.parts.get("body") : null; for (String n : new String[] {"head", "mantle", "clawR", "body"}) if (p == null) p = q.parts.get(n); if (p == null) return;
 		p.setPivot(0, 0, 0); p.setAngles(0, 0, 0);
 		if (bust == null) { float[] x = {9e9f, 9e9f, 9e9f, -9e9f, -9e9f, -9e9f}; p.forEachCuboid(new MatrixStack(), (at, path, i, c) -> { for (int k = 0; k < 8; k++) { var t = at.getPositionMatrix().transformPosition(new org.joml.Vector3f(((k & 1) == 0 ? c.minX : c.maxX) / 16, ((k & 2) == 0 ? c.minY : c.maxY) / 16, ((k & 4) == 0 ? c.minZ : c.maxZ) / 16)); for (int j = 0; j < 3; j++) { x[j] = Math.min(x[j], t.get(j)); x[j + 3] = Math.max(x[j + 3], t.get(j)); } } }); bust = x; }
 		float k = Math.min(1.15f / Math.max(.1f, Math.max(bust[3] - bust[0], bust[4] - bust[1])), 1.1f / Math.max(.1f, bust[5] - bust[2]));
