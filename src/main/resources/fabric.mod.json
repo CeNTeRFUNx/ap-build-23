@@ -20,6 +20,9 @@
   "client": [
    "dev.center.arachnophobia.client.ArachnophobiaClient"
   ],
+  "rei_client": [
+   "dev.center.arachnophobia.client.Rei"
+  ],
   "fabric-client-gametest": [
    "dev.center.arachnophobia.client.ShowcaseTest"
   ]

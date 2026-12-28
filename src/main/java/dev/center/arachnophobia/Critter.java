@@ -286,7 +286,9 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 		/** It has chosen somebody. See Nemesis. */
 		HUNTER(true, 120, 9, .34, 2.0f, 1.5f, t -> t.size(1.5).pitch(.55).armor(6).wind(7).touch(StatusEffects.SLOWNESS, 50, 1).be(Habit.CLIMB, Habit.POUNCE)),
 		/** What goes by where no light comes. */
-		ABYSSAL(true, 130, 14, .34, 2.6f, 1.9f, t -> t.size(.62).pitch(0).armor(6).wind(8).touch(StatusEffects.DARKNESS, 100, 0).be(Habit.SWIM));
+		ABYSSAL(true, 130, 14, .34, 2.6f, 1.9f, t -> t.size(.62).pitch(0).armor(6).wind(8).touch(StatusEffects.DARKNESS, 100, 0).be(Habit.SWIM)),
+		/** The crew of the ship that has no shore. See GhostShip. */
+		DECKHAND(true, 34, 6, .29, .8f, 2.3f, t -> t.size(1).pitch(.6).armor(4).touch(StatusEffects.MINING_FATIGUE, 80, 0)), GHOST_CAPTAIN(true, 170, 12, .30, .9f, 2.6f, t -> t.size(1.25).pitch(.45).armor(12).wind(8).touch(StatusEffects.WITHER, 60, 0));
 
 		/** Whom the sea keeps: they come and go with it. */
 		public boolean sea() { return ordinal() >= ORCA.ordinal() && ordinal() <= SEAHORSE.ordinal() && this != SEAL && this != WALRUS || this == ABYSSAL; }
@@ -503,6 +505,7 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 		super.dropLoot(w, s, byPlayer); if (species.mini) for (int i = Lords.company(this); i > 1; i--) super.dropLoot(w, s, byPlayer); // everybody who came gets his share
 		if (laden()) { net.minecraft.util.ItemScatterer.spawn(w, this, cargo); dropStack(w, new ItemStack(Items.CHEST)); cargo.clear(); }
 	}
+	@Override public boolean canBreatheInWater() { return GhostShip.crew(this) || super.canBreatheInWater(); }
 	@Override public boolean shouldSave() { return species != Species.HUNTER && super.shouldSave(); }
 	private void flag(int bit, boolean on) { byte b = dataTracker.get(FLAGS); dataTracker.set(FLAGS, (byte) (on ? b | bit : b & ~bit)); }
 

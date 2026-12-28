@@ -3107,5 +3107,22 @@
 "subtitles.arachnophobia_nightmare.wing_idle": "Гудят крылья",
 "subtitles.arachnophobia_nightmare.wintermoose_death": "Тварь: умирает",
 "subtitles.arachnophobia_nightmare.wintermoose_hurt": "Тварь: ранен",
-"subtitles.arachnophobia_nightmare.wintermoose_idle": "Тварь: голос"
+"subtitles.arachnophobia_nightmare.wintermoose_idle": "Тварь: голос",
+"entity.arachnophobia_nightmare.deckhand": "Матрос с того света",
+"item.arachnophobia_nightmare.deckhand_spawn_egg": "Яйцо призыва: Матрос с того света",
+"entity.arachnophobia_nightmare.ghost_captain": "Капитан без берега",
+"item.arachnophobia_nightmare.ghost_captain_spawn_egg": "Яйцо призыва: Капитан без берега",
+"item.arachnophobia_nightmare.ship_plating": "Медная обшивка",
+"item.arachnophobia_nightmare.ghost_sails": "Призрачные паруса",
+"item.arachnophobia_nightmare.hot_shot": "Калёное ядро",
+"item.arachnophobia_nightmare.treasure_note": "Записка в бутылке",
+"entity.arachnophobia_nightmare.ghost_ship": "Корабль без берега",
+"message.arachnophobia_nightmare.ghost.comes": "Из темноты идёт корабль. На нём никто не гребёт",
+"message.arachnophobia_nightmare.ghost.hull": "Корабль без берега: %s%%",
+"message.arachnophobia_nightmare.ghost.sinks": "Корабль уходит под воду. Добыча всплывёт",
+"message.arachnophobia_nightmare.note.read": "Почерк дрожит, но место названо. Держи записку в руке: она укажет путь",
+"message.arachnophobia_nightmare.note.way": "%s  до клада %s блоков",
+"message.arachnophobia_nightmare.note.dig": "Копай здесь: %s блока вниз",
+"message.arachnophobia_nightmare.note.found": "Клад найден",
+"message.arachnophobia_nightmare.note.elsewhere": "Здесь этих берегов нет"
 }

@@ -3107,5 +3107,22 @@
 "subtitles.arachnophobia_nightmare.wing_idle": "Wings drone",
 "subtitles.arachnophobia_nightmare.wintermoose_death": "Wintermoose dies",
 "subtitles.arachnophobia_nightmare.wintermoose_hurt": "Wintermoose hurts",
-"subtitles.arachnophobia_nightmare.wintermoose_idle": "Wintermoose calls"
+"subtitles.arachnophobia_nightmare.wintermoose_idle": "Wintermoose calls",
+"entity.arachnophobia_nightmare.deckhand": "Deckhand of the Deep",
+"item.arachnophobia_nightmare.deckhand_spawn_egg": "Spawn Egg: Deckhand of the Deep",
+"entity.arachnophobia_nightmare.ghost_captain": "The Shoreless Captain",
+"item.arachnophobia_nightmare.ghost_captain_spawn_egg": "Spawn Egg: The Shoreless Captain",
+"item.arachnophobia_nightmare.ship_plating": "Copper Plating",
+"item.arachnophobia_nightmare.ghost_sails": "Ghost Sails",
+"item.arachnophobia_nightmare.hot_shot": "Hot Shot",
+"item.arachnophobia_nightmare.treasure_note": "Letter in a Bottle",
+"entity.arachnophobia_nightmare.ghost_ship": "The Shoreless Ship",
+"message.arachnophobia_nightmare.ghost.comes": "A ship comes out of the dark. Nobody rows it",
+"message.arachnophobia_nightmare.ghost.hull": "The Shoreless Ship: %s%%",
+"message.arachnophobia_nightmare.ghost.sinks": "The ship goes under. What it carried will float up",
+"message.arachnophobia_nightmare.note.read": "The hand shook, but the place is named. Hold the letter: it shows the way",
+"message.arachnophobia_nightmare.note.way": "%s  %s blocks to the treasure",
+"message.arachnophobia_nightmare.note.dig": "Dig here: %s blocks down",
+"message.arachnophobia_nightmare.note.found": "The treasure is found",
+"message.arachnophobia_nightmare.note.elsewhere": "There are no such shores here"
 }

@@ -101,6 +101,7 @@ public final class Works {
 		plan(4, "quarry_pick", 1, "IDDI/D CI/  S /  S ", 'I', IB, 'D', D, 'C', "royal_chitin", 'S', "minecraft:blaze_rod"),
 		plan(4, "timber_axe", 1, "IDI /DCI /IS  / S  ", 'I', IB, 'D', D, 'C', "royal_chitin", 'S', "minecraft:blaze_rod"),
 		plan(5, "ship", 1, "WW WW/WWLWW/C L C/PBPBP/PPPPP", 'W', "sailcloth", 'L', L, 'C', "ship_cannon", 'P', "ship_hull", 'B', "minecraft:barrel"),
+		plan(5, "ship_plating", 1, "CCCCC/CIHIC/CHGHC/CIHIC/CCCCC", 'C', "minecraft:copper_block", 'I', IB, 'H', "ship_hull", 'G', "minecraft:gold_block"),
 		plan(4, "sailcloth", 4, "WWWW/WSSW/WSSW/WWWW", 'W', W, 'S', "strong_silk"),
 		plan(4, "ship_hull", 2, "LIIL/PPPP/PPPP/LIIL", 'L', L, 'I', I, 'P', P),
 		plan(4, "ship_cannon", 1, "III /IGB /III /P P ", 'I', I, 'G', "minecraft:gunpowder", 'B', IB, 'P', P),

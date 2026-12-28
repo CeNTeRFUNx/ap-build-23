@@ -68,19 +68,19 @@ final class Yard {
 		@Override public void render(DrawContext d, int mx, int my, float delta) { super.render(d, mx, my, delta); drawMouseoverTooltip(d, mx, my); }
 	}
 
-	private static final class State extends EntityRenderState { float yaw, wind, wobble; int side; boolean ship; }
+	private static final class State extends EntityRenderState { float yaw, wind, wobble; int side; boolean ship, ghost, plated, pale; }
 	private static final class Afloat extends EntityRenderer<Vessel, State> {
 		Afloat(EntityRendererFactory.Context c) { super(c); }
 		@Override public State createRenderState() { return new State(); }
 		@Override protected Box getBoundingBox(Vessel e) { return e.ship ? e.getBoundingBox().expand(6, 11, 6) : e.getBoundingBox().expand(1.5, 4, 1.5); } // the masts are seen when the hull is not
 		@Override public void updateRenderState(Vessel e, State s, float delta) {
-			super.updateRenderState(e, s, delta); s.yaw = e.getLerpedYaw(delta); s.ship = e.ship; s.side = e.getDamageWobbleSide(); s.wobble = Math.max(0, e.getDamageWobbleTicks() - delta) * Math.max(0, e.getDamageWobbleStrength() - delta) / 40;
+			super.updateRenderState(e, s, delta); s.yaw = e.getLerpedYaw(delta); s.ship = e.ship; s.ghost = e instanceof dev.center.arachnophobia.GhostShip; s.plated = e.fitted(0); s.pale = e.fitted(1); s.side = e.getDamageWobbleSide(); s.wobble = Math.max(0, e.getDamageWobbleTicks() - delta) * Math.max(0, e.getDamageWobbleStrength() - delta) / 40;
 			float go = (float) Math.min(1, Math.hypot(e.getX() - e.prevX, e.getZ() - e.prevZ) / .5); s.wind = .35f + go * 1.5f;
 		}
 		@Override public void render(State s, MatrixStack m, VertexConsumerProvider v, int light) {
 			m.push(); m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180 - s.yaw)); float t = s.age * .045f;
 			m.multiply(RotationAxis.POSITIVE_X.rotationDegrees(MathHelper.sin(t) * (s.ship ? .7f : 1.6f))); m.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(MathHelper.sin(t * .73f + 1) * (s.ship ? .9f : 2) + s.side * MathHelper.sin(s.wobble * 3) * Math.min(6, s.wobble * 3)));
-			m.scale(-1, -1, 1); m.translate(0, -1.501f, 0); Heavy.sail(s.ship ? "ship" : "sailboat", m, v, light, s.wind, s.age); m.pop(); super.render(s, m, v, light);
+			m.scale(-1, -1, 1); m.translate(0, -1.501f, 0); if (s.pale) Heavy.sail("ghostsails", m, v, light, s.wind, s.age, false, false); Heavy.sail(s.ghost ? "ghostship" : s.ship ? "ship" : "sailboat", m, v, light, s.wind, s.age, s.plated, s.pale); m.pop(); super.render(s, m, v, light);
 		}
 	}
 	private static final class Shot extends EntityRenderer<Vessel.Ball, EntityRenderState> {

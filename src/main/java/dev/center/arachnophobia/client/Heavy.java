@@ -103,9 +103,9 @@ public final class Heavy {
 	}
 
 	/** Something that sails: the canvas fills with the wind, the flag never rests. */
-	static void sail(String name, MatrixStack m, VertexConsumerProvider v, int light, float wind, float age) {
-		ModelPart p = model(name).part; for (int i = 0; i < 4; i++) if (p.hasChild("sail" + i)) { ModelPart q = p.getChild("sail" + i); if (name.equals("ship")) { q.zScale = wind * (1 + .06f * MathHelper.sin(age * .11f + i)); q.pitch = -.03f * wind; } else q.yaw = .05f * MathHelper.sin(age * .06f) + .22f * (wind - .35f); }
-		p.getChild("flag").yaw = .35f * MathHelper.sin(age * .16f); draw(name, m, v, light, false);
+	static void sail(String name, MatrixStack m, VertexConsumerProvider v, int light, float wind, float age, boolean plated, boolean bare) {
+		ModelPart p = model(name).part; if (p.hasChild("plating")) p.getChild("plating").visible = plated; for (int i = 0; i < 4; i++) if (p.hasChild("sail" + i)) { ModelPart q = p.getChild("sail" + i); q.visible = !bare; if (!name.equals("sailboat")) { q.zScale = wind * (1 + .06f * MathHelper.sin(age * .11f + i)); q.pitch = -.03f * wind; } else q.yaw = .05f * MathHelper.sin(age * .06f) + .22f * (wind - .35f); }
+		p.getChild("flag").visible = !bare; p.getChild("flag").yaw = .35f * MathHelper.sin(age * .16f); draw(name, m, v, light, false);
 	}
 
 	// ---- from outside

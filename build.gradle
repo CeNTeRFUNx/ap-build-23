@@ -12,12 +12,15 @@ loom {
 		}
 	}
 }
-repositories { exclusiveContent { forRepository { maven { url 'https://api.modrinth.com/maven' } }; filter { includeGroup 'maven.modrinth' } } }
+repositories { exclusiveContent { forRepository { maven { url 'https://api.modrinth.com/maven' } }; filter { includeGroup 'maven.modrinth' } }
+	maven { url 'https://maven.shedaniel.me/'; content { includeGroupByRegex 'me\\.shedaniel.*' } }
+	maven { url 'https://maven.architectury.dev/'; content { includeGroup 'dev.architectury' } } }
 dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
 	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	modCompileOnly('me.shedaniel:RoughlyEnoughItems-api-fabric:18.0.815') { exclude group: 'net.fabricmc.fabric-api'; exclude group: 'net.fabricmc' } // only to show the recipes of the benches
 	modCompileOnly fabricApi.module('fabric-client-gametest-api-v1', project.fabric_api_version)
 	modLocalRuntime fabricApi.module('fabric-client-gametest-api-v1', project.fabric_api_version)
 	if (project.hasProperty('opt')) { // the optimisation mods of the pack, only for the test run
