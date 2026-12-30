@@ -27,7 +27,7 @@ public class PixelBoss extends EntityRenderer<SpiderMob, CritterRenderer.State> 
 		coat = kind.coat(); inner = new CritterRenderer(context, coat); scale = kind.width / coat.width * 1.15f; shadowRadius = kind.width * .5f;
 	}
 
-	@Override public CritterRenderer.State createRenderState() { return inner.createRenderState(); }
+	@Override public CritterRenderer.State createRenderState() { return new CritterRenderer.State(); } // the parent asks for one before the inner renderer exists
 	@Override protected Box getBoundingBox(SpiderMob e) { return e.getBoundingBox().expand(e.kind.width * .7); }
 
 	@Override
