@@ -6,8 +6,11 @@ def table(fn):
     b=SRC[SRC.index(fn):];b=b[:b.index('default -> null')];o={}
     for ks,sp in re.findall(r'case ([A-Z_, ]+) -> Critter\.Species\.([A-Z_]+);',b):o.update({k.strip().lower():sp.lower() for k in ks.split(',')})
     return o
-HEIR,COAT=table('heir()'),table('coat()');GONE=re.compile(r'arachnophobia_nightmare:('+'|'.join(HEIR)+r')(_spawn_egg)?(?=")')
+HEIR=table('heir()');GONE=re.compile(r'arachnophobia_nightmare:('+'|'.join(HEIR)+r')(_spawn_egg)?(?=")')
 A='/home/claude/work/mod/src/main/resources/assets/arachnophobia_nightmare/';R='/home/claude/work/mod/src/main/resources/'
+def snakes(s): # they lost the legs that were never theirs
+    for a,b in (('Чешуя змеепаука','Чешуя рогатого полоза'),('Мать змеепауков','Мать змей'),('Змеепаук','Рогатый полоз'),('змеепауков','рогатых полозов'),('змеепаука','рогатого полоза'),('змеепаук','рогатый полоз'),('Serpent Spider','Horned Serpent')):s=s.replace(a,b)
+    return s
 def run():
     n=0;J(D+'worldgen/configured_feature/mine_den.json',{'type':N('mine_den'),'config':{}});J(D+'worldgen/placed_feature/mine_den.json',{'feature':N('mine_den'),'placement':[{'type':'minecraft:rarity_filter','chance':3}]})
     for k,h in HEIR.items(): # what only they left behind
@@ -17,9 +20,10 @@ def run():
             if item and os.path.exists(g) and item not in open(g).read():
                 o=json.load(open(g));o['pools']+=[p for p in json.load(open(f))['pools'] if item in json.dumps(p)];J(g,o)
             os.remove(f);n+=1
-    for k in [*HEIR,*COAT]:
-        for f in (A+f'mesh/{k}.amsh',A+f'textures/entity/{k}.png',*glob.glob(A+f'textures/entity/{k}_*.png')):
-            if os.path.exists(f):os.remove(f);n+=1
+    import kin20 # everybody else is out of boxes now, so no mesh is left
+    kin20.export()
+    for f in glob.glob(A+'mesh/*.amsh')+[A+f'textures/entity/{k}.png' for k in [*HEIR,*kin20.KIN,'sheen','sick_shell']]:
+        if os.path.exists(f):os.remove(f);n+=1
     for k in HEIR:
         for f in (A+f'items/{k}_spawn_egg.json',A+f'models/item/{k}_spawn_egg.json',A+f'textures/item/{k}_spawn_egg.png'):
             if os.path.exists(f):os.remove(f);n+=1
@@ -40,9 +44,9 @@ def run():
         o=json.load(open(f))
         for k in HEIR:o.pop('entity.arachnophobia_nightmare.'+k,0);o.pop(f'item.arachnophobia_nightmare.{k}_spawn_egg',0)
         for k,v in o.items():o[k]=re.sub(r'Арахнофоби[яюи]|Arachnophobia','Centraria',v)
-        J(f,o)
+        J(f,json.loads(snakes(json.dumps(o,ensure_ascii=False))))
     for f in glob.glob(A+'guide/*.json'):
-        o=json.loads(re.sub(r'Арахнофоби[яюи]|Arachnophobia','Centraria',open(f).read()));ids={N(k) for k in HEIR}
+        o=json.loads(re.sub(r'Арахнофоби[яюи]|Arachnophobia','Centraria',snakes(open(f).read())));ids={N(k) for k in HEIR}
         for ch in o:
             for l in ch['l']:l['x']=[q for q in l['x'] if not (q.get('m') in ids)]
             ch['l']=[l for l in ch['l'] if l['x']]

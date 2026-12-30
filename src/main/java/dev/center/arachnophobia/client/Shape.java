@@ -41,6 +41,8 @@ public final class Shape {
 		return e.squaredDistanceTo(c.player) < (reach + far + 2) * (reach + far + 2) && e.getBoundingBox().expand(far + .5).raycast(a, b).isPresent() || e.getBoundingBox().expand(far + .5).contains(a) && e.squaredDistanceTo(c.player) < (reach + far + 2) * (reach + far + 2);
 	}
 	static Shape fresh(Entity e) { Shape s = ALL.computeIfAbsent(e, k -> new Shape()); s.bones.clear(); s.frame = now; return s; }
+	/** The mob is drawn as somebody else: his body counts for it. */
+	static void lend(Entity drawn, Entity real) { Shape s = ALL.get(drawn); if (s != null) ALL.put(real, s); }
 	void add(double[] c, double[] u, double[] v, double[] w, int limb, boolean head) { bones.add(new Bone(c, u, v, w, limb, head)); }
 	/** A box of a model under the matrix it is drawn with, pixels. */
 	void add(Matrix4f m, float x0, float y0, float z0, float x1, float y1, float z1, int limb, boolean head) {

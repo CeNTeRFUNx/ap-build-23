@@ -16,7 +16,7 @@ import net.minecraft.client.render.entity.FlyingItemEntityRenderer;
 public class ArachnophobiaClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
-		Arachnophobia.TYPES.forEach((kind, type) -> EntityRendererRegistry.register(type, context -> kind.coat() == null ? new SpiderRenderer(context, kind) : new PixelBoss(context, kind)));
+		Arachnophobia.TYPES.forEach((kind, type) -> EntityRendererRegistry.register(type, context -> new PixelBoss(context, kind)));
 		Arachnophobia.CRITTERS.forEach((species, type) -> EntityRendererRegistry.register(type, context -> new CritterRenderer(context, species)));
 		EntityRendererRegistry.register(Arachnophobia.WEB_SHOT, context -> new FlyingItemEntityRenderer<>(context, 1.3f, true));
 		Gear.register(); Heavy.register(); Handy.register(); Cuddle.register(); Heavens.register(); Giant.register(); MotherSight.register(); ArachnoMenu.inGame(); Bench.register(); Yard.register();

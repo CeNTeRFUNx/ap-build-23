@@ -1,4 +1,9 @@
-# Centraria 2.0.0 (Fabric 1.21.4)
+# Centraria 2.1.0 (Fabric 1.21.4)
+
+## 2.1.0
+
+- 27 insects, scorpions, centipedes and snakes have box models of their own.
+- The 12 lords have bodies of their own instead of borrowed spiders.
 
 ## 2.0.0
 

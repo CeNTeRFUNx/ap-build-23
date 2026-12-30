@@ -4,7 +4,7 @@ import static dev.center.arachnophobia.Kind.Habitat.*;
 import static dev.center.arachnophobia.Kind.Skill.*;
 import static dev.center.arachnophobia.Kind.Tier.*;
 
-/** Every creature of the mod: stats live here, geometry lives in assets/.../mesh. */
+/** Every creature of the mod: stats live here, geometry lives in assets/.../fauna, drawn by tools/kin20.py. */
 public enum Kind {
 	SPIDERLING(COMMON, GROUND, 4, 1, .34, .45f, .3f, 16), STALKER(COMMON, GROUND, 28, 6, .36, 1.5f, .7f, 40), WIDOW(COMMON, GROUND, 18, 4, .30, .9f, .7f, 24),
 	TARANTULA(COMMON, GROUND, 44, 7, .25, 1.7f, 1.0f, 24), JUMPER(COMMON, GROUND, 16, 4, .34, .8f, .5f, 28), WEAVER(COMMON, GROUND, 22, 5, .28, 1.2f, .9f, 28, WEB),
@@ -15,8 +15,8 @@ public enum Kind {
 	CRYSTAL(COMMON, GROUND, 38, 7, .30, 1.4f, 1.1f, 28), EMBER(COMMON, GROUND, 40, 7, .29, 1.6f, 1.2f, 28, FIRE),
 	ANT(COMMON, GROUND, 16, 4, .33, .8f, .7f, 28), CENTIPEDE(COMMON, GROUND, 36, 6, .38, 1.2f, .8f, 32), MANTIS(COMMON, GROUND, 44, 10, .31, 1.5f, 2.4f, 32, LEAP), BEETLE(COMMON, GROUND, 70, 8, .22, 1.9f, 1.4f, 20, CHARGE), HORNET(COMMON, AIR, 18, 5, .34, .9f, .8f, 36),
 	EMPEROR(MINI, GROUND, 230, 11, .28, 3.4f, 2.0f, 40, VENOM, SLAM, CHARGE),
-	COLOSSUS(MINI, GROUND, 230, 11, .26, 4.0f, 4.6f, 40, SLAM, CHARGE), REAPER(MINI, GROUND, 250, 12, .33, 1.8f, 1.9f, 40, LEAP, CHARGE),
-	THOUSAND(MINI, GROUND, 260, 11, .38, 1.8f, 1.7f, 48, ROAR, BLINK), HIVE(MINI, GROUND, 220, 9, .22, 3.4f, 4.0f, 40, BROOD, VENOM), SKULLBACK(MINI, GROUND, 250, 10, .30, 2.4f, 2.0f, 40, CHARGE, ROAR),
+	COLOSSUS(MINI, GROUND, 230, 11, .26, 4.0f, 4.6f, 40, SLAM, CHARGE), REAPER(MINI, GROUND, 250, 12, .33, 1.9f, 3.2f, 40, LEAP, CHARGE),
+	THOUSAND(MINI, GROUND, 260, 11, .38, 2.2f, 2.4f, 48, ROAR, BLINK), HIVE(MINI, GROUND, 220, 9, .22, 3.4f, 4.0f, 40, BROOD, VENOM), SKULLBACK(MINI, GROUND, 250, 10, .30, 2.4f, 2.0f, 40, CHARGE, ROAR),
 	BROODMOTHER(BOSS, GROUND, 340, 11, .28, 3.2f, 3.4f, 56, BROOD, WEB, LEAP, SLAM), TWIN(BOSS, GROUND, 360, 11, .29, 4.0f, 3.6f, 56, VENOM, WEB, CHARGE, SLAM),
 	ABYSS(BOSS, GROUND, 320, 11, .30, 2.4f, 6.5f, 64, WEB, BLINK, ROAR, PULL), BONEKING(BOSS, GROUND, 420, 13, .27, 3.2f, 4.0f, 56, SLAM, RAIN, CHARGE, ROAR),
 	LEVIATHAN(COLOSSAL, WATER, 800, 17, .34, 7.0f, 5.5f, 96, CHARGE, PULL, ROAR, BROOD), SLEEPER(COLOSSAL, GROUND, 900, 18, .24, 6.0f, 6.0f, 80, SLAM, RAIN, LEAP, ROAR, BROOD),
@@ -44,13 +44,6 @@ public enum Kind {
 			case SPIDERLING, JUMPER, PEACOCK, FLOWERCRAB -> Critter.Species.DUST_SPIDER; case STALKER, NIGHTMARE, WOLFSPIDER -> Critter.Species.SHADOW_SPIDER; case WIDOW, REDRUMP, BELLYMAW -> Critter.Species.BLOOD_SPIDER;
 			case TARANTULA, LYNX -> Critter.Species.MOSS_SPIDER; case WEAVER, GOLDORB, WASPSPIDER -> Critter.Species.SILK_SPIDER; case ALBINO, SHELLSPIDER -> Critter.Species.BONE_SPIDER; case PUSTULE -> Critter.Species.VENOM_SPIDER;
 			case DUSKWING, HARVESTER -> Critter.Species.STORM_SPIDER; case DIVER, PONDSPIDER -> Critter.Species.BUBBLE_SPIDER; case BULWARK -> Critter.Species.TITAN_SPIDER; case LANTERN -> Critter.Species.GHOST_SPIDER; case CRYSTAL -> Critter.Species.AMETHYST_SPIDER; case EMBER -> Critter.Species.NETHER_SPIDER;
-			default -> null; };
-	}
-	/** Lords who were spiders keep their halls and their tricks and wear the coat of a box spider. */
-	public Critter.Species coat() {
-		return switch (this) {
-			case BROODMOTHER -> Critter.Species.TITAN_SPIDER; case TWIN -> Critter.Species.VENOM_SPIDER; case ABYSS -> Critter.Species.SCULK_SPIDER; case BONEKING -> Critter.Species.BONE_SPIDER; case HIVE -> Critter.Species.GILDED_SPIDER; case SKULLBACK -> Critter.Species.GHOST_SPIDER;
-			case COLOSSUS -> Critter.Species.MOSS_SPIDER; case REAPER -> Critter.Species.SHADOW_SPIDER; case THOUSAND -> Critter.Species.BLOOD_SPIDER; case LEVIATHAN -> Critter.Species.FROST_SPIDER; case SLEEPER -> Critter.Species.AMETHYST_SPIDER; case VOIDMOTHER -> Critter.Species.ENDER_SPIDER;
 			default -> null; };
 	}
 	/** Everybody who is still here. */

@@ -40,18 +40,20 @@ public class CritterRenderer extends MobEntityRenderer<Critter, CritterRenderer.
 	private record Breed(Model model, Identifier texture, Identifier glow) { }
 	private final java.util.List<Breed> breeds = new java.util.ArrayList<>();
 
-	public CritterRenderer(EntityRendererFactory.Context context, Critter.Species species) {
-		super(context, load(context, species, ""), species.width * .5f);
-		texture = Arachnophobia.id("textures/entity/fauna/" + species.id() + ".png");
-		Identifier glow = Arachnophobia.id("textures/entity/fauna/" + species.id() + "_glow.png");
+	public CritterRenderer(EntityRendererFactory.Context context, Critter.Species species) { this(context, species, species.id()); }
+	/** The file may be another's: species then says only how it moves. */
+	CritterRenderer(EntityRendererFactory.Context context, Critter.Species species, String file) {
+		super(context, load(context, species, file), species.width * .5f);
+		texture = Arachnophobia.id("textures/entity/fauna/" + file + ".png");
+		Identifier glow = Arachnophobia.id("textures/entity/fauna/" + file + "_glow.png");
 		breeds.add(new Breed(model, texture, glow));
-		for (int i = 2; context.getResourceManager().getResource(Arachnophobia.id("fauna/" + species.id() + "_" + i + ".json")).isPresent(); i++) { String n = "textures/entity/fauna/" + species.id() + "_" + i; breeds.add(new Breed(load(context, species, "_" + i), Arachnophobia.id(n + ".png"), Arachnophobia.id(n + "_glow.png"))); }
+		for (int i = 2; context.getResourceManager().getResource(Arachnophobia.id("fauna/" + file + "_" + i + ".json")).isPresent(); i++) { String n = "textures/entity/fauna/" + file + "_" + i; breeds.add(new Breed(load(context, species, file + "_" + i), Arachnophobia.id(n + ".png"), Arachnophobia.id(n + "_glow.png"))); }
 		addFeature(new Glow(this, breeds.stream().map(b -> RenderLayer.getEyes(b.glow)).toArray(RenderLayer[]::new))); addFeature(new Remains(this)); addFeature(new Sick(this));
 		if (species.mount()) addFeature(new Saddle(this)); if (species.porter()) addFeature(new Cargo(this));
 	}
 
-	private static Model load(EntityRendererFactory.Context context, Critter.Species species, String breed) {
-		Identifier file = Arachnophobia.id("fauna/" + species.id() + breed + ".json");
+	private static Model load(EntityRendererFactory.Context context, Critter.Species species, String name) {
+		Identifier file = Arachnophobia.id("fauna/" + name + ".json");
 		try (Reader in = context.getResourceManager().openAsReader(file)) {
 			JsonObject o = JsonParser.parseReader(in).getAsJsonObject();
 			ModelData data = new ModelData();
@@ -91,7 +93,7 @@ public class CritterRenderer extends MobEntityRenderer<Critter, CritterRenderer.
 	/** Bends under a beam. */
 	@Override
 	protected void scale(State s, MatrixStack matrices) {
-		if (s.species != null && s.species.size() != 1) { float z = s.species.size(); matrices.scale(z, z, z); }
+		if (s.species != null && size(s) != 1) { float z = size(s); matrices.scale(z, z, z); }
 		if (s.m == null || s.m.bent < .01) return;
 		float b = (float) s.m.bent, h = Math.min(1, (s.species.height < 1.3f ? .95f : 1.9f) / s.species.height), w = Math.min(1, 1.15f * .9f / s.species.width);
 		matrices.scale(1 - b * (1 - Math.max(.62f, w)), 1 - b * (1 - h), 1);
@@ -137,6 +139,8 @@ public class CritterRenderer extends MobEntityRenderer<Critter, CritterRenderer.
 	}
 
 	static void growth(int i, MatrixStack m, VertexConsumerProvider v, int light, int over) { Sick.GROWTH[i % 3].render(m, v.getBuffer(RenderLayer.getEntityCutoutNoCull(Sick.STALK)), light, over); }
+	private static float size(State s) { return s.m != null && s.m.size > 0 ? s.m.size : s.species.size(); }
+	private static Gibs.Way way(Critter.Species s, Object anim) { return anim instanceof Motion m && m.way != null ? m.way : way(s); }
 	static Gibs.Way way(Critter.Species s) {
 		return switch (s) {
 			case WRAITH, GHOST_SPIDER, SHADOW_SPIDER, FACELESS, VOIDWORM, VOIDHERALD, RIFTWALKER, CURSEDBOOK, VOIDRAY, BLACKNUN, ENDER_SPIDER -> Gibs.Way.DISSOLVE;
@@ -162,7 +166,7 @@ public class CritterRenderer extends MobEntityRenderer<Critter, CritterRenderer.
 		}
 	}
 	private static void remains(Critter e) {
-		Gibs.Way w = way(e.species);
+		Gibs.Way w = way(e.species, e.clientAnim);
 		net.minecraft.sound.SoundEvent s = switch (w) { case SHATTER -> net.minecraft.sound.SoundEvents.BLOCK_AMETHYST_CLUSTER_BREAK; case DISSOLVE -> net.minecraft.sound.SoundEvents.PARTICLE_SOUL_ESCAPE.value(); case COLLAPSE -> net.minecraft.sound.SoundEvents.ENTITY_SKELETON_DEATH; default -> e.species.health < 9 ? null : Arachnophobia.sound("splat"); };
 		if (s != null) e.getWorld().playSound(e.getX(), e.getY(), e.getZ(), s, e.getSoundCategory(), .9f, .8f + e.getRandom().nextFloat() * .3f, false);
 	}
@@ -172,7 +176,7 @@ public class CritterRenderer extends MobEntityRenderer<Critter, CritterRenderer.
 		@Override public void render(MatrixStack m, VertexConsumerProvider v, int light, State s, float a, float b) {
 			if (s.at == null) return;
 			if (s.drop != 0) for (int i = 0; i < 8; i++) if ((s.drop >> i & 1) != 0) { Model q = getContextModel(); ModelPart leg = q.parts.get("leg" + ((i >> 1) * 2 + ((i & 1) == 1 ? 0 : 1))); if (leg != null) { leg.visible = true; Gibs.boxes(q.getRootPart(), m, breeds.get(s.breed).texture, s.at.add(0, s.height * .5, 0), Gibs.Way.FALL, 1.4, light, "leg" + ((i >> 1) * 2 + ((i & 1) == 1 ? 0 : 1)), 0); leg.visible = false; } }
-			if (s.shatter) Gibs.boxes(getContextModel().getRootPart(), m, breeds.get(s.breed).texture, s.at.add(0, s.height * .15, 0), way(s.species), Math.max(.6, Math.sqrt(s.width) * 1.1), light, null, s.lost);
+			if (s.shatter) Gibs.boxes(getContextModel().getRootPart(), m, breeds.get(s.breed).texture, s.at.add(0, s.height * .15, 0), way(s.species, s.m), Math.max(.6, Math.sqrt(s.width) * 1.1), light, null, s.lost);
 		}
 	}
 	/** The rot that grows on the infected: a second skin of threads and stalks out of the head and the back. */
@@ -209,6 +213,7 @@ public class CritterRenderer extends MobEntityRenderer<Critter, CritterRenderer.
 
 	/** Weight and nerves: what no key frame knows, because it depends on where the body has just been. */
 	static final class Motion {
+		float size; double grown = 1; Gibs.Way way; // a borrowed body: its scale, how much wider than the species, how it falls apart
 		private final java.util.Random rnd;
 		private double t = Double.NaN, x, y, z, yaw, vx, vy, vz;
 		double lean, roll, drag, dragV, lift, liftV, squash, squashV, flinch, side = 1, air, slopeP, slopeR, sink, slopePV, slopeRV, carry, carryV, carryTo, pitchTo, rollTo, bent, glance, glanceTo, graze, grazeTo, chew, pace, next = 2;
@@ -217,7 +222,7 @@ public class CritterRenderer extends MobEntityRenderer<Critter, CritterRenderer.
 			if (rig.legs.isEmpty() && rig.spine.isEmpty()) return; if (stride == null) stride = new Stride(rig);
 			double now = (e.age + delta) / 20.0, dt = now - stept; stept = now; net.minecraft.util.math.Vec3d p = e.getLerpedPos(delta);
 			boolean stands = (e.isOnGround() || air < .5 && Math.abs(vy) < 6 || e.hasVehicle()) && !e.species.flies && !(e.isTouchingWater() && !e.isOnGround()) && hang < .1f && bent < .4;
-			stride.step(Double.isNaN(dt) ? -1 : dt, p.x, p.y, p.z, Math.toRadians(MathHelper.lerpAngleDegrees(delta, e.prevBodyYaw, e.bodyYaw)), e.species.size() * e.getScale() / 16.0, stands, near ? (x, y, z) -> under(e, x, y, z) : (x, y, z) -> y);
+			stride.step(Double.isNaN(dt) ? -1 : dt, p.x, p.y, p.z, Math.toRadians(MathHelper.lerpAngleDegrees(delta, e.prevBodyYaw, e.bodyYaw)), (size > 0 ? size : e.species.size()) * e.getScale() / 16.0, stands, near ? (x, y, z) -> under(e, x, y, z) : (x, y, z) -> y);
 		}
 		private static double under(Critter e, double x, double y, double z) {
 			net.minecraft.util.hit.BlockHitResult h = e.getWorld().raycast(new net.minecraft.world.RaycastContext(new net.minecraft.util.math.Vec3d(x, y + 1.25, z), new net.minecraft.util.math.Vec3d(x, y - 1.35, z), net.minecraft.world.RaycastContext.ShapeType.COLLIDER, net.minecraft.world.RaycastContext.FluidHandling.NONE, net.minecraft.block.ShapeContext.absent()));
@@ -267,7 +272,7 @@ public class CritterRenderer extends MobEntityRenderer<Critter, CritterRenderer.
 		}
 		/** Lies along stairs and slopes instead of floating over them. */
 		private void ground(Critter e, net.minecraft.util.math.Vec3d p, double fx, double fz, double speed) {
-			double l = Math.max(.35, e.species.width * .55), s = e.species.width * .34, f = height(e, p.x + fx * l, p.y, p.z + fz * l), b = height(e, p.x - fx * l, p.y, p.z - fz * l), a = height(e, p.x + fz * s, p.y, p.z - fx * s), r = height(e, p.x - fz * s, p.y, p.z + fx * s);
+			double l = Math.max(.35, e.species.width * grown * .55), s = e.species.width * grown * .34, f = height(e, p.x + fx * l, p.y, p.z + fz * l), b = height(e, p.x - fx * l, p.y, p.z - fz * l), a = height(e, p.x + fz * s, p.y, p.z - fx * s), r = height(e, p.x - fz * s, p.y, p.z + fx * s);
 			boolean two = e.species.height > e.species.width * 1.5; double k = two ? .25 : .85;
 			if (speed < .25) { f = Math.min(f, 0); a = Math.min(a, 0); r = Math.min(r, 0); b = Math.min(b, 0); } // standing next to a step is not climbing it
 			pitchTo = (-Math.max(-.62, Math.min(.62, Math.atan2(f - b, l * 2))) * k); rollTo = (Math.max(-.4, Math.min(.4, Math.atan2(r - a, s * 2))) * k * .8);
@@ -332,7 +337,7 @@ public class CritterRenderer extends MobEntityRenderer<Critter, CritterRenderer.
 		private static double[] turn(ModelPart p) { return Stride.turn(p.pitch, p.yaw, p.roll); }
 		/** Last of all: the spine follows the way the head went, and every foot goes where it stands. */
 		private void plant(State s) {
-			Motion m = s.m; if (m == null || m.stride == null || s.asleep || s.death > 0) return; double k = s.species.size() * s.baseScale / 16.0;
+			Motion m = s.m; if (m == null || m.stride == null || s.asleep || s.death > 0) return; double k = size(s) * s.baseScale / 16.0;
 			if (!rig.spine.isEmpty()) { double[][] b = m.stride.bends(k); parts.get("body").pivotY -= (float) m.stride.front(k); for (int i = 0; i < b.length; i++) { ModelPart p = parts.get(rig.spine.get(i)); p.pitch += (float) b[i][0]; p.yaw += (float) b[i][1]; p.roll += (float) b[i][2]; } }
 			float w = (float) m.stride.weight(); if (rig.legs.isEmpty() || w < .01f) return;
 			Map<String, double[][]> frames = new HashMap<>();
@@ -390,7 +395,7 @@ public class CritterRenderer extends MobEntityRenderer<Critter, CritterRenderer.
 				if (s.asleep) { parts.get("lid").pitch = 0; parts.get("body").pivotY += 6; return; }
 			}
 			else if (s.asleep) return; // a statue
-			float step = s.limbFrequency * .6662f / Math.max(s.species.lap() || s.species.cat() ? 1 : .6f, s.species.size()), amp = Math.min(1, s.limbAmplitudeMultiplier);
+			float step = s.limbFrequency * .6662f / Math.max(s.species.lap() || s.species.cat() ? 1 : .6f, size(s)), amp = Math.min(1, s.limbAmplitudeMultiplier);
 			for (Wave w : idle) w.add(s.age, s.species.bird() ? 1 - s.sit * .96f : 1);
 			if (amp > .01f) { for (Wave w : walk) w.add(step, amp); if (s.m != null && m_(s) < .99f) for (Wave w : steps) w.add(step, amp * (1 - m_(s))); }
 			int clip = s.species.mini ? s.clip - 1 : 0;
