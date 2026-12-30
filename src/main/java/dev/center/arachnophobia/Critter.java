@@ -717,7 +717,7 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 		if (sheared > 0) sheared--;
 		if (species.golem()) { if (post == null) post = getBlockPos(); if (age % 40 == 1) setPositionTarget(post, 34); if (age % 60 == 0 && getHealth() < getMaxHealth() && getTarget() == null) heal(2); }
 		if (species.traits() != null) live(world, species.traits());
-		if (species == Species.SILKCALLER && getTarget() != null && age % 180 == 0 && world.getEntitiesByClass(SpiderMob.class, getBoundingBox().expand(14), e -> e.kind == Kind.SPIDERLING).size() < 5) { world.sendEntityStatus(this, (byte) 100); playSound(SoundEvents.ENTITY_EVOKER_PREPARE_SUMMON, 1, 1.2f); Fx.at(world, Fx.Kind.RUNE, Fx.WEB, getPos(), 2.4, 20); for (int i = 0; i < 2; i++) { SpiderMob s = Fear.spawn(world, Kind.SPIDERLING, getX() + random.nextDouble() * 2 - 1, getY() + .3, getZ() + random.nextDouble() * 2 - 1, null); if (s != null) s.setTarget(getTarget()); } }
+		if (species == Species.SILKCALLER && getTarget() != null && age % 180 == 0 && world.getEntitiesByClass(Critter.class, getBoundingBox().expand(14), e -> e.species == Species.DUST_SPIDER).size() < 5) { world.sendEntityStatus(this, (byte) 100); playSound(SoundEvents.ENTITY_EVOKER_PREPARE_SUMMON, 1, 1.2f); Fx.at(world, Fx.Kind.RUNE, Fx.WEB, getPos(), 2.4, 20); for (int i = 0; i < 2; i++) { SpiderMob s = Fear.spawn(world, Kind.SPIDERLING, getX() + random.nextDouble() * 2 - 1, getY() + .3, getZ() + random.nextDouble() * 2 - 1, null); if (s != null) s.setTarget(getTarget()); } }
 		if (species == Species.KRAKEN_ARM) { arm(world); return; }
 		if (feat(world)) return;
 		if (nature(world)) return;

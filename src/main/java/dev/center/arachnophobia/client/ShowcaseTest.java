@@ -257,7 +257,6 @@ public class ShowcaseTest implements FabricClientGameTest {
 		server.runOnServer(s -> { var p = s.getPlayerManager().getPlayerList().getFirst(); BlockPos at = new BlockPos(0, -60, 0); s.getOverworld().getBlockState(at).onUseWithItem(net.minecraft.item.ItemStack.EMPTY, s.getOverworld(), p, net.minecraft.util.Hand.MAIN_HAND, new net.minecraft.util.hit.BlockHitResult(at.toCenterPos(), net.minecraft.util.math.Direction.UP, at, false)); });
 		film(context, "zz_altar", 120);
 		shot(context, "altar_after");
-		context.runOnClient(c -> Overlay.scare(1));
 		context.waitTicks(4);
 		shot(context, "scare");
 		context.waitTicks(25);
@@ -512,7 +511,7 @@ public class ShowcaseTest implements FabricClientGameTest {
 			for (int i = 0; i < 4; i++) {
 				BlockPos from = new BlockPos(i * 900, 60, i * 700), at = server.computeOnServer(s -> s.getOverworld().locateStructure(net.minecraft.registry.tag.StructureTags.MINESHAFT, from, 60, false)); if (at == null) continue;
 				server.runCommand("tp @a " + at.getX() + " 90 " + at.getZ()); context.waitTicks(260); settle(context, game); context.waitTicks(60);
-				List<BlockPos> nests = server.computeOnServer(s -> { List<BlockPos> l = new ArrayList<>(); ServerWorld w = s.getOverworld(); for (int x = -4; x <= 4; x++) for (int z = -4; z <= 4; z++) { var ch = w.getChunk((at.getX() >> 4) + x, (at.getZ() >> 4) + z); if (ch.getStructureReferences().keySet().stream().noneMatch(k -> k instanceof net.minecraft.world.gen.structure.MineshaftStructure)) continue; BlockPos.Mutable p = new BlockPos.Mutable(); for (int a = 0; a < 16; a++) for (int b = 0; b < 16; b++) for (int y = -58; y < 66; y++) if (ch.getBlockState(p.set(ch.getPos().getStartX() + a, y, ch.getPos().getStartZ() + b)).isOf(dev.center.arachnophobia.Content.BROOD_NEST)) l.add(p.toImmutable()); } return l; });
+				java.util.List<BlockPos> nests = server.computeOnServer(s -> { java.util.List<BlockPos> l = new java.util.ArrayList<>(); ServerWorld w = s.getOverworld(); for (int x = -4; x <= 4; x++) for (int z = -4; z <= 4; z++) { var ch = w.getChunk((at.getX() >> 4) + x, (at.getZ() >> 4) + z); if (ch.getStructureReferences().keySet().stream().noneMatch(k -> k instanceof net.minecraft.world.gen.structure.MineshaftStructure)) continue; BlockPos.Mutable p = new BlockPos.Mutable(); for (int a = 0; a < 16; a++) for (int b = 0; b < 16; b++) for (int y = -58; y < 66; y++) if (ch.getBlockState(p.set(ch.getPos().getStartX() + a, y, ch.getPos().getStartZ() + b)).isOf(dev.center.arachnophobia.Content.BROOD_NEST)) l.add(p.toImmutable()); } return l; });
 				all += nests.size(); System.out.println("[Proof] mine at " + at + " nests " + nests);
 				for (BlockPos n : nests) { if (shown++ > 5) break; server.runCommand("tp @a " + (n.getX() + 4.5) + " " + (n.getY() + 1) + " " + (n.getZ() + .5) + " 90 14"); server.runCommand("effect give @a night_vision 999 0 true"); context.waitTicks(60); shot(context, "mine_" + shown); }
 			}
