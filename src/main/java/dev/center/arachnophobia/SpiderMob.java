@@ -193,8 +193,12 @@ public class SpiderMob extends SpiderEntity implements Combat.Limbed, Plague.Hos
 	@Override public void sicken() { if (sick()) return; dataTracker.set(FLAGS, (byte) (dataTracker.get(FLAGS) | 8)); Plague.strengthen(this); setHealth(getMaxHealth()); }
 	@Override public int lost() { return dataTracker.get(LOST); }
 	@Override public void lose(int mask) { dataTracker.set(LOST, mask); }
-	@Override public float[] pairs() { return null; } // box bodies keep their legs
-	@Override public int arms() { return Limbs.ARMS.getOrDefault(kind, 0); }
+	private static final float[] THREE = {40, 88, 142}, FOUR = {36, 72, 108, 144}, TWO = {52, 134};
+	/** As many pairs as the body in tools/kin20.py stands on; null: no legs, or none that come off. */
+	@Override public float[] pairs() {
+		return kind.centipede() ? null : switch (kind) { case COLOSSUS, REAPER, LEVIATHAN, SLEEPER, TWIN -> null; case BONEKING, MANTIS, ORCHIDMANTIS, GHOSTMANTIS, MANTISDRAGON -> TWO; case BROODMOTHER, THOUSAND, EMPEROR, STINGER -> FOUR; default -> THREE; };
+	}
+	@Override public int arms() { return 0; }
 	@Override public float[] wounds() { return wounds; }
 	@Override public int regrows() { return isDormant() ? 0 : switch (kind) { case ALBINO, SHELLSPIDER, REDRUMP, TARANTULA -> 260; case CRYSTAL, WEAVER, GOLDORB -> 200; case BROODMOTHER, ANTQUEEN, TWIN, MANTISDRAGON -> 320; case VOIDMOTHER, ABYSS -> 220; default -> isTame() ? 400 : 0; }; }
 	private float charge;

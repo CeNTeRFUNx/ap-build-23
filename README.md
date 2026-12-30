@@ -1,4 +1,10 @@
-# Centraria 2.1.0 (Fabric 1.21.4)
+# Centraria 2.2.0 (Fabric 1.21.4)
+
+## 2.2.0
+
+- The 17 lords of the halls drawn again, each with moves and a death of its own.
+- Insects, scorpions and snakes with finer shells, joints and eyes.
+- Legs come off again; small ones lie flat against the wall they climb.
 
 ## 2.1.0
 

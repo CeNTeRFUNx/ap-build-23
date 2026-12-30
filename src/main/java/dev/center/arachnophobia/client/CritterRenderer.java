@@ -33,7 +33,7 @@ import net.minecraft.util.math.MathHelper;
 
 /** Box mobs. Geometry comes from assets/.../fauna/*.json, animation from the names of the parts. */
 public class CritterRenderer extends MobEntityRenderer<Critter, CritterRenderer.State, CritterRenderer.Model> {
-	public static class State extends LivingEntityRenderState { float attack, since, sinceWas; int clip, clipWas; boolean angry, asleep, saddled, laden, sick; float hang, sit; int lost, drop, light; boolean shatter, gone, inside; int breed; net.minecraft.util.math.Vec3d at; Critter.Species species; Motion m; float death; }
+	public static class State extends LivingEntityRenderState { float attack, since, sinceWas; int clip, clipWas; boolean angry, asleep, saddled, laden, sick; float hang, sit, climb; int limbs, lost, drop, light; boolean shatter, gone, inside; int breed; net.minecraft.util.math.Vec3d at; Critter.Species species; Motion m; float death; }
 
 	private final Identifier texture;
 	/** Creatures of one kind that are not built alike: the same animal, other models and coats. */
@@ -105,24 +105,25 @@ public class CritterRenderer extends MobEntityRenderer<Critter, CritterRenderer.
 	@Override public Identifier getTexture(State state) { return breeds.get(state.breed).texture; }
 	@Override public void render(State s, MatrixStack m, VertexConsumerProvider v, int light) { model = breeds.get(s.breed).model; super.render(s, m, v, light); }
 	/** Under a ceiling the frame walks with its belly up. */
-	@Override protected void setupTransforms(State s, MatrixStack m, float yaw, float base) { super.setupTransforms(s, m, yaw, base); if (s.hang > .002f) { m.translate(0, s.height * .5f, 0); m.multiply(net.minecraft.util.math.RotationAxis.POSITIVE_Z.rotationDegrees(180 * MathHelper.clamp(s.hang, 0, 1))); m.translate(0, -s.height * .5f, 0); } }
+	@Override protected void setupTransforms(State s, MatrixStack m, float yaw, float base) { super.setupTransforms(s, m, yaw, base); if (s.hang > .002f) { m.translate(0, s.height * .5f, 0); m.multiply(net.minecraft.util.math.RotationAxis.POSITIVE_Z.rotationDegrees(180 * MathHelper.clamp(s.hang, 0, 1))); m.translate(0, -s.height * .5f, 0); }
+		if (s.climb > .002f) { m.translate(0, s.height * .5f, 0); m.multiply(net.minecraft.util.math.RotationAxis.POSITIVE_X.rotationDegrees(90 * s.climb)); m.translate(0, -s.height * .5f, 0); } } // belly to the wall
 
 	@Override
 	public void updateRenderState(Critter e, State s, float delta) {
 		s.breed = breeds.size() < 2 ? 0 : Math.floorMod(e.getUuid().hashCode(), breeds.size()); model = breeds.get(s.breed).model;
 		super.updateRenderState(e, s, delta);
-		s.species = e.species; s.angry = e.isAttacking();
+		s.species = e.species; s.angry = e.isAttacking(); s.limbs = e.clientAnim instanceof Motion m && m.size > 0 ? m.limbs : e.species.arachnid() ? 8 : 0;
 		float a = (e.age + delta - e.attackAge) / 9f;
 		s.attack = a >= 0 && a < 1 ? MathHelper.sin(a * MathHelper.PI) : 0;
 		s.since = e.age + delta - e.attackAge; s.clip = e.clip; s.clipWas = e.clipWas; s.sinceWas = e.age + delta - e.clipAge; s.asleep = e.asleep();
 		s.laden = e.laden(); s.saddled = e.saddled() && !e.species.exo(); if (e.species == Critter.Species.EXO_SPIDER) { long now = System.nanoTime(); float dt = Math.min(.1f, (now - e.hangAt) / 1e9f); e.hangAt = now; e.hang += ((e.hangs() ? 1 : 0) - e.hang) * Math.min(1, dt * 7); s.hang = e.hang; } else s.hang = 0; s.death = e.deathTime > 0 ? e.deathTime + delta : 0;
-		if (e.staged() && s.death > 0) { s.deathTime = 0; s.hurt = s.death < 8; cues(e); } // mini bosses go down on their knees instead of tipping over, see Model.fall
+		if (scene(e) && s.death > 0) { s.deathTime = 0; s.hurt = s.death < 8; cues(e); } // mini bosses go down on their knees instead of tipping over, see Model.fall
 		{ long now = System.nanoTime(); float dt = Math.min(.1f, (now - e.sitAt) / 1e9f); e.sitAt = now; e.sit += ((e.stays() && !e.hasPassengers() || e.species.bird() && (e.isOnGround() || e.isTouchingWater()) ? 1 : 0) - e.sit) * Math.min(1, dt * 7); s.sit = e.sit; }
 		int lost = e.lost(); s.drop = e.lostSeen < 0 || !e.isAlive() ? 0 : lost & ~e.lostSeen; e.lostSeen = lost; s.lost = lost & ~s.drop; s.at = e.getLerpedPos(delta);
 		net.minecraft.client.MinecraftClient mc = net.minecraft.client.MinecraftClient.getInstance(); s.inside = e.species.exo() && mc.player != null && mc.player.getVehicle() == e && mc.options.getPerspective().isFirstPerson() && mc.getCameraEntity() == mc.player;
 		s.sick = e.sick() && !e.species.rot(); s.shatter = false; s.gone = false;
 		if (e.deathTime == 0) e.gone = false;
-		if (Config.I.gibs && !e.gone && e.deathTime >= (e.staged() ? Critter.SCENE - 4 : 9) && e.getWorld() instanceof net.minecraft.client.world.ClientWorld) { e.gone = true; s.shatter = true; remains(e); }
+		if (Config.I.gibs && !e.gone && e.deathTime >= (scene(e) ? Critter.SCENE - 4 : 9) && e.getWorld() instanceof net.minecraft.client.world.ClientWorld) { e.gone = true; s.shatter = true; remains(e); }
 		else if (e.gone) { s.invisible = true; s.invisibleToPlayer = true; s.gone = true; }
 		if (!(e.clientAnim instanceof Motion)) e.clientAnim = new Motion(e.getId());
 		s.m = (Motion) e.clientAnim; s.m.follow(e, delta, s.squaredDistanceToCamera < 40 * 40); if (e.hasPassengers() && !e.species.exo()) dev.center.arachnophobia.client.Saddle.beast(e, s.m); s.m.walk(getModel().rig, e, delta, s.squaredDistanceToCamera < 40 * 40, s.hang); shape(e, s);
@@ -133,12 +134,13 @@ public class CritterRenderer extends MobEntityRenderer<Critter, CritterRenderer.
 		if (s.gone || s.invisible || !Shape.wanted(e, Math.max(1.5, s.species.width * 1.2))) return; Shape h = Shape.fresh(e); Model q = getModel(); q.setAngles(s); MatrixStack m = new MatrixStack();
 		m.scale(s.baseScale, s.baseScale, s.baseScale); setupTransforms(s, m, s.bodyYaw, s.baseScale); m.scale(-1, -1, 1); scale(s, m); m.translate(0, -1.501f, 0);
 		q.getRootPart().forEachCuboid(m, (at, path, i, c) -> {
-			if (path.contains("wing") || path.contains("hind") || path.contains("cape") || path.contains("rags") || cut(path, s.lost)) return; int k = path.indexOf("leg"); boolean leg = s.species.arachnid() && k >= 0 && k + 3 < path.length() && Character.isDigit(path.charAt(k + 3)); int n = leg ? path.charAt(k + 3) - '0' : 0;
+			if (path.contains("wing") || path.contains("hind") || path.contains("cape") || path.contains("rags") || cut(path, s.lost)) return; int k = path.indexOf("leg"); boolean leg = s.limbs > 0 && k >= 0 && k + 3 < path.length() && Character.isDigit(path.charAt(k + 3)); int n = leg ? path.charAt(k + 3) - '0' : 0;
 			h.add(at.getPositionMatrix(), c.minX, c.minY, c.minZ, c.maxX, c.maxY, c.maxZ, leg ? n / 2 * 2 + (n % 2 == 0 ? 1 : 0) : -1, path.contains("head") || path.contains("jaw"));
 		});
 	}
 
 	static void growth(int i, MatrixStack m, VertexConsumerProvider v, int light, int over) { Sick.GROWTH[i % 3].render(m, v.getBuffer(RenderLayer.getEntityCutoutNoCull(Sick.STALK)), light, over); }
+	private static boolean scene(Critter e) { return e.staged() || e.clientAnim instanceof Motion m && m.scene; }
 	private static float size(State s) { return s.m != null && s.m.size > 0 ? s.m.size : s.species.size(); }
 	private static Gibs.Way way(Critter.Species s, Object anim) { return anim instanceof Motion m && m.way != null ? m.way : way(s); }
 	static Gibs.Way way(Critter.Species s) {
@@ -213,7 +215,7 @@ public class CritterRenderer extends MobEntityRenderer<Critter, CritterRenderer.
 
 	/** Weight and nerves: what no key frame knows, because it depends on where the body has just been. */
 	static final class Motion {
-		float size; double grown = 1; Gibs.Way way; // a borrowed body: its scale, how much wider than the species, how it falls apart
+		float size; double grown = 1; Gibs.Way way; int limbs; boolean scene; // a borrowed body: its scale, how much wider than the species, how it falls apart, legs that come off, whether it has moves and a death of its own
 		private final java.util.Random rnd;
 		private double t = Double.NaN, x, y, z, yaw, vx, vy, vz;
 		double lean, roll, drag, dragV, lift, liftV, squash, squashV, flinch, side = 1, air, slopeP, slopeR, sink, slopePV, slopeRV, carry, carryV, carryTo, pitchTo, rollTo, bent, glance, glanceTo, graze, grazeTo, chew, pace, next = 2;
@@ -398,7 +400,7 @@ public class CritterRenderer extends MobEntityRenderer<Critter, CritterRenderer.
 			float step = s.limbFrequency * .6662f / Math.max(s.species.lap() || s.species.cat() ? 1 : .6f, size(s)), amp = Math.min(1, s.limbAmplitudeMultiplier);
 			for (Wave w : idle) w.add(s.age, s.species.bird() ? 1 - s.sit * .96f : 1);
 			if (amp > .01f) { for (Wave w : walk) w.add(step, amp); if (s.m != null && m_(s) < .99f) for (Wave w : steps) w.add(step, amp * (1 - m_(s))); }
-			int clip = s.species.mini ? s.clip - 1 : 0;
+			int clip = s.species.mini || s.m != null && s.m.scene ? s.clip - 1 : 0;
 			if (s.since >= 0 && clip >= 0 && clip < clips.size()) for (Track t : clips.get(clip)) t.add(s.since, 1);
 			int was = s.clipWas - 1; float fade = 1 - s.since / 6; if (s.species.mini && fade > 0 && fade <= 1 && was >= 0 && was < clips.size()) for (Track t : clips.get(was)) t.add(s.sinceWas - s.since, fade * fade * (3 - 2 * fade)); // a blow grows out of the one before it
 			if (s.sit > .01f) for (Track t : pose) t.hold(s.sit);
@@ -459,7 +461,7 @@ public class CritterRenderer extends MobEntityRenderer<Critter, CritterRenderer.
 		@Override
 		public void setAngles(State s) {
 			super.setAngles(s); if (exo) for (Map.Entry<String, ModelPart> e : parts.entrySet()) { String n = e.getKey(); if (!n.isEmpty()) e.getValue().hidden = s.inside && !n.startsWith("leg") && !n.startsWith("shin"); } // from the seat one sees the legs working below and nothing in front of the eyes
-			if (s.species != null && s.species.arachnid()) for (int i = 0; i < 8; i++) { ModelPart p = parts.get("leg" + ((i >> 1) * 2 + ((i & 1) == 1 ? 0 : 1))); if (p != null) p.visible = (s.lost >> i & 1) == 0; }
+			for (int i = 0; i < s.limbs; i++) { ModelPart p = parts.get("leg" + ((i >> 1) * 2 + ((i & 1) == 1 ? 0 : 1))); if (p != null) p.visible = (s.lost >> i & 1) == 0; }
 			if (!exo) crumbs(s);
 			if (data) { animate(s); body(s); if (s.death <= 0 || end.isEmpty()) plant(s); return; }
 			float walk = s.limbFrequency * .6662f, amp = Math.min(1, s.limbAmplitudeMultiplier), t = s.age;
