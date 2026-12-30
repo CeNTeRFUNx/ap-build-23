@@ -1,5 +1,5 @@
 plugins { id 'net.fabricmc.fabric-loom-remap' version "${loom_version}" }
-base { archivesName = 'arachnophobia' }
+base { archivesName = 'centraria' }
 loom {
 	runs {
 		clientTest {
