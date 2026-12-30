@@ -23,21 +23,13 @@ public final class Overlay {
 	private Overlay() { }
 
 	private static final Identifier VIGNETTE = Arachnophobia.id("textures/gui/vignette.png"), WEB = Arachnophobia.id("textures/gui/web_corner.png");
-	private static final int SCARE_MS = 950;
-	private static long scareAt = -10_000;
-	private static int face;
 	private static final Map<UUID, float[]> SHOWN = new HashMap<>();
 
 	private static long titleAt = -10_000;
 	private static Text title;
 	static void title(Text t) { title = t; titleAt = Util.getMeasuringTimeMs(); }
 
-	static void scare(int f) {
-		if (!Config.I.scares) return;
-		face = Math.floorMod(f, 4); scareAt = Util.getMeasuringTimeMs();
-		MinecraftClient.getInstance().getSoundManager().play(PositionedSoundInstance.master(Arachnophobia.sound("scare"), 1f, Config.I.scareVolume));
-		Cinema.bump(1.6f);
-	}
+
 
 	static void whisper(int line) { Pages.whisper(line); }
 
@@ -70,14 +62,7 @@ public final class Overlay {
 			c.getMatrices().pop();
 		}
 		Pages.overlay(c, w, h);
-		Scares.overlay(c, w, h);
-		float t = (Util.getMeasuringTimeMs() - scareAt) / (float) SCARE_MS;
-		if (t >= 0 && t < 1) { // it does not fade in: it is simply there
-			float in = Math.min(1, t * 9), zoom = .72f + .55f * (float) Math.pow(in, .5) + t * .22f, a = t > .72f ? 1 - (t - .72f) / .28f : 1;
-			c.fill(0, 0, w, h, ColorHelper.getArgb((int) (a * 235), 2, 0, 0));
-			int s = Math.round(Math.max(w, h) * zoom), jx = Math.round((float) Math.sin(t * 60) * 3 * (1 - t)), jy = Math.round((float) Math.cos(t * 73) * 3 * (1 - t));
-			c.drawTexture(RenderLayer::getGuiTexturedOverlay, Arachnophobia.id("textures/gui/scare" + face + ".png"), (w - s) / 2 + jx, (h - s) / 2 + jy, 0, 0, s, s, s, s, white(a));
-		}
+
 	}
 
 	// ---- boss bars

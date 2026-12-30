@@ -160,7 +160,7 @@ public final class Materials {
 		private static void draw(ItemStack s, net.minecraft.util.math.random.Random r) {
 			Kind[] k = {Kind.TARANTULA, Kind.WIDOW, Kind.JUMPER, Kind.WEAVER, Kind.STALKER, Kind.ALBINO, Kind.SPINE, Kind.LANTERN, Kind.BELLYMAW, Kind.STINGER, Kind.MANTIS, Kind.CENTIPEDE, Kind.HARVESTER, Kind.CRYSTAL, Kind.EMBER, Kind.NIGHTMARE, Kind.REAPER, Kind.EMPEROR, Kind.SKULLBACK};
 			Kind who = k[r.nextInt(k.length)]; int need = who.boss ? 1 : who.health > 40 ? 4 + r.nextInt(3) : 7 + r.nextInt(6);
-			NbtCompound n = new NbtCompound(); n.putString("who", Registries.ENTITY_TYPE.getId(Arachnophobia.TYPES.get(who)).toString()); n.putInt("need", need); n.putInt("done", 0); n.putBoolean("boss", who.boss);
+			NbtCompound n = new NbtCompound(); n.putString("who", Registries.ENTITY_TYPE.getId(Arachnophobia.type(who)).toString()); n.putInt("need", need); n.putInt("done", 0); n.putBoolean("boss", who.boss);
 			s.set(DataComponentTypes.CUSTOM_DATA, NbtComponent.of(n));
 		}
 		private static NbtCompound data(ItemStack s) { return s.getOrDefault(DataComponentTypes.CUSTOM_DATA, NbtComponent.DEFAULT).copyNbt(); }

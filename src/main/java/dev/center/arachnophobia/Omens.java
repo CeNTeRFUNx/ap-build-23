@@ -96,7 +96,7 @@ public final class Omens {
 		if (w.getEntitiesByClass(MobEntity.class, new net.minecraft.util.math.Box(home).expand(60), e -> e.getCommandTags().contains("omen")).size() >= 11 + 3 * Math.min(4, w.getPlayers().size())) return;
 		for (int i = 0; i < 2; i++) {
 			double a = w.random.nextDouble() * 6.283, d = 20 + w.random.nextInt(12); BlockPos b = w.getTopPosition(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, new BlockPos((int) (home.getX() + Math.cos(a) * d), 0, (int) (home.getZ() + Math.sin(a) * d))); if (!w.getFluidState(b.down()).isEmpty()) continue;
-			Object k = BLACK[w.random.nextInt(BLACK.length)]; EntityType<?> type = k instanceof Kind q ? Arachnophobia.TYPES.get(q) : Arachnophobia.CRITTERS.get((Critter.Species) k); if (type == null || !(type.create(w, SpawnReason.EVENT) instanceof MobEntity m)) continue;
+			Object k = BLACK[w.random.nextInt(BLACK.length)]; EntityType<?> type = k instanceof Kind q ? Arachnophobia.type(q) : Arachnophobia.CRITTERS.get((Critter.Species) k); if (type == null || !(type.create(w, SpawnReason.EVENT) instanceof MobEntity m)) continue;
 			m.refreshPositionAndAngles(b.getX() + .5, b.getY(), b.getZ() + .5, w.random.nextFloat() * 360, 0); if (!w.isSpaceEmpty(m)) continue; m.addCommandTag("omen"); m.setTarget(p); w.spawnEntity(m);
 		}
 	}
@@ -110,7 +110,7 @@ public final class Omens {
 		int n = now == Omen.SWARM ? 5 : 3;
 		for (int i = 0; i < n; i++) {
 			double a = w.random.nextDouble() * 6.283, d = now == Omen.SPIDER_RAIN ? 4 + w.random.nextInt(14) : 22 + w.random.nextInt(12); int x = (int) (p.getX() + Math.cos(a) * d), z = (int) (p.getZ() + Math.sin(a) * d); BlockPos b = w.getTopPosition(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, new BlockPos(x, 0, z)); if (!w.getFluidState(b.down()).isEmpty()) continue;
-			EntityType<?> type = switch (now) { case SWARM -> i == 0 ? Arachnophobia.TYPES.get(Kind.FIREANT) : i == 1 ? Arachnophobia.TYPES.get(Kind.HORNET) : Arachnophobia.TYPES.get(Kind.ANT); case SPIDER_RAIN -> i == 0 && w.random.nextInt(3) == 0 ? Arachnophobia.CRITTERS.get(Critter.Species.SILK_SPIDER) : Arachnophobia.TYPES.get(Kind.SPIDERLING); case MOTH_ECLIPSE -> Arachnophobia.CRITTERS.get(MOTHS.get(w.random.nextInt(3))); default -> i == 0 ? Arachnophobia.CRITTERS.get(Critter.Species.BLOOD_SPIDER) : i == 1 ? EntityType.ZOMBIE : EntityType.SPIDER; };
+			EntityType<?> type = switch (now) { case SWARM -> i == 0 ? Arachnophobia.type(Kind.FIREANT) : i == 1 ? Arachnophobia.type(Kind.HORNET) : Arachnophobia.type(Kind.ANT); case SPIDER_RAIN -> i == 0 && w.random.nextInt(3) == 0 ? Arachnophobia.CRITTERS.get(Critter.Species.SILK_SPIDER) : Arachnophobia.type(Kind.SPIDERLING); case MOTH_ECLIPSE -> Arachnophobia.CRITTERS.get(MOTHS.get(w.random.nextInt(3))); default -> i == 0 ? Arachnophobia.CRITTERS.get(Critter.Species.BLOOD_SPIDER) : i == 1 ? EntityType.ZOMBIE : EntityType.SPIDER; };
 			if (type == null || !(type.create(w, SpawnReason.EVENT) instanceof MobEntity m)) continue;
 			m.refreshPositionAndAngles(b.getX() + .5, now == Omen.SPIDER_RAIN ? b.getY() + 14 + w.random.nextInt(8) : b.getY(), b.getZ() + .5, w.random.nextFloat() * 360, 0); if (!w.isSpaceEmpty(m)) continue; m.addCommandTag("omen");
 			if (now == Omen.SPIDER_RAIN) m.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOW_FALLING, 400, 0, true, false)); if (now == Omen.BLOOD_MOON) m.addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, 12000, 0, true, false));

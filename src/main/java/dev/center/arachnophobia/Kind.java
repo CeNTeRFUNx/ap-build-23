@@ -38,6 +38,24 @@ public enum Kind {
 		Skill(int warn) { this.warn = warn; }
 	}
 
+	/** The lifelike spiders went to a mod of their own; whoever asks for one gets this box spider. Null: still an animal of this mod. */
+	public Critter.Species heir() {
+		return switch (this) {
+			case SPIDERLING, JUMPER, PEACOCK, FLOWERCRAB -> Critter.Species.DUST_SPIDER; case STALKER, NIGHTMARE, WOLFSPIDER -> Critter.Species.SHADOW_SPIDER; case WIDOW, REDRUMP, BELLYMAW -> Critter.Species.BLOOD_SPIDER;
+			case TARANTULA, LYNX -> Critter.Species.MOSS_SPIDER; case WEAVER, GOLDORB, WASPSPIDER -> Critter.Species.SILK_SPIDER; case ALBINO, SHELLSPIDER -> Critter.Species.BONE_SPIDER; case PUSTULE -> Critter.Species.VENOM_SPIDER;
+			case DUSKWING, HARVESTER -> Critter.Species.STORM_SPIDER; case DIVER, PONDSPIDER -> Critter.Species.BUBBLE_SPIDER; case BULWARK -> Critter.Species.TITAN_SPIDER; case LANTERN -> Critter.Species.GHOST_SPIDER; case CRYSTAL -> Critter.Species.AMETHYST_SPIDER; case EMBER -> Critter.Species.NETHER_SPIDER;
+			default -> null; };
+	}
+	/** Lords who were spiders keep their halls and their tricks and wear the coat of a box spider. */
+	public Critter.Species coat() {
+		return switch (this) {
+			case BROODMOTHER -> Critter.Species.TITAN_SPIDER; case TWIN -> Critter.Species.VENOM_SPIDER; case ABYSS -> Critter.Species.SCULK_SPIDER; case BONEKING -> Critter.Species.BONE_SPIDER; case HIVE -> Critter.Species.GILDED_SPIDER; case SKULLBACK -> Critter.Species.GHOST_SPIDER;
+			case COLOSSUS -> Critter.Species.MOSS_SPIDER; case REAPER -> Critter.Species.SHADOW_SPIDER; case THOUSAND -> Critter.Species.BLOOD_SPIDER; case LEVIATHAN -> Critter.Species.FROST_SPIDER; case SLEEPER -> Critter.Species.AMETHYST_SPIDER; case VOIDMOTHER -> Critter.Species.ENDER_SPIDER;
+			default -> null; };
+	}
+	/** Everybody who is still here. */
+	public static final java.util.List<Kind> HERE = java.util.Arrays.stream(values()).filter(k -> k.heir() == null).toList();
+
 	/** Which throat it has. */
 	public String voice() {
 		if (tier != Tier.COMMON) return "boss";

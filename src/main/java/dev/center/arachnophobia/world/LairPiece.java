@@ -689,7 +689,7 @@ public class LairPiece extends StructurePiece {
 	// ---- who lives here
 
 	private EntityType<?>[] folk() {
-		BiFunction<Kind, Critter.Species, EntityType<?>> t = (k, c) -> k != null ? Arachnophobia.TYPES.get(k) : Arachnophobia.CRITTERS.get(c);
+		BiFunction<Kind, Critter.Species, EntityType<?>> t = (k, c) -> k != null ? Arachnophobia.type(k) : Arachnophobia.CRITTERS.get(c);
 		return switch (kin) {
 			case "nether" -> new EntityType<?>[] {t.apply(Kind.EMBER, null), t.apply(Kind.BELLYMAW, null), t.apply(null, Critter.Species.EMBERLING), t.apply(null, Critter.Species.COCOONED), t.apply(null, Critter.Species.NETHER_SPIDER), t.apply(null, Critter.Species.LAVA_SPIDER), t.apply(null, Critter.Species.GARGOYLE), t.apply(null, Critter.Species.ASHKNIGHT), t.apply(null, Critter.Species.CANDLEHEAD), t.apply(null, Critter.Species.HELLHOUND), t.apply(null, Critter.Species.LAVASLUG)};
 			case "end" -> new EntityType<?>[] {t.apply(Kind.CRYSTAL, null), t.apply(Kind.NIGHTMARE, null), t.apply(null, Critter.Species.RIFTWALKER), t.apply(null, Critter.Species.ENDER_SPIDER), t.apply(null, Critter.Species.WATCHER), t.apply(null, Critter.Species.AMETHYST_SPIDER), t.apply(null, Critter.Species.VOIDWORM), t.apply(null, Critter.Species.CURSEDBOOK), t.apply(null, Critter.Species.FACELESS), t.apply(null, Critter.Species.EYEBAT)};
@@ -708,7 +708,7 @@ public class LairPiece extends StructurePiece {
 
 	private void inhabit(StructureWorldAccess w, BlockBox chunk, int cx, int y, int cz, int hx, int hy) {
 		if (kind == ARENA) {
-			if (cave()) mob(w, chunk, Arachnophobia.TYPES.get(Kind.SLEEPER), cx, y, cz, true);
+			if (cave()) mob(w, chunk, Arachnophobia.type(Kind.SLEEPER), cx, y, cz, true);
 			else for (int i = 0; i < 4; i++) chest(w, chunk, cx + (i < 2 ? (i * 2 - 1) * (hx - 6) : 0), y, cz + (i >= 2 ? (i * 2 - 5) * (hx - 6) : 0), "arena");
 			return;
 		}
@@ -718,7 +718,7 @@ public class LairPiece extends StructurePiece {
 		if (kind >= Halls.FIRST) {
 			int f = y + top; // the floor lies this much higher than the bottom of the box
 			mob(w, chunk, who[(int) (hash(seed, 5, 5, 5) * who.length)], cx + 3, f, cz - 1, false); mob(w, chunk, who[(int) (hash(seed, 6, 6, 6) * who.length)], cx - 3, f, cz + 1, false);
-			if (kind == Halls.HATCHERY) for (int i = 0; i < 4; i++) mob(w, chunk, Arachnophobia.TYPES.get(Kind.SPIDERLING), cx - 1 + i, f, cz + 2, false);
+			if (kind == Halls.HATCHERY) for (int i = 0; i < 4; i++) mob(w, chunk, Arachnophobia.type(Kind.SPIDERLING), cx - 1 + i, f, cz + 2, false);
 			if (kind == Halls.GALLERY || kind == Halls.TEMPLE) mob(w, chunk, Arachnophobia.CRITTERS.get(lord()), cx, f, cz + 4, false);
 			Critter.Species own = switch (kind) { case Chambers.DOLLS -> Critter.Species.DOLLGIRL; case Chambers.KENNEL -> kin.equals("nether") ? Critter.Species.HELLHOUND : kin.equals("mire") ? Critter.Species.TOOTHBEAST : Critter.Species.BONEHOUND; case Chambers.OSSUARY -> Critter.Species.GRAVEDIGGER; case Chambers.ORGAN -> Critter.Species.CULTIST; case Chambers.MIRRORS -> Critter.Species.FACELESS; case Chambers.OBSERVATORY -> Critter.Species.MOONPRIEST; case Chambers.BATHS -> Critter.Species.SAILOR; case Chambers.GALLOWS -> Critter.Species.BLACKNUN; case Chambers.WEAVERY -> Critter.Species.SILK_SPIDER; case Chambers.ROOTHALL -> Critter.Species.ROOTWALKER; case Chambers.CLOCKWORKS -> Critter.Species.EMPTYARMOR; case Chambers.GREATWEB -> Critter.Species.HEADCRAWLER; default -> null; };
 			if (own != null) for (int i = 0; i < (own == Critter.Species.DOLLGIRL || own == Critter.Species.CULTIST || kind == Chambers.KENNEL || kind == Chambers.GREATWEB ? 3 : 1); i++) mob(w, chunk, Arachnophobia.CRITTERS.get(own), cx + (i == 1 ? 0 : 4 * (i - 1) + (i == 0 ? 0 : 0)), f, cz + (i == 1 ? 5 : 0), false);
@@ -732,10 +732,10 @@ public class LairPiece extends StructurePiece {
 		if (guards > 0) mob(w, chunk, one, cx + o, y, cz - 1, false);
 		if (guards > 1) mob(w, chunk, two, cx - o, y, cz + 1, false);
 		if (guards > 2) mob(w, chunk, one, cx + 1, y, cz + o, false);
-		if (kind == NEST) for (int i = 0; i < 3; i++) mob(w, chunk, Arachnophobia.TYPES.get(Kind.SPIDERLING), cx - 2 + i, y, cz + o, false);
+		if (kind == NEST) for (int i = 0; i < 3; i++) mob(w, chunk, Arachnophobia.type(Kind.SPIDERLING), cx - 2 + i, y, cz + o, false);
 		if ((kind == CRYPT || kind == LARDER || kind == NEST || kind == LIBRARY) && hash(seed, 9, 2, 9) < .6 && chunk.contains(cx + 1, y, cz + 1)) { // somebody waits under the ceiling
-			SpiderMob s = Arachnophobia.TYPES.get(hash(seed, 9, 3, 9) < .6 ? Kind.WIDOW : Kind.JUMPER).create(w.toServerWorld(), SpawnReason.STRUCTURE);
-			if (s != null) { s.refreshPositionAndAngles(cx + 1.5, y + hy - 1 - s.getHeight() - .1, cz + 1.5, 0, 0); s.setPersistent(); s.hang(y + hy - 1); w.spawnEntityAndPassengers(s); }
+			net.minecraft.entity.mob.MobEntity s = Arachnophobia.type(hash(seed, 9, 3, 9) < .6 ? Kind.WIDOW : Kind.JUMPER).create(w.toServerWorld(), SpawnReason.STRUCTURE);
+			if (s != null) { s.refreshPositionAndAngles(cx + 1.5, y + hy - 1 - s.getHeight() - .1, cz + 1.5, 0, 0); s.setPersistent(); w.spawnEntityAndPassengers(s); }
 		}
 		if (kind == THRONE) mob(w, chunk, Arachnophobia.CRITTERS.get(lord()), cx, y, cz + 1, false);
 		if (kind == TREASURY) mob(w, chunk, Arachnophobia.CRITTERS.get(Critter.Species.MIMIC), cx + (hash(seed, 3, 3, 3) < .5 ? 3 : -3), y, cz, false);

@@ -14,7 +14,7 @@ import net.minecraft.world.gen.feature.util.FeatureContext;
 
 /** Everything the spiders leave behind. All shapes stay within 14 blocks of the origin. */
 public class Decor extends Feature<DefaultFeatureConfig> {
-	public enum Type { WEB_STRANDS, HANGING_COCOONS, EGG_PATCH, BROOD_MOUND, CRYSTAL_CLUSTER, RIBS, WEB_TREE, SOIL_PATCH, BONE_TREE, GLOAM_TREE, SILK_VINE_PATCH, /** a cave she has moved into */ DEN }
+	public enum Type { WEB_STRANDS, HANGING_COCOONS, EGG_PATCH, BROOD_MOUND, CRYSTAL_CLUSTER, RIBS, WEB_TREE, SOIL_PATCH, BONE_TREE, GLOAM_TREE, SILK_VINE_PATCH, /** a cave she has moved into */ DEN, /** a cave the miners broke into */ MINE_DEN }
 	private final Type type;
 
 	public Decor(Type type) { super(DefaultFeatureConfig.CODEC); this.type = type; }
@@ -86,6 +86,17 @@ public class Decor extends Feature<DefaultFeatureConfig> {
 				}
 				put(w, g, Content.BROOD_NEST.getDefaultState().with(dev.center.arachnophobia.SpiderBlocks.Nest.WHO, who));
 				w.scheduleBlockTick(g, Content.BROOD_NEST, 40);
+			}
+			case MINE_DEN -> { // beside a drift: a hole in the wall, and they come out of it
+				if (w.getChunk(o).getStructureReferences().keySet().stream().noneMatch(k -> k instanceof net.minecraft.world.gen.structure.MineshaftStructure)) return false;
+				int x0 = o.getX() >> 4 << 4, z0 = o.getZ() >> 4 << 4; BlockPos m = null; BlockPos.Mutable p = new BlockPos.Mutable();
+				for (int i = 0; i < 900 && m == null; i++) { BlockState t = w.getBlockState(p.set(x0 + r.nextInt(16), r.nextBetween(-50, 58), z0 + r.nextInt(16))); if (t.isOf(Blocks.RAIL) || t.isOf(Blocks.OAK_FENCE) || t.isOf(Blocks.DARK_OAK_FENCE) || t.isOf(Blocks.OAK_PLANKS)) m = p.toImmutable(); }
+				if (m == null) return false; Direction d = Direction.fromHorizontalQuarterTurns(r.nextInt(4)); BlockPos c = m.offset(d, 5).up(1);
+				for (int pass = 0; pass < 2; pass++) for (int x = -7; x <= 7; x++) for (int y = -3; y <= 5; y++) for (int z = -7; z <= 7; z++) {
+					if (x * x / 42. + z * z / 42. + y * y / (y < 0 ? 8. : 20.) + r.nextDouble() * .12 > 1) continue; BlockState t = w.getBlockState(p.set(c.getX() + x, c.getY() + y, c.getZ() + z));
+					if (pass == 0) { if (!t.getFluidState().isEmpty()) return false; } else if (t.isIn(net.minecraft.registry.tag.BlockTags.BASE_STONE_OVERWORLD) || t.isIn(net.minecraft.registry.tag.BlockTags.DIRT) || t.isOf(Blocks.GRAVEL) || t.isOf(Blocks.CALCITE)) w.setBlockState(p, Blocks.CAVE_AIR.getDefaultState(), 2);
+				}
+				return new Decor(Type.DEN).generate(new FeatureContext<>(ctx.getFeature(), w, ctx.getGenerator(), r, c, ctx.getConfig()));
 			}
 			case DEN -> { // silk on every wall, sacks on the floor, somebody's things in the corner
 				BlockPos g = floor(w, o, 14); if (g == null || !w.getFluidState(g).isEmpty()) return false;

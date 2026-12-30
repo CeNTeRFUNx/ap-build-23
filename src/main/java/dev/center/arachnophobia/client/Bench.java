@@ -42,7 +42,7 @@ final class Bench {
 		Vec3d at = c.player.getPos(), way = c.player.getRotationVec(1).multiply(1, 0, 1).normalize(); var key = c.world.getRegistryKey();
 		c.getServer().execute(() -> {
 			ServerWorld w = c.getServer().getWorld(key); if (w == null) return; sweep(w); if (p == 0) return;
-			var ours = new ArrayList<EntityType<?>>(); for (Kind k : Kind.values()) if (!k.boss && k != Kind.LEVIATHAN) ours.add(Arachnophobia.TYPES.get(k)); var beasts = new ArrayList<EntityType<?>>(); Arachnophobia.CRITTERS.forEach((s, t) -> { if (!s.mini && !s.folk()) beasts.add(t); });
+			var ours = new ArrayList<EntityType<?>>(); for (Kind k : Kind.HERE) if (!k.boss && k != Kind.LEVIATHAN) ours.add(Arachnophobia.type(k)); var beasts = new ArrayList<EntityType<?>>(); Arachnophobia.CRITTERS.forEach((s, t) -> { if (!s.mini && !s.folk()) beasts.add(t); });
 			for (int i = 0; i < 40; i++) {
 				EntityType<?> t = p == 1 ? EntityType.SPIDER : p == 2 ? ours.get(i % ours.size()) : beasts.get(i * 3 % beasts.size()); if (!(t.create(w, SpawnReason.COMMAND) instanceof MobEntity m)) continue;
 				double f = 6 + i / 8 * 4, s = (i % 8 - 3.5) * 3; BlockPos b = BlockPos.ofFloored(at.x + way.x * f - way.z * s, 0, at.z + way.z * f + way.x * s); m.refreshPositionAndAngles(b.getX() + .5, w.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, b.getX(), b.getZ()), b.getZ() + .5, 0, 0);

@@ -73,7 +73,7 @@ public final class Siege {
 			born = Math.max(1, born); w.playSound(null, heart, net.minecraft.sound.SoundEvents.EVENT_RAID_HORN.value(), SoundCategory.HOSTILE, 60, 1); return;
 		}
 		for (int i = 0; i < 6 + wave * 4; i++) {
-			EntityType<?> t = i == 0 && wave == 3 ? Arachnophobia.CRITTERS.get(Critter.Species.HERCULESBEETLE) : i % 5 == 4 ? Arachnophobia.TYPES.get(Kind.HORNET) : wave > 1 && i % 4 == 1 ? Arachnophobia.CRITTERS.get(Critter.Species.BULLET_ANT) : i % 3 == 2 ? Arachnophobia.TYPES.get(Kind.SPIDERLING) : Arachnophobia.TYPES.get(Kind.FIREANT);
+			EntityType<?> t = i == 0 && wave == 3 ? Arachnophobia.CRITTERS.get(Critter.Species.HERCULESBEETLE) : i % 5 == 4 ? Arachnophobia.type(Kind.HORNET) : wave > 1 && i % 4 == 1 ? Arachnophobia.CRITTERS.get(Critter.Species.BULLET_ANT) : i % 3 == 2 ? Arachnophobia.type(Kind.SPIDERLING) : Arachnophobia.type(Kind.FIREANT);
 			for (int k = 0; k < 6; k++) {
 				double a = side + (w.random.nextDouble() - .5) * 1.4, r = 30 + w.random.nextDouble() * 8; BlockPos b = w.getTopPosition(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, BlockPos.ofFloored(heart.getX() + Math.cos(a) * r, 0, heart.getZ() + Math.sin(a) * r)); if (!w.getFluidState(b.down()).isEmpty()) continue;
 				if (!(t.create(w, SpawnReason.EVENT) instanceof MobEntity m)) break; m.refreshPositionAndAngles(b.getX() + .5, b.getY() + .1, b.getZ() + .5, 0, 0); if (!w.isSpaceEmpty(m)) continue;

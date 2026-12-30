@@ -190,8 +190,8 @@ public class Colossus extends Structure {
 			}
 			boolean fire = shape.equals("citadel"), bone = shape.equals("titan"), well = shape.equals("well");
 			return switch (rank) {
-				case 1 -> fire ? Arachnophobia.TYPES.get(Kind.BELLYMAW) : bone ? Arachnophobia.TYPES.get(Kind.CENTIPEDE) : Arachnophobia.TYPES.get(i % 2 == 0 ? Kind.SPINE : Kind.BELLYMAW);
-				case 2 -> Arachnophobia.TYPES.get(Kind.SPIDERLING);
+				case 1 -> fire ? Arachnophobia.type(Kind.BELLYMAW) : bone ? Arachnophobia.type(Kind.CENTIPEDE) : Arachnophobia.type(i % 2 == 0 ? Kind.SPINE : Kind.BELLYMAW);
+				case 2 -> Arachnophobia.type(Kind.SPIDERLING);
 				case 3 -> Arachnophobia.CRITTERS.get(fire ? Critter.Species.ASHLICH : bone ? Critter.Species.HEADSMAN : well ? Critter.Species.BUTCHER : Critter.Species.BRIDE);
 				default -> {
 					Critter.Species[] all = fire ? new Critter.Species[] {Critter.Species.EMBERLING, Critter.Species.GARGOYLE, Critter.Species.NETHER_SPIDER, Critter.Species.GRAVEGUARD, Critter.Species.LAVA_SPIDER, Critter.Species.SLAGGOLEM} : bone ? new Critter.Species[] {Critter.Species.BONEHOUND, Critter.Species.BONE_SPIDER, Critter.Species.GHOUL, Critter.Species.WRAITH}

@@ -1,4 +1,8 @@
-# Arachnophobia 1.20.0 (Fabric 1.21.4)
+# Centraria 2.0.0 (Fabric 1.21.4)
+
+## 2.0.0
+
+The mod is called Centraria now. The lifelike spiders, their scares and nightmares went to a mod of their own (kept whole at version 1.20.0). Box spiders stay and take their places; the spider lords keep their halls and wear box coats. Caves of spiders open beside mineshafts. The id in the files is still `arachnophobia_nightmare`, so worlds keep their things.
 
 ## 1.20.0
 

@@ -33,13 +33,15 @@ public class Arachnophobia implements ModInitializer {
 	public static SpawnGroup group(Critter.Species sp) { return sp.fish() ? SpawnGroup.WATER_AMBIENT : sp.sea() ? SpawnGroup.WATER_CREATURE : sp.hostile ? SpawnGroup.MONSTER : SpawnGroup.CREATURE; }
 	public static Identifier id(String path) { return Identifier.of(ID, path); }
 	/** A name nobody recorded is no reason to stop a server. */
+	/** Who comes when this one is called. */
+	public static EntityType<? extends net.minecraft.entity.mob.MobEntity> type(Kind k) { return k.heir() == null ? TYPES.get(k) : CRITTERS.get(k.heir()); }
 	public static SoundEvent sound(String name) { SoundEvent s = SOUNDS.get(name); if (s == null) { System.err.println("[Arachnophobia] no sound " + name); return SOUNDS.get("slam"); } return s; }
 
 	@Override
 	public void onInitialize() {
 		for (String s : Sounds.ALL) SOUNDS.put(s, Registry.register(Registries.SOUND_EVENT, id(s), SoundEvent.of(id(s))));
 
-		for (Kind kind : Kind.values()) {
+		for (Kind kind : Kind.HERE) {
 			RegistryKey<EntityType<?>> key = RegistryKey.of(RegistryKeys.ENTITY_TYPE, id(kind.id()));
 			EntityType.Builder<SpiderMob> b = EntityType.Builder.<SpiderMob>create((t, w) -> new SpiderMob(t, w, kind), SpawnGroup.MONSTER)
 					.dimensions(kind.width, kind.height).maxTrackingRange(kind.tier == Tier.COLOSSAL ? 16 : kind.boss ? 12 : 8).trackingTickInterval(kind.boss ? 1 : 2);

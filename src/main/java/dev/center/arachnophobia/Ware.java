@@ -175,7 +175,7 @@ public final class Ware {
 			if (c.getLootTable() != null) { // nobody has opened it before
 				Vec3d at = Vec3d.ofBottomCenter(p); Fx.at(w, Fx.Kind.PILLAR, tint, at.add(0, .5, 0), .8, 26); Fx.at(w, Fx.Kind.RUNE, tint, at.add(0, .05, 0), 1.6, 34); w.playSound(null, p, Arachnophobia.sound("pw_moon"), SoundCategory.BLOCKS, .9f, 1.2f);
 				if (w.random.nextInt(6) == 0 && w.getDifficulty().getId() > 0) for (int i = 0; i < 3; i++) { // and somebody has moved in
-					SpiderMob m = Arachnophobia.TYPES.get(Kind.SPIDERLING).create(w, SpawnReason.TRIGGERED); if (m == null) continue;
+					net.minecraft.entity.mob.MobEntity m = Arachnophobia.type(Kind.SPIDERLING).create(w, SpawnReason.TRIGGERED); if (m == null) continue;
 					m.refreshPositionAndAngles(at.x, at.y + .9, at.z, w.random.nextFloat() * 360, 0); m.setVelocity(w.random.nextGaussian() * .16, .3, w.random.nextGaussian() * .16); w.spawnEntity(m); m.setTarget(player);
 				}
 			}

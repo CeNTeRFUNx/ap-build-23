@@ -85,7 +85,6 @@ public final class SpiderBlocks {
 			if (world instanceof ServerWorld w && !player.isCreative()) {
 				Random r = w.random;
 				if (r.nextInt(4) == 0) for (int i = 0; i < 2; i++) Fear.spawn(w, Kind.SPIDERLING, pos.getX() + .5, pos.getY() + .3, pos.getZ() + .5, player instanceof ServerPlayerEntity p ? p : null);
-				if (r.nextInt(14) == 0 && player instanceof ServerPlayerEntity p) Fear.scare(p, false);
 			}
 			return super.onBreak(world, pos, state, player);
 		}
@@ -117,7 +116,7 @@ public final class SpiderBlocks {
 		@Override protected VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) { return SHAPE; }
 		@Override protected void onBlockAdded(BlockState state, World world, BlockPos pos, BlockState old, boolean notify) { if (!old.isOf(this)) world.scheduleBlockTick(pos, this, 40); }
 		private static net.minecraft.entity.EntityType<?> who(BlockState s) {
-			return switch (s.get(WHO)) { case 1 -> Arachnophobia.CRITTERS.get(Critter.Species.EMBERLING); case 2 -> Arachnophobia.CRITTERS.get(Critter.Species.GNAWER); case 3 -> Arachnophobia.CRITTERS.get(Critter.Species.HOODSNAKE); case 4 -> Arachnophobia.TYPES.get(Kind.CRYSTAL); default -> Arachnophobia.TYPES.get(Kind.SPIDERLING); };
+			return switch (s.get(WHO)) { case 1 -> Arachnophobia.CRITTERS.get(Critter.Species.EMBERLING); case 2 -> Arachnophobia.CRITTERS.get(Critter.Species.GNAWER); case 3 -> Arachnophobia.CRITTERS.get(Critter.Species.HOODSNAKE); case 4 -> Arachnophobia.type(Kind.CRYSTAL); default -> Arachnophobia.type(Kind.SPIDERLING); };
 		}
 		/** Swells, glows for a second and a half, bursts. Three broods; an empty one grows back after ten to fifteen minutes. */
 		@Override
@@ -136,7 +135,8 @@ public final class SpiderBlocks {
 			}
 			w.scheduleBlockTick(pos, this, left > 1 ? 70 + r.nextInt(50) : 12000 + r.nextInt(6000));
 			net.minecraft.entity.EntityType<?> type = who(state);
-			int n = type == Arachnophobia.TYPES.get(Kind.SPIDERLING) ? 4 : type == Arachnophobia.TYPES.get(Kind.CRYSTAL) ? 1 : 2;
+			if (type == Arachnophobia.type(Kind.SPIDERLING) && r.nextInt(3) == 0) type = Arachnophobia.CRITTERS.get(new Critter.Species[] {Critter.Species.SILK_SPIDER, Critter.Species.SHADOW_SPIDER, Critter.Species.BONE_SPIDER, Critter.Species.VENOM_SPIDER, Critter.Species.MOSS_SPIDER}[r.nextInt(5)]); // a grown one among them
+			int n = type == Arachnophobia.type(Kind.SPIDERLING) ? 4 : type == Arachnophobia.type(Kind.CRYSTAL) ? 1 : 2;
 			for (int i = 0; i < n; i++) {
 				net.minecraft.entity.Entity e = type.create(w, net.minecraft.entity.SpawnReason.SPAWNER);
 				if (e == null) break;
@@ -187,7 +187,7 @@ public final class SpiderBlocks {
 		public static final Kind[] BOSSES = {Kind.BROODMOTHER, Kind.TWIN, Kind.ABYSS, Kind.BONEKING, Kind.HIVE, Kind.SKULLBACK, Kind.COLOSSUS, Kind.REAPER, Kind.THOUSAND, Kind.ANTQUEEN, Kind.MANTISDRAGON, Kind.SCOLOMOTHER, Kind.SERPENTMOTHER};
 		public static final IntProperty BOSS = IntProperty.of("boss", 0, 27);
 		/** The numbers after the great kinds belong to lords built from boxes. */
-		public static net.minecraft.entity.EntityType<? extends net.minecraft.entity.mob.MobEntity> who(int i) { return i < BOSSES.length ? Arachnophobia.TYPES.get(BOSSES[i]) : Arachnophobia.CRITTERS.get(switch (i) { case 13 -> Critter.Species.PHARAOH; case 14 -> Critter.Species.SWARMQUEEN; case 15 -> Critter.Species.TIDELORD; case 16 -> Critter.Species.DEADLAMP; case 17 -> Critter.Species.ELDERPEDE; case 18 -> Critter.Species.PYREMARSHAL; case 19 -> Critter.Species.JUNGLE_KING; case 21 -> Critter.Species.SNOW_MOOSE; case 22 -> Critter.Species.CROC_KING; case 23 -> Critter.Species.TYRANT_REX; case 24 -> Critter.Species.MEGALODON; case 25 -> Critter.Species.KRAKEN; case 26 -> Critter.Species.KEEPER; case 27 -> Critter.Species.WRECKBACK; default -> Critter.Species.TITANOBOA; }); }
+		public static net.minecraft.entity.EntityType<? extends net.minecraft.entity.mob.MobEntity> who(int i) { return i < BOSSES.length ? Arachnophobia.type(BOSSES[i]) : Arachnophobia.CRITTERS.get(switch (i) { case 13 -> Critter.Species.PHARAOH; case 14 -> Critter.Species.SWARMQUEEN; case 15 -> Critter.Species.TIDELORD; case 16 -> Critter.Species.DEADLAMP; case 17 -> Critter.Species.ELDERPEDE; case 18 -> Critter.Species.PYREMARSHAL; case 19 -> Critter.Species.JUNGLE_KING; case 21 -> Critter.Species.SNOW_MOOSE; case 22 -> Critter.Species.CROC_KING; case 23 -> Critter.Species.TYRANT_REX; case 24 -> Critter.Species.MEGALODON; case 25 -> Critter.Species.KRAKEN; case 26 -> Critter.Species.KEEPER; case 27 -> Critter.Species.WRECKBACK; default -> Critter.Species.TITANOBOA; }); }
 		public static final BooleanProperty SPENT = BooleanProperty.of("spent");
 		private static final VoxelShape SHAPE = createCuboidShape(0, 0, 0, 16, 14, 16);
 		public Altar(Settings s) { super(s); setDefaultState(getStateManager().getDefaultState().with(BOSS, 0).with(SPENT, false)); }

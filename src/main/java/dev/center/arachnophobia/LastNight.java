@@ -134,7 +134,7 @@ public final class LastNight {
 	}
 	private static void brood(ServerWorld w, Her h, ServerPlayerEntity p, boolean angry) {
 		if (w.getEntitiesByClass(MobEntity.class, p.getBoundingBox().expand(24), e -> e.getCommandTags().contains("omen")).size() >= 7) return;
-		for (int i = 0, n = 0; i < 30 && n < 2; i++) { BlockPos b = p.getBlockPos().add(w.random.nextInt(13) - 6, w.random.nextInt(5) - 2, w.random.nextInt(13) - 6); if (!w.getBlockState(b).isAir() || !w.getBlockState(b.down()).isSolidBlock(w, b.down()) || b.isWithinDistance(p.getPos(), 3)) continue; if (!(Arachnophobia.TYPES.get(angry && n == 0 ? Kind.WOLFSPIDER : Kind.SPIDERLING).create(w, SpawnReason.EVENT) instanceof MobEntity m)) return; m.refreshPositionAndAngles(b.getX() + .5, b.getY(), b.getZ() + .5, 0, 0); if (!w.isSpaceEmpty(m)) continue; m.addCommandTag("omen"); m.setTarget(p); w.spawnEntity(m); n++; }
+		for (int i = 0, n = 0; i < 30 && n < 2; i++) { BlockPos b = p.getBlockPos().add(w.random.nextInt(13) - 6, w.random.nextInt(5) - 2, w.random.nextInt(13) - 6); if (!w.getBlockState(b).isAir() || !w.getBlockState(b.down()).isSolidBlock(w, b.down()) || b.isWithinDistance(p.getPos(), 3)) continue; if (!(Arachnophobia.type(angry && n == 0 ? Kind.WOLFSPIDER : Kind.SPIDERLING).create(w, SpawnReason.EVENT) instanceof MobEntity m)) return; m.refreshPositionAndAngles(b.getX() + .5, b.getY(), b.getZ() + .5, 0, 0); if (!w.isSpaceEmpty(m)) continue; m.addCommandTag("omen"); m.setTarget(p); w.spawnEntity(m); n++; }
 	}
 	/** A blow with whatever is in the hand; the heart is shut while a vein still beats. */
 	private static void strike(ServerWorld w, ServerPlayerEntity p, BlockPos b) {

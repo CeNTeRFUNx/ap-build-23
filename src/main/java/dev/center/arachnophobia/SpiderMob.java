@@ -487,9 +487,9 @@ public class SpiderMob extends SpiderEntity implements Combat.Limbed, Plague.Hos
 			}
 			case BROOD -> {
 				if (t == warn) {
-					int near = world.getEntitiesByClass(SpiderMob.class, getBoundingBox().expand(28), e -> e.kind == Kind.SPIDERLING || e.kind == Kind.DIVER).size();
+					int near = world.getEntitiesByClass(SpiderMob.class, getBoundingBox().expand(28), e -> false).size() + world.getEntitiesByClass(Critter.class, getBoundingBox().expand(28), e -> e.species == Critter.Species.DUST_SPIDER || e.species == Critter.Species.BUBBLE_SPIDER).size();
 					for (int i = 0; i < (kind.tier == Tier.MINI ? 3 : 5) && near + i < 12; i++) {
-						SpiderMob baby = Arachnophobia.TYPES.get(kind == Kind.LEVIATHAN ? Kind.DIVER : Kind.SPIDERLING).create(world, SpawnReason.MOB_SUMMONED);
+						net.minecraft.entity.mob.MobEntity baby = Arachnophobia.type(kind == Kind.LEVIATHAN ? Kind.DIVER : Kind.SPIDERLING).create(world, SpawnReason.MOB_SUMMONED);
 						if (baby == null) break;
 						baby.refreshPositionAndAngles(getX() + random.nextGaussian() * 2, getY() + getHeight() * .4, getZ() + random.nextGaussian() * 2, random.nextFloat() * 360, 0);
 						baby.setTarget(target);
@@ -628,7 +628,7 @@ public class SpiderMob extends SpiderEntity implements Combat.Limbed, Plague.Hos
 		for (int i = 0; i < 12; i++) { double a = i * .5236 + age * .2, r = 7 - (62 - shifting) * .06; spark(world, VIOLET, getX() + Math.sin(a) * r, getY() + (62 - shifting) * .22 + Math.sin(a * 3), getZ() + Math.cos(a) * r, 1, .1, 0); }
 		if (shifting == 34) { world.sendEntityStatus(this, (byte) (SKILL + Skill.ROAR.ordinal())); playSound(roar(), 7f, .6f - .1f * phase); shake(world, 1.8f); for (LivingEntity e : prey(world, 22)) push(e, 1.8); }
 		if (shifting == 8 && phase == 2) for (int i = 0; i < 3; i++) { // what is left of her children
-			SpiderMob echo = Arachnophobia.TYPES.get(Kind.NIGHTMARE).create(world, SpawnReason.MOB_SUMMONED);
+			net.minecraft.entity.mob.MobEntity echo = Arachnophobia.type(Kind.NIGHTMARE).create(world, SpawnReason.MOB_SUMMONED);
 			if (echo == null) break;
 			double a = i * 2.094; echo.refreshPositionAndAngles(getX() + Math.sin(a) * 9, getY() + 1, getZ() + Math.cos(a) * 9, (float) Math.toDegrees(a), 0); echo.setTarget(getTarget()); world.spawnEntity(echo);
 		}

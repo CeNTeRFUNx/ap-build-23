@@ -89,8 +89,8 @@ public class Warren extends Feature<DefaultFeatureConfig> {
 	private static BlockPos floor(StructureWorldAccess w, int x, int y, int z) { BlockPos.Mutable p = new BlockPos.Mutable(x, y, z); if (!w.isAir(p)) return null; for (int i = 0; i < 14; i++) { p.move(0, -1, 0); if (w.getBlockState(p).isSolidBlock(w, p)) return p.up().toImmutable(); } return null; }
 	private static EntityType<?> who(int home, int i, Random r) {
 		return switch (home) {
-			case 0 -> Arachnophobia.TYPES.get(i % 3 == 0 ? Kind.FIREANT : Kind.ANT); case 1 -> i % 2 == 0 ? Arachnophobia.CRITTERS.get(Critter.Species.SILK_SPIDER) : Arachnophobia.TYPES.get(Kind.SPIDERLING);
-			case 2 -> Arachnophobia.TYPES.get(Kind.HONEYGUARD); case 3 -> Arachnophobia.CRITTERS.get(i % 2 == 0 ? Critter.Species.CAVECRICKET : Critter.Species.WHIPSPIDER);
+			case 0 -> Arachnophobia.type(i % 3 == 0 ? Kind.FIREANT : Kind.ANT); case 1 -> i % 2 == 0 ? Arachnophobia.CRITTERS.get(Critter.Species.SILK_SPIDER) : Arachnophobia.type(Kind.SPIDERLING);
+			case 2 -> Arachnophobia.type(Kind.HONEYGUARD); case 3 -> Arachnophobia.CRITTERS.get(i % 2 == 0 ? Critter.Species.CAVECRICKET : Critter.Species.WHIPSPIDER);
 			case 4 -> Arachnophobia.CRITTERS.get(i == 0 && r.nextInt(3) == 0 ? Critter.Species.SPOREHERMIT : i % 2 == 0 ? Critter.Species.SPOREANT : Critter.Species.BLOATER); default -> Arachnophobia.CRITTERS.get(i % 2 == 0 ? Critter.Species.BONE_SPIDER : Critter.Species.GHOUL); };
 	}
 	private static void mob(StructureWorldAccess w, EntityType<?> type, BlockPos at) { if (type == null || !(type.create(w.toServerWorld(), SpawnReason.STRUCTURE) instanceof MobEntity m)) return; m.refreshPositionAndAngles(at.getX() + .5, at.getY(), at.getZ() + .5, w.getRandom().nextFloat() * 360, 0); w.spawnEntityAndPassengers(m); }

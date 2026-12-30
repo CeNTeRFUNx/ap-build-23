@@ -225,7 +225,7 @@ public final class SpiderItems {
 		@Override
 		public ActionResult useOnBlock(ItemUsageContext c) {
 			if (c.getPlayer() == null || !(c.getWorld() instanceof ServerWorld w)) return ActionResult.SUCCESS;
-			SpiderMob s = Arachnophobia.TYPES.get(Kind.TARANTULA).create(w, net.minecraft.entity.SpawnReason.SPAWN_ITEM_USE);
+			Critter s = Arachnophobia.CRITTERS.get(Critter.Species.STEED_SPIDER).create(w, net.minecraft.entity.SpawnReason.SPAWN_ITEM_USE);
 			if (s == null) return ActionResult.FAIL;
 			BlockPos p = c.getBlockPos().offset(c.getSide());
 			s.refreshPositionAndAngles(p.getX() + .5, p.getY(), p.getZ() + .5, c.getPlayer().getYaw() + 180, 0); s.tame(c.getPlayer()); w.spawnEntity(s);

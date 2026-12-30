@@ -16,7 +16,7 @@ import net.minecraft.client.render.entity.FlyingItemEntityRenderer;
 public class ArachnophobiaClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
-		Arachnophobia.TYPES.forEach((kind, type) -> EntityRendererRegistry.register(type, context -> new SpiderRenderer(context, kind)));
+		Arachnophobia.TYPES.forEach((kind, type) -> EntityRendererRegistry.register(type, context -> kind.coat() == null ? new SpiderRenderer(context, kind) : new PixelBoss(context, kind)));
 		Arachnophobia.CRITTERS.forEach((species, type) -> EntityRendererRegistry.register(type, context -> new CritterRenderer(context, species)));
 		EntityRendererRegistry.register(Arachnophobia.WEB_SHOT, context -> new FlyingItemEntityRenderer<>(context, 1.3f, true));
 		Gear.register(); Heavy.register(); Handy.register(); Cuddle.register(); Heavens.register(); Giant.register(); MotherSight.register(); ArachnoMenu.inGame(); Bench.register(); Yard.register();
@@ -38,7 +38,6 @@ public class ArachnophobiaClient implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(Net.Omen.ID, (p, c) -> c.client().execute(() -> Atmosphere.omen = p.what())); ClientPlayNetworking.registerGlobalReceiver(Net.Tally.ID, (p, c) -> c.client().execute(() -> Guide.KILLS.putAll(p.kills())));
 		ClientPlayNetworking.registerGlobalReceiver(Net.Works.ID, (p, c) -> c.client().execute(() -> c.client().setScreen(new FortScreen(p))));
 		ClientPlayNetworking.registerGlobalReceiver(Net.Notes.ID, (p, c) -> c.client().execute(() -> c.client().setScreen(new NoticeScreen(p))));
-		ClientPlayNetworking.registerGlobalReceiver(Net.Scare.ID, (p, c) -> c.client().execute(() -> Scares.play(p.face())));
 		ClientPlayNetworking.registerGlobalReceiver(Net.Cine.ID, (p, c) -> c.client().execute(() -> Cinema.play(p.keys(), p.focus())));
 		ClientPlayNetworking.registerGlobalReceiver(Net.Fear.ID, (p, c) -> c.client().execute(() -> { Atmosphere.sanity = p.sanity(); Atmosphere.threat = p.threat(); Audio.inLair = p.lair(); }));
 		ClientPlayNetworking.registerGlobalReceiver(Net.Haunt.ID, (p, c) -> c.client().execute(() -> Audio.haunt(p.what())));
@@ -52,8 +51,8 @@ public class ArachnophobiaClient implements ClientModInitializer {
 		WorldRenderEvents.AFTER_TRANSLUCENT.register(FxDraw::draw);
 		WorldRenderEvents.AFTER_ENTITIES.register(Stagecraft::draw);
 		WorldRenderEvents.AFTER_ENTITIES.register(Scares::draw); WorldRenderEvents.AFTER_ENTITIES.register(Gibs::draw);
-		ClientPlayConnectionEvents.DISCONNECT.register((h, c) -> { Cinema.stop(); FxDraw.stop(); Gibs.clear(); Cuddle.clear(); Scares.stop(); Audio.stop(); Pages.stop(); Atmosphere.sanity = 1; Atmosphere.threat = 0; });
-		ClientTickEvents.END_CLIENT_TICK.register(c -> { Cinema.tick(); Atmosphere.tick(c); Stagecraft.tick(c); Scares.tick(c); Audio.tick(c); Pages.tick(c); Gibs.tick(c); });
+		ClientPlayConnectionEvents.DISCONNECT.register((h, c) -> { Cinema.stop(); FxDraw.stop(); Gibs.clear(); Cuddle.clear(); Audio.stop(); Pages.stop(); Atmosphere.sanity = 1; Atmosphere.threat = 0; });
+		ClientTickEvents.END_CLIENT_TICK.register(c -> { Cinema.tick(); Atmosphere.tick(c); Stagecraft.tick(c); Audio.tick(c); Pages.tick(c); Gibs.tick(c); });
 		EmberSky.register(); Panels.register();
 		WorldRenderEvents.START.register(c -> SpiderRenderer.newFrame());
 	}

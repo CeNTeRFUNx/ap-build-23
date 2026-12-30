@@ -233,7 +233,7 @@ public final class Content {
 		Arsenal.register(); Titan.register(); Jewels.register(); Satchel.register(); Arms.register(); Bench.register(); Works.register(); Vessel.register(); Treasure.register(); Exo.register(); Stands.register(); Colony.register();
 		net.fabricmc.fabric.api.registry.StrippableBlockRegistry.register(BONEWOOD_LOG, STRIPPED_BONEWOOD_LOG);
 		net.fabricmc.fabric.api.registry.StrippableBlockRegistry.register(GLOAMWOOD_LOG, STRIPPED_GLOAMWOOD_LOG);
-		for (Kind kind : Kind.values()) {
+		for (Kind kind : Kind.HERE) {
 			RegistryKey<Item> key = RegistryKey.of(RegistryKeys.ITEM, Arachnophobia.id(kind.id() + "_spawn_egg"));
 			EGGS.add(Registry.register(Registries.ITEM, key, new Egg(Arachnophobia.TYPES.get(kind), new Item.Settings().registryKey(key))));
 		}
@@ -241,7 +241,7 @@ public final class Content {
 			RegistryKey<Item> key = RegistryKey.of(RegistryKeys.ITEM, Arachnophobia.id(sp.id() + "_spawn_egg"));
 			EGGS.add(Registry.register(Registries.ITEM, key, new Egg(Arachnophobia.CRITTERS.get(sp), new Item.Settings().registryKey(key))));
 		}
-		tab("eggs", EGGS.get(Kind.BROODMOTHER.ordinal()), EGGS);
+		tab("eggs", EGGS.get(Kind.HERE.indexOf(Kind.BROODMOTHER)), EGGS);
 		List<Item> all = new ArrayList<>(ITEMS.values());
 		tab("gear", COLOSSUS_BANE, all);
 		tab("blocks", ALTAR.asItem(), BLOCK_ITEMS);

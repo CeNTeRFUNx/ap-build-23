@@ -58,7 +58,7 @@ public final class WorldGen {
 		for (Marvel.Type t : Marvel.Type.values()) Registry.register(Registries.FEATURE, Arachnophobia.id("marvel_" + t.name().toLowerCase(java.util.Locale.ROOT)), (Feature<DefaultFeatureConfig>) new Wonders(t));
 		for (Decor.Type t : Decor.Type.values()) Registry.register(Registries.FEATURE, Arachnophobia.id(t.name().toLowerCase(java.util.Locale.ROOT)), (Feature<DefaultFeatureConfig>) new Decor(t));
 
-		for (Kind k : Kind.values()) {
+		for (Kind k : Kind.HERE) {
 			EntityType<SpiderMob> type = Arachnophobia.TYPES.get(k);
 			if (k.habitat == Kind.Habitat.WATER) SpawnRestriction.register(type, SpawnLocationTypes.IN_WATER, Heightmap.Type.OCEAN_FLOOR_WG, (t, world, reason, pos, random) -> world.getDifficulty() != Difficulty.PEACEFUL && pos.getY() < 58 && world.getFluidState(pos).isIn(FluidTags.WATER) && (reason != net.minecraft.entity.SpawnReason.NATURAL || random.nextInt(10) == 0));
 			else SpawnRestriction.register(type, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, HostileEntity::canSpawnInDark);
@@ -80,6 +80,7 @@ public final class WorldGen {
 		for (String b : new String[] {"husk_shores", "nacre_reef", "void_orchard", "silent_molt", "star_hive"}) { RegistryKey<Biome> k = biome(b); TheEndBiomes.addHighlandsBiome(k, .8); TheEndBiomes.addMidlandsBiome(k, k, 3); TheEndBiomes.addBarrensBiome(k, k, 3); }
 
 		net.fabricmc.fabric.api.biome.v1.BiomeModifications.addFeature(BiomeSelectors.foundInOverworld(), net.minecraft.world.gen.GenerationStep.Feature.UNDERGROUND_DECORATION, RegistryKey.of(net.minecraft.registry.RegistryKeys.PLACED_FEATURE, Arachnophobia.id("den")));
+		BiomeModifications.addFeature(BiomeSelectors.foundInOverworld(), net.minecraft.world.gen.GenerationStep.Feature.UNDERGROUND_DECORATION, RegistryKey.of(net.minecraft.registry.RegistryKeys.PLACED_FEATURE, Arachnophobia.id("mine_den")));
 		net.fabricmc.fabric.api.biome.v1.BiomeModifications.addFeature(BiomeSelectors.foundInOverworld().or(BiomeSelectors.includeByKey(biome("web_hollows"), biome("venom_marsh"))), net.minecraft.world.gen.GenerationStep.Feature.UNDERGROUND_DECORATION, RegistryKey.of(net.minecraft.registry.RegistryKeys.PLACED_FEATURE, Arachnophobia.id("rot_heart")));
 		critter(BiomeSelectors.tag(BiomeTags.IS_FOREST), dev.center.arachnophobia.Critter.Species.THORNBOAR, 5, 1, 3); critter(BiomeSelectors.includeByKey(BiomeKeys.SWAMP, BiomeKeys.MANGROVE_SWAMP), dev.center.arachnophobia.Critter.Species.HOODSNAKE, 16, 1, 2);
 		critter(BiomeSelectors.includeByKey(BiomeKeys.SWAMP, BiomeKeys.SAVANNA), dev.center.arachnophobia.Critter.Species.SPINEBILL, 6, 1, 2); critter(BiomeSelectors.tag(BiomeTags.IS_BEACH), dev.center.arachnophobia.Critter.Species.SKULLCRAB, 8, 1, 2);
@@ -117,7 +118,7 @@ public final class WorldGen {
 		critter(BiomeSelectors.includeByKey(BiomeKeys.DRIPSTONE_CAVES), dev.center.arachnophobia.Critter.Species.HANDBEAST, 10, 1, 1);
 		critter(BiomeSelectors.includeByKey(BiomeKeys.DRIPSTONE_CAVES), dev.center.arachnophobia.Critter.Species.CANDLEHEAD, 8, 1, 1);
 		critter(BiomeSelectors.tag(BiomeTags.IS_FOREST), dev.center.arachnophobia.Critter.Species.BLOOD_SPIDER, 7, 1, 1);
-		critter(BiomeSelectors.tag(BiomeTags.IS_FOREST), dev.center.arachnophobia.Critter.Species.MOSS_SPIDER, 5, 1, 2);
+		critter(BiomeSelectors.tag(BiomeTags.IS_FOREST), dev.center.arachnophobia.Critter.Species.MOSS_SPIDER, 12, 1, 2);
 		critter(BiomeSelectors.tag(BiomeTags.IS_FOREST), dev.center.arachnophobia.Critter.Species.WENDIGO, 1, 1, 1);
 		critter(BiomeSelectors.tag(BiomeTags.IS_FOREST), dev.center.arachnophobia.Critter.Species.QUILLHARE, 5, 2, 3);
 		critter(BiomeSelectors.tag(BiomeTags.IS_FOREST), dev.center.arachnophobia.Critter.Species.DIREWOLF, 2, 1, 3);
@@ -125,8 +126,8 @@ public final class WorldGen {
 		critter(BiomeSelectors.includeByKey(BiomeKeys.PLAINS, BiomeKeys.SUNFLOWER_PLAINS, BiomeKeys.MEADOW), dev.center.arachnophobia.Critter.Species.SCARECROW, 3, 1, 1);
 		critter(BiomeSelectors.includeByKey(BiomeKeys.PLAINS, BiomeKeys.SUNFLOWER_PLAINS, BiomeKeys.MEADOW), dev.center.arachnophobia.Critter.Species.STEED_SPIDER, 1, 1, 1);
 		critter(BiomeSelectors.includeByKey(BiomeKeys.PLAINS, BiomeKeys.SUNFLOWER_PLAINS, BiomeKeys.MEADOW), dev.center.arachnophobia.Critter.Species.MOONMOTH, 1, 1, 1);
-		critter(BiomeSelectors.foundInOverworld(), dev.center.arachnophobia.Critter.Species.DUST_SPIDER, 9, 3, 5);
-		critter(BiomeSelectors.foundInOverworld(), dev.center.arachnophobia.Critter.Species.SHADOW_SPIDER, 4, 1, 1);
+		critter(BiomeSelectors.foundInOverworld(), dev.center.arachnophobia.Critter.Species.DUST_SPIDER, 12, 3, 5); critter(BiomeSelectors.foundInOverworld(), dev.center.arachnophobia.Critter.Species.SILK_SPIDER, 5, 1, 2);
+		critter(BiomeSelectors.foundInOverworld(), dev.center.arachnophobia.Critter.Species.SHADOW_SPIDER, 8, 1, 1);
 		critter(BiomeSelectors.foundInOverworld(), dev.center.arachnophobia.Critter.Species.GHOUL, 6, 1, 3);
 		critter(BiomeSelectors.foundInOverworld(), dev.center.arachnophobia.Critter.Species.GILDED_SPIDER, 1, 1, 1);
 		critter(BiomeSelectors.foundInOverworld(), dev.center.arachnophobia.Critter.Species.STORM_SPIDER, 2, 1, 1);
@@ -543,7 +544,8 @@ public final class WorldGen {
 	}
 
 	private static void spawn(Predicate<BiomeSelectionContext> where, Kind kind, int weight, int min, int max) {
+		if (kind.heir() != null) return; // box spiders have places of their own
 		Predicate<BiomeSelectionContext> notOurs = c -> !c.getBiomeKey().getValue().getNamespace().equals(Arachnophobia.ID) && c.getBiomeKey() != BiomeKeys.MUSHROOM_FIELDS;
-		BiomeModifications.addSpawn(where.and(notOurs), SpawnGroup.MONSTER, Arachnophobia.TYPES.get(kind), weight, min, max);
+		BiomeModifications.addSpawn(where.and(notOurs), SpawnGroup.MONSTER, Arachnophobia.type(kind), weight, min, max);
 	}
 }
