@@ -11,7 +11,7 @@ def crystal(n,par,at,rot,l,R,r,g=None,twist=0,tip=.34,lo=-1.6):
     for i in range(6):
         a=twist+i*60;ra=np.radians(-a);e=f'{n}s{i}';t=TN[i];hw=R*.52;c=(-ap*-sin(ra)*-1,)
         o+=[(e,n,(0,0,0),(0,a,0),[Q(-hw,-3,-ap,hw*2,lb*.5+3,d,r,0,gy=(t-.5,t+lo)),Q(-hw,lb*.5,-ap,hw*2,lb*.5+.1,d,r,0,gy=(t+.5,t-.5)),Q(-hw-.3,-2,-ap-.35,max(1,R*.11),lb+2,d,r,6.6 if t>4 else 4.8)]),
-            (e+'t',e,(0,lb,-ap),(-ang,0,0),[Q(-hw*(1-(j+.55)/8),sl*j/8,0,2*hw*(1-(j+.55)/8),sl/8+.1,d*.8,r,0,gy=(min(7,t+1.1+j*.09),min(7,t+1+j*.09))) for j in range(8)])]
+            (e+'t',e,(0,lb,-ap),(-ang,0,0),[Q(-hw*(1-(j+.5)/6),sl*j/6,0,2*hw*(1-(j+.5)/6),sl/6+.1,d*.8,r,0,gy=(min(7,t+1.1+j*.09),min(7,t+1+j*.09))) for j in range(6)])]
     return o
 def bloom(n,par,at,out,R0,L0,k,r,g,rs): # a cluster: one great crystal and its children leaning away from it
     rx_,rz_=out;o=crystal(n,par,at,(rx_,0,rz_),L0,R0,r,g,twist=rs.uniform(0,60))
@@ -70,7 +70,7 @@ def ruby():
         for s_ in(1,-1):
             for i,(x,y,z,a,c,l,R_) in enumerate(((17,13,-18,50,20,40,8.6),(27,8,-19,44,42,24,6),(21,13,-3,-22,26,62,11.4),(25,11,9,-38,34,56,10.8),(22,11,21,-54,30,48,9.6),(15,9,31,-72,22,38,8),(36,5,3,-16,62,36,7.8),(35,4,16,-34,66,32,7.2))):
                 f=1 if s_>0 else .9+.16*sin(i*2.3);P+=crystal(f'cy{i}{s_>0:d}','body',(x*s_,y,z),(a,0,c*s_),l*f,R_,r,g if l>45 else None,twist=rs.uniform(0,60))
-        for i in range(20):a=i*2.4;u=.45+.55*((i*7%20)/20);P+=crystal(f'cz{i}','body',(37*u*sin(a),15-9*u,2-26*u*cos(a)),(30*u*cos(a)-14,0,44*u*sin(a)),rs.uniform(9,18),rs.uniform(3.4,5.4),r,twist=rs.uniform(0,60))
+        for i in range(9):a=i*2.4;u=.6+.4*((i*7%9)/9);P+=crystal(f'cz{i}','body',(37*u*sin(a),15-9*u,2-26*u*cos(a)),(30*u*cos(a)-14,0,44*u*sin(a)),rs.uniform(9,18),rs.uniform(3.4,5.4),r,twist=rs.uniform(0,60))
         return P
     crab('rubyrose','h_rsh',r,g,b,pincer('h_rsh',r,g,((6,2,-20,-18,30,6.6),(13,0,-10,-40,24,5.6),(1,-7,26,-8,17,4.4),(9,10,-44,-26,19,4.6))))
 # the diamond one: the growth has won on one side, a cliff of clear stone leans over it
@@ -79,7 +79,7 @@ def dia():
     def b():
         P=[]
         for i,(x,y,z,a,c,l,R_) in enumerate(((-13,14,7,-12,-14,76,15),(-29,10,3,-6,-34,60,12.5),(3,16,11,-16,8,58,12),(-20,12,24,-38,-24,54,11.5),(18,13,5,-8,28,42,9.6),(31,8,7,-6,52,32,8),(-38,5,-9,6,-58,40,9),(-15,13,-13,14,-22,38,8.6),(5,15,-11,16,8,30,7.4),(7,12,27,-54,10,42,9.4),(22,9,23,-46,38,28,7))):P+=crystal(f'cy{i}','body',(x,y,z),(a,0,c),l,R_,r,g if l>50 else None,twist=rs.uniform(0,60),tip=.26)
-        for i in range(18):a=i*2.4+.5;u=.5+.5*((i*7%18)/18);P+=crystal(f'cz{i}','body',(37*u*sin(a),15-9*u,2-26*u*cos(a)),(34*u*cos(a),0,44*u*sin(a)),rs.uniform(10,20),rs.uniform(3.6,6),r,twist=rs.uniform(0,60),tip=.4)
+        for i in range(8):a=i*2.4+.5;u=.6+.4*((i*7%8)/8);P+=crystal(f'cz{i}','body',(37*u*sin(a),15-9*u,2-26*u*cos(a)),(34*u*cos(a),0,44*u*sin(a)),rs.uniform(10,20),rs.uniform(3.6,6),r,twist=rs.uniform(0,60),tip=.4)
         return P
     crab('diamondcrab','h_dsh',r,g,b,pincer('h_dsh',r,g,((8,0,-6,-12,34,8.4),(1,-5,18,10,20,5.6),(14,4,-14,-44,24,6.4),(5,10,-40,-8,20,5.4))))
 ALL.clear();ALL.update(hollowlord=('1. Пустой доспех',colossus,-24),rubyrose=('3. Алый кристальный краб',ruby,-34),diamondcrab=('4. Алмазный кристальный краб',dia,-32))
