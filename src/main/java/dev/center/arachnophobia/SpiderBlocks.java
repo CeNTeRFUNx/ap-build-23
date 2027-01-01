@@ -222,7 +222,7 @@ public final class SpiderBlocks {
 			}
 			boss.bodyYaw = boss.headYaw = boss.getYaw();
 			w.spawnEntity(boss);
-			Vec3d seat = boss.getPos(); Arsenal.later(t -> { if (!boss.isAlive()) return false; if (boss.getY() < seat.y - 24 && !(boss instanceof Brute b && b.sea())) { boss.requestTeleport(seat.x, seat.y, seat.z); boss.fallDistance = 0; w.playSound(null, pos, SoundEvents.ENTITY_ENDERMAN_TELEPORT, SoundCategory.HOSTILE, 3, .5f); } return true; }); // an island in the sky has an edge; shortcut: forgotten when the world is closed
+			Vec3d seat = boss.getPos(); Arsenal.later(t -> { if (!boss.isAlive()) return false; if (boss.getY() < seat.y - 24 && !(boss instanceof Brute b && b.sea())) { boss.requestTeleport(seat.x, seat.y, seat.z); boss.fallDistance = 0; w.playSound(null, pos, net.minecraft.sound.SoundEvents.ENTITY_ENDERMAN_TELEPORT, SoundCategory.HOSTILE, 3, .5f); } return true; }); // an island in the sky has an edge; shortcut: forgotten when the world is closed
 			if (boss instanceof SpiderMob sm) sm.awaken(w, true);
 			boss.setTarget(player);
 			w.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME, pos.getX() + .5, pos.getY() + 1.1, pos.getZ() + .5, 60, .3, .6, .3, .05);
