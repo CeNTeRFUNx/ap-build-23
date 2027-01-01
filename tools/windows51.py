@@ -9,12 +9,14 @@ def wood(w,h,seed):
     for s in(64,24):
         a=r.random((h//3+2,w//s+3));o+=np.array(Image.fromarray((a*255).astype('uint8')).resize((w,h),Image.BICUBIC)).astype(float)/255/2
     y=np.arange(h);return o-.5-.12*(y%18==17)[:,None]
+WELL=dict(jewels=[(99,16,229,87)],hive_bench=[(114,18,167,69),(114,70,255,108)],gene_table=[(119,29,147,58)],bench_4=[(226,50,254,78)],bench_5=[(226,50,254,78)]) # sunk panels, not ground
 def dress(n,w,h):
     im=np.array(Image.open(G+n+'.png').convert('RGBA')).astype(float)
     if tuple(im[2,20,:3])==tuple(P[2,20,:3]):return print(n,'is done already')
     a=im[:h,:w,:3];hi,lo=a.max(2),a.min(2);lum=a@[.3,.59,.11];warm=(hi-lo)>70 # gold, red: as they were
     t=np.clip((lum-14)/90,0,1)[...,None];new=np.array([15,10,6])*(1-t)+np.array([122,82,44])*t
-    flat=(lum>42)&(lum<76)&~warm # the ground between the slots
+    flat=(lum>33)&(lum<76)&~warm # the ground between the slots
+    for x0,y0,x1,y1 in WELL.get(n,()):flat[y0:y1,x0:x1]=False
     g=wood(w,h,len(n))[...,None];new=np.where(flat[...,None],np.array([66,45,27])*(1+.55*g),new);a=np.where(warm[...,None],a,new);im[:h,:w,:3]=a
     b=8;K=P.shape[0]
     for y in range(h):

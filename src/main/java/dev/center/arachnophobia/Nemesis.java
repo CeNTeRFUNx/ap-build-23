@@ -64,7 +64,7 @@ public final class Nemesis {
 			BlockPos b = w.getTopPosition(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, BlockPos.ofFloored(p.getX() - Math.sin(a) * d, 0, p.getZ() + Math.cos(a) * d)); if (!w.getFluidState(b.down()).isEmpty() || Math.abs(b.getY() - p.getY()) > 14) continue;
 			Critter c = Arachnophobia.CRITTERS.get(Critter.Species.HUNTER).create(w, SpawnReason.EVENT); if (c == null) return false;
 			c.refreshPositionAndAngles(b.getX() + .5, b.getY(), b.getZ() + .5, (float) Math.toDegrees(Math.atan2(-(p.getX() - b.getX()), p.getZ() - b.getZ())), 0); c.bodyYaw = c.headYaw = c.getYaw();
-			grow(c, EntityAttributes.MAX_HEALTH, 80 + 45 * level); grow(c, EntityAttributes.ATTACK_DAMAGE, 7 + 2 * level); grow(c, EntityAttributes.SCALE, 1 + .07 * (level - 1)); grow(c, EntityAttributes.MOVEMENT_SPEED, .33 + .012 * level); c.setHealth(c.getMaxHealth());
+			grow(c, EntityAttributes.MAX_HEALTH, 80 + 45 * level); grow(c, EntityAttributes.ATTACK_DAMAGE, 5 + 1.5 * level); grow(c, EntityAttributes.SCALE, 1 + .07 * (level - 1)); grow(c, EntityAttributes.MOVEMENT_SPEED, .33 + .012 * level); c.setHealth(c.getMaxHealth());
 			if (!w.isSpaceEmpty(c) || watching && !p.canSee(c)) continue;
 			c.addCommandTag(PREY + p.getUuid()); c.leaveAfter(watching ? 900 : 20 * 60 * 6); if (watching) c.setAiDisabled(true); else { c.setTarget(p); if (level > 2) c.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 12000, 0, true, false)); if (level > 4) c.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 12000, 0, true, false)); }
 			w.spawnEntity(c); HERE.put(p.getUuid(), new Visit(c, watching)); Net.send(p, new Net.Haunt(watching ? Net.Haunt.BREATH : Net.Haunt.SCREAM));
