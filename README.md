@@ -5,6 +5,8 @@
 - Thirty-two new lords: mutants, their kings, the knights, the crabs, Hell, Heaven, the deep and the End. Each has a model, moves, a death, a bar, a trophy and a prize of his own.
 - Mutants come for you from the third day on: at night, on beaches, in snow, on peaks, in the Nether and in the End. They leave a call; put it to open ground and their king comes.
 - After the siege engine of a raid falls, the mutant raider steps over the wreck.
+- Twelve places of their own, none built like another: a castle of many rooms, a tower of floors, a dead city with thirteen tombs, a goblin village whose people trade, a gorge of ice, a valley of ribs, a glasshouse, a forsaken rink, a broken gaol, the place before the Golden Face, and two in the Nether. They take the ground they stand on and the hills lean to them.
+- Raids have a plan now: a wall of shields, both sides at once, fire, or callers; a captain comes with the last waves.
 - New blows: a blast to hide from behind a wall, volleys of arrows, fire from both hands.
 
 ## 2.4.1
