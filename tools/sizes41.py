@@ -1,12 +1,12 @@
-"""2.5: how tall each one stands in the game. Drawn size is game size; only the kings are raised, so that each towers over his own."""
+"""2.5: how tall each one stands in the game. TALL is the height in blocks with horns and crowns; the rest stand as drawn. The Wyrm is the head of this arc and stands above all."""
 import sys,numpy as np
 import king40,giant42,convict32,beasts,lords27,lords27e,lords27h,lords27k,lords27m,lords27n,lords27o,lords27p,lords27q,lords27r
 from king40 import MOB,fk
-SIZE=dict(zs2=1.28,stockgiant=1.3) # the factor for Species.size(...); everyone else stands as drawn
+TALL=dict(zq2=9.,zs1=10.5,zs2=14.,knightC=16.);SIZE=dict(stockgiant=1.3) # SIZE goes into Species.size(...), the four in TALL are worked out when built
 # the user's own fifteen and the mutants he accepted; the seven extra lords (beast, father, volcano, tomb, ooze, knights A and B) are out
 WHO=[[('zq2','Мутант-зомби',convict32.q6),('zs1','Мутант-скелет',king40.skeleton2),('zs2','Король скелетов',king40.king)],
- [('knightC','Змей',lords27k.k3),('sunknight27','Великий рыцарь',lords27q.knight4),('stockgiant','Великан в колодках',giant42.giant),('graveking27','Король могил',lords27n.grave2),('scarablord27','Скарабей',lords27r.scarab4)],
- [('idol27','Золотолицый',lords27m.idol),('starkeeper27','Хранитель башни',lords27o.star),('ghostridden27','Одержимый ведьмак',lords27o.ridden),('goblinshaman27','Гоблин-шаман',lords27p.goblin),('dreamflower27','Цветок кошмаров',lords27o.flower2)],
+ [('knightC','Змей',lords27k.k3),('sunknight27','Великий рыцарь',lords27q.knight4),('stockgiant','Великан в колодках',giant42.giant),('scarablord27','Скарабей',lords27r.scarab4)],
+ [('idol27','Золотолицый',lords27m.idol),('starkeeper27','Хранитель башни',lords27o.star),('goblinshaman27','Гоблин-шаман',lords27p.goblin),('dreamflower27','Цветок кошмаров',lords27o.flower2)],
  [('snowape27','Снежная обезьяна',lords27r.ape4),('hollowsnowman27','Снеговик',lords27n.snow2),('rubyrose','Алый краб',lords27h.ruby2),('diamondcrab','Алмазный краб',lords27h.dia2),('pyritecrab27','Золотой краб',lords27q.hoard)]]
 def tall(n):
     hi=0
@@ -25,8 +25,11 @@ if __name__=='__main__':
         # several crabs share the name of their rough draft, so each is built and drawn at once
         lords27.man();beasts.A_='/tmp/prev/';im=[]
         for n,t,f in [('man27','Игрок',None),*row]:
-            f and f();h=1.8 if n=='man27' else tall(n);q=beasts.preview(n,1500,yaw=-28,k=PX/16*SIZE.get(n,1));a=np.asarray(q)[...,3]>0;r=np.where(a.any(1))[0];c=np.where(a.any(0))[0];im.append((q.crop((c[0],r[0],c[-1]+1,r[-1]+1)),t,h))
-            if f:num+=1;im[-1]=(im[-1][0],f'{num}. {t}',h);print(num,t,round(h,1))
+            if f:
+                f()
+                if n in TALL:SIZE[n]=1;SIZE[n]=TALL[n]/tall(n)
+            h=1.8 if n=='man27' else tall(n);q=beasts.preview(n,1500,yaw=-28,k=PX/16*SIZE.get(n,1));a=np.asarray(q)[...,3]>0;r=np.where(a.any(1))[0];c=np.where(a.any(0))[0];im.append((q.crop((c[0],r[0],c[-1]+1,r[-1]+1)),t,h))
+            if f:num+=1;im[-1]=(im[-1][0],f'{num}. {t}',h);print(num,t,round(h,1),'size(%.2f)'%SIZE.get(n,1))
         strips.append(im)
     cw=lambda q,t:max(q.width,int(F.getlength(t)))+34;W=max(sum(cw(q,t) for q,t,_ in im) for im in strips)+50;R=[max(q.height for q,_,_ in im)+110 for im in strips];S=Image.new('RGB',(W,sum(R)),(38,43,56));d=ImageDraw.Draw(S);y0=0
     for im,H in zip(strips,R):
