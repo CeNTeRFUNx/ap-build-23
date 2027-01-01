@@ -34,7 +34,7 @@ public final class Tasks {
 	static final AttachmentType<Long> WHERE = AttachmentRegistry.<Long>builder().persistent(Codec.LONG).copyOnDeath().buildAndRegister(Arachnophobia.id("task_where"));
 	private static final AttachmentType<Integer> TALLY = AttachmentRegistry.<Integer>builder().persistent(Codec.INT).copyOnDeath().buildAndRegister(Arachnophobia.id("task_tally"));
 	private static final AttachmentType<Integer> CROWNS = AttachmentRegistry.<Integer>builder().persistent(Codec.INT).copyOnDeath().buildAndRegister(Arachnophobia.id("crowns"));
-	private static final String[] POOL = {"k:ant:12", "k:hornet:8", "k:tarantula:5", "k:bark_spider:4", "k:centipede:6", "k:bullet_ant:8", "k:mosquito:8", "b:chitin:16", "b:strong_silk:10", "b:venom_gland:6", "b:fang:8", "b:minecraft:honeycomb:12", "b:minecraft:spider_eye:14", "b:minecraft:amethyst_shard:16"};
+	private static final String[] POOL = {"k:ant:12", "k:hornet:8", "k:dust_spider:10", "k:bark_spider:4", "k:centipede:6", "k:bullet_ant:8", "k:mosquito:8", "b:chitin:16", "b:strong_silk:10", "b:venom_gland:6", "b:fang:8", "b:minecraft:honeycomb:12", "b:minecraft:spider_eye:14", "b:minecraft:amethyst_shard:16"};
 
 	static void register() { ServerLivingEntityEvents.AFTER_DEATH.register((e, by) -> { if (!(e.getWorld() instanceof ServerWorld w)) return; if (e.getCommandTags().contains(ESCORT)) for (ServerPlayerEntity p : w.getPlayers()) if (p.squaredDistanceTo(e) < 128 * 128 && task(p).startsWith("e:")) fail(p); if (by.getAttacker() instanceof ServerPlayerEntity p) slain(p, e); queen(w, e); }); }
 	public static String task(PlayerEntity p) { return p.getAttachedOrElse(TASK, ""); }
