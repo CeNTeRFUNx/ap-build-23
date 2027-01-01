@@ -814,12 +814,19 @@ final class Proof {
 	}
 
 	// ---- a crowd
+	/** Where the two threads spend their time: the nearest method of ours in every sample, and what was running under it. */
+	private static final class Spy extends Thread {
+		final Map<String, Integer> n = new java.util.HashMap<>(); int render, server; volatile boolean on = true; final String who;
+		Spy(String who) { this.who = who; setDaemon(true); start(); }
+		@Override public void run() { while (on) { for (var e : Thread.getAllStackTraces().entrySet()) { boolean r = e.getKey().getName().equals("Render thread"); if (!r && !e.getKey().getName().equals("Server thread") || e.getValue().length == 0) continue; StackTraceElement top = e.getValue()[0]; if (!r && (top.getMethodName().contains("park") || top.getMethodName().contains("sleep") || top.getMethodName().contains("wait"))) continue; if (r) render++; else server++; String ours = null; for (StackTraceElement q : e.getValue()) if (q.getClassName().startsWith("dev.center.") && !q.getClassName().contains("Proof") && !q.getClassName().contains("Showcase")) { ours = q.getClassName().substring(q.getClassName().lastIndexOf('.') + 1) + "." + q.getMethodName(); break; } n.merge((r ? "R " : "S ") + (ours == null ? "game" : ours), 1, Integer::sum); } try { sleep(4); } catch (InterruptedException x) { return; } } }
+		void tell() { on = false; StringBuilder b = new StringBuilder(); n.entrySet().stream().sorted((a, z) -> z.getValue() - a.getValue()).limit(36).forEach(e -> b.append(' ').append(e.getKey()).append(' ').append(String.format(java.util.Locale.ROOT, "%.1f%%", 100. * e.getValue() / Math.max(1, e.getKey().startsWith("R") ? render : server))).append(';')); System.out.println("[Proof] spy " + who + " render " + render + " server " + server + ":" + b); }
+	}
 	private static void load(ClientGameTestContext c, TestServerContext t) {
 		for (int turn = 0; turn < 5; turn++) {
 			reset(t); int kind = turn; System.gc(); t.runCommand("tp @a 0.5 -52 34 180 14"); t.runCommand("gamemode creative @a");
 			t.runOnServer(s -> { var l = new ArrayList<>(all().values()); for (int i = 0; i < (kind == 0 ? 0 : 120); i++) { EntityType<?> y = kind == 1 ? i % 2 == 0 ? EntityType.SPIDER : EntityType.ZOMBIE : kind == 2 ? new ArrayList<>(Arachnophobia.TYPES.values()).get(1 + i % 18) : kind == 4 ? new ArrayList<>(Arachnophobia.CRITTERS.values()).get(i * 3 % Arachnophobia.CRITTERS.size()) : l.get(i * 7 % l.size()); MobEntity m = put(s, y, (i % 15 - 7) * 3.2, -(i / 15) * 3.2 + 14, false); if (m instanceof SpiderMob q) q.setDormant(false); } });
-			c.waitTicks(200); int[] fps = {0}; long[] cost = {0, 0, 0}; for (int k = 0; k < 10; k++) { c.waitTicks(10); fps[0] += c.computeOnClient(q -> q.getCurrentFps()); cost[0] += c.computeOnClient(q -> SpiderRenderer.nanos); cost[1] += c.computeOnClient(q -> SpiderRenderer.thought); cost[2] += c.computeOnClient(q -> SpiderRenderer.drawn); }
-			ShowcaseTest.frames(c, "load" + turn, 2);
+			c.waitTicks(200); Spy spy = new Spy("load " + turn); int[] fps = {0}; long[] cost = {0, 0, 0}; for (int k = 0; k < 10; k++) { c.waitTicks(10); fps[0] += c.computeOnClient(q -> q.getCurrentFps()); cost[0] += c.computeOnClient(q -> SpiderRenderer.nanos); cost[1] += c.computeOnClient(q -> SpiderRenderer.thought); cost[2] += c.computeOnClient(q -> SpiderRenderer.drawn); }
+			spy.tell(); ShowcaseTest.frames(c, "load" + turn, 2);
 			String what = new String[] {"nobody", "120 vanilla spiders and zombies", "120 spiders of the mod", "120 of everybody", "120 beasts of the mod"}[turn];
 			double ms = t.computeOnServer(s -> { double q = 0; for (long n : s.getTickTimes()) q += n; return q / s.getTickTimes().length / 1e6; }); System.gc(); long mem = (Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory()) >> 20;
 			System.out.println(String.format(java.util.Locale.ROOT, "[Proof] load %s: server tick %.2f ms, frames %d a second (software), spiders %.2f ms of a frame (poses %.2f, corners %.2f, the rest is the software card) at distances %s, memory %d MB", what, ms, fps[0] / 10, cost[0] / 1e7, cost[1] / 1e7, cost[2] / 1e7, c.computeOnClient(q -> java.util.Arrays.toString(SpiderRenderer.SEEN)), mem)); if (turn > 0) say(ms < 30, what + " fit in the tick");
