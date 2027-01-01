@@ -18,8 +18,8 @@ def neo(w,h,b,side,rs):
         if b.get('cut') and up:v=np.abs(low(w,h,b['cut'],rs))<.055;f[v]-=1.5;f[np.roll(v,1,0)&~v]+=.5;crack=v
         if b.get('e') and h>2 and w>2:f[0]+=b['e'] if up else 0;f[-1]-=b['e']*.8 if up else 0
     elif m=='rot': # dead skin: soft light, veins under it, pores, sores that have opened
-        u=b.get('gy',(.7,-.9));f=t+dict(top=.7,down=-1.8,front=.15,back=-.5,side=-.35)[side]+(np.linspace(u[0],u[1],h)[:,None] if up else 0)+.55*low(w,h,6,rs)+.3*low(w,h,2.4,rs)
-        v=np.abs(low(w,h,5,rs)+.25*low(w,h,2,rs))<.085;f[v]-=1.25;f[np.roll(v,1,0)&~v]+=.45;p=rs.random((h,w))<.05;f[p|np.roll(p,1,1)]-=.9
+        u=b.get('gy',(.7,-.9));f=t+dict(top=.7,down=-1.8,front=.15,back=-.5,side=-.35)[side]+(np.linspace(u[0],u[1],h)[:,None] if up else 0)+b.get('am',1)*(.55*low(w,h,6,rs)+.3*low(w,h,2.4,rs))
+        v=np.abs(low(w,h,5+4*(b.get('am',1)<1),rs)+.25*low(w,h,2,rs))<.085*b.get('am',1);f[v]-=1.25;f[np.roll(v,1,0)&~v]+=.45;p=rs.random((h,w))<.05;f[p|np.roll(p,1,1)]-=.9
     elif m=='musc': # flayed: fibres running the length of the limb, pale tendon where they end
         q=xx+np.round(1.2*np.sin(yy*.22+rs.uniform(0,6))).astype(int) if up else xx+yy;j=rs.normal(size=w+h+60)*.75;f=t+dict(top=.3,down=-1.7,front=.15,back=-.5,side=-.35)[side]+j[q+20]+.3*low(w,h,7,rs);f[(q+40)%6==0]-=1.6;f[(q+40)%6==1]+=.7
         if up and h>9:e=np.minimum(yy,h-1-yy)/max(1,h);f+=2.1*np.clip(1-e*7,0,1)-.5
