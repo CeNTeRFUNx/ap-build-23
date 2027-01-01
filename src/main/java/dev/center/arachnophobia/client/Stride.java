@@ -47,7 +47,9 @@ public final class Stride {
 				l.reach = good ? Math.hypot(foot[0], foot[2]) : high < .8 * whole ? Math.sqrt(.64 * whole * whole - high * high) : .4 * whole; raw.add(l);
 			}
 			if (raw.size() >= 6) for (int side = -1; side <= 1; side += 2) { // front to back
-				int q = side; List<Leg> row = new ArrayList<>(); for (Leg l : raw) if (l.side == q) row.add(l); row.sort((a, b) -> Double.compare(a.angle - a.hz * .02, b.angle - b.hz * .02));
+				int q = side; List<Leg> row = new ArrayList<>(); for (Leg l : raw) if (l.side == q) row.add(l); row.sort((a, b) -> Double.compare(b.hz, a.hz)); int q_ = row.size(); if (q_ < 2) { legs.addAll(row); continue; }
+				double[] fan = row.stream().mapToDouble(l -> l.angle).sorted().toArray(); double gap = Math.min(.40, 2.1 / q_), mid = clamp((fan[0] + fan[q_ - 1]) / 2, 1.25, 1.75); // the foremost hip reaches foremost, and nobody stands in his neighbour's way
+				for (int i = 1; i < q_; i++) fan[i] = Math.max(fan[i], fan[i - 1] + gap); double by_ = mid - (fan[0] + fan[q_ - 1]) / 2; for (int i = 0; i < q_; i++) row.get(i).angle = clamp(fan[i] + by_, .12 + i * .1, Math.PI - .12 - (q_ - 1 - i) * .1);
 				for (int i = 0; i < row.size(); i++) { Leg l = row.get(i); l.wedge = i; l.lo = i == 0 ? Math.max(-.05, l.angle - .6) : (l.angle + row.get(i - 1).angle) / 2 + .02; l.hi = i == row.size() - 1 ? Math.min(Math.PI, l.angle + .6) : (l.angle + row.get(i + 1).angle) / 2 - .02; if (l.hi < l.lo + .1) { double m = (l.hi + l.lo) / 2; l.lo = m - .05; l.hi = m + .05; } }
 				legs.addAll(row);
 			}

@@ -8,6 +8,8 @@
 - A boss loses only so much health in a second, whoever strikes; mobs hurt bosses much less; golems are far tougher.
 - Armour softens falls. Pets eat any fish or meat they could like, are spared by spells and catch up with their owner.
 - Two great or vault chests become one with two pages; a crouching player takes a chest away with its contents.
+- Two and four legged creatures walk on feet that stay where they are put; the legs of the many legged no longer cross.
+- Trophies: a head on a shield, and the same as an icon. Chests can be dyed by hand or in the grid, a bucket of water washes them.
 - More ore, every enchantment goes with every other, `/tphere`, `/heal`, and `arachnophobiaQuietCommands`.
 
 ## 2.2.0
