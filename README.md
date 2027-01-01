@@ -1,4 +1,9 @@
-# Centraria 2.3.1 (Fabric 1.21.4)
+# Centraria 2.3.2 (Fabric 1.21.4)
+
+## 2.3.2
+
+- The title screen: a town of the mod at sunset, slowly looked over; a pixel sign and carved plates. Settings in the same wood.
+- Bosses and strong creatures: the ceiling on damage is gone. Every point of damage counts, a stronger weapon always kills faster, but nobody falls in seconds.
 
 ## 2.3.1
 

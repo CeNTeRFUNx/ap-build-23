@@ -18,7 +18,7 @@ for p in glob.glob(R+f'assets/{M}/models/block/prop_*chest.json'):
     if 'display' in d:d['display']['gui']={'rotation':[30,-135,0],'translation':[0,-.5,0],'scale':[.625]*3};d['display']['ground']['scale']=[.35]*3;wr(p,d)
 T={
  'menu.arachnophobia.settings':('Настройки Centraria','Centraria Settings'),
- 'menu.arachnophobia.tab.view':('Картинка','Picture'),'menu.arachnophobia.tab.fight':('Бой','Combat'),'menu.arachnophobia.tab.world':('Мир','World'),
+ 'menu.arachnophobia.tab.mod':('Настройки мода','Mod Settings'),'menu.arachnophobia.tab.view':('Картинка','Picture'),'menu.arachnophobia.tab.fight':('Бой','Combat'),'menu.arachnophobia.tab.world':('Мир','World'),
  'menu.arachnophobia.sky':('Своё небо','Painted sky'),'menu.arachnophobia.sky.hint':('Закаты, туманности и луны мода','Sunsets, nebulae and moons of the mod'),
  'menu.arachnophobia.clouds.hint':('Живые красивее, рисованные легче для слабого ПК','Living ones look better, painted ones are lighter'),
  'menu.arachnophobia.fog':('Атмосферный туман','Atmospheric fog'),'menu.arachnophobia.fog.hint':('Дымка в биомах, пещерах и в особые ночи','Haze in biomes, caves and on special nights'),
