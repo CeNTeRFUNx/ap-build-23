@@ -28,12 +28,10 @@ public final class Heavens {
 	static float dread; private static float day = 1, dusk, wet, reach;
 
 	public static boolean active() { MinecraftClient c = MinecraftClient.getInstance(); return Config.I.sky && c.world != null && c.world.getRegistryKey() == World.OVERWORLD && !Atmosphere.shaders() && c.world.getDimensionEffects().getSkyType() == net.minecraft.client.render.DimensionEffects.SkyType.NORMAL; }
-	/** One night in four, never the first. */
-	static boolean badNight(ClientWorld w) { return dev.center.arachnophobia.Omens.dark(w.getTimeOfDay()) && w.getSkyAngleRadians(1) > 1.75f && w.getSkyAngleRadians(1) < 4.55f; }
 	static float day() { return day; } static float dusk() { return dusk; }
 
 	static void tick(MinecraftClient c) {
-		if (c.world == null) { dread = 0; return; } float to = !active() ? 0 : Math.max(badNight(c.world) ? 1 : 0, Math.max(Atmosphere.omen == 6 ? 1 : Atmosphere.omen > 0 ? .7f : 0, Math.max(0, .5f - Atmosphere.sanity) * 1.6f)); dread += (MathHelper.clamp(to, 0, 1) - dread) * .006f;
+		if (c.world == null) { dread = 0; return; } float to = !active() ? 0 : Math.max(Atmosphere.omen > 0 ? .7f : 0, Math.max(0, .5f - Atmosphere.sanity) * 1.6f); dread += (MathHelper.clamp(to, 0, 1) - dread) * .006f;
 		float a = c.world.getSkyAngleRadians(1), e = MathHelper.cos(a); day = smooth((e + .14f) / .44f); dusk = (float) Math.exp(-Math.pow((e - .03) / .19, 2));
 	}
 	private static float smooth(float x) { x = MathHelper.clamp(x, 0, 1); return x * x * (3 - 2 * x); }
@@ -54,7 +52,6 @@ public final class Heavens {
 		long night_ = Math.floorDiv(w.getTimeOfDay() - 6000, 24000L); float curtain = (night_ * 40503L >>> 3 & 7) < 3 ? (1 - day) * (1 - smooth(dusk * 2)) * (1 - wet) * (1 - dread) : 0, cover = .535f + .045f * (float) Math.sin(t * .00021 + night_) - .055f * dread * .8f - .23f * wet;
 		if (Config.I.clouds > 0 && alive(t, sx, sy, fr, fg, fb, 0, curtain, cover, reach * .955)) RenderSystem.defaultBlendFunc(); else { RenderSystem.setShader(ShaderProgramKeys.POSITION_TEX_COLOR);
 		sheet(HIGH, .11, t * .0000070, t * .0000022, .97, .62f * (1 - .5f * wet), sx, sy); sheet(LOW, .15, t * .0000210, t * .0000090, .955, .94f, sx, sy); }
-		float giants = Math.max(dread, Math.max(wet * .6f, (1 - day) * .22f)); if (giants > .05f && Atmosphere.omen != 8) for (int i = 0; i < 2; i++) giant(i, t, giants, fr, fg, fb);
 		haze(fr, fg, fb);
 		RenderSystem.enableCull(); RenderSystem.depthMask(true); RenderSystem.disableBlend();
 	}
@@ -114,17 +111,6 @@ public final class Heavens {
 		BufferRenderer.drawWithGlobalProgram(b.end());
 	}
 
-	/** Legs higher than hills, no sound at all. Nobody has ever come near one. */
-	private static void giant(int no, double t, float strong, float fr, float fg, float fb) {
-		double way = no == 0 ? 1 : -1, az = no * 2.6 + 1.1 + way * t * .000045, big = no == 0 ? .30 : .19, step = t * (no == 0 ? .021 : .028); float in = Math.min(.8f, strong * 1.25f) * (.52f + .16f * (float) Math.sin(t * .0021 + no * 2)); if (in <= .02f) return;
-		int c = rgb(fr * (1 - in), fg * (1 - in * .97f), fb * (1 - in * .94f), 1); RenderSystem.setShader(ShaderProgramKeys.POSITION_COLOR); BufferBuilder b = Tessellator.getInstance().begin(VertexFormat.DrawMode.QUADS, VertexFormats.POSITION_COLOR); double r = reach * .94, h = big * (.62 + .02 * Math.sin(step * 2));
-		for (int i = 0; i < 12; i++) { double q0 = i * Math.PI / 6, q1 = (i + 1) * Math.PI / 6; for (int k = 0; k < 2; k++) { double cx = az + way * (k == 0 ? -.11 : .06) * big / .2, w = (k == 0 ? .52 : .28) * big, v = (k == 0 ? .30 : .19) * big; point(b, cx, h, r, c); point(b, cx + Math.cos(q0) * w, h + Math.sin(q0) * v, r, c); point(b, cx + Math.cos(q1) * w, h + Math.sin(q1) * v, r, c); point(b, cx, h, r, c); } }
-		for (int i = 0; i < 8; i++) {
-			double ph = step + (i % 2) * Math.PI + (i / 2) * .7, sw = Math.sin(ph), up = Math.max(0, Math.cos(ph)) * .10 * big, root = az + way * (.10 - .05 * (i / 2)) * big / .2 * 1.2, foot = az + way * ((.95 - .62 * (i / 2)) + .16 * sw) * big * (i % 2 == 0 ? 1.12 : .92), knee = (root + foot) / 2 + (foot - root) * .18, high = big * (1.02 + .10 * (i % 2) + .05 * sw);
-			line(b, root, h, knee, high, .052 * big, .034 * big, r, c); line(b, knee, high, foot, up - .012, .034 * big, .012 * big, r, c);
-		}
-		BufferRenderer.drawWithGlobalProgram(b.end());
-	}
 	private static void line(BufferBuilder b, double a0, double e0, double a1, double e1, double w0, double w1, double r, int c) { double dx = a1 - a0, dy = e1 - e0, l = Math.hypot(dx, dy) + 1e-6, nx = -dy / l, ny = dx / l; point(b, a0 + nx * w0, e0 + ny * w0, r, c); point(b, a1 + nx * w1, e1 + ny * w1, r, c); point(b, a1 - nx * w1, e1 - ny * w1, r, c); point(b, a0 - nx * w0, e0 - ny * w0, r, c); }
 
 	private static void haze(float fr, float fg, float fb) {

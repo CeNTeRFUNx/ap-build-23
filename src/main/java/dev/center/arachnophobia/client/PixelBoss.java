@@ -58,12 +58,12 @@ public class PixelBoss extends EntityRenderer<SpiderMob, CritterRenderer.State> 
 		c.setYaw(e.getYaw()); c.prevYaw = e.prevYaw; c.setPitch(e.getPitch()); c.prevPitch = e.prevPitch; c.bodyYaw = e.bodyYaw; c.prevBodyYaw = e.prevBodyYaw; c.headYaw = e.headYaw; c.prevHeadYaw = e.prevHeadYaw;
 		c.setVelocity(e.getVelocity()); c.setOnGround(e.isOnGround()); c.age = e.age; c.hurtTime = e.hurtTime; c.setAttacking(e.isAttacking()); c.setInvisible(e.isInvisible());
 		c.attackAge = Math.max(e.attackAge, e.skillAge); if (c.lost() != e.lost()) c.lose(e.lost());
-		c.deathTime = e.deathTime == 0 ? 0 : e.kind.boss ? Math.max(1, (int) scene(e, 0)) : Math.max(0, e.deathTime - 8);
+		c.deathTime = e.deathTime == 0 ? 0 : e.kind.boss ? Math.max(1, (int) scene(e, 0)) : e.deathTime;
 		c.clip = e.skillAge <= e.attackAge || e.clientSkill == null ? 1 : switch (e.clientSkill) { case SLAM, LEAP, RAIN, NOVA -> 2; case CHARGE -> 4; default -> 3; }; // the order in tools/kin20.py: hit, slam, cast, charge
 	}
 	/** Tick of the death scene: it is drawn with the fall at 60, the server shakes the ground when it likes. */
 	private static float scene(SpiderMob e, float delta) {
-		float t = e.deathTime + delta, hit = dev.center.arachnophobia.Exit.of(e.kind).hit(); return t < hit ? t / hit * 60 : 60 + t - hit;
+		float t = e.deathTime + delta, hit = dev.center.arachnophobia.Exit.of(e.kind).hit(); return t < hit ? t / hit * 60 : 60 + (t - hit) * 1.45f;
 	}
 
 	@Override

@@ -60,5 +60,5 @@ public final class Sorter {
 		if (s.isIn(ItemTags.SWORDS) || s.isIn(ItemTags.AXES)) return 0; if (s.contains(DataComponentTypes.TOOL)) return 1; if (i instanceof RangedWeaponItem || s.isIn(ItemTags.ARROWS)) return 2; if (s.contains(DataComponentTypes.EQUIPPABLE) && !(i instanceof BlockItem)) return 3;
 		if (s.contains(DataComponentTypes.FOOD)) return 4; if (s.contains(DataComponentTypes.POTION_CONTENTS)) return 5; if (i instanceof SpawnEggItem) return 9; return i instanceof BlockItem ? 8 : s.getMaxCount() == 1 ? 6 : 7;
 	}
-	static final Comparator<ItemStack> ORDER = Comparator.<ItemStack>comparingInt(Sorter::kind).thenComparing(s -> Registries.ITEM.getId(s.getItem()).getPath()).thenComparingInt(ItemStack::getDamage).thenComparing(s -> s.getName().getString()).thenComparingInt(s -> -s.getCount());
+	static final Comparator<ItemStack> ORDER = Comparator.<ItemStack>comparingInt(Sorter::kind).thenComparingInt(s -> Registries.ITEM.getRawId(s.getItem())).thenComparingInt(ItemStack::getDamage).thenComparing(s -> s.getName().getString()).thenComparingInt(s -> -s.getCount());
 }

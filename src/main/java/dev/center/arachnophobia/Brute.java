@@ -104,7 +104,7 @@ public class Brute extends Critter {
 		super(type, world, species);
 		moves = moves(species); ready = new int[moves.size()];
 		experiencePoints = 60;
-		setPersistent();
+		setPersistent(); size(stature());
 	}
 
 	@Override
@@ -179,14 +179,11 @@ public class Brute extends Critter {
 	}
 
 	/** How much larger than its model it stands. What lives in water keeps its measure: the ships were built for it. */
-	private double stature() { return sea() || ghost > 0 ? 1 : switch (species) { case SIEGEBREAKER, CHAINED_KING -> 1.4; case AXE_CAPTAIN, CROW_CAPTAIN, NOOSE_CAPTAIN -> 1.35; default -> species.height > 5 || species.width > 4 ? 1.12 : 1.25; } * (enraged ? 1.12 : 1); }
-	/** Never into a wall or a ceiling: it waits until there is room. */
-	private void grow(ServerWorld w) {
-		double want = stature(), now = getScale(); if (now > want - .004 || age > 10 && age % 2 != 0) return;
-		double next = age <= 10 ? want : Math.min(want, now + .02);
-		if (!w.isSpaceEmpty(this, getType().getDimensions().scaled((float) next).getBoxAt(getPos().add(0, .05, 0)))) { if (age > 10) return; next = Math.min(want, now + .05); if (!w.isSpaceEmpty(this, getType().getDimensions().scaled((float) next).getBoxAt(getPos().add(0, .05, 0)))) return; }
-		var a = getAttributeInstance(net.minecraft.entity.attribute.EntityAttributes.SCALE); if (a != null) a.setBaseValue(next);
-	}
+	private double stature() { return sea() || ghost > 0 ? 1 : switch (species) { case SIEGEBREAKER, CHAINED_KING -> 1.4; case AXE_CAPTAIN, CROW_CAPTAIN, NOOSE_CAPTAIN -> 1.35; default -> species.height > 5 || species.width > 4 ? 1.12 : 1.25; }; }
+	/** It is born as large as it stays; only where that does not fit does it keep the measure of its model. */
+	private void size(double k) { var a = getAttributeInstance(net.minecraft.entity.attribute.EntityAttributes.SCALE); if (a != null && a.getBaseValue() != k) a.setBaseValue(k); }
+	private void grow(ServerWorld w) { if (grown) return; grown = true; double want = stature(); size(w.isSpaceEmpty(this, getType().getDimensions().scaled((float) want).getBoxAt(getPos().add(0, .05, 0))) ? want : 1); }
+	private boolean grown;
 	/** Long arms on a tall body. */
 	private double reach(double r) { return r * (1 + (getScale() - 1) * .6); }
 

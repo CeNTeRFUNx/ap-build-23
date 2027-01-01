@@ -100,11 +100,6 @@ public final class Net {
 		@Override public Id<Heave> getId() { return ID; }
 	}
 	/** Somebody has begun such a blow. */
-	/** A foot of the Colossus comes down here in a second and a half. */
-	public record Tread(double x, double y, double z, float yaw) implements CustomPayload {
-		public static final Id<Tread> ID = new Id<>(Arachnophobia.id("tread")); public static final PacketCodec<RegistryByteBuf, Tread> CODEC = PacketCodec.of((v, buf) -> { buf.writeDouble(v.x); buf.writeDouble(v.y); buf.writeDouble(v.z); buf.writeFloat(v.yaw); }, buf -> new Tread(buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readFloat()));
-		@Override public Id<Tread> getId() { return ID; }
-	}
 	/** Where the Mother walks. state 0 nowhere, 1 walks, 2 settles, 3 made of blocks. */
 	public record Mother(int state, int look, double x, double y, double z, float yaw) implements CustomPayload {
 		public static final Id<Mother> ID = new Id<>(Arachnophobia.id("mother")); public static final PacketCodec<RegistryByteBuf, Mother> CODEC = PacketCodec.of((v, buf) -> { buf.writeVarInt(v.state); buf.writeVarInt(v.look); buf.writeDouble(v.x); buf.writeDouble(v.y); buf.writeDouble(v.z); buf.writeFloat(v.yaw); }, buf -> new Mother(buf.readVarInt(), buf.readVarInt(), buf.readDouble(), buf.readDouble(), buf.readDouble(), buf.readFloat()));
@@ -171,8 +166,7 @@ public final class Net {
 		PayloadTypeRegistry.playC2S().register(Learn.ID, Learn.CODEC); PayloadTypeRegistry.playS2C().register(Learned.ID, Learned.CODEC);
 		PayloadTypeRegistry.playS2C().register(Notes.ID, Notes.CODEC); PayloadTypeRegistry.playC2S().register(Pick.ID, Pick.CODEC); ServerPlayNetworking.registerGlobalReceiver(Pick.ID, (m, c) -> { if (Tasks.pick(c.player(), net.minecraft.util.math.BlockPos.fromLong(m.at()), m.what())) Tasks.show(c.player(), net.minecraft.util.math.BlockPos.fromLong(m.at())); });
 		PayloadTypeRegistry.playS2C().register(Omen.ID, Omen.CODEC); PayloadTypeRegistry.playS2C().register(Mother.ID, Mother.CODEC); PayloadTypeRegistry.playS2C().register(Tally.ID, Tally.CODEC);
-		PayloadTypeRegistry.playC2S().register(Open.ID, Open.CODEC); PayloadTypeRegistry.playC2S().register(Aimed.ID, Aimed.CODEC); PayloadTypeRegistry.playC2S().register(Heave.ID, Heave.CODEC); PayloadTypeRegistry.playS2C().register(Swing.ID, Swing.CODEC); PayloadTypeRegistry.playS2C().register(Tread.ID, Tread.CODEC);
-		ServerPlayNetworking.registerGlobalReceiver(Aimed.ID, (a, c) -> Combat.aimed(c.player(), a));
+		PayloadTypeRegistry.playC2S().register(Open.ID, Open.CODEC); PayloadTypeRegistry.playC2S().register(Aimed.ID, Aimed.CODEC); PayloadTypeRegistry.playC2S().register(Heave.ID, Heave.CODEC); PayloadTypeRegistry.playS2C().register(Swing.ID, Swing.CODEC); ServerPlayNetworking.registerGlobalReceiver(Aimed.ID, (a, c) -> Combat.aimed(c.player(), a));
 		PayloadTypeRegistry.playS2C().register(Scare.ID, Scare.CODEC);
 		PayloadTypeRegistry.playS2C().register(Fear.ID, Fear.CODEC);
 		PayloadTypeRegistry.playS2C().register(Haunt.ID, Haunt.CODEC);

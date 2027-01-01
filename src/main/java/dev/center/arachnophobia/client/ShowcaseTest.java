@@ -649,7 +649,7 @@ public class ShowcaseTest implements FabricClientGameTest {
 		context.runOnClient(c -> { c.options.hudHidden = true; c.options.getViewDistance().setValue(8); }); server.runCommand("gamerule sendCommandFeedback false"); server.runCommand("difficulty hard");
 		if (mine("alive", 0, 5)) {
 			server.runCommand("gamemode survival @a"); server.runCommand("gamerule doDaylightCycle false"); server.runCommand("effect give @a minecraft:resistance 900 4 true"); context.waitTicks(40); server.runCommand("gamerule commandModificationBlockLimit 300000"); server.runCommand("execute at @p run fill ~-40 170 ~-40 ~40 170 ~40 minecraft:grass_block"); server.runCommand("execute at @p run tp @p ~ 171 ~"); context.waitTicks(30);
-			for (String o : new String[] {"blood_moon", "swarm", "spider_rain", "moth_eclipse"}) {
+			for (String o : new String[] {"blood_moon", "moth_eclipse"}) {
 				server.runCommand("time set " + (o.equals("moth_eclipse") ? 5000 : 14500)); server.runCommand("arachnophobia omen " + o); context.waitTicks(220); settle(context, game);
 				int n = server.computeOnServer(s -> { int q = 0; for (Entity e : s.getOverworld().iterateEntities()) if (e.getCommandTags().contains("omen")) q++; return q; }); say(n > 0, o + " brought " + n);
 				BlockPos p = server.computeOnServer(s -> s.getPlayerManager().getPlayerList().get(0).getBlockPos()); camera(context, -1, eye(0, p.getX() + 9, p.getY() + 5, p.getZ() + 9, p.getX(), p.getY() + 3, p.getZ(), 76), eye(60, p.getX() + 4, p.getY() + 4, p.getZ() + 12, p.getX(), p.getY() + 3, p.getZ(), 76)); film(context, "o_" + o, 60); context.runOnClient(c -> { Cinema.stop(); Cinema.tour = false; }); server.runCommand("kill @e[tag=omen]");

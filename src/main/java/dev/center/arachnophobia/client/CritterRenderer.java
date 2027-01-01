@@ -116,14 +116,14 @@ public class CritterRenderer extends MobEntityRenderer<Critter, CritterRenderer.
 		float a = (e.age + delta - e.attackAge) / 9f;
 		s.attack = a >= 0 && a < 1 ? MathHelper.sin(a * MathHelper.PI) : 0;
 		s.since = e.age + delta - e.attackAge; s.clip = e.clip; s.clipWas = e.clipWas; s.sinceWas = e.age + delta - e.clipAge; s.asleep = e.asleep();
-		s.laden = e.laden(); s.saddled = e.saddled() && !e.species.exo(); if (e.species == Critter.Species.EXO_SPIDER) { long now = System.nanoTime(); float dt = Math.min(.1f, (now - e.hangAt) / 1e9f); e.hangAt = now; e.hang += ((e.hangs() ? 1 : 0) - e.hang) * Math.min(1, dt * 7); s.hang = e.hang; } else s.hang = 0; s.death = e.deathTime > 0 ? e.deathTime + delta : 0;
+		s.laden = e.laden(); s.saddled = e.saddled() && !e.species.exo(); if (e.species == Critter.Species.EXO_SPIDER) { long now = System.nanoTime(); float dt = Math.min(.1f, (now - e.hangAt) / 1e9f); e.hangAt = now; e.hang += ((e.hangs() ? 1 : 0) - e.hang) * Math.min(1, dt * 7); s.hang = e.hang; } else s.hang = 0; s.death = e.deathTime > 0 ? (e.deathTime + delta) * (e.staged() ? 100f / Critter.SCENE : 1) : 0;
 		if (scene(e) && s.death > 0) { s.deathTime = 0; s.hurt = s.death < 8; cues(e); } // mini bosses go down on their knees instead of tipping over, see Model.fall
 		{ long now = System.nanoTime(); float dt = Math.min(.1f, (now - e.sitAt) / 1e9f); e.sitAt = now; e.sit += ((e.stays() && !e.hasPassengers() || e.species.bird() && (e.isOnGround() || e.isTouchingWater()) ? 1 : 0) - e.sit) * Math.min(1, dt * 7); s.sit = e.sit; }
 		int lost = e.lost(); s.drop = e.lostSeen < 0 || !e.isAlive() ? 0 : lost & ~e.lostSeen; e.lostSeen = lost; s.lost = lost & ~s.drop; s.at = e.getLerpedPos(delta);
 		net.minecraft.client.MinecraftClient mc = net.minecraft.client.MinecraftClient.getInstance(); s.inside = e.species.exo() && mc.player != null && mc.player.getVehicle() == e && mc.options.getPerspective().isFirstPerson() && mc.getCameraEntity() == mc.player;
 		s.sick = e.sick() && !e.species.rot(); s.shatter = false; s.gone = false;
 		if (e.deathTime == 0) e.gone = false;
-		if (Config.I.gibs && !e.gone && e.deathTime >= (scene(e) ? Critter.SCENE - 4 : 9) && e.getWorld() instanceof net.minecraft.client.world.ClientWorld) { e.gone = true; s.shatter = true; remains(e); }
+		if (Config.I.gibs && !e.gone && e.deathTime >= (e.staged() ? Critter.SCENE - 4 : scene(e) ? 92 : 1) && e.getWorld() instanceof net.minecraft.client.world.ClientWorld) { e.gone = true; s.shatter = true; remains(e); }
 		else if (e.gone) { s.invisible = true; s.invisibleToPlayer = true; s.gone = true; }
 		if (!(e.clientAnim instanceof Motion)) e.clientAnim = new Motion(e.getId());
 		s.m = (Motion) e.clientAnim; s.m.follow(e, delta, s.squaredDistanceToCamera < 40 * 40); if (e.hasPassengers() && !e.species.exo()) dev.center.arachnophobia.client.Saddle.beast(e, s.m); s.m.walk(getModel().rig, e, delta, s.squaredDistanceToCamera < 40 * 40, s.hang); shape(e, s);
@@ -156,8 +156,8 @@ public class CritterRenderer extends MobEntityRenderer<Critter, CritterRenderer.
 	static boolean cut(String path, int lost) { if (lost == 0) return false; int k = path.indexOf("leg"); return k >= 0 && k + 3 < path.length() && Character.isDigit(path.charAt(k + 3)) && (lost >> ((path.charAt(k + 3) - '0') / 2 * 2 + ((path.charAt(k + 3) - '0') % 2 == 0 ? 1 : 0)) & 1) != 0; }
 	/** What is heard and seen while a lord goes down; each once. */
 	private void cues(Critter e) {
-		if (e.cued >= e.deathTime || !(e.getWorld() instanceof net.minecraft.client.world.ClientWorld w)) return; int from = e.cued; e.cued = e.deathTime; net.minecraft.util.math.random.Random r = e.getRandom(); float k = Math.max(1, e.getScale());
-		for (JsonElement q : getModel().cues) { JsonArray a = q.getAsJsonArray(); int t = a.get(0).getAsInt(); if (t <= from || t > e.deathTime) continue;
+		int now = e.staged() ? e.deathTime * 100 / Critter.SCENE : e.deathTime; if (e.cued >= now || !(e.getWorld() instanceof net.minecraft.client.world.ClientWorld w)) return; int from = e.cued; e.cued = now; net.minecraft.util.math.random.Random r = e.getRandom(); float k = Math.max(1, e.getScale());
+		for (JsonElement q : getModel().cues) { JsonArray a = q.getAsJsonArray(); int t = a.get(0).getAsInt(); if (t <= from || t > now) continue;
 			switch (a.get(1).getAsString()) {
 				case "snd" -> w.playSound(e.getX(), e.getY() + 1, e.getZ(), Arachnophobia.sound(a.get(2).getAsString()), e.getSoundCategory(), a.get(3).getAsFloat(), a.get(4).getAsFloat(), false);
 				case "shake" -> { var p = net.minecraft.client.MinecraftClient.getInstance().player; if (p != null) Cinema.bump((float) (a.get(2).getAsFloat() * Math.max(0, 1 - p.distanceTo(e) / 48))); }

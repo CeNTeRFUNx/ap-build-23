@@ -10,15 +10,15 @@ import com.google.gson.JsonParseException;
 import net.fabricmc.loader.api.FabricLoader;
 
 public final class Config {
-	public boolean menu = true, scares = true, fog = true, shake = true, bossBars = true, music = true, gibs = true, sky = true;
-	public float scareVolume = 1f, barSize = .66f, shakePower = 1f;
+	public boolean menu = true, fog = true, shake = true, bossBars = true, music = true, gibs = true, sky = true;
+	public float barSize = .66f, shakePower = 1f;
 	/** No more effects than this at once; the oldest go first. */
 	public int maxEffects = 400;
 	/** 0: painted, 1-3: alive, finer and finer. */
 	public int clouds = 2;
 	/** Bars of our bosses are shown up to this many blocks away; 0: never. */
 	public int barRange = 32;
-	/** Quads of spiders in one frame before the lighter meshes take over. */
+	/** Quads of meshes in one frame before the lighter ones take over. */
 	public int detail = 110_000;
 
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();

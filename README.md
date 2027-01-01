@@ -1,4 +1,14 @@
-# Centraria 2.2.0 (Fabric 1.21.4)
+# Centraria 2.3.0 (Fabric 1.21.4)
+
+## 2.3.0
+
+- A new painted title screen and settings in tabs; no scares, no spiders, no creaking.
+- The giants in the sky and the nights of the swarm, the spider rain and the giant are gone.
+- Creatures are born in their full size. They fall apart as soon as they die, bosses in three seconds.
+- A boss loses only so much health in a second, whoever strikes; mobs hurt bosses much less; golems are far tougher.
+- Armour softens falls. Pets eat any fish or meat they could like, are spared by spells and catch up with their owner.
+- Two great or vault chests become one with two pages; a crouching player takes a chest away with its contents.
+- More ore, every enchantment goes with every other, `/tphere`, `/heal`, and `arachnophobiaQuietCommands`.
 
 ## 2.2.0
 

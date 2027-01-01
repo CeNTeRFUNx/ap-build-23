@@ -49,7 +49,7 @@ import net.minecraft.world.World;
 public class SpiderMob extends SpiderEntity implements Combat.Limbed, Plague.Host, Tamed, Instinct.Narrow, net.minecraft.entity.JumpingMount {
 	/** Entity status bytes, server to client. */
 	public static final byte ATTACK = 100, FUSE = 101, FUSE_STOP = 102, WAKE = 103, SKILL = 110;
-	public static final int DEATH_TICKS = 70, FUSE_TICKS = 36, WAKE_TICKS = 90;
+	public static final int DEATH_TICKS = 40, FUSE_TICKS = 36, WAKE_TICKS = 90;
 	private static final TrackedData<Boolean> DORMANT = DataTracker.registerData(SpiderMob.class, TrackedDataHandlerRegistry.BOOLEAN);
 
 	public final Kind kind;
@@ -764,6 +764,7 @@ public class SpiderMob extends SpiderEntity implements Combat.Limbed, Plague.Hos
 
 	@Override
 	public boolean damage(ServerWorld world, DamageSource source, float amount) {
+		if (isTame() && source.getAttacker() instanceof PlayerEntity by && !(by.isSneaking() && source.getSource() == by)) return false;
 		amount = Gift.edge(source, this, amount);
 		if (shifting > 0 && !source.isIn(DamageTypeTags.BYPASSES_INVULNERABILITY)) return false;
 		if (wake >= 0 && !source.isIn(DamageTypeTags.BYPASSES_INVULNERABILITY)) return false;

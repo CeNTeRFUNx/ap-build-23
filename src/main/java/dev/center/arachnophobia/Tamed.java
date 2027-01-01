@@ -25,6 +25,17 @@ public interface Tamed {
 		return m != null && t != null && t != e && t != m && t.isAlive() && Arsenal.foe(m).test(t) && !(t instanceof Tamed o && m.getUuid().equals(o.owner())) && !(t instanceof net.minecraft.entity.mob.CreeperEntity);
 	}
 
+	/** Left far behind, it is suddenly there: beside the owner, on firm ground, and whatever it was chasing is forgotten. */
+	static boolean catchUp(PathAwareEntity me) {
+		PlayerEntity m = master(me); if (m == null || m.isSpectator() || ((Tamed) me).stays() || me.hasPassengers() || me.hasVehicle() || me.isLeashed() || me.squaredDistanceTo(m) < 24 * 24) return false; var w = me.getWorld();
+		for (int i = 0; i < 40; i++) {
+			BlockPos b = m.getBlockPos().add(me.getRandom().nextInt(9) - 4, me.getRandom().nextInt(5) - 2, me.getRandom().nextInt(9) - 4); Vec3d p = Vec3d.ofBottomCenter(b); boolean wet = me instanceof Critter c && c.species.sea(), air = me instanceof Critter q && q.species.flies;
+			if (b.getSquaredDistance(m.getPos()) < 3 || !(air || wet ? !wet || w.getFluidState(b).isIn(net.minecraft.registry.tag.FluidTags.WATER) : w.getBlockState(b.down()).isSideSolidFullSquare(w, b.down(), net.minecraft.util.math.Direction.UP)) || !w.isSpaceEmpty(me, me.getDimensions(me.getPose()).getBoxAt(p))) continue;
+			me.refreshPositionAndAngles(p.x, p.y, p.z, me.getYaw(), 0); me.getNavigation().stop(); me.setTarget(null); me.fallDistance = 0; return true;
+		}
+		return false;
+	}
+
 	final class Follow extends Goal {
 		private final PathAwareEntity me; private final double speed; private int wait;
 		Follow(PathAwareEntity me, double speed) { this.me = me; this.speed = speed; setControls(EnumSet.of(Control.MOVE, Control.LOOK)); }
@@ -36,9 +47,6 @@ public interface Tamed {
 			PlayerEntity m = master(me); if (m == null) return;
 			me.getLookControl().lookAt(m, 10, 40);
 			if (--wait > 0) return; wait = 10;
-			if (me.squaredDistanceTo(m) > 500 && m.isOnGround()) {
-				for (int i = 0; i < 10; i++) { Vec3d p = m.getPos().add(me.getRandom().nextInt(7) - 3, 0, me.getRandom().nextInt(7) - 3); BlockPos b = BlockPos.ofFloored(p); if (me.getWorld().getBlockState(b.down()).isSolidBlock(me.getWorld(), b.down()) && me.getWorld().isSpaceEmpty(me, me.getDimensions(me.getPose()).getBoxAt(p))) { me.refreshPositionAndAngles(p.x, p.y, p.z, me.getYaw(), 0); me.getNavigation().stop(); return; } }
-			}
 			me.getNavigation().startMovingTo(m, speed);
 		}
 	}

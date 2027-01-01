@@ -398,7 +398,8 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 			};
 		}
 		/** Fish of any kind for a cat, otherwise the one thing it likes. */
-		public boolean eats(ItemStack s) { return food() != null && (s.isOf(food()) || cat() && s.isIn(net.minecraft.registry.tag.ItemTags.CAT_FOOD)); }
+		public boolean eats(ItemStack s) { if (food() == null) return false; if (s.isOf(food())) return true; // who likes one fish likes them all, raw or cooked; so with meat
+			ItemStack f = new ItemStack(food()); var meat = net.minecraft.registry.tag.ItemTags.MEAT; var fish = net.minecraft.registry.tag.ItemTags.FISHES; return s.isIn(fish) && (cat() || f.isIn(fish)) || s.isIn(meat) && (cat() || f.isIn(meat)) && !s.isOf(Items.ROTTEN_FLESH); }
 		/** Born of the Rot: it carries it from the first breath. */
 		public boolean rot() { return ordinal() >= ROTCOW.ordinal() && ordinal() <= PROGENITOR.ordinal(); }
 		/** A frame to sit in, not a beast. */
@@ -553,7 +554,9 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 		if (getAttributeValue(net.minecraft.entity.attribute.EntityAttributes.ATTACK_DAMAGE) > 0) { if (!species.flies) goalSelector.add(3, new MeleeAttackGoal(this, 1.25, true)); targetSelector.add(1, new Guard(this)); mouser(); }
 		goalSelector.add(7, new LookAtEntityGoal(this, PlayerEntity.class, 8f)); goalSelector.add(8, new LookAroundGoal(this));
 	}
-	@Override public boolean canTarget(LivingEntity t) { return (!isTame() || !t.getUuid().equals(owner())) && !Tasks.spares(this, t) && super.canTarget(t); }
+	/** A pet lifts no paw against a player, a cat never does, a seal only against one who has struck it. */
+	private boolean friendly(LivingEntity t) { return t instanceof PlayerEntity && (isTame() || species.cat() || species.hauls() && !(getAttacker() == t && age - getLastAttackedTime() < 200)); }
+	@Override public boolean canTarget(LivingEntity t) { return !friendly(t) && (!isTame() || !t.getUuid().equals(owner())) && !Tasks.spares(this, t) && super.canTarget(t); }
 
 	/** Food tames and heals, a saddle makes a mount of it, an empty hand rides it, sneaking tells it to wait. */
 	private ActionResult hand(PlayerEntity player, Hand hand, ItemStack s) {
@@ -563,7 +566,7 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 		if (species.eats(s) && (!isTame() || mine && (getHealth() < getMaxHealth() || species == Species.LION_CUB))) {
 			if (getWorld() instanceof ServerWorld w) {
 				s.decrementUnlessCreative(1, player); playSound(SoundEvents.ENTITY_GENERIC_EAT.value(), 1, 1);
-				if (mine) { heal(8); if (species == Species.LION_CUB) grown += 1800; w.spawnParticles(ParticleTypes.HEART, getX(), getBodyY(1), getZ(), 3, .4, .2, .4, 0); }
+				if (mine) { heal(Math.max(8, getMaxHealth() * .3f)); addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 100, 0)); if (species == Species.LION_CUB) grown += 1800; w.spawnParticles(ParticleTypes.HEART, getX(), getBodyY(1), getZ(), 3, .4, .2, .4, 0); }
 				else if (++trust >= 3 + random.nextInt(3) || player.isCreative()) { tame(player); w.spawnParticles(ParticleTypes.HEART, getX(), getBodyY(1), getZ(), 9, .5, .3, .5, 0); playSound(SoundEvents.ENTITY_PLAYER_LEVELUP, .5f, 1.4f); player.sendMessage(net.minecraft.text.Text.translatable(species.mount() ? "message.arachnophobia_nightmare.tamed_mount" : species.carried() ? "message.arachnophobia_nightmare.tamed_lap" : "message.arachnophobia_nightmare.tamed", getName()), true); }
 				else { setTarget(null); w.spawnParticles(ParticleTypes.SMOKE, getX(), getBodyY(1), getZ(), 6, .3, .2, .3, 0); }
 			}
@@ -710,7 +713,7 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 		if (leaves > 0 && --leaves == 0) { world.spawnParticles(ParticleTypes.POOF, getX(), getBodyY(.5), getZ(), 16, .3, .3, .3, .03); discard(); return; }
 		if (species.exo() && !hasPassengers()) { getNavigation().stop(); setTarget(null); if (species.flies && !isOnGround()) setVelocity(getVelocity().multiply(.8).add(0, -.05, 0)); return; }
 		if (saddled()) { if (age % 4 == 0) trample(world, (float) Math.max(3, species.damage)); }
-		if (isTame() && age % 100 == 0 && getHealth() < getMaxHealth()) heal(1);
+		if (isTame() && age % 100 == 0 && getHealth() < getMaxHealth()) heal(1); if (isTame() && age % 20 == 0 && !species.exo()) Tamed.catchUp(this);
 		if (getFirstPassenger() instanceof PlayerEntity rider) { if (species.fireproof() && age % 20 == 0) rider.addStatusEffect(new StatusEffectInstance(StatusEffects.FIRE_RESISTANCE, 60, 0, true, false)); if (cooldown > 0) cooldown--; return; }
 		tickNarrow();
 		if (cooldown > 0) cooldown--;
@@ -1042,10 +1045,10 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 
 	/** Client: up to which tick of its end the noises have been made. */
 	public int cued;
-	/** Those whose end is a scene of its own: a hundred ticks of it, see endings.py. */
-	public static final int SCENE = 100;
+	/** Those whose end is a scene of its own: see endings.py, where it is a hundred ticks long; here it is played faster. */
+	public static final int SCENE = 60;
 	public boolean staged() { return species.mini || species == Species.HUNTER || species == Species.ABYSSAL || species == Species.GHOST_CAPTAIN; }
-	@Override protected void updatePostDeath() { if (!staged()) { super.updatePostDeath(); return; } if (++deathTime >= SCENE && !getWorld().isClient && !isRemoved()) { getWorld().sendEntityStatus(this, (byte) 60); remove(net.minecraft.entity.Entity.RemovalReason.KILLED); } }
+	@Override protected void updatePostDeath() { if (!staged()) { if (deathTime < 12) deathTime = 12; super.updatePostDeath(); return; } if (++deathTime >= SCENE && !getWorld().isClient && !isRemoved()) { getWorld().sendEntityStatus(this, (byte) 60); remove(net.minecraft.entity.Entity.RemovalReason.KILLED); } }
 	@Override
 	public void onDeath(DamageSource source) {
 		super.onDeath(source);
@@ -1101,6 +1104,7 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 
 	@Override
 	public boolean damage(ServerWorld world, DamageSource source, float amount) {
+		if (isTame() && !species.exo() && source.getAttacker() instanceof PlayerEntity by && !(by.isSneaking() && source.getSource() == by)) return false; // no spell and no wide swing hurts a pet, only a hand that means it
 		amount = Gift.edge(source, this, amount);
 		if (species.fireproof() && source.isIn(DamageTypeTags.IS_FIRE)) return false;
 		if (asleep() && source.getAttacker() instanceof PlayerEntity p) wake(world, p);

@@ -50,7 +50,7 @@ public final class Gibs {
 		p.vx = (float) (dx / l * out + RND.nextGaussian() * out * .35); p.vy = (float) (up * (.6 + RND.nextDouble() * .7) + dy / l * out * .4); p.vz = (float) (dz / l * out + RND.nextGaussian() * out * .35);
 		Vector3f a = new Vector3f((float) RND.nextGaussian(), (float) RND.nextGaussian() * .4f, (float) RND.nextGaussian()).normalize(); p.ax = a.x; p.ay = a.y; p.az = a.z;
 		p.turn = (float) ((way == Way.COLLAPSE ? .06 : way == Way.DISSOLVE ? .03 : .20 + RND.nextDouble() * .25) * (RND.nextBoolean() ? 1 : -1));
-		p.px = p.x; p.py = p.y; p.pz = p.z; p.way = way; p.life = way == Way.DISSOLVE ? 34 + RND.nextInt(20) : 90 + RND.nextInt(70);
+		p.px = p.x; p.py = p.y; p.pz = p.z; p.way = way; p.life = way == Way.DISSOLVE ? 22 + RND.nextInt(12) : 34 + RND.nextInt(26);
 		ALL.addLast(p);
 	}
 
@@ -108,7 +108,7 @@ public final class Gibs {
 		for (Piece p : ALL) {
 			double x = p.px + (p.x - p.px) * dt, y = p.py + (p.y - p.py) * dt, z = p.pz + (p.z - p.pz) * dt;
 			if (cam.squaredDistanceTo(x, y, z) > 48 * 48 || !c.frustum().isVisible(new net.minecraft.util.math.Box(x - 1.5, y - 1.5, z - 1.5, x + 1.5, y + 1.5, z + 1.5))) continue;
-			float left = p.life - p.age - dt, k = p.way == Way.DISSOLVE ? Math.max(0, left / p.life) : Math.min(1, left / 16f);
+			float left = p.life - p.age - dt, k = p.way == Way.DISSOLVE ? Math.max(0, left / p.life) : Math.min(1, left / 10f);
 			if (k <= 0) continue;
 			if (((p.age + System.identityHashCode(p)) & 7) == 0) p.light = WorldRenderer.getLightmapCoordinates(w, BlockPos.ofFloored(x, y + .2, z));
 			m.push(); m.translate(x - cam.x, y - cam.y, z - cam.z);

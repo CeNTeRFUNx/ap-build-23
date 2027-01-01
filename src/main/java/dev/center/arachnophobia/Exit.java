@@ -14,6 +14,6 @@ public record Exit(double still, double fall, double over, double rear, double s
 		};
 	}
 	/** Ticks until it hits the ground, and until nothing is left of it. */
-	public int hit() { return (int) ((still + fall * .8) * 20); }
-	public int end() { return hit() + 52; }
+	public int hit() { return (int) ((still + fall * .8) * 13); }
+	public int end() { return hit() + 30; }
 }

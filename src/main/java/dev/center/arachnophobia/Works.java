@@ -261,15 +261,27 @@ public final class Works {
 
 	// ---- large boxes
 
+	/** Two great boxes side by side are read like a book: one half at a time. */
+	static final class Leaf implements Inventory {
+		final Inventory all; int page; Leaf(Inventory all) { this.all = all; }
+		private int at(int i) { return page * size() + i; }
+		@Override public int size() { return all.size() / 2; } @Override public boolean isEmpty() { return all.isEmpty(); } @Override public ItemStack getStack(int i) { return all.getStack(at(i)); } @Override public ItemStack removeStack(int i, int n) { return all.removeStack(at(i), n); } @Override public ItemStack removeStack(int i) { return all.removeStack(at(i)); }
+		@Override public void setStack(int i, ItemStack s) { all.setStack(at(i), s); } @Override public void markDirty() { all.markDirty(); } @Override public boolean canPlayerUse(PlayerEntity p) { return all.canPlayerUse(p); } @Override public void onOpen(PlayerEntity p) { all.onOpen(p); } @Override public void onClose(PlayerEntity p) { all.onClose(p); } @Override public void clear() { all.clear(); }
+	}
+
 	/** Six rows of fourteen or eighteen. With a bag: nobody moves the bag he is looking into, nor puts a bag into a bag. */
 	public static final class Hoard extends ScreenHandler {
 		public final int wide; private final Inventory in; private final ItemStack held;
 		Hoard(int id, PlayerInventory inv, Inventory in, ItemStack held) {
-			super(in.size() == 108 ? HOARD18 : HOARD14, id); wide = in.size() / 6; this.in = in; this.held = held; in.onOpen(inv.player);
-			for (int i = 0; i < in.size(); i++) addSlot(new Slot(in, i, 8 + i % wide * 18, 18 + i / wide * 18) { @Override public boolean canInsert(ItemStack s) { return held == null || s.getItem().canBeNested(); } });
+			super(in.size() == 108 ? HOARD18 : HOARD14, id); wide = in.size() / 6; this.in = in; this.held = held; in.onOpen(inv.player); leaf = new net.minecraft.screen.ArrayPropertyDelegate(2); if (in instanceof Leaf) leaf.set(0, 1); addProperties(leaf);
+			for (int i = 0; i < in.size(); i++) addSlot(new Slot(in, i, 8 + i % wide * 18, 18 + i / wide * 18) { @Override public boolean canInsert(ItemStack s) { return !Ware.full(s) && (held == null || s.getItem().canBeNested()); } });
 			addPlayerSlots(inv, 8 + (wide - 9) * 9, 140);
 		}
-		public Inventory inside() { return in; }
+		private final net.minecraft.screen.PropertyDelegate leaf;
+		/** Which half is open, -1: there is only one. */
+		public int page() { return leaf.get(0) == 0 ? -1 : leaf.get(1); }
+		@Override public boolean onButtonClick(PlayerEntity p, int id) { if (!(in instanceof Leaf l) || id < 0 || id > 1) return false; l.page = id; leaf.set(1, id); sendContentUpdates(); return true; }
+		public Inventory inside() { return in instanceof Leaf l ? l.all : in; }
 		@Override public boolean canUse(PlayerEntity p) { if (held == null) return in.canPlayerUse(p); for (int i = 0; i < p.getInventory().size(); i++) if (p.getInventory().getStack(i) == held) return true; return false; }
 		@Override public void onSlotClick(int slot, int button, SlotActionType action, PlayerEntity p) {
 			if (held != null && (slot >= 0 && slot < slots.size() && slots.get(slot).getStack() == held || action == SlotActionType.SWAP && button >= 0 && button <= PlayerInventory.OFF_HAND_SLOT && p.getInventory().getStack(button) == held)) { syncState(); return; }

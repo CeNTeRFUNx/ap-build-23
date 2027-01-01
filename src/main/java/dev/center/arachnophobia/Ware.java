@@ -150,7 +150,7 @@ public final class Ware {
 		@Override public BlockEntity createBlockEntity(BlockPos p, BlockState s) { return new ChestEntity(p, s); }
 		/** Where its other half stands, null: it has none. */
 		public static Direction other(BlockState s) { return switch (s.get(TYPE)) { case LEFT -> s.get(FACING).rotateYClockwise(); case RIGHT -> s.get(FACING).rotateYCounterclockwise(); default -> null; }; }
-		private boolean pairs(WorldView w, BlockPos p, Direction to, Direction face) { BlockState n = w.getBlockState(p.offset(to)); return room <= 54 && n.isOf(this) && n.get(TYPE) == net.minecraft.block.enums.ChestType.SINGLE && n.get(FACING) == face; }
+		private boolean pairs(WorldView w, BlockPos p, Direction to, Direction face) { BlockState n = w.getBlockState(p.offset(to)); return n.isOf(this) && n.get(TYPE) == net.minecraft.block.enums.ChestType.SINGLE && n.get(FACING) == face; }
 		@Override public BlockState getPlacementState(ItemPlacementContext c) {
 			Direction f = c.getHorizontalPlayerFacing().getOpposite(); BlockState s = getDefaultState().with(FACING, f); if (c.shouldCancelInteraction()) return s;
 			return pairs(c.getWorld(), c.getBlockPos(), f.rotateYClockwise(), f) ? s.with(TYPE, net.minecraft.block.enums.ChestType.LEFT) : pairs(c.getWorld(), c.getBlockPos(), f.rotateYCounterclockwise(), f) ? s.with(TYPE, net.minecraft.block.enums.ChestType.RIGHT) : s;
@@ -168,6 +168,13 @@ public final class Ware {
 		@Override protected boolean hasComparatorOutput(BlockState s) { return true; }
 		@Override protected int getComparatorOutput(BlockState s, World w, BlockPos p) { return w.getBlockEntity(p) instanceof ChestEntity c ? ScreenHandler.calculateComparatorOutput(whole(w, p, c)) : 0; }
 		@Override protected void scheduledTick(BlockState s, ServerWorld w, BlockPos p, Random r) { if (w.getBlockEntity(p) instanceof ChestEntity c) c.look(); }
+		/** Taken by a crouching player the box keeps what is in it and remembers it as an item. */
+		@Override public BlockState onBreak(World world, BlockPos p, BlockState s, PlayerEntity player) {
+			if (world instanceof ServerWorld w && player.isSneaking() && w.getBlockEntity(p) instanceof ChestEntity c) { c.generateLoot(player); if (!c.isEmpty()) { ItemStack k = new ItemStack(this); k.applyComponentsFrom(c.createComponentMap()); c.clear(); taken = p.toImmutable(); Block.dropStack(w, p, k); } }
+			return super.onBreak(world, p, s, player);
+		}
+		private static BlockPos taken;
+		@Override protected java.util.List<ItemStack> getDroppedStacks(BlockState s, net.minecraft.loot.context.LootWorldContext.Builder b) { Vec3d at = b.getOptional(net.minecraft.loot.context.LootContextParameters.ORIGIN); if (taken != null && at != null && BlockPos.ofFloored(at).equals(taken)) { taken = null; return java.util.List.of(); } return super.getDroppedStacks(s, b); }
 		@Override protected void onStateReplaced(BlockState s, World w, BlockPos p, BlockState now, boolean moved) { ItemScatterer.onStateReplaced(s, now, w, p); super.onStateReplaced(s, w, p, now, moved); }
 		@Override
 		protected ActionResult onUse(BlockState s, World world, BlockPos p, PlayerEntity player, BlockHitResult hit) {
@@ -184,7 +191,9 @@ public final class Ware {
 		}
 	}
 
-	static ScreenHandler screen(int id, PlayerInventory inv, Inventory in) { return in.size() > 54 ? new Works.Hoard(id, inv, in, null) : in.size() == 54 ? GenericContainerScreenHandler.createGeneric9x6(id, inv, in) : GenericContainerScreenHandler.createGeneric9x3(id, inv, in); }
+	/** A box that has something in it does not go into another one. */
+	static boolean full(ItemStack s) { return s.getItem() instanceof net.minecraft.item.BlockItem b && b.getBlock() instanceof Chest && !s.getOrDefault(net.minecraft.component.DataComponentTypes.CONTAINER, net.minecraft.component.type.ContainerComponent.DEFAULT).equals(net.minecraft.component.type.ContainerComponent.DEFAULT); }
+	static ScreenHandler screen(int id, PlayerInventory inv, Inventory in) { return in.size() > 108 ? new Works.Hoard(id, inv, new Works.Leaf(in), null) : in.size() > 54 ? new Works.Hoard(id, inv, in, null) : in.size() == 54 ? GenericContainerScreenHandler.createGeneric9x6(id, inv, in) : GenericContainerScreenHandler.createGeneric9x3(id, inv, in); }
 	public static class ChestEntity extends LootableContainerBlockEntity {
 		private DefaultedList<ItemStack> held;
 		private final ViewerCountManager viewers = new ViewerCountManager() {
@@ -200,6 +209,7 @@ public final class Ware {
 		@Override protected void setHeldStacks(DefaultedList<ItemStack> l) { held = l; }
 		@Override protected ScreenHandler createScreenHandler(int id, PlayerInventory inv) { return screen(id, inv, this); }
 		@Override public int size() { return getCachedState().getBlock() instanceof Chest c ? c.room : 27; }
+		@Override public boolean isValid(int slot, ItemStack s) { return !full(s) && super.isValid(slot, s); }
 		@Override protected void writeNbt(NbtCompound n, RegistryWrapper.WrapperLookup r) { super.writeNbt(n, r); if (!writeLootTable(n)) Inventories.writeNbt(n, held, r); }
 		@Override protected void readNbt(NbtCompound n, RegistryWrapper.WrapperLookup r) { super.readNbt(n, r); held = DefaultedList.ofSize(size(), ItemStack.EMPTY); if (!readLootTable(n)) Inventories.readNbt(n, held, r); }
 		@Override public void onOpen(PlayerEntity p) { if (!removed && !p.isSpectator()) viewers.openContainer(p, world, pos, getCachedState()); }
