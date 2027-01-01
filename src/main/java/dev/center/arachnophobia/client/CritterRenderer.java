@@ -393,8 +393,8 @@ public class CritterRenderer extends MobEntityRenderer<Critter, CritterRenderer.
 		private static float turned(float a) { return (float) Math.IEEEremainder(a, 2 * Math.PI); }
 
 		Model(Map<String, ModelPart> parts, JsonObject o, Critter.Species species) {
-			off = dev.center.arachnophobia.Brute.comesOff(species);
-			super(parts.get("")); exo = species.exo(); rig = rig(o, species, rest); bones = o.has("idle") && !species.flies ? new java.util.ArrayList<>(list) : null; list.clear();
+			super(parts.get(""));
+			off = dev.center.arachnophobia.Brute.comesOff(species); exo = species.exo(); rig = rig(o, species, rest); bones = o.has("idle") && !species.flies ? new java.util.ArrayList<>(list) : null; list.clear();
 			this.parts = parts;
 			for (Map.Entry<String, ModelPart> e : parts.entrySet()) {
 				String n = e.getKey();
