@@ -34,12 +34,14 @@ public final class Hardship {
 	private static void put(MobEntity m, RegistryEntry<EntityAttribute> a, double v, EntityAttributeModifier.Operation o) { var i = m.getAttributeInstance(a); if (i == null) return; i.removeModifier(MARK); if (v != 0) i.addPersistentModifier(new EntityAttributeModifier(MARK, v, o)); }
 	/** What a creature has lost lately; it is forgiven at a steady pace. */
 	private static final java.util.Map<MobEntity, float[]> LOST = new java.util.WeakHashMap<>();
-	/** No single blow ends a fight: four for the small, seven for the strong. A lord loses so much in a second and no more, whoever and however many strike him: about a minute for the lesser, a minute and a half for the great. */
+	/** What a blow does after the hide has given way: a heavier weapon always takes more, but not in proportion. worn: how much was taken lately, hide: how soon it tells. */
+	static double give(double blow, double worn, double hide) { double a = hide + worn; return Math.sqrt(a * a + 2 * hide * blow) - a; }
+	/** Nobody falls to one careless stroke, and a lord not in a few seconds; yet every point of damage counts. */
 	public static float cap(MobEntity e, ServerWorld w, DamageSource source, float amount) {
 		int rule = w.getGameRules().getInt(RULE); if (rule <= 0 || amount > 1e5f || source.getAttacker() == null) return amount; boolean golem = e instanceof Critter g && g.species.golem(); if (!golem && !foe(e)) return amount; float max = e.getMaxHealth(), ease = Math.max(1, 100f / rule);
-		if (!boss(e) && !golem) return source.getAttacker() instanceof PlayerEntity ? Math.min(amount, Math.max(max * (max > 110 ? .14f : .27f) * ease, 6)) : amount;
+		if (!boss(e) && !golem) { float free = max * (max > 110 ? .10f : .20f) * ease; return source.getAttacker() instanceof PlayerEntity && amount > free ? free + (float) give(amount - free, 0, max * (max > 110 ? .08f : .15f) * ease) : amount; }
 		if (!golem && source.getAttacker() instanceof MobEntity by && !(by instanceof Tamed t && t.owner() != null) && !boss(by) && !(by instanceof Critter c && c.species.golem())) amount *= .3f; // ants do not bring down a lord
-		float pace = max * (golem ? .03f : e instanceof SpiderMob ? .011f : .016f) * ease, room = max * .05f * ease; float[] l = LOST.computeIfAbsent(e, k -> new float[2]); float now = w.getTime() % 1_000_000; if (now < l[1]) l[1] = now; l[0] = Math.max(0, l[0] - (now - l[1]) / 20 * pace); l[1] = now;
-		float hit = Math.min(amount, Math.max(room - l[0], max * .0012f)); l[0] += hit; return hit;
+		float[] l = LOST.computeIfAbsent(e, k -> new float[2]); float now = w.getTime() % 1_000_000; if (now > l[1]) l[0] *= (float) Math.exp((l[1] - now) / 100); l[1] = now;
+		float hit = (float) give(amount, l[0], max * (golem ? .06f : .03f) * ease); l[0] += hit; return hit;
 	}
 }
