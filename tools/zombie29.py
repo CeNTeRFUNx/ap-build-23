@@ -21,7 +21,7 @@ def q1(): # THE KING: the bell he tolls with, a crown that has grown in, somebod
     for s,q in LR:P+=[(f'cl{q}','body',(27*s,46,-27),(0,0,45),[Q(-5,-5,-1,10,10,3.4,Y,5.2),Qg(-3,-3,-1.8,6,6,1.4,'s_chg',3)]),(f'bc{q}','fore'+q,(0,-30,0),(0,0,0),[*bl(0,-7,0,36,13,37,Y,4.2,b=.16),*[z for y in(-8,5) for z in bl(0,y,0,38,3,39,Y,5.6,b=.16)]])]
     done('zq1',P,2048)
 def q2(): # THE CONVICT: forty years in irons, and he kept the ball
-    P=base(y2,'bs*','ffR*','fm*');pose(P,body=(26,0,-7),armR=(-36,0,66),foreR=(-34,0,-34),handR=(0,0,0))
+    P=base(y2,'bs*','ffR*','fm*');pose(P,body=(26,0,-7),armR=(-84,0,34),foreR=(-16,0,-16),handR=(0,0,0))
     for p in P:
         if p[0]=='body' or p[0].startswith('sh'):
             for b in p[4]:b['r']=G if b['r']==C else b['r']
@@ -57,7 +57,7 @@ def q4(): # THE DOORMAN: every door he ever broke, he carries the best of them i
     for p in P:
         if p[0].startswith('sp') and p[0][2].isdigit():
             for b in p[4]:b['r']={G:'w_rst',B:T,C:T}.get(b['r'],b['r'])
-    M,t=fk(P,'foreL');DW='p_lea';door=[Q(-22,-42,-3,44,86,6,DW,4.2,gy=(.8,-.9)),*[Q(x,y,-4.2,15,h,8.4,DW,2.8) for x in(-18,3) for y,h in((-36,25),(-6,16))],*[Q(x,16,-3.6,15,22,7.2,'pit',0) for x in(-18,3)],*[Q(x+6.4,16,-4.4,2,22,8.8,T,5) for x in(-18,3)],*[Q(x,26,-4.3,15,2,8.6,T,5) for x in(-18,3)],*[Q(-23.4,y,-4.6,46.8,5,9.2,T,4.2) for y in(-41,-9,39)],*[Q(x-1.4,y+1,-5.6,2.8,2.8,1.6,T,6.4) for x in(-18,-6,6,18) for y in(-41,-9,39)],Q(15,4,-6,5,6,3,Y,5),blk(-22,40,-2.6,14,8,5,DW,5),blk(4,43,-2.6,12,5,5,DW,4.6)]
+    P=cut(P,'fi0L','fi1L','fi2L','fi3L');M,t=fk(P,'foreL');DW='p_lea';door=[Q(-22,-42,-3,44,86,6,DW,4.2,gy=(.8,-.9)),*[Q(x,y,-4.2,15,h,8.4,DW,2.8) for x in(-18,3) for y,h in((-36,25),(-6,16))],*[Q(x,16,-3.6,15,22,7.2,'pit',0) for x in(-18,3)],*[Q(x+6.4,16,-4.4,2,22,8.8,T,5) for x in(-18,3)],*[Q(x,26,-4.3,15,2,8.6,T,5) for x in(-18,3)],*[Q(-23.4,y,-4.6,46.8,5,9.2,T,4.2) for y in(-41,-9,39)],*[Q(x-1.4,y+1,-5.6,2.8,2.8,1.6,T,6.4) for x in(-18,-6,6,18) for y in(-41,-9,39)],Q(15,4,-6,5,6,3,Y,5),blk(-22,40,-2.6,14,8,5,DW,5),blk(4,43,-2.6,12,5,5,DW,4.6)]
     off=M.T@np.array([3,0,-11.]);P+=[('door','foreL',(off[0],-20-off[1],-3+off[2]),turn(M.T@beasts.ry(np.radians(4))@beasts.rz(np.radians(-5))@beasts.rx(np.radians(-4))),door)]+[(f'ar{i}','door',(x,y,-3),(-96,0,rz_),[Q(-.9,0,-.9,1.8,24,1.8,W,5),Q(-3,18,-.5,6,7,1,R,5),Q(-.5,18,-3,1,7,6,R,4.4)]) for i,(x,y,rz_) in enumerate(((-9,10,14),(11,-16,-10),(-2,32,6)))]
     M,t=fk(P,'handR');P+=[('blade','handR',(0,-6,-3),turn(M.T@beasts.rz(np.radians(-11))@beasts.rx(np.radians(-6))),[*bl(0,-44,0,5,106,5,W,4.2,b=.14),*[z for y in(-40,-16,18,50) for z in bl(0,y,0,7,4,7,T,4.6,b=.14)],*bl(0,60,0,11,7,8,T,4.8),Q(-17,66,-2.4,34,5.4,4.8,T,4.6),*[z for x,l in((-15,30),(0,38),(15,30)) for z in(Q(x-2.4,70,-2,4.8,l*.6,4,T,5),Q(x-1.6,70+l*.58,-1.5,3.2,l*.26,3,T,5.8),Q(x-.8,70+l*.82,-.9,1.6,l*.2,1.8,T,7))],Q(-2.8,84,-2.6,5.6,14,5.2,F,3)])]
     P+=[('head','neck',(0,7,-4),(-16,0,5),[*skull_(20,16,21),blk(-9,-5,-12,18,5,10,G,4.9),blk(-2.2,-1,-13,4.4,6,4,G,5.2),*row(-8,8,-4.6,-12.4,6,6,True),*bl(0,7.6,1,24,9,25,T,4.2,b=.16),*bl(0,16,1,20,5,21,T,4.8,b=.2),*bl(0,20.6,1,12,3,14,T,5.4,b=.22),*bl(0,6.4,1,25.6,2.6,26.6,T,5.6,b=.16),Q(-1.8,-1,-14,3.6,20,3,T,5.6),*[Q(s*10.6-1.8,-7,-10,3.6,14,17,T,4.4) for s in(-1,1)]]),('jaw','head',(0,-4,-1),(30,0,-6),[*bl(0,-6,-3,19,6,19,G,4,b=.14),*row(-8,8,-.4,-12,6,8,False)])]
