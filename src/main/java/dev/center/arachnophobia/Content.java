@@ -79,6 +79,7 @@ public final class Content {
 	// ---- blocks
 	public static final Block
 		SILKSTONE = block("silkstone", Block::new, stone(MapColor.TERRACOTTA_BLACK, 2)),
+		GILT = block("gilt", Block::new, AbstractBlock.Settings.create().mapColor(MapColor.GOLD).requiresTool().strength(3, 6).sounds(BlockSoundGroup.METAL)),
 		WEBBED_SOIL = block("webbed_soil", Block::new, AbstractBlock.Settings.create().mapColor(MapColor.TERRACOTTA_WHITE).strength(.7f).sounds(BlockSoundGroup.ROOTED_DIRT)),
 		SILK_BLOCK = block("silk_block", Block::new, AbstractBlock.Settings.create().mapColor(MapColor.WHITE_GRAY).strength(.8f).sounds(BlockSoundGroup.WOOL).slipperiness(.7f)),
 		CHITIN_BRICKS = block("chitin_bricks", Block::new, stone(MapColor.DARK_RED, 2.5f)),

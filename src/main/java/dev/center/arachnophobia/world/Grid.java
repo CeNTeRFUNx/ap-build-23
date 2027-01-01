@@ -7,6 +7,7 @@ import java.util.Map;
 
 /** A box of blocks to build in, and the hands that build: walls, vaults, towers, roofs, statues. No Minecraft in here, like in {@link Vast}. */
 class Grid {
+	static final String M = "arachnophobia_nightmare:", GILT = M + "gilt";
 	final int x0, y0, z0, w, h, d; private final short[] id; private final List<String> names = new ArrayList<>(List.of("")); private final Map<String, Short> ids = new HashMap<>(); final int salt;
 	final List<Object[]> chests = new ArrayList<>(); final List<int[]> folk = new ArrayList<>();
 	/** box as in {@link Vast#box}: half width, down, up, z from, z to. */
@@ -15,10 +16,10 @@ class Grid {
 	String at(int x, int y, int z) { int i = at_(x, y, z); return i < 0 || id[i] == 0 ? null : names.get(id[i]); }
 	/** Plain names are the game's own; those of the mod carry a colon. */
 	void s(int x, int y, int z, String b) {
-		int i = at_(x, y, z); if (i < 0) return; if (b == null) { id[i] = 0; return; } Short q = ids.get(b); if (q == null) { String n = b.equals("air") || b.startsWith("altar") || b.indexOf(':') >= 0 ? b : b.charAt(0) == '?' ? "?minecraft:" + b.substring(1) : "minecraft:" + b; names.add(n); ids.put(b, q = (short) (names.size() - 1)); } id[i] = q;
+		int i = at_(x, y, z); if (i < 0) return; if (b == null) { id[i] = 0; return; } Short q = ids.get(b); if (q == null) { String n = b.charAt(0) == '~' ? M + b.substring(1) : b.equals("air") || b.equals("ground") || b.startsWith("altar") || b.indexOf(':') >= 0 ? b : b.charAt(0) == '?' ? "?minecraft:" + b.substring(1) : "minecraft:" + b; names.add(n); ids.put(b, q = (short) (names.size() - 1)); } id[i] = q;
 	}
-	boolean air(int x, int y, int z) { String b = at(x, y, z); return b == null || b.equals("air"); }
-	boolean open(int x, int y, int z) { return "air".equals(at(x, y, z)); }
+	boolean air(int x, int y, int z) { String b = at(x, y, z); return b == null || b.equals("air") || b.startsWith("minecraft:light["); }
+	boolean open(int x, int y, int z) { String b = at(x, y, z); return b != null && (b.equals("air") || b.startsWith("minecraft:light[")); }
 
 	// ---- chance that is always the same
 	double h(int x, int y, int z) { return Keep.hash(x + salt, y, z); }
@@ -31,6 +32,24 @@ class Grid {
 	static String face(double dx, double dz) { return Math.abs(dx) >= Math.abs(dz) ? dx > 0 ? "east" : "west" : dz > 0 ? "south" : "north"; }
 	static String stair(String b, double dx, double dz, boolean top) { return b + "_stairs[facing=" + face(dx, dz) + (top ? ",half=top]" : "]"); }
 	static String slab(String b, boolean top) { return b + "_slab[type=" + (top ? "top]" : "bottom]"); }
+
+	/** Light without a lamp: a room this high stays black with torches on its walls. */
+	void light(int x, int y, int z, int level) { if (open(x, y, z)) s(x, y, z, "light[level=" + level + "]"); }
+	void glow(int ax, int ay, int az, int bx, int by, int bz, int step, int level) { for (int y = ay; y <= by; y += step) for (int z = az; z <= bz; z += step) for (int x = ax; x <= bx; x += step) light(x, y, z, level); }
+	interface Spot { boolean at(int x, int z); }
+	/** The land as it is, only even: its own grass or sand stays; what stands on it up to a height goes. */
+	void land(Spot in, int clear) { for (int z = z0; z < z0 + d; z++) for (int x = x0; x < x0 + w; x++) if (in.at(x, z)) { s(x, 0, z, "ground"); for (int y = 1; y <= clear; y++) s(x, y, z, "air"); } }
+	/** A room under the ground: floor at y. Walls are only put where nothing has been opened before, so rooms join. */
+	void room(int ax, int az, int bx, int bz, int y, int tall, String[] wall, String[] floor) {
+		int x1 = Math.min(ax, bx), x2 = Math.max(ax, bx), z1 = Math.min(az, bz), z2 = Math.max(az, bz);
+		each(x1 - 1, y, z1 - 1, x2 + 1, y + tall + 1, z2 + 1, (x, b, z) -> { boolean in = x >= x1 && x <= x2 && z >= z1 && z <= z2; if (in && b > y && b <= y + tall) s(x, b, z, "air"); else if (!open(x, b, z)) s(x, b, z, mix(in && b == y ? floor : wall, x, b, z)); });
+	}
+	/** A passage with one corner, first along x. */
+	void way(int ax, int az, int bx, int bz, int y, int half, int tall, String[] wall, String[] floor) { room(ax - (ax < bx ? half : -half), az - half, bx + (ax < bx ? half : -half), az + half, y, tall, wall, floor); room(bx - half, az, bx + half, bz, y, tall, wall, floor); }
+	/** Steps down from (x, y, z) towards (dx, dz), roofed: n of them, half wide. */
+	void down(int x, int y, int z, int dx, int dz, int half, int n, int tall, String brick, String[] wall) {
+		for (int i = 0; i < n; i++) for (int u = -half - 1; u <= half + 1; u++) { int px = x + dx * i + (dx == 0 ? u : 0), pz = z + dz * i + (dz == 0 ? u : 0), f = y - i; for (int k = -1; k <= tall + 1; k++) { boolean in = Math.abs(u) <= half; if (in && k > 0 && k <= tall) s(px, f + k, pz, "air"); else if (in && k == 0) s(px, f, pz, stair(brick, -dx, -dz, false)); else if (f + k <= 0 && !open(px, f + k, pz)) s(px, f + k, pz, mix(wall, px, f + k, pz)); } }
+	}
 
 	// ---- solids
 	interface Put { void at(int x, int y, int z); }

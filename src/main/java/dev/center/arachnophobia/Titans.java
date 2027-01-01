@@ -70,38 +70,38 @@ public final class Titans {
 	}
 	private static Supplier<EntityType<? extends MobEntity>> c(Species s) { return () -> Arachnophobia.CRITTERS.get(s); }
 	static {
-		set(Species.MUTANTZOMBIE, "aslru", 6.6, 0x7FC04A, 0, 'm', Species.STOCKGIANT, () -> EntityType.ZOMBIE, () -> EntityType.HUSK);
-		set(Species.MUTANTSKELETON, "jaxku", 6.2, Fx.BONE, 0, 'r', Species.SKELETONKING, () -> EntityType.SKELETON);
-		set(Species.SKELETONKING, "asuonkj", 8.6, 0xB070FF, 1, 'x', Species.WYRM, () -> EntityType.SKELETON, () -> EntityType.STRAY, () -> EntityType.WITHER_SKELETON);
-		set(Species.MUTANTCREEPER, "acszd", 5.6, 0x6CE04A, 0, 'm', Species.CREEPERKING);
-		set(Species.CREEPERKING, "asczmr", 6.8, 0x78D8FF, 1, 'l', null);
-		set(Species.MUTANTENDER, "aoxbg", 7.4, 0xB060F0, 0, 'h', Species.ENDERKING);
-		set(Species.ENDERKING, "asxvbu", 8.8, 0xC070FF, 1, 'h', Species.ENDDRAGON, () -> EntityType.ENDERMAN);
-		set(Species.MUTANTRAIDER, "asctr", 6.8, 0xC8B8A0, 1, 'x', Species.PIGLINKING);
-		set(Species.WYRM, "asoclmk", 9.6, Fx.BLOOD, 2, 's', Species.ABYSSLORD);
-		set(Species.GREATKNIGHT, "asgcbo", 9, 0x8FC0FF, 1, 'x', Species.WYRM);
-		set(Species.STOCKGIANT, "asclr", 7.2, 0xC09060, 0, 'm', Species.GREATKNIGHT);
-		set(Species.SCARABLORD, "aosukdb", 8.2, Fx.GOLD, 1, 'l', null, () -> Arachnophobia.type(Kind.SCARAB));
-		set(Species.GOLDFACE, "asbhrm", 7.6, 0xF0C040, 1, 's', null);
-		set(Species.TOWERKEEPER, "asmvbn", 7.2, 0x60D0FF, 1, 'r', null);
-		set(Species.GOBLINSHAMAN, "aqwxu", 5.6, 0x70E050, 0, 'r', Species.DREAMFLOWER, () -> EntityType.WITCH, c(Species.THORNLING));
-		set(Species.DREAMFLOWER, "awdvy", 7.6, 0xE070D8, 1, 's', null);
-		set(Species.SNOWAPE, "alseir", 7, Fx.ICE, 0, 'm', null);
-		set(Species.HOLLOWSNOWMAN, "aiyse", 5.8, Fx.ICE, 0, 'r', null);
-		set(Species.RUBYCRAB, "asbov", 6.2, 0xF04060, 0, 'm', Species.ABYSSLORD);
-		set(Species.DIAMONDCRAB, "asicg", 6.4, 0x80E8FF, 0, 'r', Species.ISLEKAIJU);
-		set(Species.GOLDCRAB, "asmco", 6.6, Fx.GOLD, 0, 'm', Species.ISLEKAIJU);
-		set(Species.MUTANTBLAZE, "aqocf", 6, Fx.CINDER, 0, 'm', Species.BLAZEKING);
-		set(Species.BLAZEKING, "asqfmu", 8.4, Fx.CINDER, 1, 's', Species.SATAN, () -> EntityType.BLAZE);
-		set(Species.PIGLINKING, "asoctur", 8.2, Fx.GOLD, 1, 'x', Species.SATAN, () -> EntityType.ZOMBIFIED_PIGLIN);
-		set(Species.SATAN, "asfqmkun", 10.4, 0xFF4020, 2, 's', null, () -> EntityType.BLAZE, () -> EntityType.WITHER_SKELETON);
-		set(Species.MUTANTANGEL, "acoqg", 6.8, 0xFFE9A8, 0, 'l', Species.ARCHANGEL);
-		set(Species.ARCHANGEL, "asobch", 8.4, 0xFFE9A8, 1, 'x', Species.SERAPH);
-		set(Species.SERAPH, "abqmho", 8, 0xFFE9A8, 1, 's', Species.SKYLORD);
-		set(Species.SKYLORD, "asbmhvu", 10, 0xFFF0C0, 2, 'l', null, c(Species.MUTANTANGEL));
-		set(Species.ABYSSLORD, "asptwnu", 9.4, 0x40C8A8, 2, 'h', null, () -> EntityType.DROWNED);
-		set(Species.ISLEKAIJU, "asfrmv", 9, 0x40C8D8, 2, 'r', null);
-		set(Species.ENDDRAGON, "asfclbm", 9.4, 0xB060F0, 2, 's', null);
+		set(Species.MUTANTZOMBIE, "aslru", 8.8, 0x7FC04A, 0, 'm', Species.STOCKGIANT, () -> EntityType.ZOMBIE, () -> EntityType.HUSK);
+		set(Species.MUTANTSKELETON, "jaxku", 7.7, Fx.BONE, 0, 'r', Species.SKELETONKING, () -> EntityType.SKELETON);
+		set(Species.SKELETONKING, "asuonkj", 10.4, 0xB070FF, 1, 'x', Species.WYRM, () -> EntityType.SKELETON, () -> EntityType.STRAY, () -> EntityType.WITHER_SKELETON);
+		set(Species.MUTANTCREEPER, "acszd", 6.9, 0x6CE04A, 0, 'm', Species.CREEPERKING);
+		set(Species.CREEPERKING, "asczmr", 8.4, 0x78D8FF, 1, 'l', null);
+		set(Species.MUTANTENDER, "aoxbg", 9.7, 0xB060F0, 0, 'h', Species.ENDERKING);
+		set(Species.ENDERKING, "asxvbu", 11.1, 0xC070FF, 1, 'h', Species.ENDDRAGON, () -> EntityType.ENDERMAN);
+		set(Species.MUTANTRAIDER, "asctr", 9.4, 0xC8B8A0, 1, 'x', Species.PIGLINKING);
+		set(Species.WYRM, "asoclmk", 11.6, Fx.BLOOD, 2, 's', Species.ABYSSLORD);
+		set(Species.GREATKNIGHT, "asgcbo", 10.7, 0x8FC0FF, 1, 'x', Species.WYRM);
+		set(Species.STOCKGIANT, "asclr", 8.9, 0xC09060, 0, 'm', Species.GREATKNIGHT);
+		set(Species.SCARABLORD, "aosukdb", 9.5, Fx.GOLD, 1, 'l', null, () -> Arachnophobia.type(Kind.SCARAB));
+		set(Species.GOLDFACE, "asbhrm", 9.2, 0xF0C040, 1, 's', null);
+		set(Species.TOWERKEEPER, "asmvbn", 8.6, 0x60D0FF, 1, 'r', null);
+		set(Species.GOBLINSHAMAN, "aqwxu", 6.9, 0x70E050, 0, 'r', Species.DREAMFLOWER, c(Species.GOBLINGUARD), c(Species.GOBLINHUNTER));
+		set(Species.DREAMFLOWER, "awdvy", 8.9, 0xE070D8, 1, 's', null);
+		set(Species.SNOWAPE, "alseir", 9.1, Fx.ICE, 0, 'm', null);
+		set(Species.HOLLOWSNOWMAN, "aiyse", 7.0, Fx.ICE, 0, 'r', null);
+		set(Species.RUBYCRAB, "asbov", 8.0, 0xF04060, 0, 'm', Species.ABYSSLORD);
+		set(Species.DIAMONDCRAB, "asicg", 8.0, 0x80E8FF, 0, 'r', Species.ISLEKAIJU);
+		set(Species.GOLDCRAB, "asmco", 8.4, Fx.GOLD, 0, 'm', Species.ISLEKAIJU);
+		set(Species.MUTANTBLAZE, "aqocf", 7.7, Fx.CINDER, 0, 'm', Species.BLAZEKING);
+		set(Species.BLAZEKING, "asqfmu", 10.6, Fx.CINDER, 1, 's', Species.SATAN, () -> EntityType.BLAZE);
+		set(Species.PIGLINKING, "asoctur", 11.1, Fx.GOLD, 1, 'x', Species.SATAN, () -> EntityType.ZOMBIFIED_PIGLIN);
+		set(Species.SATAN, "asfqmkun", 12.6, 0xFF4020, 2, 's', null, () -> EntityType.BLAZE, () -> EntityType.WITHER_SKELETON);
+		set(Species.MUTANTANGEL, "acoqg", 9.4, 0xFFE9A8, 0, 'l', Species.ARCHANGEL);
+		set(Species.ARCHANGEL, "asobch", 11.0, 0xFFE9A8, 1, 'x', Species.SERAPH);
+		set(Species.SERAPH, "abqmho", 9.9, 0xFFE9A8, 1, 's', Species.SKYLORD);
+		set(Species.SKYLORD, "asbmhvu", 11.7, 0xFFF0C0, 2, 'l', null, c(Species.MUTANTANGEL));
+		set(Species.ABYSSLORD, "asptwnu", 11.3, 0x40C8A8, 2, 'h', null, () -> EntityType.DROWNED);
+		set(Species.ISLEKAIJU, "asfrmv", 11.0, 0x40C8D8, 2, 'r', null);
+		set(Species.ENDDRAGON, "asfclbm", 11.9, 0xB060F0, 2, 's', null);
 	}
 
 	private static Item CALL;
@@ -114,6 +114,13 @@ public final class Titans {
 			if (b.species == Species.SIEGEBREAKER) { BlockPos at = b.getBlockPos(); Arsenal.later(t -> { if (t < 90) return true; march(w, at); return false; }); return; }
 			Titan t = of(b.species); if (t != null && t.heir != null && (t.tier > 0 || w.random.nextInt(5) < 3)) { var e = b.dropStack(w, call(t.heir), 1); if (e != null) { e.setInvulnerable(true); e.setGlowing(true); } }
 		});
+	}
+	/** They know what gold is and have no use for coins: one bar, and something comes out of the apron or out of the sleeve. */
+	static boolean barter(Critter g, net.minecraft.entity.player.PlayerEntity p, ItemStack gold) {
+		if (!gold.isOf(net.minecraft.item.Items.GOLD_INGOT) || g.getTarget() != null) return false; if (!(g.getWorld() instanceof ServerWorld w)) return true;
+		Item[] l = switch (g.species) { case GOBLINCOOK -> new Item[] {net.minecraft.item.Items.RABBIT_STEW, net.minecraft.item.Items.MUSHROOM_STEW, net.minecraft.item.Items.GOLDEN_CARROT, net.minecraft.item.Items.COOKED_PORKCHOP, net.minecraft.item.Items.HONEY_BOTTLE, Content.VENISON}; case GOBLINELDER -> new Item[] {net.minecraft.item.Items.EXPERIENCE_BOTTLE, net.minecraft.item.Items.ENDER_PEARL, net.minecraft.item.Items.GHAST_TEAR, net.minecraft.item.Items.PHANTOM_MEMBRANE, Content.ICHOR, net.minecraft.item.Items.NAME_TAG}; case GOBLINCUB -> new Item[] {net.minecraft.item.Items.SLIME_BALL, net.minecraft.item.Items.BONE, net.minecraft.item.Items.FEATHER, net.minecraft.item.Items.SNOWBALL}; default -> new Item[] {net.minecraft.item.Items.ARROW, net.minecraft.item.Items.LEATHER, net.minecraft.item.Items.IRON_INGOT, net.minecraft.item.Items.GUNPOWDER}; };
+		gold.decrementUnlessCreative(1, p); g.playSound(SoundEvents.ENTITY_PIGLIN_ADMIRING_ITEM, 1, g.species.key()); g.getLookControl().lookAt(p); Item what = l[w.random.nextInt(l.length)]; int many = what == net.minecraft.item.Items.ARROW ? 12 : g.species == Species.GOBLINCOOK ? 1 : 1 + w.random.nextInt(2); int due = g.age + 30;
+		Arsenal.later(x -> { if (!g.isAlive()) return false; if (g.age < due) return true; var e = g.dropStack(w, new ItemStack(what, Math.min(many, what.getMaxCount())), 1); if (e != null) { Vec3d v = p.getPos().subtract(g.getPos()).normalize().multiply(.25); e.setVelocity(v.x, .2, v.z); } w.spawnParticles(net.minecraft.particle.ParticleTypes.HAPPY_VILLAGER, g.getX(), g.getBodyY(1), g.getZ(), 6, .3, .2, .3, 0); return false; }); return true;
 	}
 	/** The engine is broken, and the one who pushed it steps over the wreck. */
 	static boolean march(ServerWorld w, BlockPos at) {

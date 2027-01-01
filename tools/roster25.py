@@ -3,18 +3,18 @@ import sizes41,lords27,lords27k,lords27r,lords27h,lords27q,lords43,lords45,giant
 from beasts import MOB
 skel38.PICK=4
 WHO=dict(
- mutantzombie=('zq2',convict32.q6,9.0),mutantskeleton=('zs1',king40.skeleton2,10.5),skeletonking=('zs2',king40.king,14),
- mutantcreeper=('mutcreeper46',lords46.creeper46,9.5),creeperking=('creeperking46',lords46.creeperking46,13),
- mutantender=('mutender46',lords46.ender46,11),enderking=('enderking46',lords46.enderking46,14.5),
- mutantraider=('mutraider46',lords46.raider46,9),
- wyrm=('knightC',lords27k.k3,16),greatknight=('sunknight27',lords45.knight45,13.5),stockgiant=('stockgiant',giant42.giant,9.4),
- scarablord=('scarablord27',lords27r.scarab4,13.5),goldface=('idol27',lords45.idol45,12.5),towerkeeper=('starkeeper27',lords43.keeper43,13),
- goblinshaman=('goblinshaman27',lords43.goblin43,7.5),dreamflower=('dreamflower27',lords43.flower43,12.5),
- snowape=('snowape27',lords27r.ape4,9.6),hollowsnowman=('hollowsnowman27',lords43.snowman43,9.7),
- rubycrab=('rubyrose',lords27h.ruby2,6.0),diamondcrab=('diamondcrab',lords27h.dia2,7.3),goldcrab=('pyritecrab27',lords27q.hoard,7.2),
- mutantblaze=('mutblaze47',lords47.blaze47,9),blazeking=('blazeking47',lords47.blazeking47,13),piglinking=('piglinking47',lords47.piglin47,11),satan=('satan47',lords47.satan47,18),
- mutantangel=('angel48',lords48.angel48,9),archangel=('archangel48',lords48.archangel48,12.5),seraph=('seraph48',lords48.seraph48,14),skylord=('skylord48',lords48.skylord48,18),
- abysslord=('cthulhu48',lords48.cthulhu48,17),islekaiju=('deepkaiju48',lords48.deep48,15),enddragon=('enddragon48',lords48.dragon48,13))
+ mutantzombie=('zq2',convict32.q6,12.5),mutantskeleton=('zs1',king40.skeleton2,13.5),skeletonking=('zs2',king40.king,17.5),
+ mutantcreeper=('mutcreeper46',lords46.creeper46,12),creeperking=('creeperking46',lords46.creeperking46,16.5),
+ mutantender=('mutender46',lords46.ender46,15),enderking=('enderking46',lords46.enderking46,19),
+ mutantraider=('mutraider46',lords46.raider46,13),
+ wyrm=('knightC',lords27k.k3,20),greatknight=('sunknight27',lords45.knight45,16.5),stockgiant=('stockgiant',giant42.giant,12),
+ scarablord=('scarablord27',lords27r.scarab4,16),goldface=('idol27',lords45.idol45,15.5),towerkeeper=('starkeeper27',lords43.keeper43,16),
+ goblinshaman=('goblinshaman27',lords43.goblin43,9.5),dreamflower=('dreamflower27',lords43.flower43,15),
+ snowape=('snowape27',lords27r.ape4,13),hollowsnowman=('hollowsnowman27',lords43.snowman43,12),
+ rubycrab=('rubyrose',lords27h.ruby2,8),diamondcrab=('diamondcrab',lords27h.dia2,9.5),goldcrab=('pyritecrab27',lords27q.hoard,9.5),
+ mutantblaze=('mutblaze47',lords47.blaze47,12),blazeking=('blazeking47',lords47.blazeking47,17),piglinking=('piglinking47',lords47.piglin47,15.5),satan=('satan47',lords47.satan47,22.5),
+ mutantangel=('angel48',lords48.angel48,13),archangel=('archangel48',lords48.archangel48,17),seraph=('seraph48',lords48.seraph48,18),skylord=('skylord48',lords48.skylord48,21.6),
+ abysslord=('cthulhu48',lords48.cthulhu48,21),islekaiju=('deepkaiju48',lords48.deep48,19),enddragon=('enddragon48',lords48.dragon48,17))
 def make(n):
     k,f,tall=WHO[n];f();MOB[n]=m=MOB[k];return m,tall/sizes41.raw(k) if hasattr(sizes41,'raw') else tall
 if __name__=='__main__':

@@ -4,7 +4,7 @@ package dev.center.arachnophobia.world;
 final class StarTower extends Grid {
 	static final int[] BOX = {50, -14, 142, -50, 62};
 	private static final String[] WALL = {"deepslate_bricks", "deepslate_tiles", "polished_deepslate", "deepslate_bricks", "deepslate_tiles"}, BASE = {"cobbled_deepslate", "deepslate_bricks", "cracked_deepslate_bricks", "cobbled_deepslate"}, FLOOR = {"polished_deepslate", "deepslate_tiles"}, NIGHT = {"blue_concrete", "blue_terracotta", "blue_concrete", "black_concrete", "blue_concrete"}, WOOD = {"dark_oak_planks", "spruce_planks", "dark_oak_planks"}, LAPIS = {"lapis_block", "blue_concrete", "blue_glazed_terracotta"};
-	private static final String B = "deepslate_brick", GOLD = "arachnophobia_nightmare:leaf_gold", LAMP = "soul_lantern"; private static final String[] GLASS = {"light_blue_stained_glass", "cyan_stained_glass", "blue_stained_glass", "light_blue_stained_glass", "purple_stained_glass"};
+	private static final String B = "deepslate_brick", GOLD = GILT, LAMP = "soul_lantern"; private static final String[] GLASS = {"light_blue_stained_glass", "cyan_stained_glass", "blue_stained_glass", "light_blue_stained_glass", "purple_stained_glass"};
 	private static final int R = 25, F1 = 24, F2 = 46, TOP = 70, O = 36;
 	StarTower(long seed) { super(BOX, seed); terrace(); shaft(); books(); maps(); garden(); sky(); climb(); rail(); rings(); life(); }
 

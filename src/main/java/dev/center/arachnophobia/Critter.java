@@ -303,39 +303,43 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 		FUR_SEAL(false, 28, 5, .24, 1.1f, 1.1f, t -> t.size(.5).tone(1.35).eats(() -> Items.COD).be(Habit.CALM)), LEOPARD_SEAL(true, 56, 10, .24, 1.5f, 1.0f, t -> t.size(.5).tone(.7).armor(4).eats(() -> Items.COD).wind(6).touch(StatusEffects.SLOWNESS, 40, 1)),
 		ELEPHANT_SEAL(false, 130, 13, .15, 2.4f, 1.9f, t -> t.size(.5).tone(.5).armor(8).eats(() -> Items.COD).be(Habit.CALM)), SEA_COW(false, 80, 0, .14, 1.8f, 1.4f, t -> t.size(.5).pitch(0).eats(() -> Items.KELP).be(Habit.SWIM, Habit.SHY)),
 		// 2.5: the mutants, their kings, the lords of the arc; what they do is in Titans
-		MUTANTZOMBIE(480, 15, 0.29, 3.0f, 7.6f, t -> t.like("butcher", 0.62).armor(6).size(0.845)),
-		MUTANTSKELETON(420, 13, 0.3, 2.6f, 8.8f, t -> t.like("headsman", 0.8).armor(8).size(0.828)),
-		SKELETONKING(950, 19, 0.28, 3.6f, 11.6f, t -> t.like("gravewarden", 0.6).armor(12).size(0.929)),
-		MUTANTCREEPER(440, 14, 0.27, 3.4f, 8.2f, t -> t.like("rottree", 0.9).armor(6).size(1.101)),
-		CREEPERKING(900, 18, 0.27, 4.2f, 10.8f, t -> t.like("rottree", 0.7).armor(12).size(1.051)),
-		MUTANTENDER(520, 16, 0.33, 2.8f, 9.4f, t -> t.like("voidherald", 0.7).armor(6).size(0.944)),
-		ENDERKING(1100, 20, 0.29, 3.6f, 12.0f, t -> t.like("voidherald", 0.55).armor(12).size(0.921)),
-		MUTANTRAIDER(700, 17, 0.28, 3.6f, 7.6f, t -> t.like("axe_captain", 0.65).armor(14).size(0.719)),
-		WYRM(1500, 24, 0.3, 4.4f, 13.2f, t -> t.like("chitinknight", 0.55).armor(16).size(1.661)),
-		GREATKNIGHT(1150, 21, 0.29, 3.8f, 11.4f, t -> t.like("mirrorknight", 0.7).armor(16).size(1.236)),
-		STOCKGIANT(620, 18, 0.25, 4.2f, 8.2f, t -> t.like("icegiant", 0.8).armor(10).size(1.005)),
-		SCARABLORD(1200, 20, 0.28, 4.2f, 11.4f, t -> t.like("pharaoh", 0.65).armor(16).size(1.175)),
-		GOLDFACE(1250, 21, 0.24, 5.0f, 10.4f, t -> t.like("icegiant", 0.55).armor(18).size(1.065)),
-		TOWERKEEPER(1050, 18, 0.27, 3.6f, 10.8f, t -> t.like("keeper", 0.9).armor(10).size(0.918)),
-		GOBLINSHAMAN(460, 12, 0.28, 2.8f, 6.0f, t -> t.like("puppeteer", 1.1).armor(5).size(0.853)),
-		DREAMFLOWER(900, 16, 0.02, 4.0f, 10.6f, t -> t.like("mirequeen", 0.8).armor(6).size(1.062)),
-		SNOWAPE(640, 17, 0.3, 4.4f, 7.6f, t -> t.like("jungle_king", 0.85).armor(8).size(1.001)),
-		HOLLOWSNOWMAN(480, 13, 0.22, 3.6f, 7.6f, t -> t.like("puppeteer", 0.75).armor(6).size(0.997)),
-		RUBYCRAB(520, 15, 0.27, 5.0f, 3.6f, t -> t.like("wreckback", 1.1).armor(14).size(1.077)),
-		DIAMONDCRAB(640, 16, 0.25, 5.2f, 4.2f, t -> t.like("wreckback", 0.95).armor(18).size(1.043)),
-		GOLDCRAB(700, 17, 0.25, 5.2f, 4.4f, t -> t.like("wreckback", 0.8).armor(16).size(1.002)),
-		MUTANTBLAZE(520, 15, 0.3, 3.0f, 7.6f, t -> t.like("cinderbull", 1).armor(8).size(0.775).fireproof()),
-		BLAZEKING(1050, 20, 0.29, 3.8f, 10.6f, t -> t.like("pyremarshal", 0.75).armor(12).size(0.9).fireproof()),
-		PIGLINKING(1150, 22, 0.28, 4.4f, 9.4f, t -> t.like("butcher", 0.8).armor(14).size(0.859).fireproof()),
-		SATAN(2400, 27, 0.3, 5.4f, 14.0f, t -> t.like("chained_king", 0.6).armor(16).size(1.165).fireproof()),
-		MUTANTANGEL(500, 15, 0.31, 2.8f, 7.8f, t -> t.like("bride", 1.1).armor(8).size(0.872)),
-		ARCHANGEL(1100, 21, 0.3, 3.6f, 10.8f, t -> t.like("mirrorknight", 0.9).armor(16).size(1.059)),
-		SERAPH(1300, 21, 0.29, 4.6f, 11.0f, t -> t.like("organist", 1.1).armor(12).size(1.268)),
-		SKYLORD(2600, 27, 0.27, 5.0f, 15.0f, t -> t.like("organist", 0.7).armor(16).size(0.85)),
-		ABYSSLORD(2100, 25, 0.28, 5.4f, 13.6f, t -> t.like("tidelord", 0.55).armor(14).size(1.371)),
-		ISLEKAIJU(2200, 26, 0.24, 6.4f, 8.5f, t -> t.like("kraken", 0.6).armor(18).size(1.065)),
-		ENDDRAGON(2200, 26, 0.31, 5.6f, 8.0f, t -> t.like("hydra", 0.6).armor(14).size(0.89));
+		MUTANTZOMBIE(480, 15, 0.29, 3.8f, 10.6f, t -> t.like("butcher", 0.62).armor(6).size(1.174)),
+		MUTANTSKELETON(420, 13, 0.3, 3.3f, 11.3f, t -> t.like("headsman", 0.8).armor(8).size(1.065)),
+		SKELETONKING(950, 19, 0.28, 4.5f, 14.5f, t -> t.like("gravewarden", 0.6).armor(12).size(1.161)),
+		MUTANTCREEPER(440, 14, 0.27, 4.3f, 10.4f, t -> t.like("rottree", 0.9).armor(6).size(1.391)),
+		CREEPERKING(900, 18, 0.27, 5.3f, 13.7f, t -> t.like("rottree", 0.7).armor(12).size(1.334)),
+		MUTANTENDER(520, 16, 0.33, 3.6f, 12.8f, t -> t.like("voidherald", 0.7).armor(6).size(1.287)),
+		ENDERKING(1100, 20, 0.29, 4.6f, 15.7f, t -> t.like("voidherald", 0.55).armor(12).size(1.207)),
+		MUTANTRAIDER(700, 17, 0.28, 4.6f, 11.0f, t -> t.like("axe_captain", 0.65).armor(14).size(1.039)),
+		WYRM(1500, 24, 0.3, 5.5f, 16.5f, t -> t.like("chitinknight", 0.55).armor(16).size(2.076)),
+		GREATKNIGHT(1150, 21, 0.29, 4.6f, 13.9f, t -> t.like("mirrorknight", 0.7).armor(16).size(1.511)),
+		STOCKGIANT(620, 18, 0.25, 5.4f, 10.5f, t -> t.like("icegiant", 0.8).armor(10).size(1.283)),
+		SCARABLORD(1200, 20, 0.28, 5.0f, 13.5f, t -> t.like("pharaoh", 0.65).armor(16).size(1.393)),
+		GOLDFACE(1250, 21, 0.24, 6.2f, 12.9f, t -> t.like("icegiant", 0.55).armor(18).size(1.321)),
+		TOWERKEEPER(1050, 18, 0.27, 4.4f, 13.3f, t -> t.like("keeper", 0.9).armor(10).size(1.13)),
+		GOBLINSHAMAN(460, 12, 0.28, 3.5f, 7.6f, t -> t.like("puppeteer", 1.1).armor(5).size(1.08)),
+		DREAMFLOWER(900, 16, 0.02, 4.8f, 12.7f, t -> t.like("mirequeen", 0.8).armor(6).size(1.274)),
+		SNOWAPE(640, 17, 0.3, 5.6f, 10.3f, t -> t.like("jungle_king", 0.85).armor(8).size(1.356)),
+		HOLLOWSNOWMAN(480, 13, 0.22, 4.5f, 9.4f, t -> t.like("puppeteer", 0.75).armor(6).size(1.233)),
+		RUBYCRAB(520, 15, 0.27, 6.4f, 4.8f, t -> t.like("wreckback", 1.1).armor(14).size(1.436)),
+		DIAMONDCRAB(640, 16, 0.25, 6.7f, 5.5f, t -> t.like("wreckback", 0.95).armor(18).size(1.357)),
+		GOLDCRAB(700, 17, 0.25, 6.7f, 5.8f, t -> t.like("wreckback", 0.8).armor(16).size(1.322)),
+		MUTANTBLAZE(520, 15, 0.3, 3.8f, 10.1f, t -> t.like("cinderbull", 1).armor(8).size(1.033).fireproof()),
+		BLAZEKING(1050, 20, 0.29, 4.9f, 13.9f, t -> t.like("pyremarshal", 0.75).armor(12).size(1.177).fireproof()),
+		PIGLINKING(1150, 22, 0.28, 5.6f, 13.2f, t -> t.like("butcher", 0.8).armor(14).size(1.21).fireproof()),
+		SATAN(2400, 27, 0.3, 6.8f, 17.5f, t -> t.like("chained_king", 0.6).armor(16).size(1.456).fireproof()),
+		MUTANTANGEL(500, 15, 0.31, 3.6f, 11.3f, t -> t.like("bride", 1.1).armor(8).size(1.26)),
+		ARCHANGEL(1100, 21, 0.3, 4.6f, 14.7f, t -> t.like("mirrorknight", 0.9).armor(16).size(1.44)),
+		SERAPH(1300, 21, 0.29, 5.9f, 14.1f, t -> t.like("organist", 1.1).armor(12).size(1.63)),
+		SKYLORD(2600, 27, 0.27, 6.0f, 18.0f, t -> t.like("organist", 0.7).armor(16).size(1.02)),
+		ABYSSLORD(2100, 25, 0.28, 6.7f, 16.8f, t -> t.like("tidelord", 0.55).armor(14).size(1.694)),
+		ISLEKAIJU(2200, 26, 0.24, 8.1f, 10.8f, t -> t.like("kraken", 0.6).armor(18).size(1.349)),
+		ENDDRAGON(2200, 26, 0.31, 7.2f, 10.5f, t -> t.like("hydra", 0.6).armor(14).size(1.164)),
+		// the people of the goblin village
+		GOBLINGUARD(false, 34, 6, .29, .8f, 1.9f, t -> t.like("gnawer", 1.1).armor(6).wind(9).size(.42).be(Habit.CALM, Habit.PACK)), GOBLINHUNTER(false, 24, 5, .30, .7f, 1.8f, t -> t.like("gnawer", 1.2).armor(2).wind(12).size(.4).be(Habit.CALM, Habit.PACK, Habit.VIAL)),
+		GOBLINCOOK(false, 26, 4, .25, .8f, 1.8f, t -> t.like("gnawer", .9).wind(8).size(.42).be(Habit.CALM)), GOBLINELDER(false, 22, 3, .20, .7f, 1.6f, t -> t.like("gnawer", .8).wind(8).size(.4).be(Habit.CALM)), GOBLINCUB(false, 10, 1, .33, .5f, 1.0f, t -> t.like("gnawer", 1.7).wind(8).size(.25).be(Habit.CALM));
 
+		public boolean goblin() { return ordinal() >= GOBLINGUARD.ordinal() && ordinal() <= GOBLINCUB.ordinal(); }
 		/** One of the great guards. */
 		public boolean golem() { return ordinal() >= IRON_COLOSSUS.ordinal() && ordinal() <= COPPER_SENTINEL.ordinal(); }
 		/** Marches under the Black Banner. */
@@ -398,7 +402,7 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 			case ABYSSAL -> "whale"; case MEGALODON -> "megalodon"; case KRAKEN -> "kraken"; case TYRANT_REX -> "tyrant"; case CROC_KING -> "nileking"; case SNOW_MOOSE -> "wintermoose"; default -> lord() ? id() : sea() ? "fish" : null; }; }
 		/** Has recordings of its own: calls, a cry, a last breath, a roar and the sound of its blow. */
 		boolean lord() { return switch (this) { case BUTCHER, BRIDE, HEADSMAN, ASHLICH, CLOCKMAKER, MOTHQUEEN, ICEGIANT, HYDRA, MIRRORKNIGHT, ROTTREE, VOIDHERALD, ORGANIST, PHARAOH, SWARMQUEEN, TIDELORD, DEADLAMP, ELDERPEDE, PYREMARSHAL, JUNGLE_KING, TITANOBOA, AXE_CAPTAIN, CROW_CAPTAIN, NOOSE_CAPTAIN, SIEGEBREAKER, CHAINED_KING, PROGENITOR, KEEPER, WRECKBACK, FATEWEAVER -> true; default -> false; }; }
-		float key() { return switch (this) { case FALSEFACE -> .6f; case FUR_SEAL -> 1.3f; case LEOPARD_SEAL, ELEPHANT_SEAL -> .7f; case SEA_COW -> 1.8f; case BLACK_BEAR -> 1.15f; case WHITE_BEAR -> .88f; case ABYSSAL -> .5f; case LIONESS -> 1.1f; case TIGER -> .95f; case SNOW_LEOPARD -> 1.35f; case RHINO -> .72f; case NARWHAL -> 1.35f; case TIGER_SHARK -> 1.1f; case HAMMERHEAD -> 1.2f; case WHALE_SHARK -> .7f; case GIANT_SQUID -> .75f; case OCTOPUS -> 1.3f; case COMPSOGNATHUS -> 1.7f; case DILOPHOSAURUS -> .85f; case PTERANODON -> 1.2f;
+		float key() { return switch (this) { case GOBLINGUARD -> 1.25f; case GOBLINHUNTER -> 1.4f; case GOBLINCOOK -> 1.15f; case GOBLINELDER -> .95f; case GOBLINCUB -> 1.9f; case FALSEFACE -> .6f; case FUR_SEAL -> 1.3f; case LEOPARD_SEAL, ELEPHANT_SEAL -> .7f; case SEA_COW -> 1.8f; case BLACK_BEAR -> 1.15f; case WHITE_BEAR -> .88f; case ABYSSAL -> .5f; case LIONESS -> 1.1f; case TIGER -> .95f; case SNOW_LEOPARD -> 1.35f; case RHINO -> .72f; case NARWHAL -> 1.35f; case TIGER_SHARK -> 1.1f; case HAMMERHEAD -> 1.2f; case WHALE_SHARK -> .7f; case GIANT_SQUID -> .75f; case OCTOPUS -> 1.3f; case COMPSOGNATHUS -> 1.7f; case DILOPHOSAURUS -> .85f; case PTERANODON -> 1.2f;
 			case STEGOSAURUS -> .85f; case ANKYLOSAURUS -> .78f; case PARASAUROLOPHUS -> 1.45f; case KOMODO -> 1.35f; case SPINOSAURUS -> .8f; default -> 1; }; }
 		/** What it does besides biting. */
 		public Feat feat() { return switch (this) { case BISON, RHINO, MOOSE, TRICERATOPS, REINDEER, ELEPHANT, OKAPI -> Feat.GORE; case BROWN_BEAR, BLACK_BEAR, WHITE_BEAR, LION, LIONESS, TIGER, GORILLA, SNOW_LEOPARD, HYENA, WALRUS, ELEPHANT_SEAL, LEOPARD_SEAL, HUNTER -> Feat.MAUL; case ANKYLOSAURUS, STEGOSAURUS, CROCODILE, KOMODO, BRACHIOSAURUS, SPINOSAURUS -> Feat.TAIL;
@@ -406,6 +410,7 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 		/** Throats the game itself has. */
 		SoundEvent[] throat() {
 			if (cat()) return this == NEKOMATA || this == GHOST_CAT ? new SoundEvent[] {SoundEvents.ENTITY_CAT_STRAY_AMBIENT, SoundEvents.ENTITY_CAT_HISS, SoundEvents.ENTITY_CAT_DEATH} : new SoundEvent[] {SoundEvents.ENTITY_CAT_AMBIENT, SoundEvents.ENTITY_CAT_HURT, SoundEvents.ENTITY_CAT_DEATH};
+			if (goblin()) return new SoundEvent[] {SoundEvents.ENTITY_PIGLIN_AMBIENT, SoundEvents.ENTITY_PIGLIN_HURT, SoundEvents.ENTITY_PIGLIN_DEATH};
 			if (golem()) return new SoundEvent[] {SoundEvents.ENTITY_IRON_GOLEM_STEP, SoundEvents.ENTITY_IRON_GOLEM_HURT, SoundEvents.ENTITY_IRON_GOLEM_DEATH};
 			return switch (this) {
 				case SHIELDBEARER, AXE_CAPTAIN, NOOSE_CAPTAIN -> new SoundEvent[] {SoundEvents.ENTITY_VINDICATOR_AMBIENT, SoundEvents.ENTITY_VINDICATOR_HURT, SoundEvents.ENTITY_VINDICATOR_DEATH}; case BOLTSMAN, FIREBRAND, CROW_CAPTAIN -> new SoundEvent[] {SoundEvents.ENTITY_PILLAGER_AMBIENT, SoundEvents.ENTITY_PILLAGER_HURT, SoundEvents.ENTITY_PILLAGER_DEATH};
@@ -826,7 +831,7 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 		if (t.is(Habit.GRAB) && d > 12 && d < 120 && canSee(foe) && random.nextInt(24) == 0) { cooldown = 120; world.sendEntityStatus(this, (byte) 100); Fx.at(world, Fx.Kind.THREAD, tone(), getEyePos(), Fx.middle(foe), .14, 12); playSound(SoundEvents.ENTITY_FROG_TONGUE, 1.4f, .7f); Vec3d v = getPos().subtract(foe.getPos()); foe.addVelocity(v.x * .15, .25, v.z * .15); foe.velocityModified = true; foe.damage(world, getDamageSources().mobAttack(this), (float) species.damage * .5f); return; }
 		if (d < 9 || d > 260 || !canSee(foe) || swing > 0) return;
 		if (t.is(Habit.SPIT) || t.is(Habit.WEB)) { cooldown = 70 + random.nextInt(40); world.sendEntityStatus(this, (byte) 100); throwAt(world, foe, t.is(Habit.WEB) ? WebShot.Type.WEB : WebShot.Type.VENOM); }
-		else if (t.is(Habit.VIAL)) { cooldown = species == Species.BOLTSMAN ? 42 : 75; swing = t.windup; far = true; prey = foe; thrown = foe.getPos(); if (species == Species.FIREBRAND) Fx.at(world, Fx.Kind.RUNE, Fx.CINDER, thrown, 2.4, t.windup + 4); world.sendEntityStatus(this, (byte) 100); getNavigation().stop(); }
+		else if (t.is(Habit.VIAL)) { cooldown = species == Species.BOLTSMAN || species == Species.GOBLINHUNTER ? 42 : 75; swing = t.windup; far = true; prey = foe; thrown = foe.getPos(); if (species == Species.FIREBRAND) Fx.at(world, Fx.Kind.RUNE, Fx.CINDER, thrown, 2.4, t.windup + 4); world.sendEntityStatus(this, (byte) 100); getNavigation().stop(); }
 		else if (t.is(Habit.BEAM)) { cooldown = 95; Fx.at(world, Fx.Kind.BURST, species.arachnid() ? 0x39D6E0 : 0xE8323A, getEyePos(), 1, 12); swing = Math.max(11, t.windup); far = true; prey = foe; world.sendEntityStatus(this, (byte) 100); playSound(SoundEvents.ENTITY_WARDEN_SONIC_CHARGE, .7f, 1.6f); }
 	}
 	private boolean prey(LivingEntity e) { return e != this && e.isAlive() && !(e instanceof SpiderMob) && !(e instanceof Critter c && c.species.hostile) && !(e instanceof PlayerEntity p && (p.isCreative() || p.isSpectator())); }
@@ -839,7 +844,7 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 	}
 	private void release(ServerWorld world, LivingEntity t) {
 		far = false;
-		if (species == Species.BOLTSMAN) { if (canSee(t)) Banner.bolt(world, this, t, species.damage, 2.2f, 5); return; }
+		if (species == Species.BOLTSMAN || species == Species.GOBLINHUNTER) { if (canSee(t)) Banner.bolt(world, this, t, species.damage, species == Species.BOLTSMAN ? 2.2f : 1.7f, 5); return; }
 		if (species == Species.FIREBRAND) { // it lands where you stood when he drew back his arm
 			Fx.at(world, Fx.Kind.COMET, Fx.CINDER, getEyePos(), thrown.add(0, .3, 0), .5, 6); Fx.at(world, Fx.Kind.BURST, Fx.CINDER, thrown.add(0, .5, 0), 2.6, 14); world.spawnParticles(ParticleTypes.LAVA, thrown.x, thrown.y + .3, thrown.z, 18, .8, .2, .8, 0); world.playSound(null, BlockPos.ofFloored(thrown), SoundEvents.ENTITY_FIREWORK_ROCKET_BLAST, net.minecraft.sound.SoundCategory.HOSTILE, 1.4f, .6f);
 			for (LivingEntity e : world.getEntitiesByClass(LivingEntity.class, net.minecraft.util.math.Box.of(thrown.add(0, 1, 0), 4.8, 3, 4.8), this::prey)) if (e.damage(world, getDamageSources().mobAttack(this), (float) species.damage)) e.setOnFireFor(4); return;
@@ -1157,6 +1162,7 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 	protected ActionResult interactMob(PlayerEntity player, Hand hand) {
 		ItemStack s = player.getStackInHand(hand);
 		if (larva() && species.food() != null && s.isOf(species.food())) { if (!getWorld().isClient) { s.decrementUnlessCreative(1, player); setPersistent(); playSound(SoundEvents.ENTITY_GENERIC_EAT.value(), .7f, 1.8f); hurryUp(1800); } return ActionResult.SUCCESS; } // a fed caterpillar hurries
+		if (species.goblin() && Titans.barter(this, player, s)) return ActionResult.SUCCESS;
 		ActionResult tamed = hand(player, hand, s);
 		if (tamed != null) return tamed;
 		if (species.golem() && s.isOf(Banner.mends(species)) && getHealth() < getMaxHealth()) { if (!getWorld().isClient) { heal(30); s.decrementUnlessCreative(1, player); playSound(SoundEvents.ENTITY_IRON_GOLEM_REPAIR, 1, 1); } return ActionResult.SUCCESS; }

@@ -5,7 +5,7 @@ final class Castle extends Grid {
 	static final int[] BOX = {62, -14, 92, -66, 70};
 	private static final String[] WALL = {"stone_bricks", "polished_diorite", "calcite", "quartz_bricks", "calcite", "quartz_bricks", "smooth_quartz"}, BASE = {"stone_bricks", "stone_bricks", "cobblestone", "andesite", "mossy_stone_bricks"}, IN = {"calcite", "quartz_bricks", "calcite", "smooth_quartz"},
 		ROOF = {"blue_concrete", "blue_concrete", "blue_terracotta", "blue_concrete", "lapis_block"}, FLOOR = {"polished_diorite", "smooth_quartz"}, PAVE = {"stone_bricks", "andesite", "polished_andesite", "cobblestone", "gravel"}, WOOD = {"spruce_planks", "dark_oak_planks", "spruce_planks"};
-	private static final String Q = "quartz", QB = "chiseled_quartz_block", GOLD = "arachnophobia_nightmare:leaf_gold", PILLAR = "quartz_pillar[axis=y]", LAMP = "lantern";
+	private static final String Q = "quartz", QB = "chiseled_quartz_block", GOLD = GILT, PILLAR = "quartz_pillar[axis=y]", LAMP = "lantern";
 	private static final String[] GLASS = {"blue_stained_glass", "light_blue_stained_glass", "white_stained_glass", "yellow_stained_glass", "light_blue_stained_glass"};
 	Castle(long seed) { super(BOX, seed); ground(); curtain(); gatehouse(); garden(); keep(); hall(); wings(); throne(); life(); }
 

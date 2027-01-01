@@ -64,12 +64,16 @@ BOOK=('titan_call',('Мутанты и короли','Mutants and Kings'),0x6A2C
  (('Ночные','Those of the night'),[m('mutantzombie','Дерётся кулаками и прыгает. Отдаёт зов великана.','Fights with his fists and leaps. Leaves the call of the giant.'),m('mutantskeleton','Залпы стрел. Подойди вплотную или спрячься за стену.','Volleys of arrows. Come close or hide behind a wall.'),m('mutantcreeper','Раздулся: беги из круга или за стену.','He swells: run out of the ring or behind a wall.'),m('mutantender','Четыре руки. Исчезает и бьёт из-за спины.','Four arms. Vanishes and strikes from behind.')]),
  (('Короли ночи','Kings of the night'),[m('skeletonking','Зовёт скелетов, гасит свет, крутит мечом.','Calls skeletons, puts out the light, whirls his sword.'),m('creeperking','Бочка на хвосте тоже взрывается. Сломай её.','The keg on his tail explodes too. Break it.'),m('enderking','Чёрная дыра, луч, левитация.','A black hole, a beam, levitation.')]),
  (('Рыцари','Knights'),[m('stockgiant','Бьёт якорем с цепи. Колодки можно разбить.','Swings an anchor. The stocks can be broken.'),m('greatknight','Закрывается мечом спереди. Бей сзади.','Guards his front with the sword. Strike from behind.'),m('wyrm','Самый высокий в этой части пути. Огонь по кругу, рывки, крест.','The tallest of this part of the road. Fire in a circle, dashes, leaps.')]),
- (('Дворы','The courts'),[t('Круглые дворы с колоннами и троном. Алтарь посередине.','Round courts with columns and a throne. The altar is in the middle.'),m('scarablord','Пустыня. Четыре руки, два клинка.','Desert. Four arms, two blades.'),t('На равнинах двор рыцаря, в тёмном лесу и тайге двор костей.','On plains there is the knight\'s court, in dark forest and taiga the court of bones.'),m('goldface','Джунгли. Луч из лица. Разбей венец, и луча не будет.','Jungle. A beam from the face. Break the crown and it is gone.'),m('towerkeeper','Холмы и луга. Падают звёзды, гаснет свет.','Hills and meadows. Stars fall, lights go out.')]),
+ None,
  (('Снег, лес, берег','Snow, woods, shore'),[m('snowape','Кидает глыбы, три волны льда: прыгай.','Throws rocks; three waves of ice: jump.'),m('hollowsnowman','Второй рот на животе.','There is a second mouth in the belly.'),m('goblinshaman','Корни и зелёный огонь. Отдаёт зов цветка.','Roots and green fire. Leaves the call of the flower.'),m('dreamflower','Стоит на месте. Пыльца слепит, вихрь тянет.','Stands still. Pollen blinds, the whirl pulls.'),m('diamondcrab','Три краба живут на пляжах: алый, алмазный, золотой.','Three crabs live on beaches: scarlet, diamond, golden.')]),
  (('Ад','Hell'),[m('mutantblaze','Бросает огонь двумя руками.','Throws fire with both hands.'),m('blazeking','Зовёт ифритов, дышит огнём.','Calls blazes, breathes fire.'),m('piglinking','Булава на полкруга. Его зов отдаёт мутант-разбойник.','A mace that sweeps half a circle. The mutant raider leaves his call.'),m('satan','Восемь ударов и огонь по спирали.','Eight moves and a spiral of fire.')]),
  (('Небо','Heaven'),[t('Днём выше 130-го блока может прийти мутант-ангел. Дальше по зовам: Архангел, Серафим, Бог.','By day above block 130 a mutant angel may come. Then, call by call: the Archangel, the Seraph, God.'),m('archangel','Щит, крылья и круг часов.','A shield, wings and the circle of hours.'),m('seraph','Шесть крыльев и два колеса. Колесо можно сбить.','Six wings and two wheels. A wheel can be knocked off.'),m('skylord','Лица у него нет. Бей, когда он опускает посох.','He has no face. Strike when he lowers the staff.')]),
  (('Глубина и Край','The deep and the End'),[m('abysslord','Тянет к себе и гасит свет. Бей по рукам, пока он замахивается.','Pulls you in and puts out the light. Strike as he swings.'),m('islekaiju','На спине остров и корабль. Корабль можно сбить.','An island and a ship on his back. The ship can be knocked off.'),m('enddragon','Ходит, прыгает, дышит. Держись у хвоста.','Walks, leaps, breathes. Stay by the tail.')]),
  (('После налёта','After the raid'),[m('siegebreaker','Сломай осадную машину в конце налёта.','Break the siege engine at the end of a raid.'),m('mutantraider','Через несколько секунд из-за обломков выйдет он.','A few seconds later he steps out from behind the wreck.')])])
+def guide():
+    for i in(0,1):
+        p=A+f'guide/{("ru_ru","en_us")[i]}.json';B=[b for b in json.load(open(p)) if b['i']!=N('titan_call')];B.insert(3,{'i':N(BOOK[0]),'n':BOOK[1][i],'c':BOOK[2],'l':[{'h':h[i],'x':[{'t':q[2][i]} if q[0]=='t' else {'g':q[2][i]} if q[0]=='g' else {q[0]:q[1],'t':q[2][i]} for q in P]} for h,P in [v or PAGE for v in BOOK[3]]]})
+        s=json.dumps(B,ensure_ascii=False,separators=(',',':')).replace('из семи ступеней','из девяти ступеней').replace('seven steps','nine steps');open(p,'w',encoding='utf8').write(s)
 def main():
     beasts.A_='/tmp/prev/'
     import arrive25
@@ -82,23 +86,56 @@ def main():
         for k,v in WHERE.items():L[f'lord.{M}.{k}']=v[i]
         for k,v in WORDS.items():L[k]=v[i]
         json.dump(L,open(A+f'lang/{("ru_ru","en_us")[i]}.json','w',encoding='utf8'),ensure_ascii=False,separators=(',',':'))
-        p=A+f'guide/{("ru_ru","en_us")[i]}.json';B=[b for b in json.load(open(p)) if b['i']!=N('titan_call')];B.insert(3,{'i':N(BOOK[0]),'n':BOOK[1][i],'c':BOOK[2],'l':[{'h':h[i],'x':[{'t':q[2][i]} if q[0]=='t' else {'g':q[2][i]} if q[0]=='g' else {q[0]:q[1],'t':q[2][i]} for q in P]} for h,P in BOOK[3]]})
-        s=json.dumps(B,ensure_ascii=False,separators=(',',':')).replace('из семи ступеней','из девяти ступеней').replace('seven steps','nine steps');open(p,'w',encoding='utf8').write(s)
+    guide()
     p=A+'items/boss_trophy.json';d=json.load(open(p));c=d['model']['cases'];d['model']['cases']=sorted([q for q in c if q['when'] not in NAME]+[{'when':n,'model':{'type':'minecraft:model','model':N(f'item/trophy_{n}')}} for n in NAME],key=lambda q:q['when']);J(p,d)
     p=D+'tags/entity_type/mini.json';d=json.load(open(p));d['values']=sorted(set(d['values'])|{N(n) for n in NAME});J(p,d)
     a=Art(16);a.line([(2.5,12.5),(6,13),(10.5,10.5),(13,4.5),(12.5,1.5)],[2.,3.4,4.6,5.2,5.4],'chitin');a.line([(5.6,13.4),(5.2,11.6)],1.5,'gold');a.line([(10.6,11.6),(8.6,9)],1.6,'gold');a.line([(10.2,2.6),(15,3.6)],1.8,'gold');a.ball((12.6,1.8),1.5,'gore',gain=1.2);a.line([(3,13.5),(4.5,15),(8,14.6)],.8,'gold');rgb,al,_=a.render();img(rgb,al).save(A+'textures/item/titan_call.png')
     J(A+'items/titan_call.json',{'model':{'type':'minecraft:model','model':N('item/titan_call')}});J(A+'models/item/titan_call.json',{'parent':'minecraft:item/generated','textures':{'layer0':N('item/titan_call')}})
-COURT=dict(sand=('Храм Скарабея','The Temple of the Scarab','desert badlands eroded_badlands'),gold=('Храм Золотого лица','The Temple of the Golden Face','jungle sparse_jungle bamboo_jungle mangrove_swamp savanna'),star=('Звёздная башня','The Tower of Stars','meadow cherry_grove windswept_hills windswept_forest stony_peaks old_growth_spruce_taiga'),knight=('Замок Великого рыцаря','The Castle of the Great Knight','plains sunflower_plains birch_forest old_growth_birch_forest flower_forest'),bone=('Собор костей','The Cathedral of Bones','dark_forest taiga snowy_taiga old_growth_pine_taiga swamp snowy_plains'))
+# name: ru, en, biomes, set, floor in a world with a roof, lies on the land
+COURT=dict(sand=('Мёртвый город Скарабея','The Dead City of the Scarab','desert badlands eroded_badlands','courts',0,1),gold=('Храм Золотого лица','The Temple of the Golden Face','jungle sparse_jungle bamboo_jungle mangrove_swamp savanna','courts',0,0),star=('Звёздная башня','The Tower of Stars','meadow cherry_grove windswept_hills windswept_forest stony_peaks','courts',0,0),
+ knight=('Замок Великого рыцаря','The Castle of the Great Knight','plains sunflower_plains birch_forest old_growth_birch_forest','courts',0,0),bone=('Долина рёбер','The Valley of Ribs','dark_forest taiga old_growth_pine_taiga old_growth_spruce_taiga','courts',0,1),goblin=('Деревня гоблинов','The Goblin Village','swamp dark_forest forest old_growth_pine_taiga mangrove_swamp','courts',0,1),
+ ice=('Ледяное ущелье','The Gorge of Ice','snowy_plains snowy_taiga ice_spikes grove snowy_slopes','courts',0,1),flower=('Стеклянный сад','The Glasshouse','flower_forest forest plains meadow sunflower_plains cherry_grove','courts',0,1),
+ snow=('Брошенный каток','The Forsaken Rink','snowy_plains snowy_taiga ice_spikes grove','small_courts',0,1),stocks=('Разбитый острог','The Broken Gaol','plains forest taiga birch_forest savanna windswept_hills','small_courts',0,1),
+ forge=('Горнило короля ифритов','The Forge of the Blaze King','nether_wastes basalt_deltas crimson_forest warped_forest soul_sand_valley','hell_courts',34,0),hell=('Девятый круг','The Ninth Ring','nether_wastes crimson_forest soul_sand_valley','hell_courts',58,0))
+SETS=dict(courts=(22,9,91300725,'hamlets'),small_courts=(18,7,91300726,'courts'),hell_courts=(20,9,91300727,None))
+LORD=dict(skeletonking=('Тёмный лес и тайга: Долина рёбер. Или зов мутанта-скелета','Dark forest and taiga: the Valley of Ribs. Or the call of a mutant skeleton'),greatknight=('Равнины: замок. Или зов великана в колодках','Plains: the castle. Or the call of the giant in stocks'),towerkeeper=('Луга и холмы: Звёздная башня','Meadows and hills: the Tower of Stars'),scarablord=('Пустыня: Мёртвый город','Desert: the Dead City'),goldface=('Джунгли: площадь перед Золотым лицом','Jungle: the place before the Golden Face'),
+ goblinshaman=('Болото и тёмный лес: деревня гоблинов','Swamp and dark forest: the goblin village'),snowape=('Снега: Ледяное ущелье','Snow: the Gorge of Ice'),dreamflower=('Цветочный лес: Стеклянный сад. Или зов шамана','Flower forest: the Glasshouse. Or the call of the shaman'),hollowsnowman=('Снега: брошенный каток','Snow: the forsaken rink'),stockgiant=('Равнины и леса: разбитый острог. Или зов мутанта-зомби','Plains and woods: the broken gaol. Or the call of the mutant zombie'),
+ blazeking=('Незер: Горнило. Или зов мутанта-ифрита','Nether: the Forge. Or the call of the mutant blaze'),satan=('Незер: Девятый круг. Или зов королей Незера','Nether: the Ninth Ring. Or the call of the kings of the Nether'))
+PAGE=(('Где они живут','Where they live'),[t('Алтарь стоит там, где будет бой. Нажми на него с ихором в руке.','The altar stands where the fight will be. Use ichor on it.'),
+ m('scarablord','Мёртвый город в пустыне. Бой во дворе, под храмом лабиринт из тринадцати гробниц.','The dead city in the desert. You fight in the court; under the temple lies a maze of thirteen tombs.'),m('goldface','Джунгли. Площадь перед золотой маской, внутри пять комнат. Разбей венец, и луча не будет.','Jungle. The place before the golden mask, five rooms within. Break the crown and the beam is gone.'),
+ m('towerkeeper','Башня на холмах. Четыре этажа, он на последнем.','A tower in the hills. Four floors, and he is on the last.'),m('greatknight','Замок на равнине: ров, стены, много комнат.','A castle on the plains: a moat, walls, many rooms.'),m('skeletonking','Долина рёбер в тайге. Вход через пасть черепа, в двух склепах лестницы вниз.','The Valley of Ribs in the taiga. Walk in through the jaws; two of the crypts have stairs down.'),
+ m('goblinshaman','Деревня на болоте. Гоблины не нападают первыми. Дай им слиток золота, и они что-нибудь дадут взамен.','A village in the swamp. Goblins do not strike first. Give them a gold ingot and they give something back.'),m('snowape','Ледяное ущелье. Логово за застывшим водопадом.','The gorge of ice. The den is behind the frozen fall.'),m('dreamflower','Стеклянный сад в цветочном лесу.','The glasshouse in the flower forest.'),
+ m('hollowsnowman','Брошенный каток в снегах.','A forsaken rink in the snow.'),m('stockgiant','Разбитый острог на равнинах и в лесах.','A broken gaol on plains and in woods.'),m('blazeking','Горнило в Незере.','The forge in the Nether.'),m('satan','Девятый круг: яма в Незере, глубже всех.','The ninth ring: the deepest pit of the Nether.')])
+FOLK=dict(goblinguard=('Гоблин-страж','Goblin Guard'),goblinhunter=('Гоблин-охотник','Goblin Hunter'),goblincook=('Гоблин-повар','Goblin Cook'),goblinelder=('Старый гоблин','Goblin Elder'),goblincub=('Гоблинёнок','Goblin Cub'))
 def courts():
-    for n,(_,_,b) in COURT.items():
-        J(D+f'worldgen/structure/court_{n}.json',{'type':N('colossus'),'biomes':'#'+N(f'has_structure/court_{n}'),'step':'top_layer_modification','spawn_overrides':{},'terrain_adaptation':'none','shape':f'court_{n}'});J(D+f'tags/worldgen/biome/has_structure/court_{n}.json',{'values':[V(x) for x in b.split()]})
-    J(D+'worldgen/structure_set/courts.json',{'structures':[{'structure':N(f'court_{n}'),'weight':1} for n in COURT],'placement':{'type':'minecraft:random_spread','spacing':24,'separation':10,'salt':91300725,'exclusion_zone':{'other_set':N('hamlets'),'chunk_count':8}}})
-    for q in('lairs','feared'):p=D+f'tags/worldgen/structure/{q}.json';d=json.load(open(p));d['values']=d['values']+[N(f'court_{n}') for n in COURT if N(f'court_{n}') not in d['values']];J(p,d)
+    for n,(_,_,b,_,y,land) in COURT.items():
+        d={'type':N('colossus'),'biomes':'#'+N(f'has_structure/court_{n}'),'step':'top_layer_modification','spawn_overrides':{},'terrain_adaptation':'beard_thin' if land else 'none','shape':f'court_{n}'}
+        if y:d['y']=y
+        J(D+f'worldgen/structure/court_{n}.json',d);J(D+f'tags/worldgen/biome/has_structure/court_{n}.json',{'values':[V(x) for x in b.split()]})
+    for k,(a,b,z,ex) in SETS.items():
+        q={'type':'minecraft:random_spread','spacing':a,'separation':b,'salt':z}
+        if ex:q['exclusion_zone']={'other_set':N(ex),'chunk_count':8}
+        J(D+f'worldgen/structure_set/{k}.json',{'structures':[{'structure':N(f'court_{n}'),'weight':1} for n,v in COURT.items() if v[3]==k],'placement':q})
+    for q in('lairs','feared'):p=D+f'tags/worldgen/structure/{q}.json';d=json.load(open(p));d['values']=[v for v in d['values'] if ':court_' not in v]+[N(f'court_{n}') for n in COURT];J(p,d)
     for i,l in enumerate(('ru_ru','en_us')):
         p=A+f'lang/{l}.json';L=json.load(open(p))
         for n,v in COURT.items():L[f'structure.{M}.court_{n}']=v[i]
-        L[f'lord.{M}.skeletonking']=('Тёмный лес и тайга: Собор костей. Или зов мутанта-скелета','Dark forest and taiga: the Cathedral of Bones. Or the call of a mutant skeleton')[i];L[f'lord.{M}.greatknight']=('Равнины: Замок Великого рыцаря. Или зов великана в колодках','Plains: the Castle of the Great Knight. Or the call of the giant in stocks')[i];L[f'lord.{M}.towerkeeper']=('Луга и холмы: Звёздная башня','Meadows and hills: the Tower of Stars')[i]
-        json.dump(L,open(p,'w',encoding='utf8'),ensure_ascii=False,separators=(',',':'))
+        for n,v in LORD.items():L[f'lord.{M}.{n}']=v[i]
+        for n,v in FOLK.items():L[f'entity.{M}.{n}']=v[i];L[f'item.{M}.{n}_spawn_egg']=('Яйцо призыва: ','Spawn Egg: ')[i]+v[i]
+        L[f'block.{M}.gilt']=('Позолота','Gilt')[i];json.dump(L,open(p,'w',encoding='utf8'),ensure_ascii=False,separators=(',',':'))
+    # one block that looks like gold and is worth nothing
+    J(A+'blockstates/gilt.json',{'variants':{'':{'model':N('block/gilt')}}});J(A+'models/block/gilt.json',{'parent':'minecraft:block/cube_all','textures':{'all':'minecraft:block/gold_block'}});J(A+'items/gilt.json',{'model':{'type':'minecraft:model','model':N('block/gilt')}})
+    J(D+'loot_table/blocks/gilt.json',{'type':'minecraft:block','pools':[{'rolls':1,'entries':[{'type':'minecraft:item','name':N('gilt')}],'conditions':[{'condition':'minecraft:survives_explosion'}]}]})
+    p=D[:-len(M)-1]+'minecraft/tags/block/mineable/pickaxe.json';d=json.load(open(p));d['values']=d['values']+([N('gilt')] if N('gilt') not in d['values'] else []);J(p,d)
+def people():
+    import goblins50;beasts.A_=goblins50.OUT
+    for n in FOLK:goblins50.make(n);beasts.build(n)
+    beasts.A_='/tmp/prev/'
+    for n in FOLK:
+        egg(n);J(A+f'items/{n}_spawn_egg.json',{'model':{'type':'minecraft:model','model':N(f'item/{n}_spawn_egg')}});J(A+f'models/item/{n}_spawn_egg.json',{'parent':'minecraft:item/generated','textures':{'layer0':N(f'item/{n}_spawn_egg')}})
+        J(D+f'loot_table/entities/{n}.json',{'type':'minecraft:entity','pools':[{'rolls':1,'entries':[item(V('gold_nugget'),3,(1,4)),item(V('leather'),2,(1,2)),item(V('bone'),2,(1,2)),item(V('bread'),2)]}] if n!='goblincub' else []})
 if __name__=='__main__':
     if 'courts' not in sys.argv:main()
     courts()
+    guide()
+    if 'people' in sys.argv or 'courts' not in sys.argv:people()
