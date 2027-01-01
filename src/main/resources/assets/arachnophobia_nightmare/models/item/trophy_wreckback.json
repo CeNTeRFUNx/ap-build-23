@@ -1,1 +1,1 @@
-{"parent":"minecraft:item/generated","textures":{"layer0":"arachnophobia_nightmare:item/trophy_wreckback"}}
+{"parent":"minecraft:item/generated","textures":{"layer0":"arachnophobia_nightmare:item/trophy_wreckback"},"display":{"gui":{"scale":[1.12,1.12,1.12]}}}

@@ -52,7 +52,7 @@ public final class Pace {
 
 	/** speed: forward in blocks a second; turn: radians a second; k: blocks in a pixel; held: 0 when nothing stands on the ground. */
 	public void step(double dt, double speed, double turn, double k, double held) {
-		if (dt <= 0 || dt > .5) return; double tall = high * k, go = speed + Math.signum(speed == 0 ? 1 : speed) * Math.min(Math.abs(turn) * tall * .35, .5), fast = Math.abs(go) / Math.sqrt(9.8 * tall); // the same measure for a mouse and a mammoth
+		if (!(dt > 0 && dt < .5)) return; double tall = high * k, go = speed + Math.signum(speed == 0 ? 1 : speed) * Math.min(Math.abs(turn) * tall * .35, .5), fast = Math.abs(go) / Math.sqrt(9.8 * tall); // the same measure for a mouse and a mammoth
 		double e = Math.min(1, dt * 8); run += (smooth((fast - .55) / .7) - run) * e; on += (held * smooth(Math.abs(go) / Math.max(.15, tall * .5)) - on) * Math.min(1, dt * 10);
 		double rate = go / (span() * k / duty()), most = 3.6; clock += Math.max(-most, Math.min(most, rate)) * dt; turns = clock;
 	}

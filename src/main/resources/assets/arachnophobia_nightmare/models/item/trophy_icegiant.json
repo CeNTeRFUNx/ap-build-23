@@ -1,1 +1,1 @@
-{"parent":"minecraft:item/generated","textures":{"layer0":"arachnophobia_nightmare:item/trophy_icegiant"}}
+{"parent":"minecraft:item/generated","textures":{"layer0":"arachnophobia_nightmare:item/trophy_icegiant"},"display":{"gui":{"scale":[1.12,1.12,1.12]}}}

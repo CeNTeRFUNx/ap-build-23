@@ -1,1 +1,1 @@
-{"parent":"minecraft:item/generated","textures":{"layer0":"arachnophobia_nightmare:item/trophy_siegebreaker"}}
+{"parent":"minecraft:item/generated","textures":{"layer0":"arachnophobia_nightmare:item/trophy_siegebreaker"},"display":{"gui":{"scale":[1.12,1.12,1.12]}}}

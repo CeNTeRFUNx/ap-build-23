@@ -31,6 +31,7 @@ public class PixelBoss extends EntityRenderer<SpiderMob, CritterRenderer.State> 
 		gait = kind.habitat == Kind.Habitat.AIR ? Critter.Species.TARANTULAHAWK : Critter.Species.HERCULESBEETLE; inner = new CritterRenderer(context, gait, kind.id()); shadowRadius = kind.width * .5f;
 	}
 
+	CritterRenderer inner() { return inner; }
 	private Gibs.Way way() {
 		return switch (kind) { case VOIDMOTHER, REAPER, THOUSAND, GHOSTMANTIS -> Gibs.Way.DISSOLVE; case ABYSS, SLEEPER -> Gibs.Way.SHATTER; case BONEKING, SKULLBACK, COLOSSUS, HIVE -> Gibs.Way.COLLAPSE; default -> Gibs.Way.FALL; };
 	}
