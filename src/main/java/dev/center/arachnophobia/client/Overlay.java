@@ -97,7 +97,7 @@ public final class Overlay {
 	/** Texture 320x840: eight animation frames, the fill, the empty trough, 84 rows each, one texel per gui pixel. Returns the height used. */
 	public static int bar(DrawContext c, int y, BossBar bar, Style kind, net.minecraft.entity.Entity owner) {
 		int inner = switch (kind.tier) { case 2 -> 220; case 1 -> 182; default -> 150; }, l = 160 - inner / 2;
-		float k = barScale(c, kind.tier == 0 ? .55f : 1);
+		float k = barScale(c, kind.tier == 0 ? .7f : 1);
 		int x = Math.round(c.getScaledWindowWidth() / 2f / k) - 160, top = y;
 		c.getMatrices().push(); c.getMatrices().scale(k, k, 1);
 		y = Math.round(y / k);
