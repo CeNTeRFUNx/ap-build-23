@@ -69,8 +69,8 @@ public class ArachnoMenu extends TitleScreen {
 
 	/** The town, slowly looked over from left to right and back, with sparks from the lanterns in the air. */
 	static void scene(DrawContext c, int width, int height) {
-		double t = (Util.getMeasuringTimeMs() - BORN) / 1000.0; c.draw(); TOWN.draw(MinecraftClient.getInstance(), 4 + (float) Math.sin(t * .031) * 2, (float) Math.sin(t * .045) * 24, 1); c.draw();
-		c.fillGradient(0, 0, width, height / 3, 0x59100A14, 0x00100A14); c.fillGradient(0, height / 2, width, height, 0x000E0806, 0x8C0E0806);
+		double t = (Util.getMeasuringTimeMs() - BORN) / 1000.0; c.draw(); TOWN.draw(MinecraftClient.getInstance(), -5 + (float) Math.sin(t * .031) * 1.5f, (float) Math.sin(t * .05) * 13, 1); c.draw();
+		c.fillGradient(0, 0, width, height / 3, 0x30100A14, 0x00100A14); c.fillGradient(0, height / 2, width, height, 0x000E0806, 0x700E0806);
 		for (int i = 0; i < 26; i++) { double q = i * .6180339 % 1, life = (t * (.03 + q * .03) + i * .3819) % 1, x = (q * 1.7 % 1) * width + Math.sin(t * .5 + i * 2.1) * 14, y = height * (1.02 - life * .75); int a = (int) (200 * Math.sin(Math.PI * life) * (.65 + .35 * Math.sin(t * 3 + i * 4))); if (a > 8) c.fill((int) x, (int) y, (int) x + 1, (int) y + 1, ColorHelper.getArgb(a, 255, 190 + (int) (q * 40), 100)); }
 	}
 

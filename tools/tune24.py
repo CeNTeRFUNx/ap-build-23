@@ -23,7 +23,7 @@ T={
  'menu.arachnophobia.clouds.hint':('Живые красивее, рисованные легче для слабого ПК','Living ones look better, painted ones are lighter'),
  'menu.arachnophobia.fog':('Атмосферный туман','Atmospheric fog'),'menu.arachnophobia.fog.hint':('Дымка в биомах, пещерах и в особые ночи','Haze in biomes, caves and on special nights'),
  'menu.arachnophobia.shake':('Тряска камеры','Camera shake'),'menu.arachnophobia.shake.hint':('От тяжёлых ударов и взрывов','From heavy blows and blasts'),
- 'menu.arachnophobia.menu':('Своё главное меню','Own title screen'),'menu.arachnophobia.menu.hint':('Замок на закате вместо обычной панорамы','The castle at sunset instead of the panorama'),
+ 'menu.arachnophobia.menu':('Своё главное меню','Own title screen'),'menu.arachnophobia.menu.hint':('Город на закате вместо обычной панорамы','The town at sunset instead of the panorama'),
  'menu.arachnophobia.bars':('Полосы здоровья боссов','Boss health bars'),'menu.arachnophobia.bars.hint':('С какого расстояния их видно','From how far they are seen'),
  'menu.arachnophobia.music':('Музыка боссов','Boss music'),'menu.arachnophobia.music.hint':('Своя тема в бою с боссом','Their own theme in a fight'),
  'menu.arachnophobia.gibs':('Мобы разваливаются','Mobs fall apart'),'menu.arachnophobia.gibs.hint':('После смерти рассыпаются на части','After death they crumble into pieces'),

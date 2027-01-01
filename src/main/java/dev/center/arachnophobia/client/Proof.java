@@ -477,7 +477,7 @@ final class Proof {
 	}
 	/** 2.3.0: the title and the settings as they are seen, and the numbers that were mended. */
 	private static void tune(ClientGameTestContext c, TestServerContext t) {
-		c.runOnClient(q -> q.setScreen(new ArachnoMenu())); c.waitTicks(30); c.takeScreenshot("tune_title"); c.getInput().setCursorPos(640, 300); c.waitTicks(200); c.takeScreenshot("tune_title2"); c.runOnClient(q -> { var s = q.currentScreen; q.setScreen(new ArachnoMenu.Settings(null)); }); c.waitTicks(4);
+		c.runOnClient(q -> q.setScreen(new ArachnoMenu())); c.waitTicks(30); c.takeScreenshot("tune_title"); c.getInput().setCursorPos(640, 300); c.waitTicks(700); c.takeScreenshot("tune_title2"); c.runOnClient(q -> { var s = q.currentScreen; q.setScreen(new ArachnoMenu.Settings(null)); }); c.waitTicks(4);
 		for (int i = 0; i < 3; i++) { int k = i; c.runOnClient(q -> ((net.minecraft.client.gui.widget.PressableWidget) q.currentScreen.children().get(k)).onPress()); c.waitTicks(6); c.takeScreenshot("tune_set" + i); } c.runOnClient(q -> q.setScreen(null));
 		reset(t); t.runCommand("time set 18000"); c.runOnClient(q -> { q.player.setYaw(180); q.player.setPitch(-50); q.options.hudHidden = true; }); c.waitTicks(60); c.takeScreenshot("tune_night"); c.runOnClient(q -> q.options.hudHidden = false); t.runCommand("time set 6000");
 		// falls
