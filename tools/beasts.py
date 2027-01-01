@@ -181,7 +181,7 @@ def preview(n,S=420,yaw=-38,clip=None,at=0,ground=True,k=None,cen0=None):
             x,y,z,w,h,d=b['box'];iw,ih,id_=[int(np.ceil(q-1e-6))*b.get('k',1) for q in(w,h,d)];u,v=b['uv'];c=lambda i,j,k_:t+Rm@np.array([x+w*i,y+h*j,z+d*k_])
             for (X,Y,fw,fh),o,ex,ey,sh in(((u+id_,v,iw,id_),c(0,0,1),c(1,0,1),c(0,0,0),1.),((u+id_+iw,v,iw,id_),c(0,1,0),c(1,1,0),c(0,1,1),.5),((u,v+id_,id_,ih),c(1,0,1),c(1,0,0),c(1,1,1),.68),((u+id_,v+id_,iw,ih),c(1,0,0),c(0,0,0),c(1,1,0),.84),((u+id_+iw,v+id_,id_,ih),c(0,0,0),c(0,0,1),c(0,1,0),.68),((u+2*id_+iw,v+id_,iw,ih),c(0,0,1),c(1,0,1),c(0,1,1),.84)):
                 if fw and fh:F.append((o,ex-o,ey-o,(X,Y,fw,fh),sh))
-    A=[];Pt=np.array([V@q for o,e1,e2,_,_ in F for q in(o,o+e1,o+e2,o+e1+e2)]);lo,hi=Pt.min(0),Pt.max(0);k=k or (S-24)/max(hi[0]-lo[0],hi[1]-lo[1]);cen=(lo+hi)/2 if cen0 is None else V@np.array(cen0,float);Z=np.full((S,S),-1e9);I=np.zeros((S,S,4),np.uint8)
+    A=[];Pt=np.array([V@q for o,e1,e2,_,_ in F for q in(o,o+e1,o+e2,o+e1+e2)]);lo,hi=Pt.min(0),Pt.max(0);k=k or (S-24)/max(hi[0]-lo[0],hi[1]-lo[1]);globals().__setitem__('LASTK',k);cen=(lo+hi)/2 if cen0 is None else V@np.array(cen0,float);Z=np.full((S,S),-1e9);I=np.zeros((S,S,4),np.uint8)
     yy,xx=np.mgrid[0:S,0:S]
     for o,e1,e2,(X,Y,fw,fh),sh in F:
         o2,a,b=V@o,V@e1,V@e2;ox,oy=(o2[0]-cen[0])*k+S/2,(o2[1]-cen[1])*k+S/2;ax,ay,bx,by=a[0]*k,a[1]*k,b[0]*k,b[1]*k;det=ax*by-ay*bx

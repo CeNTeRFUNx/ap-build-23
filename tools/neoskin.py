@@ -13,7 +13,11 @@ def neo(w,h,b,side,rs):
     if up and h>4:f=f+np.linspace(.75,-1.05,h)[:,None]*min(1,h/16)
     n=rs.normal(size=(h,w));R=RP[b['r']].astype(float);big=low(w,h,7,rs)
     crack=None
-    if m=='stone':
+    if m=='paint': # broad brush: light from above over the whole limb and not over every slice of it; few marks, all of them large
+        u=b.get('gy',(0,0));f=t+dict(top=.35,down=-1.7,front=.15,back=-.45,side=-.4)[side]+(np.linspace(u[0],u[1],h)[:,None] if up else u[0] if side=='top' else u[1])+.34*low(w,h,b.get('blot',9),rs)+.05*n
+        if b.get('cut') and up:v=np.abs(low(w,h,b['cut'],rs))<.055;f[v]-=1.5;f[np.roll(v,1,0)&~v]+=.5;crack=v
+        if b.get('e') and h>2 and w>2:f[0]+=b['e'] if up else 0;f[-1]-=b['e']*.8 if up else 0
+    elif m=='stone':
         c,e=cells(w,h,b.get('cell',70),rs);j=rs.normal(size=c.max()+1)*.55;f+=j[c]+.16*n+.25*big;v=e<1.;f[v]-=1.7;lit=np.roll(v,1,0)&~v;f[lit]+=.7;crack=e<(1.5 if min(w,h)>10 else 1.1)
     elif m=='metal':
         f+=rs.normal(size=(1,w))*.20+.10*n+.42*big
@@ -55,7 +59,7 @@ def neo(w,h,b,side,rs):
         d=np.maximum(np.abs(xx-(w-1)/2)/max(1,w/2),np.abs(yy-(h-1)/2)/max(1,h/2));f=t+1.6-2.2*d+.5*big;G[:]=True
     elif m=='rope':
         f+=1.1*(((xx+yy)%4)<2)-.6+.1*n
-    if m not in('glow','fur','leaf','feather','rope') and min(w,h)>3: # worn edges catch the light, the lower ones lie in the dark
+    if m not in('glow','fur','leaf','feather','rope','paint') and min(w,h)>3: # worn edges catch the light, the lower ones lie in the dark
         ed=.9 if m in('metal','stone','wood','chit') else .4;f[0]+=ed;f[-1]-=1.1;f[:,0]+=ed*.35 if side!='back' else -.4;f[:,-1]-=.55
         if m=='metal' and rs.random()<.8:
             for _ in range(int((w+h)/14)+1):x=rs.integers(w);f[0,x]-=2.2
