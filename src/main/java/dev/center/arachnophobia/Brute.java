@@ -290,10 +290,10 @@ public class Brute extends Critter {
 	private boolean entry;
 	private void meet(ServerWorld w, ServerPlayerEntity t) {
 		met = entry = true; move = null; waking = WAKE; face(t); for (int i = 0; i < moves.size(); i++) if (moves.get(i).act == Act.ROAR || moves.get(i).act == Act.SUMMON) { w.sendEntityStatus(this, (byte) (101 + i)); break; }
-		double a = Math.toRadians(getYaw()), fx = -Math.sin(a), fz = Math.cos(a), h = getHeight(), b = getWidth(); Vec3d head = getPos().add(fx * b * .25, h * .78, fz * b * .25);
+		double a = Math.toRadians(getYaw()), fx = -Math.sin(a), fz = Math.cos(a), h = getHeight(), b = Math.max(getWidth(), h * .52); Vec3d head = getPos().add(fx * getWidth() * .25, h * .78, fz * getWidth() * .25);
 		Vec3d p0 = clear(w, head, getPos().add(fx * (b + 1.2) + fz * b * .9, h * .35, fz * (b + 1.2) - fx * b * .9)), p1 = clear(w, head, getPos().add(fx * (b * 1.3 + 2) + fz * b * .2, h * .62, fz * (b * 1.3 + 2) - fx * b * .2)), p2 = clear(w, head, getPos().add(fx * (b * 1.9 + 4.5) - fz * b * .7, h * .85, fz * (b * 1.9 + 4.5) + fx * b * .7));
 		List<Net.Key> keys = List.of(new Net.Key(0, p0.x, p0.y, p0.z, head.x, getY() + h * .5, head.z, .1f), new Net.Key(20, p1.x, p1.y, p1.z, head.x, head.y, head.z, .6f), new Net.Key(WAKE + 2, p2.x, p2.y, p2.z, getX(), getY() + h * .55, getZ(), .4f));
-		for (ServerPlayerEntity p : w.getPlayers(p -> p.squaredDistanceTo(this) < 34 * 34 && !p.isSpectator())) { Fear.protect(p, WAKE + 24); Net.send(p, new Net.Cine(keys)); Net.send(p, new Net.Stage(Net.Stage.TITLE, getId(), 0, 0, 0)); }
+		for (ServerPlayerEntity p : w.getPlayers(p -> p.squaredDistanceTo(this) < 46 * 46 && !p.isSpectator())) { Fear.protect(p, WAKE + 24); Net.send(p, new Net.Cine(keys)); Net.send(p, new Net.Stage(Net.Stage.TITLE, getId(), 0, 0, 0)); }
 	}
 	/** As far out as the walls allow. */
 	private Vec3d clear(ServerWorld w, Vec3d from, Vec3d to) { var hit = w.raycast(new net.minecraft.world.RaycastContext(from, to, net.minecraft.world.RaycastContext.ShapeType.VISUAL, net.minecraft.world.RaycastContext.FluidHandling.NONE, this)); return hit.getType() == net.minecraft.util.hit.HitResult.Type.MISS ? to : from.lerp(hit.getPos(), .85); }

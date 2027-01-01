@@ -66,7 +66,14 @@ public final class Banner {
 	static void join(ServerWorld w, Raid r) {
 		if (!r.isActive() || r.hasStopped() || r.getGroupsSpawned() == 0) return; int g = r.getGroupsSpawned(), last = r.getMaxWaves(w.getDifficulty()), was = JOINED.getOrDefault(r.getRaidId(), 0); if (g <= was) return; JOINED.put(r.getRaidId(), g);
 		BlockPos c = r.getCenter(), from = c; for (LivingEntity e : r.getAllRaiders()) { from = e.getBlockPos(); break; }
-		if (g >= 2) for (int i = 0; i < Math.min(5, g); i++) enlist(w, new Critter.Species[] {Critter.Species.BOLTSMAN, Critter.Species.SHIELDBEARER, Critter.Species.FIREBRAND, Critter.Species.SILKCALLER}[(i + g) % 4], from, 6, null);
+		if (g >= 2) { // every raid has a head behind it, and no two think alike
+			Critter.Species S = Critter.Species.SHIELDBEARER, B = Critter.Species.BOLTSMAN, F = Critter.Species.FIREBRAND, C = Critter.Species.SILKCALLER; int plan = Math.floorMod(r.getRaidId() * 7 + c.getX() + c.getZ(), 4), near = w.getPlayers(p -> p.squaredDistanceTo(c.toCenterPos()) < 96 * 96).size();
+			Critter.Species[] who = switch (plan) { case 0 -> new Critter.Species[] {S, B, S, B, B}; case 1 -> new Critter.Species[] {B, S, B, F}; case 2 -> new Critter.Species[] {F, F, S, F}; default -> new Critter.Species[] {C, S, C, B}; };
+			BlockPos back = w.getTopPosition(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, c.add(c.getX() - from.getX(), 0, c.getZ() - from.getZ())); int n = Math.min(12, 1 + g + Math.max(0, near - 1) * 2);
+			for (int i = 0; i < n; i++) enlist(w, who[i % who.length], plan == 1 && i % 2 == 0 ? back : from, 7, null); // 1: from both sides at once
+			if (g == last - 1 || g > 5) enlist(w, new Critter.Species[] {Critter.Species.AXE_CAPTAIN, Critter.Species.CROW_CAPTAIN}[plan & 1], from, 8, null);
+			if (g == 2) for (ServerPlayerEntity p : w.getPlayers(p -> p.squaredDistanceTo(c.toCenterPos()) < 96 * 96)) p.sendMessage(Text.translatable("message.arachnophobia_nightmare.raid.plan" + plan).formatted(Formatting.GOLD), true);
+		}
 		if (g < last || !w.getEntitiesByClass(Brute.class, new Box(c).expand(120), b -> b.species == Critter.Species.SIEGEBREAKER && b.isAlive()).isEmpty()) return;
 		if (enlist(w, Critter.Species.SIEGEBREAKER, from, 10, null) == null) enlist(w, Critter.Species.SIEGEBREAKER, c, 30, null); proclaim(w, c);
 	}
