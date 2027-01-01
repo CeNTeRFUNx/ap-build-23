@@ -16,6 +16,7 @@ public class LidRenderer implements BlockEntityRenderer<Ware.ChestEntity> {
 	@Override public void render(Ware.ChestEntity e, float delta, MatrixStack m, VertexConsumerProvider v, int light, int overlay) {
 		BlockState s = e.getCachedState(); if (e.getWorld() == null || !(s.getBlock() instanceof Ware.Chest) || !s.get(Ware.Chest.OPEN)) return;
 		m.push(); m.translate(.5, 0, .5); m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180 - s.get(Ware.FACING).getPositiveHorizontalDegrees())); m.translate(0, Ware.HINGE_Y, Ware.HINGE_Z); m.multiply(RotationAxis.POSITIVE_X.rotationDegrees(e.lid(delta) * 74)); m.translate(-.5, -.5, -.5);
-		MinecraftClient.getInstance().getBlockRenderManager().renderBlockAsEntity(s.with(Ware.Chest.LID, true).with(Ware.FACING, Direction.NORTH), m, v, light, overlay); m.pop();
+		BlockState d = s.with(Ware.Chest.LID, true).with(Ware.FACING, Direction.NORTH); var all = MinecraftClient.getInstance().getBlockRenderManager(); int c = e.dye < 0 ? 0xFFFFFF : e.dye;
+		all.getModelRenderer().render(m.peek(), v.getBuffer(net.minecraft.client.render.RenderLayers.getEntityBlockLayer(d)), d, all.getModel(d), (c >> 16 & 255) / 255f, (c >> 8 & 255) / 255f, (c & 255) / 255f, light, overlay); m.pop();
 	}
 }

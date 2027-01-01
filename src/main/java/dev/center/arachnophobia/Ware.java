@@ -138,13 +138,13 @@ public final class Ware {
 	public static final double HINGE_Y = 9 / 16., HINGE_Z = 6.6 / 16;
 
 	public static class Chest extends BlockWithEntity {
-		public static final BooleanProperty OPEN = Properties.OPEN, LID = BooleanProperty.of("lid"); // LID: only ever drawn, never placed
+		public static final BooleanProperty OPEN = Properties.OPEN, LID = BooleanProperty.of("lid"), DYED = BooleanProperty.of("dyed"); // LID: only ever drawn, never placed
 		public static final EnumProperty<net.minecraft.block.enums.ChestType> TYPE = Properties.CHEST_TYPE;
 		private static final VoxelShape SHAPE = VoxelShapes.cuboid(1 / 16., 0, 1 / 16., 15 / 16., 14 / 16., 15 / 16.); private static final Map<Direction, VoxelShape> WIDE = new java.util.EnumMap<>(Map.of(Direction.EAST, VoxelShapes.cuboid(1 / 16., 0, 1 / 16., 1, 14 / 16., 15 / 16.), Direction.WEST, VoxelShapes.cuboid(0, 0, 1 / 16., 15 / 16., 14 / 16., 15 / 16.), Direction.SOUTH, VoxelShapes.cuboid(1 / 16., 0, 1 / 16., 15 / 16., 14 / 16., 1), Direction.NORTH, VoxelShapes.cuboid(1 / 16., 0, 0, 15 / 16., 14 / 16., 15 / 16.)));
 		final int tint, room;
-		Chest(Settings s, int tint, int room) { super(s); this.tint = tint; this.room = room; setDefaultState(getDefaultState().with(FACING, Direction.NORTH).with(OPEN, false).with(LID, false).with(TYPE, net.minecraft.block.enums.ChestType.SINGLE)); }
+		Chest(Settings s, int tint, int room) { super(s); this.tint = tint; this.room = room; setDefaultState(getDefaultState().with(FACING, Direction.NORTH).with(OPEN, false).with(LID, false).with(DYED, false).with(TYPE, net.minecraft.block.enums.ChestType.SINGLE)); }
 		@Override protected MapCodec<? extends BlockWithEntity> getCodec() { return createCodec(s -> new Chest(s, tint, room)); }
-		@Override protected void appendProperties(StateManager.Builder<Block, BlockState> b) { b.add(FACING, OPEN, LID, TYPE); }
+		@Override protected void appendProperties(StateManager.Builder<Block, BlockState> b) { b.add(FACING, OPEN, LID, TYPE, DYED); }
 		@Override protected BlockRenderType getRenderType(BlockState s) { return BlockRenderType.MODEL; }
 		@Override protected VoxelShape getOutlineShape(BlockState s, BlockView w, BlockPos p, ShapeContext c) { Direction o = other(s); return o == null ? SHAPE : WIDE.get(o); }
 		@Override public BlockEntity createBlockEntity(BlockPos p, BlockState s) { return new ChestEntity(p, s); }
@@ -174,7 +174,14 @@ public final class Ware {
 			return super.onBreak(world, p, s, player);
 		}
 		private static BlockPos taken;
-		@Override protected java.util.List<ItemStack> getDroppedStacks(BlockState s, net.minecraft.loot.context.LootWorldContext.Builder b) { Vec3d at = b.getOptional(net.minecraft.loot.context.LootContextParameters.ORIGIN); if (taken != null && at != null && BlockPos.ofFloored(at).equals(taken)) { taken = null; return java.util.List.of(); } return super.getDroppedStacks(s, b); }
+		@Override public void onPlaced(World w, BlockPos p, BlockState s, net.minecraft.entity.LivingEntity by, ItemStack k) { super.onPlaced(w, p, s, by, k); if (!w.isClient && w.getBlockEntity(p) instanceof ChestEntity c && c.dye >= 0) c.paint(c.dye); }
+		/** A dye colours it, both halves at once; a bucket of water washes it clean. */
+		@Override protected ActionResult onUseWithItem(ItemStack k, BlockState s, World w, BlockPos p, PlayerEntity player, net.minecraft.util.Hand hand, BlockHitResult hit) {
+			boolean wash = k.isOf(net.minecraft.item.Items.WATER_BUCKET) && s.get(DYED); if (!wash && !(k.getItem() instanceof net.minecraft.item.DyeItem)) return super.onUseWithItem(k, s, w, p, player, hand, hit); if (w.isClient) return ActionResult.SUCCESS;
+			int c = wash ? -1 : ((net.minecraft.item.DyeItem) k.getItem()).getColor().getEntityColor() & 0xFFFFFF; boolean done = false; Direction o = other(s); for (BlockPos q : o == null ? new BlockPos[] {p} : new BlockPos[] {p, p.offset(o)}) if (w.getBlockEntity(q) instanceof ChestEntity e && e.dye != c) { e.paint(c); done = true; }
+			if (done) { if (!wash) k.decrementUnlessCreative(1, player); w.playSound(null, p, wash ? SoundEvents.ITEM_BUCKET_EMPTY : SoundEvents.ITEM_DYE_USE, SoundCategory.BLOCKS, 1, 1); } return ActionResult.SUCCESS_SERVER;
+		}
+		@Override protected java.util.List<ItemStack> getDroppedStacks(BlockState s, net.minecraft.loot.context.LootWorldContext.Builder b) { Vec3d at = b.getOptional(net.minecraft.loot.context.LootContextParameters.ORIGIN); if (taken != null && at != null && BlockPos.ofFloored(at).equals(taken)) { taken = null; return java.util.List.of(); } java.util.List<ItemStack> l = super.getDroppedStacks(s, b); if (b.getOptional(net.minecraft.loot.context.LootContextParameters.BLOCK_ENTITY) instanceof ChestEntity c && c.dye >= 0) for (ItemStack k : l) if (k.isOf(asItem())) k.set(net.minecraft.component.DataComponentTypes.DYED_COLOR, new net.minecraft.component.type.DyedColorComponent(c.dye, true)); return l; }
 		@Override protected void onStateReplaced(BlockState s, World w, BlockPos p, BlockState now, boolean moved) { ItemScatterer.onStateReplaced(s, now, w, p); super.onStateReplaced(s, w, p, now, moved); }
 		@Override
 		protected ActionResult onUse(BlockState s, World world, BlockPos p, PlayerEntity player, BlockHitResult hit) {
@@ -203,6 +210,13 @@ public final class Ware {
 			@Override protected boolean isPlayerViewing(PlayerEntity p) { return p.currentScreenHandler instanceof GenericContainerScreenHandler g && mine(g.getInventory()) || p.currentScreenHandler instanceof Works.Hoard h && mine(h.inside()); }
 		};
 		public ChestEntity(BlockPos p, BlockState s) { super(CHEST, p, s); held = DefaultedList.ofSize(size(), ItemStack.EMPTY); }
+		/** Its colour, -1: as it was made. */
+		public int dye = -1;
+		void paint(int c) { dye = c; markDirty(); BlockState s = getCachedState().with(Chest.DYED, c >= 0); world.setBlockState(pos, s, Block.NOTIFY_ALL); world.updateListeners(pos, s, s, Block.NOTIFY_ALL); }
+		@Override protected void readComponents(ComponentsAccess c) { super.readComponents(c); var d = c.get(net.minecraft.component.DataComponentTypes.DYED_COLOR); dye = d == null ? -1 : d.rgb() & 0xFFFFFF; }
+		@Override protected void addComponents(net.minecraft.component.ComponentMap.Builder b) { super.addComponents(b); if (dye >= 0) b.add(net.minecraft.component.DataComponentTypes.DYED_COLOR, new net.minecraft.component.type.DyedColorComponent(dye, true)); }
+		@Override public net.minecraft.network.packet.Packet<net.minecraft.network.listener.ClientPlayPacketListener> toUpdatePacket() { return net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket.create(this); }
+		@Override public NbtCompound toInitialChunkDataNbt(RegistryWrapper.WrapperLookup r) { NbtCompound n = new NbtCompound(); n.putInt("dye", dye); return n; } // what is inside is nobody's business
 		private void sound(SoundEvent e, float pitch) { if (world != null) world.playSound(null, pos, e, SoundCategory.BLOCKS, .8f, pitch); }
 		@Override protected Text getContainerName() { return Text.translatable(getCachedState().getBlock().getTranslationKey()); }
 		@Override protected DefaultedList<ItemStack> getHeldStacks() { return held; }
@@ -210,8 +224,8 @@ public final class Ware {
 		@Override protected ScreenHandler createScreenHandler(int id, PlayerInventory inv) { return screen(id, inv, this); }
 		@Override public int size() { return getCachedState().getBlock() instanceof Chest c ? c.room : 27; }
 		@Override public boolean isValid(int slot, ItemStack s) { return !full(s) && super.isValid(slot, s); }
-		@Override protected void writeNbt(NbtCompound n, RegistryWrapper.WrapperLookup r) { super.writeNbt(n, r); if (!writeLootTable(n)) Inventories.writeNbt(n, held, r); }
-		@Override protected void readNbt(NbtCompound n, RegistryWrapper.WrapperLookup r) { super.readNbt(n, r); held = DefaultedList.ofSize(size(), ItemStack.EMPTY); if (!readLootTable(n)) Inventories.readNbt(n, held, r); }
+		@Override protected void writeNbt(NbtCompound n, RegistryWrapper.WrapperLookup r) { super.writeNbt(n, r); n.putInt("dye", dye); if (!writeLootTable(n)) Inventories.writeNbt(n, held, r); }
+		@Override protected void readNbt(NbtCompound n, RegistryWrapper.WrapperLookup r) { super.readNbt(n, r); dye = n.contains("dye") ? n.getInt("dye") : -1; if (world != null && world.isClient) world.updateListeners(pos, getCachedState(), getCachedState(), Block.NOTIFY_ALL); held = DefaultedList.ofSize(size(), ItemStack.EMPTY); if (!readLootTable(n)) Inventories.readNbt(n, held, r); }
 		@Override public void onOpen(PlayerEntity p) { if (!removed && !p.isSpectator()) viewers.openContainer(p, world, pos, getCachedState()); }
 		@Override public void onClose(PlayerEntity p) { if (!removed && !p.isSpectator()) viewers.closeContainer(p, world, pos, getCachedState()); }
 		private boolean mine(Inventory i) { return i == this || i instanceof net.minecraft.inventory.DoubleInventory d && d.isPart(this); }
