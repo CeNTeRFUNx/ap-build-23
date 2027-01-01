@@ -8,7 +8,7 @@ final class Court {
 	private Court() { }
 	static boolean is(String s) { return s.startsWith("court_"); }
 	/** Places that lie in the open and keep the land they lie on. */
-	static boolean land(String s) { return switch (s) { case "court_bone", "court_sand", "court_goblin", "court_ice", "court_flower", "court_snow", "court_stocks" -> true; default -> false; }; }
+	static boolean land(String s) { return is(s) && !s.equals("court_forge") && !s.equals("court_hell"); }
 	/** What lies about between a place and the wild: thinner the farther out. null: nothing. */
 	static String litter(String s, double roll, boolean stone) { String[] l = switch (s) { case "court_sand" -> new String[] {"sandstone_slab[type=bottom]", "dead_bush", "cut_sandstone", "sandstone_wall", "dead_bush"}; case "court_gold" -> new String[] {"mossy_cobblestone", "fern", "moss_carpet", "mossy_stone_brick_slab[type=bottom]", "azalea"}; case "court_bone" -> new String[] {"~grave_cross", "~grave_grass", "bone_block", "~cracked_tomb_bricks", "~grave_grass", "~skull_pile"};
 		case "court_goblin" -> new String[] {"fern", "brown_mushroom", "~wood_pile", "short_grass", "red_mushroom", "skeleton_skull"}; case "court_ice" -> new String[] {"snow[layers=3]", "packed_ice", "snow[layers=5]", "~frost_fern", "stone"}; case "court_snow" -> new String[] {"snow[layers=3]", "snow[layers=2]", "snow_block"}; case "court_flower" -> new String[] {"azalea", "pink_tulip", "short_grass", "azure_bluet", "flowering_azalea", "stone_brick_slab[type=bottom]"};
