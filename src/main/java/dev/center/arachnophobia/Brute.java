@@ -268,8 +268,8 @@ public class Brute extends Critter {
 		waking--; getNavigation().stop(); setVelocity(0, Math.min(0, getVelocity().y), 0); if (t != null) face(t); int k = WAKE - waking;
 		if (k % 6 == 1 && k < 24) { shake(w, .3f + k * .03f); Fx.at(w, Fx.Kind.RUNE, tone(), getPos(), 2 + k * .2, 16); playSound(SoundEvents.ENTITY_WARDEN_HEARTBEAT, 3, .6f + k * .01f); }
 		if (waking == 0 && entry) entry = false; if (k != 24) return;
-		shake(w, 1.4f); playSound(roar(), 4, .7f); Fx.at(w, Fx.Kind.SHELL, tone(), Fx.middle(this), 7, 20); Fx.at(w, Fx.Kind.RING, tone(), getPos(), 11, 20); Fx.at(w, Fx.Kind.CRACK, tone(), getPos(), 6, 120);
-		for (int i = 0; i < 8; i++) { double a = i * .785; Fx.at(w, Fx.Kind.PILLAR, tone(), getPos().add(Math.cos(a) * 5, 0, Math.sin(a) * 5), 1, 22); }
+		shake(w, 1.4f); playSound(roar(), 4, .7f); if (!entry) Fx.at(w, Fx.Kind.SHELL, tone(), Fx.middle(this), 7, 20); Fx.at(w, Fx.Kind.RING, tone(), getPos(), 11, 20); Fx.at(w, Fx.Kind.CRACK, tone(), getPos(), 6, 120);
+		if (!entry) for (int i = 0; i < 8; i++) { double a = i * .785; Fx.at(w, Fx.Kind.PILLAR, tone(), getPos().add(Math.cos(a) * 5, 0, Math.sin(a) * 5), 1, 22); }
 		if (!entry) for (LivingEntity e : near(w, 9)) { push(e, 1.3, .5); if (e instanceof PlayerEntity) e.addStatusEffect(new StatusEffectInstance(StatusEffects.DARKNESS, 70, 0), this); }
 	}
 	/** Steps one feels through the floor, a heart one hears, and no safety on top of a pillar. */
