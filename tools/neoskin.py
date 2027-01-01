@@ -10,13 +10,19 @@ def cells(w,h,per,rs):
 def neo(w,h,b,side,rs):
     w,h=max(1,w),max(1,h);yy,xx=np.mgrid[0:h,0:w];m=b['N'];t=b['t'];g=b.get('g');A=np.ones((h,w),bool);G=np.zeros((h,w),bool);mix=np.zeros((h,w));up=side not in('top','down')
     f=t+dict(top=1.0,down=-1.8,front=.15,back=-.25,side=-.1)[side]+0.*xx
-    if up and h>4:f=f+np.linspace(.75,-1.05,h)[:,None]*min(1,h/16)
+    if up and h>4 and not b.get('flat'):f=f+np.linspace(.75,-1.05,h)[:,None]*min(1,h/16)
     n=rs.normal(size=(h,w));R=RP[b['r']].astype(float);big=low(w,h,7,rs)
     crack=None
     if m=='paint': # broad brush: light from above over the whole limb and not over every slice of it; few marks, all of them large
         u=b.get('gy',(0,0));f=t+dict(top=.35,down=-1.7,front=.15,back=-.45,side=-.4)[side]+(np.linspace(u[0],u[1],h)[:,None] if up else u[0] if side=='top' else u[1])+.34*low(w,h,b.get('blot',9),rs)+.05*n
         if b.get('cut') and up:v=np.abs(low(w,h,b['cut'],rs))<.055;f[v]-=1.5;f[np.roll(v,1,0)&~v]+=.5;crack=v
         if b.get('e') and h>2 and w>2:f[0]+=b['e'] if up else 0;f[-1]-=b['e']*.8 if up else 0
+    elif m=='rot': # dead skin: soft light, veins under it, pores, sores that have opened
+        u=b.get('gy',(.7,-.9));f=t+dict(top=.7,down=-1.8,front=.15,back=-.5,side=-.35)[side]+(np.linspace(u[0],u[1],h)[:,None] if up else 0)+.55*low(w,h,6,rs)+.3*low(w,h,2.4,rs)
+        v=np.abs(low(w,h,5,rs)+.25*low(w,h,2,rs))<.085;f[v]-=1.25;f[np.roll(v,1,0)&~v]+=.45;p=rs.random((h,w))<.05;f[p|np.roll(p,1,1)]-=.9
+    elif m=='musc': # flayed: fibres running the length of the limb, pale tendon where they end
+        q=xx+np.round(1.2*np.sin(yy*.22+rs.uniform(0,6))).astype(int) if up else xx+yy;j=rs.normal(size=w+h+60)*.75;f=t+dict(top=.3,down=-1.7,front=.15,back=-.5,side=-.35)[side]+j[q+20]+.3*low(w,h,7,rs);f[(q+40)%6==0]-=1.6;f[(q+40)%6==1]+=.7
+        if up and h>9:e=np.minimum(yy,h-1-yy)/max(1,h);f+=2.1*np.clip(1-e*7,0,1)-.5
     elif m=='stone':
         c,e=cells(w,h,b.get('cell',70),rs);j=rs.normal(size=c.max()+1)*.55;f+=j[c]+.16*n+.25*big;v=e<1.;f[v]-=1.7;lit=np.roll(v,1,0)&~v;f[lit]+=.7;crack=e<(1.5 if min(w,h)>10 else 1.1)
     elif m=='metal':
@@ -59,7 +65,7 @@ def neo(w,h,b,side,rs):
         d=np.maximum(np.abs(xx-(w-1)/2)/max(1,w/2),np.abs(yy-(h-1)/2)/max(1,h/2));f=t+1.6-2.2*d+.5*big;G[:]=True
     elif m=='rope':
         f+=1.1*(((xx+yy)%4)<2)-.6+.1*n
-    if m not in('glow','fur','leaf','feather','rope','paint') and min(w,h)>3: # worn edges catch the light, the lower ones lie in the dark
+    if m not in('glow','fur','leaf','feather','rope','paint') and min(w,h)>3 and not b.get('flat'): # worn edges catch the light, the lower ones lie in the dark
         ed=.9 if m in('metal','stone','wood','chit') else .4;f[0]+=ed;f[-1]-=1.1;f[:,0]+=ed*.35 if side!='back' else -.4;f[:,-1]-=.55
         if m=='metal' and rs.random()<.8:
             for _ in range(int((w+h)/14)+1):x=rs.integers(w);f[0,x]-=2.2
@@ -72,6 +78,8 @@ def neo(w,h,b,side,rs):
         C=R[i]
     else:
         i=np.clip(f,0,7);lo=np.floor(i).astype(int);C=R[lo]*(1-(i-lo))[...,None]+R[np.minimum(7,lo+1)]*(i-lo)[...,None]
+    if b.get('sore'): # skin torn open down to another stuff, with a dark lip round the wound
+        r2,t2,q2=b['sore'];z=low(w,h,6,rs)+.2*n;v=z>q2;lip=(z>q2-.28)&~v;C[lip]=C[lip]*.5;C[v]=RP[r2][np.clip(np.round(t2+.8*low(w,h,2.5,rs)),0,7).astype(int)][v]
     if b.get('sp2'): # rust, moss, frost: blots of another stuff
         r2,t2,q2=b['sp2'];v=low(w,h,5,rs)*.8+.35*n+(.5*(yy/h-.5) if b.get('sink') else 0)>q2;C[v]=RP[r2][np.clip(np.round(t2+.6*n+.3*(f-t)),0,7).astype(int)][v]
     if b.get('rust'):
