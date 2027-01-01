@@ -45,6 +45,7 @@ public final class Vast {
 	private final long seed;
 	public Vast(String shape, long seed) { this.shape = shape; this.seed = seed; court = Court.is(shape) ? Court.of(shape, seed) : null; realm = Realm.is(shape) ? new Realm(shape, seed) : null; CHESTS = court != null ? court.chests.toArray(Object[][]::new) : realm == null ? chests(shape) : realm.chests(); FOLK = court != null ? court.folk.toArray(int[][]::new) : realm == null ? folk(shape) : realm.folk(); }
 	private final Grid court;
+	int away(int x, int z) { return court == null ? 99 : court.away(x, z); }
 	/** The shell with everything that stands, hangs and burns in it. */
 	public String at(int x, int y, int z) {
 		if (court != null) return court.at(x, y, z);

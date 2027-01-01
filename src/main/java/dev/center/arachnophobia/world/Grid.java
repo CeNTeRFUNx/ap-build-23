@@ -16,7 +16,7 @@ class Grid {
 	String at(int x, int y, int z) { int i = at_(x, y, z); return i < 0 || id[i] == 0 ? null : names.get(id[i]); }
 	/** Plain names are the game's own; those of the mod carry a colon. */
 	void s(int x, int y, int z, String b) {
-		int i = at_(x, y, z); if (i < 0) return; if (b == null) { id[i] = 0; return; } Short q = ids.get(b); if (q == null) { String n = b.charAt(0) == '~' ? M + b.substring(1) : b.equals("air") || b.equals("ground") || b.startsWith("altar") || b.indexOf(':') >= 0 ? b : b.charAt(0) == '?' ? "?minecraft:" + b.substring(1) : "minecraft:" + b; names.add(n); ids.put(b, q = (short) (names.size() - 1)); } id[i] = q;
+		int i = at_(x, y, z); if (i < 0) return; if (b == null) { id[i] = 0; return; } Short q = ids.get(b); if (q == null) { String n = b.charAt(0) == '~' ? M + b.substring(1) : b.startsWith("?~") ? "?" + M + b.substring(2) : b.equals("air") || b.equals("ground") || b.startsWith("altar") || b.indexOf(':') >= 0 ? b : b.charAt(0) == '?' ? "?minecraft:" + b.substring(1) : "minecraft:" + b; names.add(n); ids.put(b, q = (short) (names.size() - 1)); } id[i] = q;
 	}
 	boolean air(int x, int y, int z) { String b = at(x, y, z); return b == null || b.equals("air") || b.startsWith("minecraft:light["); }
 	boolean open(int x, int y, int z) { String b = at(x, y, z); return b != null && (b.equals("air") || b.startsWith("minecraft:light[")); }
@@ -36,6 +36,14 @@ class Grid {
 	/** Light without a lamp: a room this high stays black with torches on its walls. */
 	void light(int x, int y, int z, int level) { if (open(x, y, z)) s(x, y, z, "light[level=" + level + "]"); }
 	void glow(int ax, int ay, int az, int bx, int by, int bz, int step, int level) { for (int y = ay; y <= by; y += step) for (int z = az; z <= bz; z += step) for (int x = ax; x <= bx; x += step) light(x, y, z, level); }
+	static final int APRON = 20; private byte[] near;
+	/** How far a spot outside is from the place, up to APRON; 0: it belongs to it; 99: far away. */
+	synchronized int away(int x, int z) {
+		int W = w + 2 * APRON, D = d + 2 * APRON; if (near == null) { double[] v = new double[W * D]; for (int j = 0; j < D; j++) for (int i = 0; i < W; i++) v[j * W + i] = at(i - APRON + x0, 0, j - APRON + z0) != null ? 0 : 99;
+			for (int j = 1; j < D; j++) for (int i = 1; i < W - 1; i++) { int k = j * W + i; v[k] = Math.min(Math.min(v[k], v[k - 1] + 1), Math.min(v[k - W] + 1, Math.min(v[k - W - 1], v[k - W + 1]) + 1.414)); } for (int j = D - 2; j >= 0; j--) for (int i = W - 2; i > 0; i--) { int k = j * W + i; v[k] = Math.min(Math.min(v[k], v[k + 1] + 1), Math.min(v[k + W] + 1, Math.min(v[k + W - 1], v[k + W + 1]) + 1.414)); }
+			byte[] n = new byte[W * D]; for (int k = 0; k < n.length; k++) n[k] = (byte) Math.min(99, Math.ceil(v[k])); near = n; }
+		int i = x - x0 + APRON, j = z - z0 + APRON; return i < 0 || j < 0 || i >= W || j >= D || near[j * W + i] > APRON ? 99 : near[j * W + i];
+	}
 	interface Spot { boolean at(int x, int z); }
 	/** The land as it is, only even: its own grass or sand stays; what stands on it up to a height goes. */
 	void land(Spot in, int clear) { for (int z = z0; z < z0 + d; z++) for (int x = x0; x < x0 + w; x++) if (in.at(x, z)) { s(x, 0, z, "ground"); for (int y = 1; y <= clear; y++) s(x, y, z, "air"); } }

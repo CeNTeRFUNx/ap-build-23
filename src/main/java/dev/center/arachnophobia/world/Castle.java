@@ -11,7 +11,7 @@ final class Castle extends Grid {
 
 	private void ground() {
 		for (int x = -61; x <= 61; x++) for (int z = -64; z <= 69; z++) { int ax = Math.abs(x); double e = Math.max(ax - 61, Math.max(-64 - z, z - 62)) + 3 * soft(x * .2, 1, z * .2) * (ax > 58 || z < -61 || z > 59 ? 1 : 0); if (e > 1.4 || z > 62 && ax > 9) continue;
-			boolean moat = ax >= 52 && ax <= 57 && z >= -60 && z <= 58 || (z >= 53 && z <= 58 || z <= -55 && z >= -60) && ax <= 57; int top = moat ? -5 : 0; foot(x, z, top - 1, BASE); s(x, top, z, moat ? mix(new String[] {"gravel", "clay", "sand"}, x, 0, z) : ax > 57 || z > 58 || z < -60 ? "grass_block" : mix(PAVE, x, 0, z));
+			boolean moat = ax >= 52 && ax <= 57 && z >= -60 && z <= 58 || (z >= 53 && z <= 58 || z <= -55 && z >= -60) && ax <= 57; int top = moat ? -5 : 0; foot(x, z, top - 1, BASE); s(x, top, z, moat ? mix(new String[] {"gravel", "clay", "sand"}, x, 0, z) : ax > 57 || z > 58 || z < -60 ? "ground" : mix(PAVE, x, 0, z));
 			if (moat) for (int y = -4; y <= -1; y++) s(x, y, z, "water"); for (int y = moat ? 0 : 1; y <= (ax > 58 ? 14 : 60); y++) s(x, y, z, "air"); if (moat && h(x, 3, z) < .05) s(x, 0, z, "lily_pad"); }
 	}
 	private void curtain() {

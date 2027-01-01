@@ -53,7 +53,7 @@ public class Colossus extends Structure {
 	protected Optional<StructurePosition> getStructurePosition(Context c) {
 		int x = c.chunkPos().getCenterX(), z = c.chunkPos().getCenterZ(), at = y;
 		if (y == 999) {
-			int[] h = new int[25]; for (int a = -2; a <= 2; a++) for (int b = -2; b <= 2; b++) h[(a + 2) * 5 + b + 2] = c.chunkGenerator().getHeightInGround(x + a * 21, z + b * 21, Heightmap.Type.OCEAN_FLOOR_WG, c.world(), c.noiseConfig());
+			int step = Court.is(shape) ? 27 : 21; int[] h = new int[25]; for (int a = -2; a <= 2; a++) for (int b = -2; b <= 2; b++) h[(a + 2) * 5 + b + 2] = c.chunkGenerator().getHeightInGround(x + a * step, z + b * step, Heightmap.Type.OCEAN_FLOOR_WG, c.world(), c.noiseConfig());
 			int mid = h[12]; java.util.Arrays.sort(h);
 			if (VOID.contains(shape)) { // islands: enough ground in the middle, the rest may hang over nothing on its own foundation
 				if (mid < 52 || h[13] < 48) return Optional.empty(); return found(c, x, h[18], z);
@@ -107,8 +107,8 @@ public class Colossus extends Structure {
 		private Vast vast() { Vast v = vast; if (v == null) vast = v = new Vast(shape, seed); return v; }
 
 		private static BlockBox box(String s, BlockPos o, int turn) {
-			int[] b = Vast.box(s); BlockRotation r = BlockRotation.values()[turn];
-			return BlockBox.create(new BlockPos(-b[0], b[1], b[3]).rotate(r).add(o), new BlockPos(b[0], b[2], b[4]).rotate(r).add(o));
+			int[] b = Vast.box(s); BlockRotation r = BlockRotation.values()[turn]; int e = Court.land(s) ? Grid.APRON : 0;
+			return BlockBox.create(new BlockPos(-b[0] - e, b[1], b[3] - e).rotate(r).add(o), new BlockPos(b[0] + e, b[2], b[4] + e).rotate(r).add(o));
 		}
 		public Piece(String shape, BlockPos o, long seed, int turn) { super(WorldGen.COLOSSUS_PIECE, 0, box(shape, o, turn)); this.shape = shape; this.seed = seed; this.turn = turn; cx = o.getX(); cy = o.getY(); cz = o.getZ(); }
 		public Piece(StructureContext c, NbtCompound n) { super(WorldGen.COLOSSUS_PIECE, n); shape = n.getString("Shape"); seed = n.getLong("Seed"); cx = n.getInt("X"); cy = n.getInt("Y"); cz = n.getInt("Z"); turn = n.getInt("Turn") & 3; }
@@ -118,17 +118,29 @@ public class Colossus extends Structure {
 		public int[] origin() { return new int[] {cx, cy, cz, turn}; }
 		private BlockPos spot(int x, int y, int z) { return new BlockPos(x, y, z).rotate(BlockRotation.values()[turn]).add(cx, cy, cz); }
 
+		private static boolean soil(BlockState b) { return b.isOpaqueFullCube() && !b.isIn(net.minecraft.registry.tag.BlockTags.LOGS) && !b.isIn(net.minecraft.registry.tag.BlockTags.LEAVES) && !b.isOf(Blocks.RED_MUSHROOM_BLOCK) && !b.isOf(Blocks.BROWN_MUSHROOM_BLOCK) && !b.isOf(Blocks.MUSHROOM_STEM) && !b.isOf(Blocks.PUMPKIN) && !b.isOf(Blocks.MELON); }
+		/** Where the land itself ends, under trees and grass; low: give up below it. */
+		private static int skin(StructureWorldAccess w, BlockPos.Mutable p, int x, int z, int low) { for (int y = Math.min(w.getTopYInclusive(), w.getTopY(Heightmap.Type.MOTION_BLOCKING, x, z)); y > low; y--) if (soil(w.getBlockState(p.set(x, y, z)))) return y; return Integer.MIN_VALUE; }
+		private static BlockState under(StructureWorldAccess w, BlockPos.Mutable p, int x, int y, int z) { BlockState b = w.getBlockState(p.set(x, y - 2, z)); return soil(b) ? b : Blocks.DIRT.getDefaultState(); }
 		/** One column of the land brought to the height of the place, with its own skin on top. */
 		private void even(StructureWorldAccess w, BlockPos.Mutable p, int x, int z) {
-			int y = Math.min(w.getTopYInclusive(), w.getTopY(Heightmap.Type.MOTION_BLOCKING, x, z)); BlockState top = null;
-			for (; y > cy - 40; y--) { BlockState b = w.getBlockState(p.set(x, y, z)); if (b.isOpaqueFullCube() && !b.isIn(net.minecraft.registry.tag.BlockTags.LOGS) && !b.isIn(net.minecraft.registry.tag.BlockTags.LEAVES)) { top = b; break; } }
-			if (top == null) top = Blocks.DIRT.getDefaultState(); BlockState under = w.getBlockState(p.set(x, y - 2, z)); if (!under.isOpaqueFullCube()) under = Blocks.DIRT.getDefaultState();
+			int y = skin(w, p, x, z, cy - 40); BlockState top = y == Integer.MIN_VALUE ? Blocks.DIRT.getDefaultState() : w.getBlockState(p.set(x, y, z)); if (y == Integer.MIN_VALUE) y = cy - 40; BlockState under = under(w, p, x, y, z);
 			for (int k = y; k > cy; k--) put(w, p.set(x, k, z), Blocks.CAVE_AIR.getDefaultState()); for (int k = y; k < cy; k++) put(w, p.set(x, k, z), under); put(w, p.set(x, cy, z), top);
 		}
+		/** The land round the place leans towards it and carries its trees along; the nearer, the more. What has fallen off the place lies there. */
+		private void blend(StructureWorldAccess w, BlockPos.Mutable p, int x, int z, int lx, int lz, int far) {
+			int y = skin(w, p, x, z, cy - 40); if (y == Integer.MIN_VALUE) return; double t = Math.max(0, Math.min(1, (far - 1 + 5 * (Keep.soft(x * .13, 4, z * .13) - .5)) / (Grid.APRON - 3.0))); t = t * t * (3 - 2 * t); int to = (int) Math.round(cy + (y - cy) * t); boolean wet = !w.getFluidState(p.set(x, y + 1, z)).isEmpty(); BlockState top = w.getBlockState(p.set(x, y, z)), under = under(w, p, x, y, z);
+			if (to > y) { if (!wet) for (int k = 26; k > 0; k--) move(w, p, x, y + k, to + k, z); for (int k = y; k < to; k++) put(w, p.set(x, k, z), under); put(w, p.set(x, to, z), top); }
+			else if (to < y && !wet) { put(w, p.set(x, to, z), top); for (int k = 1; k <= 26 + y - to; k++) move(w, p, x, y + k, to + k, z); } else to = y;
+			if (wet && to <= y) return; double roll = Dress.hash(seed, x, 7, z), thin = 1 - far / (double) Grid.APRON; int[] door = Court.door(shape); String[] track = Court.track(shape); double bend = lx - door[0] - 5 * Math.sin((lz - door[2]) * .07);
+			if (track != null && lz > door[2] - 20 && Math.abs(bend) < 1.6 + 1.2 * Keep.soft(x * .3, 1, z * .3)) { if (roll < .25 + .65 * thin) { put(w, p.set(x, to, z), state("minecraft:" + track[roll * 31 % 1 < .5 ? 0 : 1])); BlockState on = w.getBlockState(p.set(x, to + 1, z)); if (!on.isAir() && on.isReplaceable()) put(w, p, Blocks.AIR.getDefaultState()); } }
+			else if (roll < .07 * thin) { BlockState on = w.getBlockState(p.set(x, to + 1, z)), b = state(Court.litter(shape, Dress.hash(seed, x, 8, z), false)); if (on.isAir() || on.isReplaceable() && on.getFluidState().isEmpty()) if (b.canPlaceAt(w, p)) put(w, p, b); }
+		}
+		private static void move(StructureWorldAccess w, BlockPos.Mutable p, int x, int from, int to, int z) { if (to > w.getTopYInclusive() || from > w.getTopYInclusive()) return; BlockState b = w.getBlockState(p.set(x, from, z)); if (b.hasBlockEntity()) b = Blocks.AIR.getDefaultState(); if (w.getBlockState(p.set(x, to, z)) != b) put(w, p, b); }
 		/** The noise that shapes the land asks with this whether the place is near, and in the next breath how low it sits: it is told the floor, not the cellar. */
 		private static final ThreadLocal<Piece> ASKED = new ThreadLocal<>();
 		@Override public boolean intersectsChunk(ChunkPos pos, int offset) { boolean yes = super.intersectsChunk(pos, offset); if (yes && Court.land(shape)) ASKED.set(this); return yes; }
-		@Override public BlockBox getBoundingBox() { BlockBox b = super.getBoundingBox(); if (ASKED.get() != this) return b; ASKED.remove(); return new BlockBox(b.getMinX() + 8, cy + 1, b.getMinZ() + 8, b.getMaxX() - 8, b.getMaxY(), b.getMaxZ() - 8); }
+		@Override public BlockBox getBoundingBox() { BlockBox b = super.getBoundingBox(); if (ASKED.get() != this) return b; ASKED.remove(); return new BlockBox(b.getMinX() + 28, cy + 1, b.getMinZ() + 28, b.getMaxX() - 28, b.getMaxY(), b.getMaxZ() - 28); }
 
 		@Override
 		public void generate(StructureWorldAccess w, StructureAccessor a, ChunkGenerator g, Random random, BlockBox chunk, ChunkPos cp, BlockPos pivot) {
@@ -138,7 +150,7 @@ public class Colossus extends Structure {
 			for (int x = Math.max(q.getMinX(), chunk.getMinX()); x <= Math.min(q.getMaxX(), chunk.getMaxX()); x++) for (int z = Math.max(q.getMinZ(), chunk.getMinZ()); z <= Math.min(q.getMaxZ(), chunk.getMaxZ()); z++) {
 				int wx = x - cx, wz = z - cz; // back into the plan
 				int lx = switch (turn) { case 1 -> wz; case 2 -> -wx; case 3 -> -wz; default -> wx; }, lz = switch (turn) { case 1 -> -wx; case 2 -> -wz; case 3 -> wx; default -> wz; };
-				if (Court.is(shape) && "ground".equals(vast.at(lx, 0, lz))) even(w, p, x, z);
+				if (Court.land(shape)) { int far = vast.away(lx, lz); if (far == 99) continue; if (far > 0) blend(w, p, x, z, lx, lz, far); else if ("ground".equals(vast.at(lx, 0, lz))) even(w, p, x, z); }
 				for (int y = y0; y <= y1; y++) {
 					String s = vast.at(lx, y - cy, lz);
 					if (s == null || s.equals("ground")) continue;

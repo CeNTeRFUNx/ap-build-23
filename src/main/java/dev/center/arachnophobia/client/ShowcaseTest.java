@@ -525,7 +525,7 @@ public class ShowcaseTest implements FabricClientGameTest {
 			String name = all[i][0], dim = (i >= 9 ? "minecraft" : Arachnophobia.ID) + ":" + all[i][1], shape = all[i][2];
 			RegistryKey<World> key = RegistryKey.of(net.minecraft.registry.RegistryKeys.WORLD, net.minecraft.util.Identifier.of(dim));
 			long t0 = System.currentTimeMillis();
-			BlockPos at = server.computeOnServer(s -> { ServerWorld w = s.getWorld(key); var e = s.getRegistryManager().getOrThrow(net.minecraft.registry.RegistryKeys.STRUCTURE).getEntry(Arachnophobia.id(name)).orElseThrow(); var f = w.getChunkManager().getChunkGenerator().locateStructure(w, net.minecraft.registry.entry.RegistryEntryList.of(e), new BlockPos(100, 60, 100), 40, false); return f == null ? null : f.getFirst(); });
+			BlockPos at = server.computeOnServer(s -> { ServerWorld w = s.getWorld(key); var e = s.getRegistryManager().getOrThrow(net.minecraft.registry.RegistryKeys.STRUCTURE).getEntry(Arachnophobia.id(name)).orElseThrow(); var f = w.getChunkManager().getChunkGenerator().locateStructure(w, net.minecraft.registry.entry.RegistryEntryList.of(e), new BlockPos(100, 60, 100), SCENES.contains("vastking") ? 9 : 40, false); return f == null ? null : f.getFirst(); });
 			System.out.println("[Vast] " + name + " at " + at + " in " + (System.currentTimeMillis() - t0) + " ms");
 			if (at == null) continue;
 			server.runCommand("execute in " + dim + " run tp @a " + at.getX() + " 130 " + at.getZ()); context.waitTicks(60);
