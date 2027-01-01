@@ -58,17 +58,17 @@ public final class Pace {
 	}
 	private double duty() { return .64 - .20 * run; }
 	/** What a foot on the ground goes back, pixels. */
-	private double span() { return 2 * high * (.34 + .18 * run); }
+	private double span() { return 2 * high * (.32 + .17 * run); }
 
 	/** The angles to add to every leg, and by how much the body sinks so that the feet reach. */
 	public void solve() {
-		double duty = duty(), span = span(); drop = 0; double bob = Math.cos(clock * 4 * Math.PI) * high * (.012 + .022 * run); double[] ys = new double[legs.size()], zs = new double[legs.size()], air = new double[legs.size()], up = {0};
+		double duty = duty(), span = span(); drop = 0; double bob = Math.cos(clock * 4 * Math.PI) * high * (.006 + .014 * run); double[] ys = new double[legs.size()], zs = new double[legs.size()], air = new double[legs.size()], up = {0};
 		for (int i = 0; i < legs.size(); i++) {
 			Leg l = legs.get(i); double q = clock + l.walk + (l.run - l.walk) * run; q -= Math.floor(q); double z, lift = 0;
-			if (q < duty) z = -span / 2 + span * q / duty; else { double t = (q - duty) / (1 - duty); z = span / 2 - span * smooth(t); lift = Math.sin(Math.PI * t) * high * (.09 + .10 * run); air[i] = Math.sin(Math.PI * t); if (hops) up[0] = air[i]; }
-			zs[i] = l.z + z * on; ys[i] = l.y - lift * on; if (l.shin != null) { double reach = (l.up + l.low) * .992, far = Math.abs(l.z) + span / 2 * on; drop = Math.max(drop, Math.min(l.y * .11, l.y - Math.sqrt(Math.max(0, reach * reach - far * far)))); }
+			if (q < duty) z = -span / 2 + span * q / duty; else { double t = (q - duty) / (1 - duty); z = span / 2 - span * smooth(t); lift = Math.sin(Math.PI * t) * high * (.075 + .085 * run); air[i] = Math.sin(Math.PI * t); if (hops) up[0] = air[i]; }
+			zs[i] = l.z + z * on; ys[i] = l.y - lift * on; if (l.shin != null) { double reach = (l.up + l.low) * .992, far = Math.abs(l.z) + span / 2 * on; drop = Math.max(drop, Math.min(l.y * .045, l.y - Math.sqrt(Math.max(0, reach * reach - far * far)))); }
 		}
-		drop = Math.max(0, drop) * on + (bob + high * .034) * on; sink = drop; drop -= up[0] * high * .55 * on;
+		drop = Math.max(0, drop) * on + (bob + high * .02) * on; sink = drop; drop -= up[0] * high * .55 * on;
 		for (int i = 0; i < legs.size(); i++) {
 			Leg l = legs.get(i); double y = ys[i] - sink, z = zs[i], way = Math.atan2(z, Math.max(.2, y));
 			if (l.shin == null) { l.a = (way - Math.atan2(l.z, l.y)) * smooth(on * 3); l.b = l.c = 0; continue; }

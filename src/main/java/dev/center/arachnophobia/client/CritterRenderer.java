@@ -84,10 +84,10 @@ public class CritterRenderer extends MobEntityRenderer<Critter, CritterRenderer.
 	private float[] bust;
 	/** Its head alone, or whatever it has for one, with the back of it at z 0 and so many blocks large. */
 	void bust(MatrixStack m, VertexConsumerProvider v, int light, int overlay, float size) {
-		Breed b = breeds.getFirst(); Model q = b.model; q.resetTransforms(); ModelPart p = q.parts.containsKey("nr") && q.parts.containsKey("b41") ? q.parts.get("body") : null; for (String n : q.parts.containsKey("mp3") ? new String[] {"body"} : new String[] {"head", "mantle", "body"}) if (p == null) p = q.parts.get(n); if (p == null) return;
+		Breed b = breeds.getFirst(); Model q = b.model; q.resetTransforms(); ModelPart p = q.parts.containsKey("nr") && q.parts.containsKey("b41") ? q.parts.get("body") : null; for (String n : q.parts.containsKey("mp3") ? new String[] {"body"} : q.parts.containsKey("hdL") ? new String[] {"hdL"} : new String[] {"head", "mantle", "body"}) if (p == null) p = q.parts.get(n); if (p == null) return;
 		p.setPivot(0, 0, 0); p.setAngles(0, 0, 0);
 		if (bust == null) { float[] x = {9e9f, 9e9f, 9e9f, -9e9f, -9e9f, -9e9f}; p.forEachCuboid(new MatrixStack(), (at, path, i, c) -> { for (int k = 0; k < 8; k++) { var t = at.getPositionMatrix().transformPosition(new org.joml.Vector3f(((k & 1) == 0 ? c.minX : c.maxX) / 16, ((k & 2) == 0 ? c.minY : c.maxY) / 16, ((k & 4) == 0 ? c.minZ : c.maxZ) / 16)); for (int j = 0; j < 3; j++) { x[j] = Math.min(x[j], t.get(j)); x[j + 3] = Math.max(x[j + 3], t.get(j)); } } }); bust = x; }
-		float w = bust[3] - bust[0], mid = (bust[0] + bust[3]) / 2, k = Math.min(size / Math.max(.1f, Math.max(w, bust[4] - bust[1])), size / Math.max(.1f, bust[5] - bust[2])); if (Math.abs(mid) < w * .2f) mid = 0; // one crooked horn does not push the face aside
+		float w = bust[3] - bust[0], mid = (bust[0] + bust[3]) / 2, k = Math.min(size / Math.max(.1f, Math.max(w, bust[4] - bust[1])), size * .8f / Math.max(.1f, bust[5] - bust[2])); if (Math.abs(mid) < w * .2f) mid = 0; // one crooked horn does not push the face aside
 		m.push(); m.multiply(net.minecraft.util.math.RotationAxis.POSITIVE_X.rotationDegrees(-7)); m.scale(-k, -k, k); m.translate(-mid, -(bust[1] + bust[4]) / 2, -bust[5]); p.render(m, v.getBuffer(RenderLayer.getEntityCutoutNoCull(b.texture)), light, overlay); p.render(m, v.getBuffer(RenderLayer.getEyes(b.glow)), 15728640, overlay); m.pop(); q.resetTransforms();
 	}
 	/** Bends under a beam. */
