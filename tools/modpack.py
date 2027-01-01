@@ -26,5 +26,5 @@ def add(slug,must,want=None,vid=None):
         if d['dependency_type']=='required' and d['project_id'] not in seen:add(d['project_id'],must)
 add('fabric-api',1,'0.119.4+1.21.4')
 for k,m in M.items():add(k,m,W.get(k))
-json.dump(dict(formatVersion=1,game='minecraft',versionId='2.4.1',name='Centraria 1.21.4',summary='Centraria with companions',files=F,dependencies={'minecraft':MC,'fabric-loader':sys.argv[1]}),open('modpack.json','w'),indent=1)
+json.dump(dict(formatVersion=1,game='minecraft',versionId='2.5.0',name='Centraria 1.21.4',summary='Centraria with companions',files=F,dependencies={'minecraft':MC,'fabric-loader':sys.argv[1]}),open('modpack.json','w'),indent=1)
 open('modpack.txt','w').write('\n'.join(L));open('modpack.log','w').write('\n'.join(T));print('\n'.join(T))

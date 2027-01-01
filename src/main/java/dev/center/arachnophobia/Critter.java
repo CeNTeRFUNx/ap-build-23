@@ -301,7 +301,40 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 		FALSEFACE(true, 64, 9, .345, .8f, 1.95f, t -> t.like("riftwalker", .7).armor(4).wind(7).touch(StatusEffects.SLOWNESS, 30, 0).be(Habit.CLIMB)),
 		// 1.20
 		FUR_SEAL(false, 28, 5, .24, 1.1f, 1.1f, t -> t.size(.5).tone(1.35).eats(() -> Items.COD).be(Habit.CALM)), LEOPARD_SEAL(true, 56, 10, .24, 1.5f, 1.0f, t -> t.size(.5).tone(.7).armor(4).eats(() -> Items.COD).wind(6).touch(StatusEffects.SLOWNESS, 40, 1)),
-		ELEPHANT_SEAL(false, 130, 13, .15, 2.4f, 1.9f, t -> t.size(.5).tone(.5).armor(8).eats(() -> Items.COD).be(Habit.CALM)), SEA_COW(false, 80, 0, .14, 1.8f, 1.4f, t -> t.size(.5).pitch(0).eats(() -> Items.KELP).be(Habit.SWIM, Habit.SHY));
+		ELEPHANT_SEAL(false, 130, 13, .15, 2.4f, 1.9f, t -> t.size(.5).tone(.5).armor(8).eats(() -> Items.COD).be(Habit.CALM)), SEA_COW(false, 80, 0, .14, 1.8f, 1.4f, t -> t.size(.5).pitch(0).eats(() -> Items.KELP).be(Habit.SWIM, Habit.SHY)),
+		// 2.5: the mutants, their kings, the lords of the arc; what they do is in Titans
+		MUTANTZOMBIE(480, 15, 0.29, 3.0f, 7.6f, t -> t.like("butcher", 0.62).armor(6).size(0.845)),
+		MUTANTSKELETON(420, 13, 0.3, 2.6f, 8.8f, t -> t.like("headsman", 0.8).armor(8).size(0.828)),
+		SKELETONKING(950, 19, 0.28, 3.6f, 11.6f, t -> t.like("gravewarden", 0.6).armor(12).size(0.929)),
+		MUTANTCREEPER(440, 14, 0.27, 3.4f, 8.2f, t -> t.like("rottree", 0.9).armor(6).size(1.101)),
+		CREEPERKING(900, 18, 0.27, 4.2f, 10.8f, t -> t.like("rottree", 0.7).armor(12).size(1.051)),
+		MUTANTENDER(520, 16, 0.33, 2.8f, 9.4f, t -> t.like("voidherald", 0.7).armor(6).size(0.944)),
+		ENDERKING(1100, 20, 0.29, 3.6f, 12.0f, t -> t.like("voidherald", 0.55).armor(12).size(0.921)),
+		MUTANTRAIDER(700, 17, 0.28, 3.6f, 7.6f, t -> t.like("axe_captain", 0.65).armor(14).size(0.719)),
+		WYRM(1500, 24, 0.3, 4.4f, 13.2f, t -> t.like("chitinknight", 0.55).armor(16).size(1.661)),
+		GREATKNIGHT(1150, 21, 0.29, 3.8f, 11.4f, t -> t.like("mirrorknight", 0.7).armor(16).size(1.236)),
+		STOCKGIANT(620, 18, 0.25, 4.2f, 8.2f, t -> t.like("icegiant", 0.8).armor(10).size(1.005)),
+		SCARABLORD(1200, 20, 0.28, 4.2f, 11.4f, t -> t.like("pharaoh", 0.65).armor(16).size(1.175)),
+		GOLDFACE(1250, 21, 0.24, 5.0f, 10.4f, t -> t.like("icegiant", 0.55).armor(18).size(1.065)),
+		TOWERKEEPER(1050, 18, 0.27, 3.6f, 10.8f, t -> t.like("keeper", 0.9).armor(10).size(0.918)),
+		GOBLINSHAMAN(460, 12, 0.28, 2.8f, 6.0f, t -> t.like("puppeteer", 1.1).armor(5).size(0.853)),
+		DREAMFLOWER(900, 16, 0.02, 4.0f, 10.6f, t -> t.like("mirequeen", 0.8).armor(6).size(1.062)),
+		SNOWAPE(640, 17, 0.3, 4.4f, 7.6f, t -> t.like("jungle_king", 0.85).armor(8).size(1.001)),
+		HOLLOWSNOWMAN(480, 13, 0.22, 3.6f, 7.6f, t -> t.like("puppeteer", 0.75).armor(6).size(0.997)),
+		RUBYCRAB(520, 15, 0.27, 5.0f, 3.6f, t -> t.like("wreckback", 1.1).armor(14).size(1.077)),
+		DIAMONDCRAB(640, 16, 0.25, 5.2f, 4.2f, t -> t.like("wreckback", 0.95).armor(18).size(1.043)),
+		GOLDCRAB(700, 17, 0.25, 5.2f, 4.4f, t -> t.like("wreckback", 0.8).armor(16).size(1.002)),
+		MUTANTBLAZE(520, 15, 0.3, 3.0f, 7.6f, t -> t.like("cinderbull", 1).armor(8).size(0.775).fireproof()),
+		BLAZEKING(1050, 20, 0.29, 3.8f, 10.6f, t -> t.like("pyremarshal", 0.75).armor(12).size(0.9).fireproof()),
+		PIGLINKING(1150, 22, 0.28, 4.4f, 9.4f, t -> t.like("butcher", 0.8).armor(14).size(0.859).fireproof()),
+		SATAN(2400, 27, 0.3, 5.4f, 14.0f, t -> t.like("chained_king", 0.6).armor(16).size(1.165).fireproof()),
+		MUTANTANGEL(500, 15, 0.31, 2.8f, 7.8f, t -> t.like("bride", 1.1).armor(8).size(0.872)),
+		ARCHANGEL(1100, 21, 0.3, 3.6f, 10.8f, t -> t.like("mirrorknight", 0.9).armor(16).size(1.059)),
+		SERAPH(1300, 21, 0.29, 4.6f, 11.0f, t -> t.like("organist", 1.1).armor(12).size(1.268)),
+		SKYLORD(2600, 27, 0.27, 5.0f, 15.0f, t -> t.like("organist", 0.7).armor(16).size(0.85)),
+		ABYSSLORD(2100, 25, 0.28, 5.4f, 13.6f, t -> t.like("tidelord", 0.55).armor(14).size(1.371)),
+		ISLEKAIJU(2200, 26, 0.24, 6.4f, 8.5f, t -> t.like("kraken", 0.6).armor(18).size(1.065)),
+		ENDDRAGON(2200, 26, 0.31, 5.6f, 8.0f, t -> t.like("hydra", 0.6).armor(14).size(0.89));
 
 		/** One of the great guards. */
 		public boolean golem() { return ordinal() >= IRON_COLOSSUS.ordinal() && ordinal() <= COPPER_SENTINEL.ordinal(); }

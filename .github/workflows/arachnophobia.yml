@@ -55,7 +55,7 @@ jobs:
       fail-fast: false
       max-parallel: 12
       matrix:
-        scenes: [proofgreat]
+        scenes: [proofkings1, proofkings2, proofkings3, proofkings4, proofkings5]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4

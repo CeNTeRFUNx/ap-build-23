@@ -24,7 +24,7 @@ import net.minecraft.util.Identifier;
 /** The road from the weakest lord to the last one, and how a lord counts those who came for him. */
 public final class Lords {
 	private Lords() { }
-	/** Seven steps; the book shows them in this order. */
+	/** Nine steps; the book shows them in this order. */
 	public static final List<List<String>> STEPS = List.of(
 			List.of("hive", "colossus", "skullback", "broodmother", "twin"),
 			List.of("reaper", "thousand", "abyss", "boneking"),
@@ -32,7 +32,9 @@ public final class Lords {
 			List.of("swarmqueen", "deadlamp", "tidelord", "jungle_king"),
 			List.of("pharaoh", "pyremarshal", "titanoboa", "elderpede"),
 			List.of("snow_moose", "croc_king", "tyrant_rex", "megalodon", "kraken", "keeper", "wreckback", "siegebreaker", "chained_king"),
-			List.of("voidmother", "progenitor", "fateweaver"));
+			List.of("voidmother", "progenitor", "fateweaver"),
+			List.of("skeletonking", "creeperking", "enderking", "greatknight", "scarablord", "goldface", "towerkeeper", "blazeking", "piglinking"),
+			List.of("wyrm", "satan", "skylord", "abysslord", "islekaiju", "enddragon"));
 	/** How many steps have been paid for; one more when the crown is given. */
 	private static final AttachmentType<Integer> PAID = AttachmentRegistry.create(Arachnophobia.id("lords_paid"), b -> b.persistent(Codec.INT).copyOnDeath());
 

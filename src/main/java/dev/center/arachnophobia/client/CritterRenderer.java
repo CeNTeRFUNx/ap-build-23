@@ -142,6 +142,8 @@ public class CritterRenderer extends MobEntityRenderer<Critter, CritterRenderer.
 	}
 
 	static void growth(int i, MatrixStack m, VertexConsumerProvider v, int light, int over) { Sick.GROWTH[i % 3].render(m, v.getBuffer(RenderLayer.getEntityCutoutNoCull(Sick.STALK)), light, over); }
+	/** For the tests: how many blows are drawn. */
+	public int clips() { return breeds.getFirst().model.clips.size(); }
 	private static boolean scene(Critter e) { return e.staged() || e.clientAnim instanceof Motion m && m.scene; }
 	private static float size(State s) { return s.m != null && s.m.size > 0 ? s.m.size : s.species.size(); }
 	private static Gibs.Way way(Critter.Species s, Object anim) { return anim instanceof Motion m && m.way != null ? m.way : way(s); }
@@ -350,7 +352,7 @@ public class CritterRenderer extends MobEntityRenderer<Critter, CritterRenderer.
 				if (i >= keys.length - 1) return;
 				float[] a = keys[i], b = keys[i + 1];
 				float u = (t - a[0]) / (b[0] - a[0]);
-				u = b[0] - a[0] < 5.5f ? 1 - (1 - u) * (1 - u) : u * u * (3 - 2 * u); // blows snap, the rest eases
+				u = b[0] - a[0] < 2.2f ? u : b[0] - a[0] < 5.5f ? 1 - (1 - u) * (1 - u) : u * u * (3 - 2 * u); // blows snap, the rest eases
 				part.pitch += (a[1] + (b[1] - a[1]) * u) * k; part.yaw += (a[2] + (b[2] - a[2]) * u) * k; part.roll += (a[3] + (b[3] - a[3]) * u) * k;
 				if (a.length > 6) { part.pivotX += (a[4] + (b[4] - a[4]) * u) * k; part.pivotY += (a[5] + (b[5] - a[5]) * u) * k; part.pivotZ += (a[6] + (b[6] - a[6]) * u) * k; }
 				if (a.length > 7 && k == 1) part.zScale = a[7] + (b[7] - a[7]) * u;
