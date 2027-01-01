@@ -48,13 +48,11 @@ def q6():
     lk=next(p for p in O if p[0]=='lk');P+=[('lk','body',(-20,-1,-25),(0,8,8),lk[4])]
     # old wounds
     for par,x,y,z,a,l in(('chest',17,8,-29.5,34,13),('rib',-29,4,-26,-40,11),('body',13,17,-26,70,9)):P+=[(f'sc{par}{l}',par,(x,y,z),(0,0,a),[Q(-l/2,-.9,-.5,l,1.8,1.4,F,4.6),*[Q(-l/2+1.4+j*3.2,-2.6,-.8,1,5.2,1.4,'n_blk',4) for j in range(int(l/3.2))]])]
-    M,t=fk(P,'handR');d=np.array([-.46,.80,-.10]);d/=np.linalg.norm(d);Yv=np.array([d[0],-d[1],d[2]]);Z_=np.array([.2,0,1.]);Z_-=Yv*(Z_@Yv);Z_/=np.linalg.norm(Z_);N=np.column_stack([np.cross(Yv,Z_),Yv,Z_]);P+=chain_('hc','handR',(0,-9,-6),turn(M.T@N),6,7.4)
-    for p in P:
-        if p[0].startswith('hc'):
-            for z in p[4]:z['r']=I
-    P+=ball_('ball','hc5',(0,-27,0),(180,20,0),19)
     for p in P:
         for z in p[4]:z['t']-=.45*(z['r'] in(S,D_))
+    for p in P: # bare hands; the raised fist shows its underside, so it must not go black
+        if p[0]=='handR' or p[1]=='handR':
+            for z in p[4]:z['t']+=2.3
     seen=set();L_=list(P);R_=[] # parents first
     while L_:
         n=len(L_)
