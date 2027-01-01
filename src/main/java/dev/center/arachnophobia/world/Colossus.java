@@ -63,7 +63,7 @@ public class Colossus extends Structure {
 			if (shape.equals("sunken")) { if (hi > 43 || hi - lo > 18) return Optional.empty(); return found(c, x, Math.min(even, 40), z); }
 			if (shape.equals("seacity")) { if (hi > 44 || hi - lo > 13) return Optional.empty(); return found(c, x, Math.min(even, 38), z); } if (shape.equals("grotto")) { if (mid > 43 || h[24] > 52) return Optional.empty(); return found(c, x, Math.min(mid, 42), z); }
 			if (shape.equals("whalers") || shape.equals("wrecks") || Isle.is(shape)) { if (h[24] > 49 || mid > 46) return Optional.empty(); return found(c, x, 64, z); } // the open sea, deep enough to hide in
-			int dry = switch (shape) { case "hamlet", "cattown", "oasis", "longhouses", "croft", "camp", "lodge", "burrows", "burgh", "bazaar", "tollgate", "stockade", "gallowsyard", "rookery", "slagworks", "blackkeep" -> 62; case "piles" -> 54; case "mastaba", "apiary", "lanternmine", "viaduct" -> 63; case "pride", "icering", "crater" -> 62; case "drowned" -> 62; case "coil" -> 56; default -> 58; }, slope = switch (shape) { case "croft", "camp", "lodge", "burrows" -> 10; case "tollgate", "stockade", "gallowsyard", "rookery", "slagworks" -> 12; case "blackkeep" -> 19; case "hamlet", "cattown", "longhouses" -> 11; case "oasis", "burgh" -> 13; case "bazaar" -> 16; case "piles" -> 12; case "mastaba", "apiary" -> 17; case "lanternmine" -> 18; case "viaduct" -> 22; case "coil" -> 12; case "pride" -> 26; default -> 24; };
+			int dry = switch (shape) { case "hamlet", "cattown", "oasis", "longhouses", "croft", "camp", "lodge", "burrows", "burgh", "bazaar", "tollgate", "stockade", "gallowsyard", "rookery", "slagworks", "blackkeep" -> 62; case "piles" -> 54; case "mastaba", "apiary", "lanternmine", "viaduct" -> 63; case "pride", "icering", "crater" -> 62; case "drowned" -> 62; case "coil" -> 56; default -> 58; }, slope = switch (shape) { case "croft", "camp", "lodge", "burrows" -> 10; case "tollgate", "stockade", "gallowsyard", "rookery", "slagworks" -> 12; case "blackkeep" -> 19; case "hamlet", "cattown", "longhouses" -> 11; case "oasis", "burgh" -> 13; case "bazaar" -> 16; case "piles" -> 12; case "mastaba", "apiary" -> 17; case "lanternmine" -> 18; case "viaduct" -> 22; case "coil" -> 12; case "pride" -> 26; case "court_sand", "court_gold", "court_star", "court_knight", "court_bone" -> 13; default -> 24; };
 			if (lo < dry || hi - lo > slope || h[0] < dry - 6) return Optional.empty();
 			at = shape.equals("piles") ? Math.max(even, 62) + 3 : shape.equals("coil") ? Math.max(even, 62) : even;
 		}
@@ -102,23 +102,25 @@ public class Colossus extends Structure {
 		private final String shape;
 		private final long seed;
 		private final int cx, cy, cz, turn;
-		private final Vast vast;
+		private Vast vast;
+		/** Raised when it is needed, not every time its chunk is read. */
+		private Vast vast() { Vast v = vast; if (v == null) vast = v = new Vast(shape, seed); return v; }
 
 		private static BlockBox box(String s, BlockPos o, int turn) {
 			int[] b = Vast.box(s); BlockRotation r = BlockRotation.values()[turn];
 			return BlockBox.create(new BlockPos(-b[0], b[1], b[3]).rotate(r).add(o), new BlockPos(b[0], b[2], b[4]).rotate(r).add(o));
 		}
-		public Piece(String shape, BlockPos o, long seed, int turn) { super(WorldGen.COLOSSUS_PIECE, 0, box(shape, o, turn)); this.shape = shape; this.seed = seed; this.turn = turn; cx = o.getX(); cy = o.getY(); cz = o.getZ(); vast = new Vast(shape, seed); }
-		public Piece(StructureContext c, NbtCompound n) { super(WorldGen.COLOSSUS_PIECE, n); shape = n.getString("Shape"); seed = n.getLong("Seed"); cx = n.getInt("X"); cy = n.getInt("Y"); cz = n.getInt("Z"); turn = n.getInt("Turn") & 3; vast = new Vast(shape, seed); }
+		public Piece(String shape, BlockPos o, long seed, int turn) { super(WorldGen.COLOSSUS_PIECE, 0, box(shape, o, turn)); this.shape = shape; this.seed = seed; this.turn = turn; cx = o.getX(); cy = o.getY(); cz = o.getZ(); }
+		public Piece(StructureContext c, NbtCompound n) { super(WorldGen.COLOSSUS_PIECE, n); shape = n.getString("Shape"); seed = n.getLong("Seed"); cx = n.getInt("X"); cy = n.getInt("Y"); cz = n.getInt("Z"); turn = n.getInt("Turn") & 3; }
 		@Override protected void writeNbt(StructureContext c, NbtCompound n) { n.putString("Shape", shape); n.putLong("Seed", seed); n.putInt("X", cx); n.putInt("Y", cy); n.putInt("Z", cz); n.putInt("Turn", turn); }
 		/** x, y, z of the plan's middle and its turn. */
-		public Object[][] chests() { return vast.CHESTS; }
+		public Object[][] chests() { return vast().CHESTS; }
 		public int[] origin() { return new int[] {cx, cy, cz, turn}; }
 		private BlockPos spot(int x, int y, int z) { return new BlockPos(x, y, z).rotate(BlockRotation.values()[turn]).add(cx, cy, cz); }
 
 		@Override
 		public void generate(StructureWorldAccess w, StructureAccessor a, ChunkGenerator g, Random random, BlockBox chunk, ChunkPos cp, BlockPos pivot) {
-			BlockBox q = getBoundingBox(); BlockPos.Mutable p = new BlockPos.Mutable();
+			Vast vast = vast(); BlockBox q = getBoundingBox(); BlockPos.Mutable p = new BlockPos.Mutable();
 			BlockRotation rot = BlockRotation.values()[turn]; boolean sunk = shape.equals("seacity") || shape.equals("grotto");
 			int y0 = Math.max(q.getMinY(), w.getBottomY() + 1), y1 = Math.min(q.getMaxY(), w.getTopYInclusive() - 1);
 			for (int x = Math.max(q.getMinX(), chunk.getMinX()); x <= Math.min(q.getMaxX(), chunk.getMaxX()); x++) for (int z = Math.max(q.getMinZ(), chunk.getMinZ()); z <= Math.min(q.getMaxZ(), chunk.getMaxZ()); z++) {
@@ -148,6 +150,9 @@ public class Colossus extends Structure {
 			int n = 0; for (int[] f : vast.FOLK) mob(w, chunk, who(f[3], n++), spot(f[0], f[1], f[2]));
 		}
 		private EntityType<?> who(int rank, int i) {
+			if (Court.is(shape)) return switch (shape) { // those who keep the court until its lord wakes
+				case "court_sand" -> rank == 1 ? EntityType.HUSK : Arachnophobia.type(Kind.SCARAB); case "court_gold" -> rank == 1 ? Arachnophobia.CRITTERS.get(Critter.Species.THORNLING) : EntityType.CAVE_SPIDER;
+				case "court_star" -> rank == 1 ? EntityType.EVOKER : Arachnophobia.CRITTERS.get(Critter.Species.WRAITH); case "court_knight" -> Arachnophobia.CRITTERS.get(rank == 1 ? Critter.Species.EMPTYARMOR : Critter.Species.GRAVEGUARD); default -> rank == 1 ? Arachnophobia.CRITTERS.get(Critter.Species.BONEHOUND) : EntityType.SKELETON; };
 			if (Realm.is(shape)) {
 				java.util.function.Function<Kind, EntityType<?>> k = Arachnophobia.TYPES::get; java.util.function.Function<Critter.Species, EntityType<?>> c = Arachnophobia.CRITTERS::get;
 				if (rank >= 120) return c.apply(Critter.Species.values()[Critter.Species.IRON_COLOSSUS.ordinal() + rank - 120]);

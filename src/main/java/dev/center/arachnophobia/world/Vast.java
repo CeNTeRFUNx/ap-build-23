@@ -9,6 +9,7 @@ public final class Vast {
 	public static final String AIR = "air", WEB = "minecraft:cobweb";
 	/** Half sizes and heights of the boxes: -x..x, down..up, z0..z1. */
 	public static int[] box(String shape) {
+		if (Court.is(shape)) return Court.box(shape);
 		if (Realm.is(shape)) return Realm.box(shape);
 		return switch (shape) {
 			case "cathedral" -> new int[] {48, -14, 46, -58, 60};
@@ -38,13 +39,15 @@ public final class Vast {
 		};
 	}
 	/** Where one walks in: the walk test starts here. */
-	public static int[] door(String shape) { if (Realm.is(shape)) return Realm.door(shape); return switch (shape) { case "cathedral" -> new int[] {0, 1, 56}; case "well" -> new int[] {-40, 97, 0}; case "citadel" -> new int[] {0, 1, 54}; default -> new int[] {0, 1, 60}; }; }
+	public static int[] door(String shape) { if (Court.is(shape)) return Court.door(shape); if (Realm.is(shape)) return Realm.door(shape); return switch (shape) { case "cathedral" -> new int[] {0, 1, 56}; case "well" -> new int[] {-40, 97, 0}; case "citadel" -> new int[] {0, 1, 54}; default -> new int[] {0, 1, 60}; }; }
 
 	private final String shape;
 	private final long seed;
-	public Vast(String shape, long seed) { this.shape = shape; this.seed = seed; realm = Realm.is(shape) ? new Realm(shape, seed) : null; CHESTS = realm == null ? chests(shape) : realm.chests(); FOLK = realm == null ? folk(shape) : realm.folk(); }
+	public Vast(String shape, long seed) { this.shape = shape; this.seed = seed; court = Court.is(shape) ? Court.of(shape, seed) : null; realm = Realm.is(shape) ? new Realm(shape, seed) : null; CHESTS = court != null ? court.chests.toArray(Object[][]::new) : realm == null ? chests(shape) : realm.chests(); FOLK = court != null ? court.folk.toArray(int[][]::new) : realm == null ? folk(shape) : realm.folk(); }
+	private final Grid court;
 	/** The shell with everything that stands, hangs and burns in it. */
 	public String at(int x, int y, int z) {
+		if (court != null) return court.at(x, y, z);
 		String s = raw(x, y, z);
 		if (!AIR.equals(s) || !indoors(x, y, z) || busy(x, y, z)) return s;
 		String d = Dress.at(this::raw, x, y, z, zone(x, y, z), seed);
