@@ -124,6 +124,7 @@ public final class Arsenal {
 		public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
 			tooltip.add(Text.translatable("hit." + Arachnophobia.ID + "." + arm.ore.set).formatted(Formatting.GRAY));
 			tooltip.add(Text.translatable("power." + Arachnophobia.ID).formatted(Formatting.GOLD).append(Text.translatable("power." + Arachnophobia.ID + "." + arm.power.name().toLowerCase(java.util.Locale.ROOT)).formatted(Formatting.YELLOW)));
+			tooltip.add(Text.translatable("power." + Arachnophobia.ID + ".cost", Vigor.price(arm.power), String.format(java.util.Locale.ROOT, "%.1f", arm.power.rest / 20f)).formatted(Formatting.BLUE));
 		}
 		@Override public boolean postHit(ItemStack stack, LivingEntity target, LivingEntity attacker) { if (attacker.getWorld() instanceof ServerWorld w) { Fx.at(w, Fx.Kind.SLASH, Fx.tint(arm.ore), Fx.middle(target).subtract(attacker.getRotationVec(1).multiply(.6)), attacker.getRotationVec(1), 1.3 + target.getWidth() * .4, 8); touch(arm.ore, w, target, attacker); Engines.struck(arm.power, w, target, attacker); } return true; }
 		public Power power() { return arm.power; }
@@ -144,9 +145,10 @@ public final class Arsenal {
 		@Override
 		public ActionResult use(World world, PlayerEntity user, Hand hand) {
 			ItemStack stack = user.getStackInHand(hand);
-			if (held()) { user.setCurrentHand(hand); return ActionResult.CONSUME; }
+			int price = Vigor.price(arm.power); if (!Vigor.can(user, price)) { Vigor.dry(user); return ActionResult.FAIL; }
+			if (held()) { Vigor.spend(user, price); user.setCurrentHand(hand); return ActionResult.CONSUME; }
 			boolean done = !(world instanceof ServerWorld w) || (arm.power.ordinal() >= Power.BALLISTA.ordinal() ? Engines.cast(arm.power, w, user, force(), arm.ore, stack) : cast(arm, w, user));
-			if (!done) return ActionResult.FAIL;
+			if (!done) return ActionResult.FAIL; Vigor.spend(user, price);
 			if (!(arm.power == Power.HARPOON || arm.power == Power.KNIVES || arm.power == Power.SHOTGUN || arm.power == Power.RIFT || arm.power == Power.MINES)) user.getItemCooldownManager().set(stack, arm.power.rest); // those set their own
 			if (!world.isClient) stack.damage(2, user, hand == Hand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND);
 			return ActionResult.SUCCESS;

@@ -139,6 +139,11 @@ public class Brute extends Critter {
 			shake(world, .6f); playSound(roar(), 3, 1);
 			if (!sea() && ghost == 0) { move = null; waking = WAKE; for (int i = 0; i < moves.size(); i++) if (moves.get(i).act == Act.ROAR || moves.get(i).act == Act.SUMMON) { world.sendEntityStatus(this, (byte) (101 + i)); break; } }
 		}
+		if (enraged && !desperate && waking == 0 && getHealth() < getMaxHealth() * .22f) { // the end is near, and it knows
+			desperate = true; rest = chain = 0; java.util.Arrays.fill(ready, 0); playSound(roar(), 4, .6f); if (!sea() && ghost == 0) { move = null; waking = WAKE; }
+			for (ServerPlayerEntity p : world.getPlayers(p -> p.squaredDistanceTo(this) < 1600)) p.sendMessage(net.minecraft.text.Text.translatable("say.arachnophobia_nightmare.desperate", getDisplayName()).formatted(net.minecraft.util.Formatting.RED), true);
+		}
+		if (!met && ghost == 0 && !sea() && waking == 0 && t instanceof ServerPlayerEntity p && distanceTo(p) < 24 && canSee(p)) meet(world, p);
 		if (!sea() && ghost == 0) Arena.tick(world, this, tone());
 		for (java.util.Iterator<double[]> i = falls.iterator(); i.hasNext();) {
 			double[] f = i.next(); boolean soul = species == Species.HEADSMAN;
@@ -159,7 +164,7 @@ public class Brute extends Critter {
 		}
 		if (waking > 0) { wake(world, t); return; }
 		dread(world, t);
-		if (enraged && t != null && t.isAlive() && ghost == 0 && age % 130 == 0) fury(world, t);
+		if (enraged && t != null && t.isAlive() && ghost == 0 && age % (desperate ? 80 : 130) == 0) fury(world, t);
 		if (move != null) { getNavigation().stop(); perform(world, t); return; }
 		if (t == null || !t.isAlive()) { if (sea() && !isTouchingWater()) flop(); return; }
 		getLookControl().lookAt(t, 30f, 30f);
@@ -167,7 +172,7 @@ public class Brute extends Critter {
 		if (rest > 0) rest--;
 		else if (canSee(t) || sea()) { // planks hide nobody from those below
 			int best = -1;
-			for (int i = 0; i < moves.size(); i++) { Move m = moves.get(i); if (ready[i] == 0 && d >= m.min && d <= m.max && (best < 0 || random.nextInt(2) == 0)) best = i; }
+			for (int i = 0; i < moves.size(); i++) { Move m = moves.get(i); if (ready[i] == 0 && able(m.act) && d >= m.min && d <= m.max && (best < 0 || random.nextInt(2) == 0)) best = i; }
 			if (best >= 0) { start(world, best, t); return; }
 		}
 		if (sea()) { if (!isTouchingWater()) flop(); return; }
@@ -175,7 +180,7 @@ public class Brute extends Critter {
 		walled = held ? walled + 1 : Math.max(0, walled - 3);
 		if (walled > 40 && age % 6 == 0) { Instinct.breach(world, this, 3); if (walled > 90) walled = 30; }
 		if (walled > 40) { getNavigation().stop(); getMoveControl().moveTo(t.getX(), t.getY(), t.getZ(), 1); return; }
-		if (age % 8 == 0) { if (d > 1.6) getNavigation().startMovingTo(t, enraged ? 1.2 : 1); else getNavigation().stop(); }
+		if (age % 8 == 0) { if (d > 1.6) getNavigation().startMovingTo(t, desperate ? 1.35 : enraged ? 1.2 : 1); else getNavigation().stop(); }
 	}
 
 	/** How much larger than its model it stands. What lives in water keeps its measure: the ships were built for it. */
@@ -187,16 +192,85 @@ public class Brute extends Critter {
 	/** Long arms on a tall body. */
 	private double reach(double r) { return r * (1 + (getScale() - 1) * .6); }
 
+	/** What can be broken off: parts of its armour, parts of its weapon, and what it cannot do without the one and without the other. */
+	private record Worn(List<String> plate, List<String> arm, java.util.Set<Act> bare, java.util.Set<Act> unarmed) { }
+	private static List<String> of(String s) { return s.isEmpty() ? List.of() : List.of(s.split(" ")); }
+	private static Worn worn(String plate, String arm, java.util.Set<Act> bare, java.util.Set<Act> unarmed) { return new Worn(of(plate), of(arm), bare, unarmed); }
+	private static final java.util.Map<Species, Worn> WORN = new java.util.EnumMap<>(Species.class);
+	static {
+		var no = java.util.EnumSet.noneOf(Act.class); java.util.function.Function<Act, java.util.Set<Act>> a = x -> java.util.EnumSet.of(x);
+		WORN.put(Species.CHITINKNIGHT, worn("shield tasset hornL hornR horn2L horn2R", "blade", a.apply(Act.GUARD), a.apply(Act.SPIN)));
+		WORN.put(Species.BUTCHER, worn("cn0 cn1 cn2 shL shR hkb", "blade", no, a.apply(Act.SLAM)));
+		WORN.put(Species.HEADSMAN, worn("shL shR co0 co1 co2 co3 co4 co5 co6", "blade", no, java.util.EnumSet.of(Act.SLAM, Act.SPIN)));
+		WORN.put(Species.ASHLICH, worn("crest cape", "staff", no, a.apply(Act.METEOR)));
+		WORN.put(Species.CLOCKMAKER, worn("gear gear2", "blade", a.apply(Act.HOURS), a.apply(Act.SLAM)));
+		WORN.put(Species.ICEGIANT, worn("hmL hmR hnL hnR bd0 bd1 bd2 bd3 bd4", "club", no, a.apply(Act.SLAM)));
+		WORN.put(Species.MIRRORKNIGHT, worn("shield padL padR", "blade", a.apply(Act.GUARD), a.apply(Act.BEAM)));
+		WORN.put(Species.PHARAOH, worn("sun ur", "staff", no, a.apply(Act.BEAM)));
+		WORN.put(Species.PYREMARSHAL, worn("cpe cp0 cp1 cp2 cp3 cp4", "halberd", no, java.util.EnumSet.of(Act.SPIN, Act.SLAM)));
+		WORN.put(Species.DEADLAMP, worn("caseL caseR", "lantern", no, a.apply(Act.BEAM)));
+		WORN.put(Species.AXE_CAPTAIN, worn("shL shR p0 p1 p2", "axe", a.apply(Act.GUARD), java.util.EnumSet.of(Act.SPIN, Act.SLAM)));
+		WORN.put(Species.CROW_CAPTAIN, worn("hat", "bow", no, a.apply(Act.SPIT)));
+		WORN.put(Species.NOOSE_CAPTAIN, worn("shL shR", "ch0 hk", a.apply(Act.GUARD), java.util.EnumSet.of(Act.TONGUE, Act.PULL)));
+		WORN.put(Species.SIEGEBREAKER, worn("tower crew bal blL blR", "ram tkL tkR", a.apply(Act.METEOR), a.apply(Act.CHARGE)));
+		WORN.put(Species.CHAINED_KING, worn("shL shR", "ball", no, a.apply(Act.SPIN)));
+		WORN.put(Species.KEEPER, worn("", "pole", no, a.apply(Act.BEAM)));
+		WORN.put(Species.WRECKBACK, worn("mast", "", a.apply(Act.METEOR), no));
+		WORN.put(Species.ORGANIST, worn("pipes", "", a.apply(Act.BEAM), no));
+		WORN.put(Species.JUNGLE_KING, worn("crown guardL guardR", "", no, no));
+		WORN.put(Species.CROC_KING, worn("crown", "", no, no)); WORN.put(Species.MIREQUEEN, worn("crown", "", no, no)); WORN.put(Species.BRIDE, worn("crest cape", "", no, no)); WORN.put(Species.PUPPETEER, worn("hat", "", no, no));
+		WORN.put(Species.SNOW_MOOSE, worn("", "palmL palmR", no, a.apply(Act.CHARGE))); WORN.put(Species.CINDERBULL, worn("", "hornL hornR horn2L horn2R horn3L horn3R", no, a.apply(Act.CHARGE)));
+		WORN.put(Species.VOIDHERALD, worn("ring0 ring1 ring2 spL spR", "orb", no, a.apply(Act.BEAM)));
+	}
+	/** Parts of the model that come off: first those of the armour, then those of the weapon. */
+	public static List<List<String>> comesOff(Species s) { Worn w = WORN.get(s); return w == null ? List.of() : List.of(w.plate, w.arm); }
+	public static final int PLATE = 1, ARM = 2;
+	private static final net.minecraft.entity.data.TrackedData<Integer> BROKEN = net.minecraft.entity.data.DataTracker.registerData(Brute.class, net.minecraft.entity.data.TrackedDataHandlerRegistry.INTEGER);
+	@Override protected void initDataTracker(net.minecraft.entity.data.DataTracker.Builder b) { super.initDataTracker(b); b.add(BROKEN, 0); }
+	public int broken() { return dataTracker.get(BROKEN); }
+	private float plate, grip; private boolean met, desperate;
+	private boolean able(Act a) { Worn w = WORN.get(species); return w == null || !((broken() & PLATE) != 0 && w.bare.contains(a)) && !((broken() & ARM) != 0 && w.unarmed.contains(a)); }
+	@Override public void writeCustomDataToNbt(net.minecraft.nbt.NbtCompound n) { super.writeCustomDataToNbt(n); n.putInt("Broken", broken()); n.putBoolean("Met", met); }
+	@Override public void readCustomDataFromNbt(net.minecraft.nbt.NbtCompound n) { super.readCustomDataFromNbt(n); dataTracker.set(BROKEN, n.getInt("Broken")); met = n.getBoolean("Met"); bear(); }
+	/** Lighter without its armour, weaker without its weapon. */
+	private void bear() {
+		put(net.minecraft.entity.attribute.EntityAttributes.ARMOR, (broken() & PLATE) != 0 ? -.85 : 0); put(net.minecraft.entity.attribute.EntityAttributes.MOVEMENT_SPEED, (broken() & PLATE) != 0 ? .14 : 0); put(net.minecraft.entity.attribute.EntityAttributes.ATTACK_DAMAGE, (broken() & ARM) != 0 ? -.28 : 0);
+	}
+	private void put(net.minecraft.registry.entry.RegistryEntry<net.minecraft.entity.attribute.EntityAttribute> what, double by) { var a = getAttributeInstance(what); if (a == null) return; a.removeModifier(Arachnophobia.id("broken")); if (by != 0) a.addTemporaryModifier(new net.minecraft.entity.attribute.EntityAttributeModifier(Arachnophobia.id("broken"), by, net.minecraft.entity.attribute.EntityAttributeModifier.Operation.ADD_MULTIPLIED_TOTAL)); }
+	@Override protected void applyDamage(ServerWorld w, DamageSource source, float amount) {
+		float had = getHealth(); super.applyDamage(w, source, amount); float lost = had - getHealth(); Worn g = WORN.get(species); if (lost <= 0 || g == null || ghost > 0 || !isAlive() || !(source.getAttacker() instanceof LivingEntity by)) return;
+		if (by.getMainHandStack().getItem() instanceof net.minecraft.item.AxeItem) lost *= 1.6f; if (by instanceof PlayerEntity p && Vigor.heavy(p)) lost *= 1.5f;
+		if (!g.arm.isEmpty() && (broken() & ARM) == 0 && move != null && tick <= move.hit) { grip += lost; if (grip > getMaxHealth() * .13f) smash(w, ARM); } // struck while it swings: the hand gives way
+		else if (!g.plate.isEmpty() && (broken() & PLATE) == 0) { plate += lost; if (plate > getMaxHealth() * .24f) smash(w, PLATE); }
+	}
+	void smash(ServerWorld w, int what) {
+		dataTracker.set(BROKEN, broken() | what); bear(); move = null; chain = 0; rest = 46; w.sendEntityStatus(this, (byte) 100); Vec3d at = Fx.middle(this);
+		Fx.at(w, Fx.Kind.SHARDS, tone(), getPos(), 2 + getWidth() * .5, 18); Fx.at(w, Fx.Kind.BURST, Fx.GOLD, at, 2 + getWidth() * .6, 14); w.spawnParticles(new net.minecraft.particle.BlockStateParticleEffect(ParticleTypes.BLOCK, net.minecraft.block.Blocks.IRON_BLOCK.getDefaultState()), at.x, at.y, at.z, 60, getWidth() * .4, getHeight() * .25, getWidth() * .4, .2);
+		playSound(SoundEvents.ENTITY_IRON_GOLEM_DAMAGE, 2, .6f); playSound(SoundEvents.ITEM_SHIELD_BREAK, 2, .6f); shake(w, .8f); dropStack(w, new net.minecraft.item.ItemStack(Content.CHITIN, 2 + random.nextInt(3)), getHeight() * .5f);
+		for (ServerPlayerEntity p : w.getPlayers(p -> p.squaredDistanceTo(this) < 1024)) p.sendMessage(net.minecraft.text.Text.translatable("say.arachnophobia_nightmare." + (what == ARM ? "disarmed" : "cracked"), getDisplayName()).formatted(net.minecraft.util.Formatting.GOLD), true);
+	}
+	/** The first look at whoever came in: it stands up to its full height, and everybody sees its face. */
+	private boolean entry;
+	private void meet(ServerWorld w, ServerPlayerEntity t) {
+		met = entry = true; move = null; waking = WAKE; face(t); for (int i = 0; i < moves.size(); i++) if (moves.get(i).act == Act.ROAR || moves.get(i).act == Act.SUMMON) { w.sendEntityStatus(this, (byte) (101 + i)); break; }
+		double a = Math.toRadians(getYaw()), fx = -Math.sin(a), fz = Math.cos(a), h = getHeight(), b = getWidth(); Vec3d head = getPos().add(fx * b * .25, h * .78, fz * b * .25);
+		Vec3d p0 = clear(w, head, getPos().add(fx * (b + 1.2) + fz * b * .9, h * .35, fz * (b + 1.2) - fx * b * .9)), p1 = clear(w, head, getPos().add(fx * (b * 1.3 + 2) + fz * b * .2, h * .62, fz * (b * 1.3 + 2) - fx * b * .2)), p2 = clear(w, head, getPos().add(fx * (b * 1.9 + 4.5) - fz * b * .7, h * .85, fz * (b * 1.9 + 4.5) + fx * b * .7));
+		List<Net.Key> keys = List.of(new Net.Key(0, p0.x, p0.y, p0.z, head.x, getY() + h * .5, head.z, .1f), new Net.Key(20, p1.x, p1.y, p1.z, head.x, head.y, head.z, .6f), new Net.Key(WAKE + 2, p2.x, p2.y, p2.z, getX(), getY() + h * .55, getZ(), .4f));
+		for (ServerPlayerEntity p : w.getPlayers(p -> p.squaredDistanceTo(this) < 34 * 34 && !p.isSpectator())) { Fear.protect(p, WAKE + 24); Net.send(p, new Net.Cine(keys)); Net.send(p, new Net.Stage(Net.Stage.TITLE, getId(), 0, 0, 0)); }
+	}
+	/** As far out as the walls allow. */
+	private Vec3d clear(ServerWorld w, Vec3d from, Vec3d to) { var hit = w.raycast(new net.minecraft.world.RaycastContext(from, to, net.minecraft.world.RaycastContext.ShapeType.VISUAL, net.minecraft.world.RaycastContext.FluidHandling.NONE, this)); return hit.getType() == net.minecraft.util.hit.HitResult.Type.MISS ? to : from.lerp(hit.getPos(), .85); }
+
 	private static final int WAKE = 46;
 	private int waking, chain, last = -1, missed;
 	/** The middle of the fight: it stands, it swells, it throws everybody off. Blows hardly hurt it until it is done. */
 	private void wake(ServerWorld w, LivingEntity t) {
 		waking--; getNavigation().stop(); setVelocity(0, Math.min(0, getVelocity().y), 0); if (t != null) face(t); int k = WAKE - waking;
 		if (k % 6 == 1 && k < 24) { shake(w, .3f + k * .03f); Fx.at(w, Fx.Kind.RUNE, tone(), getPos(), 2 + k * .2, 16); playSound(SoundEvents.ENTITY_WARDEN_HEARTBEAT, 3, .6f + k * .01f); }
-		if (k != 24) return;
+		if (waking == 0 && entry) entry = false; if (k != 24) return;
 		shake(w, 1.4f); playSound(roar(), 4, .7f); Fx.at(w, Fx.Kind.SHELL, tone(), Fx.middle(this), 7, 20); Fx.at(w, Fx.Kind.RING, tone(), getPos(), 11, 20); Fx.at(w, Fx.Kind.CRACK, tone(), getPos(), 6, 120);
 		for (int i = 0; i < 8; i++) { double a = i * .785; Fx.at(w, Fx.Kind.PILLAR, tone(), getPos().add(Math.cos(a) * 5, 0, Math.sin(a) * 5), 1, 22); }
-		for (LivingEntity e : near(w, 9)) { push(e, 1.3, .5); if (e instanceof PlayerEntity) e.addStatusEffect(new StatusEffectInstance(StatusEffects.DARKNESS, 70, 0), this); }
+		if (!entry) for (LivingEntity e : near(w, 9)) { push(e, 1.3, .5); if (e instanceof PlayerEntity) e.addStatusEffect(new StatusEffectInstance(StatusEffects.DARKNESS, 70, 0), this); }
 	}
 	/** Steps one feels through the floor, a heart one hears, and no safety on top of a pillar. */
 	private void dread(ServerWorld w, LivingEntity t) {
@@ -271,7 +345,7 @@ public class Brute extends Critter {
 
 	private void start(ServerWorld world, int i, LivingEntity t) {
 		move = moves.get(i); tick = 0;
-		ready[i] = (int) (move.cooldown * (enraged ? .65 : 1));
+		ready[i] = (int) (move.cooldown * (desperate ? .45 : enraged ? .65 : 1));
 		world.sendEntityStatus(this, (byte) (101 + i));
 		face(t);
 		dash = flat(t.getPos().subtract(getPos())); last = i; missed = 1;
@@ -397,7 +471,7 @@ public class Brute extends Critter {
 		if (m.act == Act.SLAM && tick == m.hit + 1 && missed > 0 && chain > 0 && t != null && distanceTo(t) < 12) { rest = 34; chain = 9; } // the last great blow went into the ground: now is your time
 		if (blow(m.act) && chain < (enraged ? 3 : 2) && tick >= m.until + 9 && t != null && t.isAlive() && ghost == 0) { // one blow out of another
 			if (tick == m.until + 9) chained = random.nextFloat() < (enraged ? .85f : .6f);
-			double d = distanceTo(t) - getWidth() * .5; int next = -1; if (chained) for (int i = 0; i < moves.size(); i++) if (i != last && blow(moves.get(i).act) && d <= reach(moves.get(i).max) && (next < 0 || random.nextBoolean())) next = i;
+			double d = distanceTo(t) - getWidth() * .5; int next = -1; if (chained) for (int i = 0; i < moves.size(); i++) if (i != last && able(moves.get(i).act) && blow(moves.get(i).act) && d <= reach(moves.get(i).max) && (next < 0 || random.nextBoolean())) next = i;
 			if (next >= 0) { chain++; int c = chain; start(world, next, t); chain = c; return; }
 		}
 		if (tick >= end) { if (chain > 0) { rest = Math.max(rest, 24 + 8 * Math.min(3, chain)); world.spawnParticles(ParticleTypes.CLOUD, getX(), getEyeY(), getZ(), 8, .4, .2, .4, .02); } chain = 0; move = null; rest = Math.max(rest, enraged ? 5 : 11 + random.nextInt(11)); }

@@ -33,7 +33,7 @@ import net.minecraft.util.math.MathHelper;
 
 /** Box mobs. Geometry comes from assets/.../fauna/*.json, animation from the names of the parts. */
 public class CritterRenderer extends MobEntityRenderer<Critter, CritterRenderer.State, CritterRenderer.Model> {
-	public static class State extends LivingEntityRenderState { float attack, since, sinceWas; int clip, clipWas; boolean angry, asleep, saddled, laden, sick; float hang, sit, climb; int limbs, lost, drop, light; boolean shatter, gone, inside; int breed; net.minecraft.util.math.Vec3d at; Critter.Species species; Motion m; float death; }
+	public static class State extends LivingEntityRenderState { float attack, since, sinceWas; int clip, clipWas; boolean angry, asleep, saddled, laden, sick; float hang, sit, climb; int limbs, lost, drop, light, broken; boolean shatter, gone, inside; int breed; net.minecraft.util.math.Vec3d at; Critter.Species species; Motion m; float death; }
 
 	private final Identifier texture;
 	/** Creatures of one kind that are not built alike: the same animal, other models and coats. */
@@ -82,9 +82,10 @@ public class CritterRenderer extends MobEntityRenderer<Critter, CritterRenderer.
 	private static float f(JsonArray a, int i) { return a.get(i).getAsFloat(); }
 
 	private float[] bust;
+	boolean has(String part) { return getModel().parts.containsKey(part); }
 	/** Its head alone, or whatever it has for one, with the back of it at z 0 and so many blocks large. */
 	void bust(MatrixStack m, VertexConsumerProvider v, int light, int overlay, float size) {
-		Breed b = breeds.getFirst(); Model q = b.model; q.resetTransforms(); ModelPart p = q.parts.containsKey("nr") && q.parts.containsKey("b41") ? q.parts.get("body") : null; for (String n : q.parts.containsKey("mp3") ? new String[] {"body"} : q.parts.containsKey("hdL") ? new String[] {"hdL"} : new String[] {"head", "mantle", "body"}) if (p == null) p = q.parts.get(n); if (p == null) return;
+		Breed b = breeds.getFirst(); Model q = b.model; for (java.util.List<String> l : q.off) for (String z : l) if (q.parts.get(z) != null) q.parts.get(z).visible = true; q.resetTransforms(); ModelPart p = q.parts.containsKey("nr") && q.parts.containsKey("b41") ? q.parts.get("body") : null; for (String n : q.parts.containsKey("mp3") ? new String[] {"body"} : q.parts.containsKey("hdL") ? new String[] {"hdL"} : new String[] {"head", "mantle", "body"}) if (p == null) p = q.parts.get(n); if (p == null) return;
 		p.setPivot(0, 0, 0); p.setAngles(0, 0, 0);
 		if (bust == null) { float[] x = {9e9f, 9e9f, 9e9f, -9e9f, -9e9f, -9e9f}; p.forEachCuboid(new MatrixStack(), (at, path, i, c) -> { for (int k = 0; k < 8; k++) { var t = at.getPositionMatrix().transformPosition(new org.joml.Vector3f(((k & 1) == 0 ? c.minX : c.maxX) / 16, ((k & 2) == 0 ? c.minY : c.maxY) / 16, ((k & 4) == 0 ? c.minZ : c.maxZ) / 16)); for (int j = 0; j < 3; j++) { x[j] = Math.min(x[j], t.get(j)); x[j + 3] = Math.max(x[j + 3], t.get(j)); } } }); bust = x; }
 		float w = bust[3] - bust[0], mid = (bust[0] + bust[3]) / 2, k = Math.min(size / Math.max(.1f, Math.max(w, bust[4] - bust[1])), size * .8f / Math.max(.1f, bust[5] - bust[2])); if (Math.abs(mid) < w * .2f) mid = 0; // one crooked horn does not push the face aside
@@ -112,7 +113,7 @@ public class CritterRenderer extends MobEntityRenderer<Critter, CritterRenderer.
 	public void updateRenderState(Critter e, State s, float delta) {
 		s.breed = breeds.size() < 2 ? 0 : Math.floorMod(e.getUuid().hashCode(), breeds.size()); model = breeds.get(s.breed).model;
 		super.updateRenderState(e, s, delta);
-		s.species = e.species; s.angry = e.isAttacking(); s.limbs = e.clientAnim instanceof Motion m && m.size > 0 ? m.limbs : e.species.arachnid() ? 8 : 0;
+		s.broken = e instanceof dev.center.arachnophobia.Brute b ? b.broken() : 0; s.species = e.species; s.angry = e.isAttacking(); s.limbs = e.clientAnim instanceof Motion m && m.size > 0 ? m.limbs : e.species.arachnid() ? 8 : 0;
 		float a = (e.age + delta - e.attackAge) / 9f;
 		s.attack = a >= 0 && a < 1 ? MathHelper.sin(a * MathHelper.PI) : 0;
 		s.since = e.age + delta - e.attackAge; s.clip = e.clip; s.clipWas = e.clipWas; s.sinceWas = e.age + delta - e.clipAge; s.asleep = e.asleep();
@@ -302,6 +303,7 @@ public class CritterRenderer extends MobEntityRenderer<Critter, CritterRenderer.
 		/** From the root down to the part, null: there is no such part. */
 		java.util.List<ModelPart> chain(String n) { return chains.get(n); }
 		/** The few boxes that shine, each with the way to it: one in twenty, the others need no second coat. */
+		private java.util.List<java.util.List<String>> off = java.util.List.of();
 		private record Lamp(ModelPart[] way, ModelPart.Cuboid[] boxes) { }
 		private Lamp[] lamps = {};
 		private void lamps(EntityRendererFactory.Context context, JsonObject o, Identifier picture) throws IOException {
@@ -391,6 +393,7 @@ public class CritterRenderer extends MobEntityRenderer<Critter, CritterRenderer.
 		private static float turned(float a) { return (float) Math.IEEEremainder(a, 2 * Math.PI); }
 
 		Model(Map<String, ModelPart> parts, JsonObject o, Critter.Species species) {
+			off = dev.center.arachnophobia.Brute.comesOff(species);
 			super(parts.get("")); exo = species.exo(); rig = rig(o, species, rest); bones = o.has("idle") && !species.flies ? new java.util.ArrayList<>(list) : null; list.clear();
 			this.parts = parts;
 			for (Map.Entry<String, ModelPart> e : parts.entrySet()) {
@@ -499,6 +502,7 @@ public class CritterRenderer extends MobEntityRenderer<Critter, CritterRenderer.
 		public void setAngles(State s) {
 			super.setAngles(s); if (exo) for (Map.Entry<String, ModelPart> e : parts.entrySet()) { String n = e.getKey(); if (!n.isEmpty()) e.getValue().hidden = s.inside && !n.startsWith("leg") && !n.startsWith("shin"); } // from the seat one sees the legs working below and nothing in front of the eyes
 			for (int i = 0; i < s.limbs; i++) { ModelPart p = parts.get("leg" + ((i >> 1) * 2 + ((i & 1) == 1 ? 0 : 1))); if (p != null) p.visible = (s.lost >> i & 1) == 0; }
+			for (int i = 0; i < off.size(); i++) for (String n : off.get(i)) { ModelPart p = parts.get(n); if (p != null) p.visible = (s.broken >> i & 1) == 0; }
 			if (!exo) crumbs(s);
 			if (data) { animate(s); body(s); if (s.death <= 0 || end.isEmpty()) plant(s); return; }
 			float walk = s.limbFrequency * .6662f, amp = Math.min(1, s.limbAmplitudeMultiplier), t = s.age;

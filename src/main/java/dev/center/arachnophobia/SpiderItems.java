@@ -88,7 +88,7 @@ public final class SpiderItems {
 		Caster(Settings s, WebShot.Type type, int cooldown, float damage) { super(s); this.type = type; this.cooldown = cooldown; this.damage = damage; }
 		@Override
 		public ActionResult use(World world, PlayerEntity user, Hand hand) {
-			ItemStack stack = user.getStackInHand(hand);
+			ItemStack stack = user.getStackInHand(hand); int price = type == WebShot.Type.VENOM ? 12 : 8; if (!Vigor.can(user, price)) { Vigor.dry(user); return ActionResult.FAIL; } Vigor.spend(user, price);
 			if (world instanceof ServerWorld w) {
 				for (int i = type == WebShot.Type.VENOM ? -1 : 0; i <= (type == WebShot.Type.VENOM ? 1 : 0); i++) {
 					WebShot shot = new WebShot(w, user, type);

@@ -16,6 +16,7 @@ abstract class CameraMixin {
 	@Shadow private boolean thirdPerson;
 	@Shadow protected abstract void setPos(Vec3d pos);
 	@Shadow protected abstract void setRotation(float yaw, float pitch);
+	@Shadow public abstract Vec3d getPos();
 	@Shadow public abstract float getYaw();
 	@Shadow public abstract float getPitch();
 
@@ -27,6 +28,7 @@ abstract class CameraMixin {
 	@Inject(method = "update", at = @At("TAIL"))
 	private void arachnophobia$cinema(BlockView area, Entity focused, boolean third, boolean inverse, float delta, CallbackInfo ci) {
 		if (Cinema.frame()) { thirdPerson = true; setPos(Cinema.pos); setRotation(Cinema.yaw, Cinema.pitch); }
+		else if (!third) { float low = dev.center.arachnophobia.client.Footwork.dip(focused); if (low > 0) { setPos(getPos().add(0, -.55 * low, 0)); setRotation(getYaw(), getPitch() + 9 * low); } }
 		float x = Cinema.jitter(0), y = Cinema.jitter(1);
 		if (x != 0 || y != 0) setRotation(getYaw() + x, getPitch() + y);
 	}

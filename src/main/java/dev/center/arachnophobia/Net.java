@@ -161,7 +161,23 @@ public final class Net {
 		@Override public Id<Order> getId() { return ID; }
 	}
 
+	/** Client to server: he throws himself that way. */
+	public record Roll(float yaw) implements CustomPayload {
+		public static final Id<Roll> ID = new Id<>(Arachnophobia.id("roll")); public static final PacketCodec<RegistryByteBuf, Roll> CODEC = PacketCodec.of((v, buf) -> buf.writeFloat(v.yaw), buf -> new Roll(buf.readFloat()));
+		@Override public Id<Roll> getId() { return ID; }
+	}
+	public record Rolled(int entity, float yaw) implements CustomPayload {
+		public static final Id<Rolled> ID = new Id<>(Arachnophobia.id("rolled")); public static final PacketCodec<RegistryByteBuf, Rolled> CODEC = PacketCodec.of((v, buf) -> { buf.writeVarInt(v.entity); buf.writeFloat(v.yaw); }, buf -> new Rolled(buf.readVarInt(), buf.readFloat()));
+		@Override public Id<Rolled> getId() { return ID; }
+	}
+	/** How much breath and force the player has, 0..100. */
+	public record Breath(int breath, int force) implements CustomPayload {
+		public static final Id<Breath> ID = new Id<>(Arachnophobia.id("breath")); public static final PacketCodec<RegistryByteBuf, Breath> CODEC = PacketCodec.of((v, buf) -> { buf.writeByte(v.breath); buf.writeByte(v.force); }, buf -> new Breath(buf.readByte(), buf.readByte()));
+		@Override public Id<Breath> getId() { return ID; }
+	}
+
 	static void register() {
+		PayloadTypeRegistry.playC2S().register(Roll.ID, Roll.CODEC); PayloadTypeRegistry.playS2C().register(Rolled.ID, Rolled.CODEC); PayloadTypeRegistry.playS2C().register(Breath.ID, Breath.CODEC); ServerPlayNetworking.registerGlobalReceiver(Roll.ID, (m, c) -> Vigor.roll(c.player(), m.yaw()));
 		PayloadTypeRegistry.playC2S().register(Order.ID, Order.CODEC); PayloadTypeRegistry.playS2C().register(Works.ID, Works.CODEC);
 		PayloadTypeRegistry.playC2S().register(Learn.ID, Learn.CODEC); PayloadTypeRegistry.playS2C().register(Learned.ID, Learned.CODEC);
 		PayloadTypeRegistry.playS2C().register(Notes.ID, Notes.CODEC); PayloadTypeRegistry.playC2S().register(Pick.ID, Pick.CODEC); ServerPlayNetworking.registerGlobalReceiver(Pick.ID, (m, c) -> { if (Tasks.pick(c.player(), net.minecraft.util.math.BlockPos.fromLong(m.at()), m.what())) Tasks.show(c.player(), net.minecraft.util.math.BlockPos.fromLong(m.at())); });

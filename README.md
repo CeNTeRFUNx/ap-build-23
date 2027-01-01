@@ -1,4 +1,11 @@
-# Centraria 2.3.2 (Fabric 1.21.4)
+# Centraria 2.4.0 (Fabric 1.21.4)
+
+## 2.4.0
+
+- Roll (R): nothing touches you for the first half of it. Breath and force are two thin lines under the crosshair.
+- Special blows: sprint + hit is a lunge, sneak + hit a heavy blow, a hit right after a roll a spin. Shift on a weapon tells what it does.
+- Powers of weapons and staffs take force, so they cannot be cast without end.
+- Lesser lords: a short scene when they first see you, a third stage at the end, armour and weapons that break off and change how they fight, smaller health bars.
 
 ## 2.3.2
 

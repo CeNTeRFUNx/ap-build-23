@@ -61,7 +61,7 @@ public final class Overlay {
 			c.fill(-line, 12, line, 13, alpha | 0xB060F0);
 			c.getMatrices().pop();
 		}
-		Pages.overlay(c, w, h);
+		Pages.overlay(c, w, h); if (!Cinema.active()) Footwork.hud(c, w, h);
 
 	}
 
@@ -97,7 +97,7 @@ public final class Overlay {
 	/** Texture 320x840: eight animation frames, the fill, the empty trough, 84 rows each, one texel per gui pixel. Returns the height used. */
 	public static int bar(DrawContext c, int y, BossBar bar, Style kind, net.minecraft.entity.Entity owner) {
 		int inner = switch (kind.tier) { case 2 -> 220; case 1 -> 182; default -> 150; }, l = 160 - inner / 2;
-		float k = barScale(c);
+		float k = barScale(c, kind.tier == 0 ? .55f : 1);
 		int x = Math.round(c.getScaledWindowWidth() / 2f / k) - 160, top = y;
 		c.getMatrices().push(); c.getMatrices().scale(k, k, 1);
 		y = Math.round(y / k);
@@ -128,9 +128,9 @@ public final class Overlay {
 	}
 
 	/** The picture keeps its pixels whole on the monitor and never takes more than a fifth of the screen. */
-	private static float barScale(DrawContext c) {
+	private static float barScale(DrawContext c, float part) {
 		float gui = (float) MinecraftClient.getInstance().getWindow().getScaleFactor(), want = Math.min(Config.I.barSize, c.getScaledWindowHeight() * .2f / 84);
-		return Math.max(1, Math.round(gui * want)) / gui;
+		return Math.max(1, Math.round(gui * want * part)) / gui;
 	}
 
 	private static void layer(DrawContext c, Identifier tex, int x, int y, int v, int from, int width, int color) {
