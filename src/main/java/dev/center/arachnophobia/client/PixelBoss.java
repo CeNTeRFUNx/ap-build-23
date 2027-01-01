@@ -28,7 +28,7 @@ public class PixelBoss extends EntityRenderer<SpiderMob, CritterRenderer.State> 
 
 	public PixelBoss(EntityRendererFactory.Context context, Kind kind) {
 		super(context); this.kind = kind;
-		gait = kind.habitat == Kind.Habitat.AIR ? Critter.Species.TARANTULAHAWK : Critter.Species.HERCULESBEETLE; inner = new CritterRenderer(context, gait, kind.id()); shadowRadius = kind.width * .5f;
+		gait = kind.habitat == Kind.Habitat.AIR ? Critter.Species.TARANTULAHAWK : Critter.Species.HERCULESBEETLE; inner = new CritterRenderer(context, gait, kind.id()); inner.sheds(SpiderMob.comesOff(kind)); shadowRadius = kind.width * .5f;
 	}
 
 	CritterRenderer inner() { return inner; }
@@ -47,7 +47,7 @@ public class PixelBoss extends EntityRenderer<SpiderMob, CritterRenderer.State> 
 			CritterRenderer.Motion m = new CritterRenderer.Motion(e.getId()); m.size = SIZE.get(kind); m.grown = kind.width / gait.width; m.way = way(); m.scene = kind.boss; m.limbs = e.pairs() == null ? 0 : e.pairs().length * 2; c.clientAnim = m;
 		}
 		follow(e, c);
-		inner.updateRenderState(c, s, delta); Shape.lend(c, e); s.asleep = e.isDormant(); s.sick = e.sick();
+		inner.updateRenderState(c, s, delta); Shape.lend(c, e); s.asleep = e.isDormant(); s.sick = e.sick(); s.broken = e.broken();
 		Climb w = walls.computeIfAbsent(e, k -> new Climb()); w.k += ((!kind.boss && kind.habitat == Kind.Habitat.GROUND && e.isClimbingWall() && !e.isOnGround() && !e.isTouchingWater() ? 1 : 0) - w.k) * .16f; s.climb = w.k;
 		if (kind.boss && e.deathTime > 0) s.death = scene(e, delta);
 		if (e.skillAge > e.attackAge && e.clientSkill != null) { s.since *= 7f / e.clientSkill.warn; float a = s.since / 9; s.attack = a >= 0 && a < 1 ? MathHelper.sin(a * MathHelper.PI) : 0; } // the blow falls when the warning is over

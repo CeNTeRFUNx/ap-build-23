@@ -52,6 +52,7 @@ public class CritterRenderer extends MobEntityRenderer<Critter, CritterRenderer.
 		if (species.mount()) addFeature(new Saddle(this)); if (species.porter()) addFeature(new Cargo(this));
 	}
 
+	void sheds(java.util.List<java.util.List<String>> off) { for (Breed b : breeds) b.model.off = off; }
 	private static Model load(EntityRendererFactory.Context context, Critter.Species species, String of) {
 		Identifier file = Arachnophobia.id("fauna/" + of + ".json");
 		try (Reader in = context.getResourceManager().openAsReader(file)) {

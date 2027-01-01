@@ -534,6 +534,7 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 	public boolean laden() { return (dataTracker.get(FLAGS) & 16) != 0; }
 	@Override protected void dropLoot(ServerWorld w, DamageSource s, boolean byPlayer) {
 		super.dropLoot(w, s, byPlayer); if (species.mini) for (int i = Lords.company(this); i > 1; i--) super.dropLoot(w, s, byPlayer); // everybody who came gets his share
+		if (species.mini) Materials.spoils(this, w, s, species.id(), this instanceof Brute b ? b.broken() : 0, getAttributeBaseValue(net.minecraft.entity.attribute.EntityAttributes.MAX_HEALTH) > 500);
 		if (laden()) { net.minecraft.util.ItemScatterer.spawn(w, this, cargo); dropStack(w, new ItemStack(Items.CHEST)); cargo.clear(); }
 	}
 	/** One that only stands there turns the head and nothing else. */

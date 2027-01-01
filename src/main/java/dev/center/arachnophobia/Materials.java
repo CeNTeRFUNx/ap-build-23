@@ -127,6 +127,14 @@ public final class Materials {
 		return t.generateLoot(new LootWorldContext.Builder(w).add(LootContextParameters.ORIGIN, at).luck(p.getLuck()).build(LootContextTypes.CHEST));
 	}
 
+	/** Beyond what its body gives: one prize for the victory and one for every piece that was broken off it, for everybody who came. */
+	static void spoils(net.minecraft.entity.mob.MobEntity lord, ServerWorld w, net.minecraft.entity.damage.DamageSource s, String id, int broken, boolean great) {
+		if (!(s.getAttacker() instanceof ServerPlayerEntity p)) return; int prizes = (1 + Integer.bitCount(broken)) * Lords.company(lord);
+		for (int i = 0; i < prizes; i++) for (ItemStack k : spoil(w, i % (1 + Integer.bitCount(broken)) == 0 ? id : great ? "great" : "mini", p)) { var e = lord.dropStack(w, k, lord.getHeight() * .5f); if (e != null) { e.setGlowing(true); e.setInvulnerable(true); } }
+		Fx.at(w, Fx.Kind.PILLAR, Fx.GOLD, lord.getPos(), great ? 1.6 : 1, 50);
+	}
+
+	public static List<ItemStack> spoil(ServerWorld w, String id, ServerPlayerEntity p) { return roll(w, "spoils/" + id, p.getPos(), p); }
 	/** Opens once, for one key, and pays far better than an ordinary chest. */
 	public static class SealedChest extends Block {
 		public static final BooleanProperty OPEN = BooleanProperty.of("open");

@@ -164,7 +164,38 @@ public class SpiderMob extends SpiderEntity implements Combat.Limbed, Plague.Hos
 	/** A shape at the edge of sight. Look at it and it was never there. */
 	void phantom() { phantom = 0; setAiDisabled(true); setSilent(true); setInvulnerable(true); }
 
-	private Skill[] arsenal() { return kind == Kind.VOIDMOTHER ? VOID[Math.max(0, phase)] : kind.skills; }
+	private Skill[] arsenal() { Shed g; return kind == Kind.VOIDMOTHER ? VOID[Math.max(0, phase)] : (broken() & Brute.ARM) != 0 && (g = SHED.get(kind)) != null ? java.util.Arrays.stream(kind.skills).filter(s -> s != g.without).toArray(Skill[]::new) : kind.skills; }
+
+	// ---- what the great ones can lose besides their legs, see Brute.WORN
+	private record Shed(java.util.List<String> plate, java.util.List<String> arm, Skill without) { }
+	private static final java.util.Map<Kind, Shed> SHED = new java.util.EnumMap<>(Kind.class);
+	private static void shed(Kind k, String plate, String arm, Skill without) { SHED.put(k, new Shed(java.util.List.of(plate.split(" ")), arm.isEmpty() ? java.util.List.of() : java.util.List.of(arm.split(" ")), without)); }
+	static {
+		shed(Kind.COLOSSUS, "shL shR tree", "", null); shed(Kind.REAPER, "cp0 cp1 cp2 cp3 cp4", "scL scR", Skill.LEAP); shed(Kind.THOUSAND, "lidu lidd", "st0 st1 st2", Skill.ROAR); shed(Kind.HIVE, "dr0 dr1 dr2 dr3 dr4 dr5", "jawL jawR", Skill.VENOM);
+		shed(Kind.SKULLBACK, "sk cn0 cn1 cn2 mv0 mv1", "clawR", Skill.CHARGE); shed(Kind.BROODMOTHER, "spnL spnR ka kb kc kd ke", "eg0 eg1 eg2 eg3", Skill.BROOD); shed(Kind.TWIN, "hrLa hrLb hrRa hrRb", "hdR", Skill.VENOM); shed(Kind.ABYSS, "mnL mnR", "th0 th1 th2 th3", Skill.PULL);
+		shed(Kind.BONEKING, "shield pdL pdR", "sword", Skill.SLAM); shed(Kind.LEVIATHAN, "hnL hnR", "lure", Skill.PULL); shed(Kind.SLEEPER, "cy0 cy1 cy2 cy3 cy4", "", null); shed(Kind.VOIDMOTHER, "halo", "", null); shed(Kind.EMPEROR, "phL phR", "sting", Skill.VENOM);
+		shed(Kind.ANTQUEEN, "wgL wgR", "jawL jawR", Skill.CHARGE); shed(Kind.MANTISDRAGON, "dhL dhR", "wingL wingR hwL hwR", Skill.LEAP); shed(Kind.SCOLOMOTHER, "cr0 cr1 cr2 cr3 cr4", "eg0 eg1 eg2 eg3", Skill.BROOD); shed(Kind.SERPENTMOTHER, "eaL eaR hqL hqR", "sn0 sn1", Skill.VENOM);
+	}
+	public static java.util.List<java.util.List<String>> comesOff(Kind k) { Shed g = SHED.get(k); return g == null ? java.util.List.of() : java.util.List.of(g.plate, g.arm); }
+	/** As in Brute: 1 the armour, 2 what it fights with. They live in the upper bits of the flags. */
+	public int broken() { return dataTracker.get(FLAGS) >> 4 & 3; }
+	private float plate, grip; private boolean desperate;
+	private void bear() {
+		Brute.put(this, EntityAttributes.ARMOR, (broken() & Brute.PLATE) != 0 ? -.85 : 0); Brute.put(this, EntityAttributes.MOVEMENT_SPEED, ((broken() & Brute.PLATE) != 0 ? .12 : 0) + (desperate ? .12 : 0)); Brute.put(this, EntityAttributes.ATTACK_DAMAGE, (broken() & Brute.ARM) != 0 ? -.25 : 0);
+	}
+	void smash(ServerWorld w, int what) { dataTracker.set(FLAGS, (byte) (dataTracker.get(FLAGS) | what << 4)); bear(); end(); skillCooldown = Math.max(skillCooldown, 50); shake(w, .8f); Brute.shatter(this, w, what, Fx.GOLD); }
+	@Override protected void applyDamage(ServerWorld w, DamageSource source, float amount) {
+		float had = getHealth(); super.applyDamage(w, source, amount); float lost = had - getHealth(); Shed g = SHED.get(kind); if (lost <= 0 || g == null || !isAlive() || isTame() || !(source.getAttacker() instanceof LivingEntity by)) return;
+		if (by.getMainHandStack().getItem() instanceof net.minecraft.item.AxeItem) lost *= 1.6f; if (by instanceof PlayerEntity p && Vigor.heavy(p)) lost *= 1.5f;
+		if (!g.arm.isEmpty() && (broken() & Brute.ARM) == 0 && skill != null && skillTick <= skill.warn) { grip += lost; if (grip > getMaxHealth() * .11f) smash(w, Brute.ARM); }
+		else if ((broken() & Brute.PLATE) == 0) { plate += lost; if (plate > getMaxHealth() * .24f) smash(w, Brute.PLATE); }
+	}
+	/** The last fifth. The Mother has three faces of her own. */
+	private void despair(ServerWorld w) {
+		if (desperate || !kind.boss || kind == Kind.VOIDMOTHER || getHealth() >= getMaxHealth() * .22f) return;
+		desperate = true; bear(); end(); skillCooldown = 20; w.sendEntityStatus(this, (byte) (SKILL + Skill.ROAR.ordinal())); playSound(roar(), 5f, .6f); shake(w, 1.4f); for (LivingEntity e : prey(w, 9)) push(e, 1.1);
+		for (ServerPlayerEntity p : w.getPlayers(p -> p.squaredDistanceTo(this) < 1600)) p.sendMessage(net.minecraft.text.Text.translatable("say.arachnophobia_nightmare.desperate", getDisplayName()).formatted(net.minecraft.util.Formatting.DARK_RED), true);
+	}
 
 	public SpiderMob(EntityType<? extends SpiderMob> type, World world, Kind kind) {
 		super(type, world);
@@ -178,7 +209,7 @@ public class SpiderMob extends SpiderEntity implements Combat.Limbed, Plague.Hos
 	@Override protected void initGoals() { } // kind is not known yet while the super constructor runs
 	@Override protected void initDataTracker(DataTracker.Builder builder) { super.initDataTracker(builder); builder.add(DORMANT, false); builder.add(OWNER, java.util.Optional.empty()); builder.add(FLAGS, (byte) 0); builder.add(THREAD, Float.NaN); builder.add(TIGHT, false); builder.add(LOST, 0); }
 	@Override public void writeCustomDataToNbt(NbtCompound nbt) { super.writeCustomDataToNbt(nbt); nbt.putBoolean("Dormant", isDormant()); if (lost() != 0) nbt.putInt("Lost", lost()); if (owner() != null) nbt.putUuid("Owner", owner()); nbt.putByte("Flags", dataTracker.get(FLAGS)); if (hangs()) nbt.putFloat("Thread", anchor()); }
-	@Override public void readCustomDataFromNbt(NbtCompound nbt) { super.readCustomDataFromNbt(nbt); setDormant(nbt.getBoolean("Dormant")); if (nbt.contains("Lost") && pairs() != null) { lose(nbt.getInt("Lost")); Combat.limp(this, this); } dataTracker.set(FLAGS, nbt.getByte("Flags")); if (nbt.contains("Thread")) hang(nbt.getFloat("Thread")); if (nbt.containsUuid("Owner")) { dataTracker.set(OWNER, java.util.Optional.of(nbt.getUuid("Owner"))); settle(); } }
+	@Override public void readCustomDataFromNbt(NbtCompound nbt) { super.readCustomDataFromNbt(nbt); setDormant(nbt.getBoolean("Dormant")); if (nbt.contains("Lost") && pairs() != null) { lose(nbt.getInt("Lost")); Combat.limp(this, this); } dataTracker.set(FLAGS, nbt.getByte("Flags")); bear(); if (nbt.contains("Thread")) hang(nbt.getFloat("Thread")); if (nbt.containsUuid("Owner")) { dataTracker.set(OWNER, java.util.Optional.of(nbt.getUuid("Owner"))); settle(); } }
 
 	// ---- hatched from a lullaby egg: a spider that knows its owner
 
@@ -359,6 +390,7 @@ public class SpiderMob extends SpiderEntity implements Combat.Limbed, Plague.Hos
 		if (isTame()) { if (age % 60 == 0) heal(1); if (hasPassengers()) return; if (target != null && canSee(target)) keepStrikingDistance(target); return; }
 		if (strikeCooldown > 0) strikeCooldown--;
 		if (kind == Kind.VOIDMOTHER && tickPhase(world)) return;
+		despair(world);
 
 		if (kind == Kind.STALKER && target instanceof PlayerEntity p && isWatchedBy(p)) { // moves only while unseen
 			getNavigation().stop();
@@ -421,7 +453,7 @@ public class SpiderMob extends SpiderEntity implements Combat.Limbed, Plague.Hos
 		if (water) { setAir(getMaxAir()); if (!afloat && isOnGround() && kind.tier != Tier.COLOSSAL) setVelocity(getVelocity().multiply(.5, 1, .5)); }
 	}
 
-	@Override protected void dropLoot(net.minecraft.server.world.ServerWorld w, net.minecraft.entity.damage.DamageSource s, boolean byPlayer) { super.dropLoot(w, s, byPlayer); if (kind.boss) for (int i = Lords.company(this); i > 1; i--) super.dropLoot(w, s, byPlayer); }
+	@Override protected void dropLoot(net.minecraft.server.world.ServerWorld w, net.minecraft.entity.damage.DamageSource s, boolean byPlayer) { super.dropLoot(w, s, byPlayer); if (kind.boss) for (int i = Lords.company(this); i > 1; i--) super.dropLoot(w, s, byPlayer); if (kind.boss) Materials.spoils(this, w, s, kind.id(), broken(), kind.tier != Tier.MINI); }
 	@Override public boolean canSpawn(net.minecraft.world.WorldView world) { return kind == Kind.DIVER ? world.doesNotIntersectEntities(this) : super.canSpawn(world); }
 	@Override public boolean isPushedByFluids() { return kind.habitat != Habitat.WATER; }
 	@Override protected boolean shouldSwimInFluids() { return kind.habitat != Habitat.WATER && super.shouldSwimInFluids(); }
@@ -462,7 +494,7 @@ public class SpiderMob extends SpiderEntity implements Combat.Limbed, Plague.Hos
 			if (skill == Skill.CHARGE && d < kind.width + 2 && arsenal().length > 1) skill = arsenal()[skillIndex++ % arsenal().length];
 			skillTick = 0;
 			boolean rage = getHealth() < getMaxHealth() * .5f;
-			skillCooldown = switch (kind.tier) { case COMMON -> 90; case MINI -> 100; case BOSS -> rage ? 55 : 85; default -> kind == Kind.VOIDMOTHER ? 78 - 18 * Math.max(0, phase) : rage ? 60 : 90; } + random.nextInt(30);
+			skillCooldown = switch (kind.tier) { case COMMON -> 90; case MINI -> 100; case BOSS -> rage ? 55 : 85; default -> kind == Kind.VOIDMOTHER ? 78 - 18 * Math.max(0, phase) : rage ? 60 : 90; } + random.nextInt(30); if (desperate) skillCooldown = skillCooldown * 3 / 5;
 			mark = target.getPos();
 			world.sendEntityStatus(this, (byte) (SKILL + skill.ordinal()));
 			playSound(voiceFor(skill), kind.boss ? 3f : 1.2f, pitch());

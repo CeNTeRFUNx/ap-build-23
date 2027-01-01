@@ -236,7 +236,8 @@ public class Brute extends Critter {
 	private void bear() {
 		put(net.minecraft.entity.attribute.EntityAttributes.ARMOR, (broken() & PLATE) != 0 ? -.85 : 0); put(net.minecraft.entity.attribute.EntityAttributes.MOVEMENT_SPEED, (broken() & PLATE) != 0 ? .14 : 0); put(net.minecraft.entity.attribute.EntityAttributes.ATTACK_DAMAGE, (broken() & ARM) != 0 ? -.28 : 0);
 	}
-	private void put(net.minecraft.registry.entry.RegistryEntry<net.minecraft.entity.attribute.EntityAttribute> what, double by) { var a = getAttributeInstance(what); if (a == null) return; a.removeModifier(Arachnophobia.id("broken")); if (by != 0) a.addTemporaryModifier(new net.minecraft.entity.attribute.EntityAttributeModifier(Arachnophobia.id("broken"), by, net.minecraft.entity.attribute.EntityAttributeModifier.Operation.ADD_MULTIPLIED_TOTAL)); }
+	private void put(net.minecraft.registry.entry.RegistryEntry<net.minecraft.entity.attribute.EntityAttribute> what, double by) { put(this, what, by); }
+	static void put(LivingEntity e, net.minecraft.registry.entry.RegistryEntry<net.minecraft.entity.attribute.EntityAttribute> what, double by) { var a = e.getAttributeInstance(what); if (a == null) return; a.removeModifier(Arachnophobia.id("broken")); if (by != 0) a.addTemporaryModifier(new net.minecraft.entity.attribute.EntityAttributeModifier(Arachnophobia.id("broken"), by, net.minecraft.entity.attribute.EntityAttributeModifier.Operation.ADD_MULTIPLIED_TOTAL)); }
 	@Override protected void applyDamage(ServerWorld w, DamageSource source, float amount) {
 		float had = getHealth(); super.applyDamage(w, source, amount); float lost = had - getHealth(); Worn g = WORN.get(species); if (lost <= 0 || g == null || ghost > 0 || !isAlive() || !(source.getAttacker() instanceof LivingEntity by)) return;
 		if (by.getMainHandStack().getItem() instanceof net.minecraft.item.AxeItem) lost *= 1.6f; if (by instanceof PlayerEntity p && Vigor.heavy(p)) lost *= 1.5f;
@@ -244,10 +245,14 @@ public class Brute extends Critter {
 		else if (!g.plate.isEmpty() && (broken() & PLATE) == 0) { plate += lost; if (plate > getMaxHealth() * .24f) smash(w, PLATE); }
 	}
 	void smash(ServerWorld w, int what) {
-		dataTracker.set(BROKEN, broken() | what); bear(); move = null; chain = 0; rest = 46; w.sendEntityStatus(this, (byte) 100); Vec3d at = Fx.middle(this);
-		Fx.at(w, Fx.Kind.SHARDS, tone(), getPos(), 2 + getWidth() * .5, 18); Fx.at(w, Fx.Kind.BURST, Fx.GOLD, at, 2 + getWidth() * .6, 14); w.spawnParticles(new net.minecraft.particle.BlockStateParticleEffect(ParticleTypes.BLOCK, net.minecraft.block.Blocks.IRON_BLOCK.getDefaultState()), at.x, at.y, at.z, 60, getWidth() * .4, getHeight() * .25, getWidth() * .4, .2);
-		playSound(SoundEvents.ENTITY_IRON_GOLEM_DAMAGE, 2, .6f); playSound(SoundEvents.ITEM_SHIELD_BREAK, 2, .6f); shake(w, .8f); dropStack(w, new net.minecraft.item.ItemStack(Content.CHITIN, 2 + random.nextInt(3)), getHeight() * .5f);
-		for (ServerPlayerEntity p : w.getPlayers(p -> p.squaredDistanceTo(this) < 1024)) p.sendMessage(net.minecraft.text.Text.translatable("say.arachnophobia_nightmare." + (what == ARM ? "disarmed" : "cracked"), getDisplayName()).formatted(net.minecraft.util.Formatting.GOLD), true);
+		dataTracker.set(BROKEN, broken() | what); bear(); move = null; chain = 0; rest = 46; w.sendEntityStatus(this, (byte) 100); shake(w, .8f); shatter(this, w, what, tone());
+	}
+	/** What everybody near sees and hears when a lord loses a piece of itself. */
+	static void shatter(net.minecraft.entity.mob.MobEntity e, ServerWorld w, int what, int tone) {
+		Vec3d at = Fx.middle(e); float wide = e.getWidth();
+		Fx.at(w, Fx.Kind.SHARDS, tone, e.getPos(), 2 + wide * .5, 18); Fx.at(w, Fx.Kind.BURST, Fx.GOLD, at, 2 + wide * .6, 14); w.spawnParticles(new net.minecraft.particle.BlockStateParticleEffect(ParticleTypes.BLOCK, net.minecraft.block.Blocks.IRON_BLOCK.getDefaultState()), at.x, at.y, at.z, 60, wide * .4, e.getHeight() * .25, wide * .4, .2);
+		e.playSound(SoundEvents.ENTITY_IRON_GOLEM_DAMAGE, 2, .6f); e.playSound(SoundEvents.ITEM_SHIELD_BREAK, 2, .6f); e.dropStack(w, new net.minecraft.item.ItemStack(Content.CHITIN, 2 + e.getRandom().nextInt(3)), e.getHeight() * .5f);
+		for (ServerPlayerEntity p : w.getPlayers(p -> p.squaredDistanceTo(e) < 1024)) p.sendMessage(net.minecraft.text.Text.translatable("say.arachnophobia_nightmare." + (what == ARM ? "disarmed" : "cracked"), e.getDisplayName()).formatted(net.minecraft.util.Formatting.GOLD), true);
 	}
 	/** The first look at whoever came in: it stands up to its full height, and everybody sees its face. */
 	private boolean entry;
