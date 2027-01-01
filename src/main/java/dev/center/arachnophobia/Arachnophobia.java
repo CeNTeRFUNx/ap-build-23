@@ -34,6 +34,8 @@ public class Arachnophobia implements ModInitializer {
 	public static Identifier id(String path) { return Identifier.of(ID, path); }
 	/** A name nobody recorded is no reason to stop a server. */
 	/** Who comes when this one is called. */
+	/** The path finder never ticks off a step for a body whose width is a whole number: it stands there for ever. */
+	private static float girth(float w) { return w == Math.rint(w) ? w - .02f : w; }
 	public static EntityType<? extends net.minecraft.entity.mob.MobEntity> type(Kind k) { return k.heir() == null ? TYPES.get(k) : CRITTERS.get(k.heir()); }
 	public static SoundEvent sound(String name) { SoundEvent s = SOUNDS.get(name); if (s == null) { System.err.println("[Arachnophobia] no sound " + name); return SOUNDS.get("slam"); } return s; }
 
@@ -44,7 +46,7 @@ public class Arachnophobia implements ModInitializer {
 		for (Kind kind : Kind.HERE) {
 			RegistryKey<EntityType<?>> key = RegistryKey.of(RegistryKeys.ENTITY_TYPE, id(kind.id()));
 			EntityType.Builder<SpiderMob> b = EntityType.Builder.<SpiderMob>create((t, w) -> new SpiderMob(t, w, kind), SpawnGroup.MONSTER)
-					.dimensions(kind.width, kind.height).maxTrackingRange(kind.tier == Tier.COLOSSAL ? 16 : kind.boss ? 12 : 8).trackingTickInterval(kind.boss ? 1 : 2);
+					.dimensions(girth(kind.width), kind.height).maxTrackingRange(kind.tier == Tier.COLOSSAL ? 16 : kind.boss ? 12 : 8).trackingTickInterval(kind.boss ? 1 : 2);
 			if (kind == Kind.EMBER || kind.boss) b.makeFireImmune();
 			EntityType<SpiderMob> type = Registry.register(Registries.ENTITY_TYPE, key, b.build(key));
 			TYPES.put(kind, type);
@@ -56,7 +58,7 @@ public class Arachnophobia implements ModInitializer {
 		}
 		for (Critter.Species sp : Critter.Species.values()) {
 			RegistryKey<EntityType<?>> key = RegistryKey.of(RegistryKeys.ENTITY_TYPE, id(sp.id()));
-			EntityType.Builder<Critter> b = EntityType.Builder.<Critter>create((t, w) -> sp.mini ? new Brute(t, w, sp) : sp.folk() ? new Folk(t, w, sp) : new Critter(t, w, sp), group(sp)).dimensions(sp.width, sp.height).maxTrackingRange(sp.mini ? 12 : 8);
+			EntityType.Builder<Critter> b = EntityType.Builder.<Critter>create((t, w) -> sp.mini ? new Brute(t, w, sp) : sp.folk() ? new Folk(t, w, sp) : new Critter(t, w, sp), group(sp)).dimensions(girth(sp.width), sp.height).maxTrackingRange(sp.mini ? 12 : 8);
 			if (sp.fireproof() || sp.mini) b.makeFireImmune();
 			EntityType<Critter> type = Registry.register(Registries.ENTITY_TYPE, key, b.build(key));
 			CRITTERS.put(sp, type);

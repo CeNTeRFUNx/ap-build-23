@@ -119,7 +119,7 @@ BOOK[3].insert(BOOK[3].index(None)+1,PAGE2)
 FOLK=dict(goblinguard=('Гоблин-страж','Goblin Guard'),goblinhunter=('Гоблин-охотник','Goblin Hunter'),goblincook=('Гоблин-повар','Goblin Cook'),goblinelder=('Старый гоблин','Goblin Elder'),goblincub=('Гоблинёнок','Goblin Cub'),angelguard=('Страж небес','Guard of Heaven'),angel=('Ангел','Angel'),cherub=('Херувим','Cherub'))
 def courts():
     for n,(_,_,b,_,y,land) in COURT.items():
-        d={'type':N('colossus'),'biomes':'#'+N(f'has_structure/court_{n}'),'step':'top_layer_modification','spawn_overrides':{'monster':{'bounding_box':'piece','spawns':[]}},'terrain_adaptation':'beard_thin' if land else 'none','shape':f'court_{n}'}
+        d={'type':N('colossus'),'biomes':'#'+N(f'has_structure/court_{n}'),'step':'top_layer_modification','spawn_overrides':{'monster':{'bounding_box':'piece','spawns':[]}},'terrain_adaptation':'beard_thin' if land and n!='wyrm' else 'none','shape':f'court_{n}'}
         if y:d['y']=y
         J(D+f'worldgen/structure/court_{n}.json',d);J(D+f'tags/worldgen/biome/has_structure/court_{n}.json',{'values':[V(x) for x in b.split()]})
     for k,(a,b,z,ex) in SETS.items():
