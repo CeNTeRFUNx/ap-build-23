@@ -18,7 +18,7 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.World;
 
-/** The sky of the ordinary world: a painted gradient, two sheets of soft cloud, a moon somebody has spun over, and now and then something very large walking along the horizon. */
+/** The sky of the ordinary world: a painted gradient, two sheets of soft cloud and a great moon. */
 public final class Heavens {
 	private Heavens() { }
 	private static Identifier pic(String n) { return Arachnophobia.id("textures/environment/" + n + ".png"); }

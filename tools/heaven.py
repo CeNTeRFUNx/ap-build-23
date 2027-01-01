@@ -25,10 +25,7 @@ def moon(n=256):
     yy,xx=np.mgrid[0:n,0:n];u=(xx-n/2+.5)/(n*.5);v=(yy-n/2+.5)/(n*.5);r=np.hypot(u,v);R=.56;disc=np.clip((R-r)*n*.5+.5,0,1);t=norm(tile(n,5,4,12));m=np.clip((t-.45)*3,0,1);z=np.sqrt(np.clip(1-(r/R)**2,0,1));c=(.93-.26*m+.10*(norm(tile(n,5,18,13))-.5))*(.62+.38*z**.5);rs=np.random.default_rng(4)
     for _ in range(26):
         a,b=rs.uniform(-.5,.5,2);k=rs.uniform(.015,.075);d=np.hypot(u-a,v-b)/k;c+=np.where(d<1,-.10*(1-d),0)+np.where((d>=1)&(d<1.35),.10*(1.35-d)/.35,0)
-    web=np.zeros_like(r);an=np.arctan2(v+.1,u-.12);rr=np.hypot(u-.12,v+.1) # somebody has spun something over it
-    for i in range(9):web=np.maximum(web,np.exp(-(np.abs(np.sin((an-i*np.pi/9+.2)))*rr/.006)**2)*(rr<.62))
-    for i in range(1,8):web=np.maximum(web,np.exp(-((rr*(1+.05*np.cos(an*18))-i*.078)/.005)**2)*.8)
-    c=np.clip(c-.22*web*disc,0,1);halo=np.clip(1-r,0,1)**2.6*.55*(1-disc);al=np.clip(disc+halo,0,1);C=np.stack([c*disc+(1-disc)*.80,c*disc*1.0+(1-disc)*.90,c*disc*.97+(1-disc)*1.0],-1);return np.dstack([np.clip(C,0,1),al])
+    c=np.clip(c,0,1);halo=np.clip(1-r,0,1)**2.6*.55*(1-disc);al=np.clip(disc+halo,0,1);C=np.stack([c*disc+(1-disc)*.80,c*disc*1.0+(1-disc)*.90,c*disc*.97+(1-disc)*1.0],-1);return np.dstack([np.clip(C,0,1),al])
 def glow(n=256):
     yy,xx=np.mgrid[0:n,0:n];r=np.hypot(xx-n/2+.5,yy-n/2+.5)/(n/2);core=np.clip((.085-r)*60,0,1);h=np.clip(1-r,0,1)**3.2*.62+np.exp(-(r/.16)**2)*.5;return np.dstack([np.ones((n,n,3)),np.clip(core+h,0,1)])
 def night(w=2048,h=1024):

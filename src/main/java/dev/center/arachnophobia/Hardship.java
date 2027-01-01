@@ -36,10 +36,10 @@ public final class Hardship {
 	private static final java.util.Map<MobEntity, float[]> LOST = new java.util.WeakHashMap<>();
 	/** No single blow ends a fight: four for the small, seven for the strong. A lord loses so much in a second and no more, whoever and however many strike him: about a minute for the lesser, a minute and a half for the great. */
 	public static float cap(MobEntity e, ServerWorld w, DamageSource source, float amount) {
-		int rule = w.getGameRules().getInt(RULE); if (rule <= 0 || amount > 1e5f || source.getAttacker() == null || !foe(e)) return amount; float max = e.getMaxHealth(), ease = Math.max(1, 100f / rule);
-		if (!boss(e)) return source.getAttacker() instanceof PlayerEntity ? Math.min(amount, Math.max(max * (max > 110 ? .14f : .27f) * ease, 6)) : amount;
-		if (source.getAttacker() instanceof MobEntity by && !(by instanceof Tamed t && t.owner() != null) && !boss(by) && !(by instanceof Critter c && c.species.golem())) amount *= .3f; // ants do not bring down a lord
-		float pace = max * (e instanceof SpiderMob ? .011f : .016f) * ease, room = max * .05f * ease; float[] l = LOST.computeIfAbsent(e, k -> new float[2]); float now = w.getTime() % 1_000_000; if (now < l[1]) l[1] = now; l[0] = Math.max(0, l[0] - (now - l[1]) / 20 * pace); l[1] = now;
+		int rule = w.getGameRules().getInt(RULE); if (rule <= 0 || amount > 1e5f || source.getAttacker() == null) return amount; boolean golem = e instanceof Critter g && g.species.golem(); if (!golem && !foe(e)) return amount; float max = e.getMaxHealth(), ease = Math.max(1, 100f / rule);
+		if (!boss(e) && !golem) return source.getAttacker() instanceof PlayerEntity ? Math.min(amount, Math.max(max * (max > 110 ? .14f : .27f) * ease, 6)) : amount;
+		if (!golem && source.getAttacker() instanceof MobEntity by && !(by instanceof Tamed t && t.owner() != null) && !boss(by) && !(by instanceof Critter c && c.species.golem())) amount *= .3f; // ants do not bring down a lord
+		float pace = max * (golem ? .03f : e instanceof SpiderMob ? .011f : .016f) * ease, room = max * .05f * ease; float[] l = LOST.computeIfAbsent(e, k -> new float[2]); float now = w.getTime() % 1_000_000; if (now < l[1]) l[1] = now; l[0] = Math.max(0, l[0] - (now - l[1]) / 20 * pace); l[1] = now;
 		float hit = Math.min(amount, Math.max(room - l[0], max * .0012f)); l[0] += hit; return hit;
 	}
 }
