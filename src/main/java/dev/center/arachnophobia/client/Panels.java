@@ -82,10 +82,10 @@ final class Panels {
 	/** Left the list, right the chosen thing turning in the light, below it the price. */
 	private static final class Forge extends HandledScreen<Bench.Forge> {
 		private static final int COLS = 5, ROWS = 6;
-		private int chosen, top; private ButtonWidget make;
+		private int chosen, top; private ArachnoMenu.Plate make;
 		Forge(Bench.Forge h, PlayerInventory inv, Text title) { super(h, inv, title); backgroundWidth = 256; backgroundHeight = 224; titleX = 10; titleY = 7; playerInventoryTitleX = 48; playerInventoryTitleY = 131; }
 		@Override protected void init() {
-			super.init(); make = addDrawableChild(ButtonWidget.builder(say("make"), b -> client.interactionManager.clickButton(handler.syncId, chosen)).dimensions(x + 172, y + 108, 74, 18).build());
+			super.init(); make = addDrawableChild(new ArachnoMenu.Plate(x + 172, y + 108, 74, 18, say("make"), null, () -> client.interactionManager.clickButton(handler.syncId, chosen)));
 		}
 		private int rows() { return (Bench.JOBS.size() + COLS - 1) / COLS; }
 		@Override protected void drawBackground(DrawContext d, float delta, int mx, int my) {

@@ -86,7 +86,7 @@ public class ArachnoMenu extends TitleScreen {
 		protected void renderWidget(DrawContext c, int mouseX, int mouseY, float delta) {
 			boolean on = isSelected(); int x = getX(), y = getY(), w = getWidth(), h = getHeight(), tx; var font = MinecraftClient.getInstance().textRenderer; c.drawGuiTexture(RenderLayer::getGuiTextured, on ? LIT : PLATE, x, y, w, h);
 			if (!icon.isEmpty()) { c.drawItem(icon, x + 6, y + (h - 16) / 2); tx = x + 26; } else tx = x + (w - font.getWidth(getMessage())) / 2;
-			c.drawText(font, getMessage(), tx, y + (h - 8) / 2, on ? 0xFFFFFFFF : TEXT, true);
+			c.drawText(font, getMessage(), tx, y + (h - 8) / 2, !active ? 0xFF9A8468 : on ? 0xFFFFFFFF : TEXT, true); if (!active) c.fill(x + 2, y + 2, x + w - 2, y + h - 2, 0x60100A08);
 		}
 	}
 

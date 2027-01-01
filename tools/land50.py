@@ -15,6 +15,7 @@ def merge(into,w,place):
 # the farthest two places reach towards each other is 170 blocks, aprons included: 11 chunks apart at the least
 d=merge('hamlets',dict(courts=9,small_courts=9,wild_courts=5,outposts=4,black_keep=2,realms=10),dict(spacing=15,separation=10))
 merge('ember_catacombs',dict(hell_courts=1),dict(spacing=17,separation=10))
+merge('void_halls',dict(end_courts=2),dict(spacing=16,separation=9))
 c=rd('catacombs');c['placement'].update(spacing=20,separation=11,exclusion_zone={'other_set':N+'hamlets','chunk_count':5});wr('catacombs',c)
 sets={f[:-5] for f in os.listdir(P)};seen=[]
 for s in sorted(sets):

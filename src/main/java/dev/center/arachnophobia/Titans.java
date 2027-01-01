@@ -128,7 +128,7 @@ public final class Titans {
 		arrive(w, c, "message.arachnophobia_nightmare.titan.raid"); w.playSound(null, at, SoundEvents.EVENT_RAID_HORN.value(), SoundCategory.HOSTILE, 60, .7f); return true;
 	}
 	private static void arrive(ServerWorld w, Critter c, String say) {
-		Fx.at(w, Fx.Kind.PILLAR, c.tone(), c.getPos(), 2.6, 40); Fx.at(w, Fx.Kind.RING, c.tone(), c.getPos(), 14, 26); w.playSound(null, c.getBlockPos(), Arachnophobia.sound("roar_" + c.species.voice()), SoundCategory.HOSTILE, 5, .7f);
+		Fx.at(w, Fx.Kind.PILLAR, c.tone(), c.getPos(), 2.6, 40); Fx.at(w, Fx.Kind.RING, c.tone(), c.getPos(), 14, 26); w.playSound(null, c.getBlockPos(), Arachnophobia.sound("roar_" + c.species.id()), SoundCategory.HOSTILE, 5, .7f);
 		for (ServerPlayerEntity p : w.getPlayers(p -> p.squaredDistanceTo(c) < 96 * 96)) { p.sendMessage(Text.translatable(say, c.getDisplayName()).formatted(Formatting.DARK_RED, Formatting.BOLD), true); Net.send(p, new Net.Shake(c.getX(), c.getY(), c.getZ(), 1)); }
 	}
 

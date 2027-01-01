@@ -96,7 +96,8 @@ public class Brute extends Critter {
 	private boolean leaves() { return seen == 0 && getCommandTags().contains(WANDERER); }
 	@Override public boolean isPersistent() { return !leaves() && super.isPersistent(); }
 	@Override public boolean canImmediatelyDespawn(double d) { return leaves(); }
-	private boolean meat(LivingEntity e) { return e != this && e.isAlive() && !e.getCommandTags().contains(RETINUE) && !(e instanceof SpiderMob) && !(e instanceof Critter c && (c.species.hostile || c.species.goblin() && species == Species.GOBLINSHAMAN)) && !(e instanceof PlayerEntity p && (p.isCreative() || p.isSpectator())); }
+	private boolean heavenly() { return species == Species.MUTANTANGEL || species == Species.ARCHANGEL || species == Species.SERAPH || species == Species.SKYLORD; }
+	private boolean meat(LivingEntity e) { return e != this && e.isAlive() && !e.getCommandTags().contains(RETINUE) && !(e instanceof SpiderMob) && !(e instanceof Critter c && (c.species.hostile || c.species.goblin() && species == Species.GOBLINSHAMAN || c.species.angel() && heavenly())) && !(e instanceof PlayerEntity p && (p.isCreative() || p.isSpectator())); }
 	private void shatter(ServerWorld w) { Fx.at(w, Fx.Kind.BURST, tone(), Fx.middle(this), 3, 14); Fx.at(w, Fx.Kind.SHARDS, tone(), getPos(), 1.6, 14); playSound(SoundEvents.BLOCK_GLASS_BREAK, 1.6f, .8f); discard(); }
 	/** Where something is about to land: x, y, z, ticks left. */
 	private final List<double[]> falls = new java.util.ArrayList<>();
@@ -153,7 +154,7 @@ public class Brute extends Critter {
 			i.remove(); int how = f.length > 5 ? (int) f[5] : 0; if (how == 0) Fx.at(world, Fx.Kind.BURST, tone(), new Vec3d(f[0], f[1] + .6, f[2]), 3, 14); else Fx.at(world, how == 1 ? Fx.Kind.PILLAR : Fx.Kind.SHARDS, tone(), new Vec3d(f[0], f[1], f[2]), how == 1 ? 1 : 1.8, 16); Fx.at(world, Fx.Kind.CRACK, tone(), new Vec3d(f[0], f[1], f[2]), 2.2, 60); world.playSound(null, f[0], f[1], f[2], SoundEvents.ENTITY_GENERIC_EXPLODE.value(), net.minecraft.sound.SoundCategory.HOSTILE, 1.1f, 1.1f);
 			if (how == 3) { sprout(world, f[0], f[1], f[2]); }
 			if (how == 4) { world.spawnParticles(ParticleTypes.SPLASH, f[0], f[1] + .3, f[2], 120, 1.6, .6, 1.6, .4); world.spawnParticles(ParticleTypes.CLOUD, f[0], f[1] + .4, f[2], 20, 1.2, .3, 1.2, .1); shake(world, .9f); }
-			for (LivingEntity e : world.getEntitiesByClass(LivingEntity.class, new net.minecraft.util.math.Box(f[0] - 2.6, f[1] - 1, f[2] - 2.6, f[0] + 2.6, f[1] + 2.5, f[2] + 2.6), e -> e != this && !(e instanceof Critter c && (c.species.hostile || c.species.goblin() && species == Species.GOBLINSHAMAN)) && !(e instanceof SpiderMob))) { hit(world, e, .9f); if (how == 4) { push(e, .3, 1.05); continue; } if (how == 5) { e.addStatusEffect(new StatusEffectInstance(StatusEffects.LEVITATION, 26, 3), this); e.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 50, 2), this); Fx.at(world, Fx.Kind.THREAD, tone(), Fx.middle(e).add(0, 9, 0), Fx.middle(e), .16, 26); world.playSound(null, e.getBlockPos(), SoundEvents.BLOCK_CHAIN_PLACE, net.minecraft.sound.SoundCategory.HOSTILE, 2, .5f); continue; } if (how == 2) { e.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 60, 5), this); continue; } if (tone() == Fx.CINDER) e.setOnFireFor(4); push(e, .5, .4); }
+			for (LivingEntity e : world.getEntitiesByClass(LivingEntity.class, new net.minecraft.util.math.Box(f[0] - 2.6, f[1] - 1, f[2] - 2.6, f[0] + 2.6, f[1] + 2.5, f[2] + 2.6), e -> e != this && !(e instanceof Critter c && (c.species.hostile || c.species.goblin() && species == Species.GOBLINSHAMAN || c.species.angel() && heavenly())) && !(e instanceof SpiderMob))) { hit(world, e, .9f); if (how == 4) { push(e, .3, 1.05); continue; } if (how == 5) { e.addStatusEffect(new StatusEffectInstance(StatusEffects.LEVITATION, 26, 3), this); e.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 50, 2), this); Fx.at(world, Fx.Kind.THREAD, tone(), Fx.middle(e).add(0, 9, 0), Fx.middle(e), .16, 26); world.playSound(null, e.getBlockPos(), SoundEvents.BLOCK_CHAIN_PLACE, net.minecraft.sound.SoundCategory.HOSTILE, 2, .5f); continue; } if (how == 2) { e.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 60, 5), this); continue; } if (tone() == Fx.CINDER) e.setOnFireFor(4); push(e, .5, .4); }
 		}
 		if (species == Species.PROGENITOR) { // at two thirds and one third it feeds from its hearts until they are torn out
 			float part = getHealth() / getMaxHealth(); if (phase < 1 && part < .66f || phase < 2 && part < .33f) { phase++; Womb.hearts(world, true); Fx.at(world, Fx.Kind.RUNE, tone(), getPos(), 9, 40); shake(world, 1); playSound(roar(), 4, .6f); for (ServerPlayerEntity p : world.getPlayers(p -> p.squaredDistanceTo(this) < 4096)) p.sendMessage(net.minecraft.text.Text.translatable("message.arachnophobia_nightmare.womb.hearts").formatted(net.minecraft.util.Formatting.RED), true); }
@@ -252,6 +253,24 @@ public class Brute extends Critter {
 		WORN.put(Species.SERAPH, worn("wh0", "", a.apply(Act.HOURS), no));
 		WORN.put(Species.SKYLORD, worn("paL paR su", "grip", a.apply(Act.HOURS), a.apply(Act.BEAM)));
 		WORN.put(Species.ISLEKAIJU, worn("ship", "", a.apply(Act.METEOR), no));
+		WORN.put(Species.MUTANTZOMBIE, worn("brL fxL brR fxR", "", no, no));
+		WORN.put(Species.MUTANTENDER, worn("hnL hnL1 hnL2 hnR hnR1 hnR2", "armL2 foreL2 handL2 armR2 foreR2 handR2", no, a.apply(Act.BEAM)));
+		WORN.put(Species.SNOWAPE, worn("bd0 bd1 bd2 bd3 bd4", "", no, no));
+		WORN.put(Species.ABYSSLORD, worn("paL pc0L pc1L pc2L pc3L paR pc0R pc1R pc2R pc3R", "", a.apply(Act.VORTEX), no));
+		WORN.put(Species.ENDDRAGON, worn("hoL0 hoL1 hoL2 hoL3 hoL4 hoR0 hoR1 hoR2 hoR3 hoR4", "", a.apply(Act.METEOR), no));
+		WORN.put(Species.GRAVEWARDEN, worn("antL ant2L ant3L atL abL acL adL aeL antR ant2R ant3R atR abR acR adR aeR", "", a.apply(Act.SPIKES), no));
+		WORN.put(Species.TIDELORD, worn("cr0 cr1 cr2 cr3", "oarL oarR", a.apply(Act.VORTEX), a.apply(Act.CHARGE)));
+		WORN.put(Species.SWARMQUEEN, worn("antL antR", "hindL hindR", a.apply(Act.SUMMON), a.apply(Act.CHARGE)));
+		WORN.put(Species.MOTHQUEEN, worn("antL antR", "hindL tr0 tr0b hindR tr1 tr1b", a.apply(Act.SUMMON), a.apply(Act.DUST)));
+		WORN.put(Species.SKYQUEEN, worn("gem", "streamL streamR", a.apply(Act.VORTEX), no));
+		WORN.put(Species.TITANOBOA, worn("hornL hornR", "fangL fangR", no, a.apply(Act.SPIT)));
+		WORN.put(Species.TYRANT_REX, worn("cl0 nc0 nc1 nc2 nc3", "", no, no));
+		WORN.put(Species.MEGALODON, worn("", "fin", no, a.apply(Act.RAM)));
+		WORN.put(Species.PROGENITOR, worn("rgL0 rgL1 rgL2 rgR0 rgR1 rgR2", "", a.apply(Act.METEOR), no));
+		WORN.put(Species.ROTTREE, worn("b0 b01 b02 b1 b11 b12 b2 b21 b22 b3 b31 b4 b41 nr", "", a.apply(Act.SUMMON), no));
+		WORN.put(Species.ELDERPEDE, worn("", "jawL jawR", no, a.apply(Act.SPIKES)));
+		WORN.put(Species.FATEWEAVER, worn("", "asL asfL asR asfR", no, no));
+		WORN.put(Species.DREAMFLOWER, worn("pa0 pb0 pc0 pd0 pa2 pb2 pc2 pd2 pa4 pb4 pc4 pd4 pa6 pb6 pc6 pd6", "", a.apply(Act.DUST), no));
 		WORN.put(Species.VOIDHERALD, worn("ring0 ring1 ring2 spL spR", "orb", no, a.apply(Act.BEAM)));
 	}
 	/** Parts of the model that come off: first those of the armour, then those of the weapon. */
@@ -541,7 +560,7 @@ public class Brute extends Critter {
 
 	private boolean chained;
 	private static boolean blow(Act a) { return a == Act.ARC || a == Act.SLAM || a == Act.SPIN; }
-	private List<LivingEntity> near(ServerWorld world, double r) { return world.getEntitiesByClass(LivingEntity.class, getBoundingBox().expand(r, 2.5, r), e -> e != this && e.isAlive() && !e.getCommandTags().contains(RETINUE) && !(e instanceof SpiderMob) && !(e instanceof Critter c && (c.species.hostile || c.species.goblin() && species == Species.GOBLINSHAMAN)) && !(e instanceof PlayerEntity p && (p.isCreative() || p.isSpectator())) && distanceTo(e) - e.getWidth() * .5 < r + getWidth() * .5); }
+	private List<LivingEntity> near(ServerWorld world, double r) { return world.getEntitiesByClass(LivingEntity.class, getBoundingBox().expand(r, 2.5, r), e -> e != this && e.isAlive() && !e.getCommandTags().contains(RETINUE) && !(e instanceof SpiderMob) && !(e instanceof Critter c && (c.species.hostile || c.species.goblin() && species == Species.GOBLINSHAMAN || c.species.angel() && heavenly())) && !(e instanceof PlayerEntity p && (p.isCreative() || p.isSpectator())) && distanceTo(e) - e.getWidth() * .5 < r + getWidth() * .5); }
 	private boolean facing(LivingEntity e, double cos) { double a = Math.toRadians(getYaw()); return flat(e.getPos().subtract(getPos())).dotProduct(new Vec3d(-Math.sin(a), 0, Math.cos(a))) > cos; }
 	private void hit(ServerWorld world, LivingEntity e, float power) { missed = 0; if (chain > 0) power *= .8f; e.damage(world, getDamageSources().mobAttack(this), (float) (species.damage * power * (enraged ? 1.15 : 1) * Lords.wrath(this))); }
 	private void push(LivingEntity e, double far, double up) { Vec3d d = flat(e.getPos().subtract(getPos())); e.addVelocity(d.x * far, up, d.z * far); e.velocityModified = true; }
