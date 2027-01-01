@@ -1,11 +1,11 @@
 """2.5: how tall each one stands in the game. Drawn size is game size; only the kings are raised, so that each towers over his own."""
 import sys,numpy as np
-import king40,zombie28,beasts,lords27,lords27e,lords27h,lords27k,lords27m,lords27n,lords27o,lords27p,lords27q,lords27r
+import king40,giant42,convict32,beasts,lords27,lords27e,lords27h,lords27k,lords27m,lords27n,lords27o,lords27p,lords27q,lords27r
 from king40 import MOB,fk
-SIZE=dict(zs2=1.28) # the factor for Species.size(...); everyone else stands as drawn
+SIZE=dict(zs2=1.28,stockgiant=1.3) # the factor for Species.size(...); everyone else stands as drawn
 # the user's own fifteen and the mutants he accepted; the seven extra lords (beast, father, volcano, tomb, ooze, knights A and B) are out
-WHO=[[('zn2','Колосс',zombie28.y2),('zs1','Мутант-скелет',king40.skeleton2),('zs2','Король скелетов',king40.king)],
- [('knightC','Змей',lords27k.k3),('sunknight27','Великий рыцарь',lords27q.knight4),('stockgiant','Великан в колодках',lords27e.g_stocks),('graveking27','Король могил',lords27n.grave2),('scarablord27','Скарабей',lords27r.scarab4)],
+WHO=[[('zq2','Мутант-зомби',convict32.q6),('zs1','Мутант-скелет',king40.skeleton2),('zs2','Король скелетов',king40.king)],
+ [('knightC','Змей',lords27k.k3),('sunknight27','Великий рыцарь',lords27q.knight4),('stockgiant','Великан в колодках',giant42.giant),('graveking27','Король могил',lords27n.grave2),('scarablord27','Скарабей',lords27r.scarab4)],
  [('idol27','Золотолицый',lords27m.idol),('starkeeper27','Хранитель башни',lords27o.star),('ghostridden27','Одержимый ведьмак',lords27o.ridden),('goblinshaman27','Гоблин-шаман',lords27p.goblin),('dreamflower27','Цветок кошмаров',lords27o.flower2)],
  [('snowape27','Снежная обезьяна',lords27r.ape4),('hollowsnowman27','Снеговик',lords27n.snow2),('rubyrose','Алый краб',lords27h.ruby2),('diamondcrab','Алмазный краб',lords27h.dia2),('pyritecrab27','Золотой краб',lords27q.hoard)]]
 def tall(n):
