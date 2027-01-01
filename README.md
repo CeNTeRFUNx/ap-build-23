@@ -1,4 +1,8 @@
-# Centraria 2.3.0 (Fabric 1.21.4)
+# Centraria 2.3.1 (Fabric 1.21.4)
+
+## 2.3.1
+
+- Faster: only the boxes that shine are drawn a second time, far creatures leave out what nobody could see.
 
 ## 2.3.0
 

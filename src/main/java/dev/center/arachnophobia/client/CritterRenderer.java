@@ -76,7 +76,7 @@ public class CritterRenderer extends MobEntityRenderer<Critter, CritterRenderer.
 			Map<String, ModelPart> parts = new HashMap<>();
 			parts.put("", TexturedModelData.of(data, o.get("tw").getAsInt(), o.get("th").getAsInt()).createModel());
 			parent.forEach((name, up) -> parts.put(name, parts.get(up).getChild(name)));
-			return new Model(parts, o, species);
+			Model m = new Model(parts, o, species); m.lamps(context, o, Arachnophobia.id("textures/entity/fauna/" + of + "_glow.png")); return m;
 		} catch (IOException e) { throw new IllegalStateException("Cannot read " + file, e); }
 	}
 	private static float f(JsonArray a, int i) { return a.get(i).getAsFloat(); }
@@ -301,6 +301,30 @@ public class CritterRenderer extends MobEntityRenderer<Critter, CritterRenderer.
 		private final Map<String, java.util.List<ModelPart>> chains = new HashMap<>();
 		/** From the root down to the part, null: there is no such part. */
 		java.util.List<ModelPart> chain(String n) { return chains.get(n); }
+		/** The few boxes that shine, each with the way to it: one in twenty, the others need no second coat. */
+		private record Lamp(ModelPart[] way, ModelPart.Cuboid[] boxes) { }
+		private Lamp[] lamps = {};
+		private void lamps(EntityRendererFactory.Context context, JsonObject o, Identifier picture) throws IOException {
+			var found = context.getResourceManager().getResource(picture); if (found.isEmpty()) return; java.util.List<Lamp> all = new java.util.ArrayList<>();
+			try (java.io.InputStream in = found.get().getInputStream(); net.minecraft.client.texture.NativeImage im = net.minecraft.client.texture.NativeImage.read(in)) {
+				float k = im.getWidth() / (float) o.get("tw").getAsInt();
+				for (JsonElement e : o.getAsJsonArray("parts")) {
+					JsonArray q = e.getAsJsonObject().getAsJsonArray("boxes"); java.util.Set<Integer> lit = new java.util.HashSet<>();
+					for (int i = 0; i < q.size(); i++) {
+						JsonObject b = q.get(i).getAsJsonObject(); JsonArray c = b.getAsJsonArray("box"), uv = b.getAsJsonArray("uv"); int fine = b.has("k") ? b.get("k").getAsInt() : 1, w = (int) Math.ceil(f(c, 3) - 1e-4) * fine, h = (int) Math.ceil(f(c, 4) - 1e-4) * fine, d = (int) Math.ceil(f(c, 5) - 1e-4) * fine;
+						int x0 = (int) (uv.get(0).getAsInt() * k), y0 = (int) (uv.get(1).getAsInt() * k), x1 = Math.min(im.getWidth(), (int) Math.ceil((uv.get(0).getAsInt() + 2 * d + 2 * w) * k)), y1 = Math.min(im.getHeight(), (int) Math.ceil((uv.get(1).getAsInt() + d + h) * k));
+						for (int y = y0; y < y1 && !lit.contains(i); y++) for (int x = x0; x < x1; x++) { int a = im.getColorArgb(x, y); if (a >>> 24 > 0 && (a & 0xFFFFFF) != 0) { lit.add(i); break; } }
+					}
+					if (lit.isEmpty()) continue; String n = e.getAsJsonObject().get("name").getAsString(); java.util.List<ModelPart.Cuboid> l = new java.util.ArrayList<>(); parts.get(n).forEachCuboid(new MatrixStack(), (at, path, i, c) -> { if (path.isEmpty() && lit.contains(i)) l.add(c); });
+					all.add(new Lamp(chain(n).toArray(new ModelPart[0]), l.toArray(new ModelPart.Cuboid[0])));
+				}
+			}
+			lamps = all.toArray(new Lamp[0]);
+		}
+		void shine(MatrixStack m, net.minecraft.client.render.VertexConsumer v, int light, int overlay) {
+			next: for (Lamp l : lamps) { for (ModelPart p : l.way) if (!p.visible) continue next; if (l.way[l.way.length - 1].hidden) continue; m.push(); for (ModelPart p : l.way) p.rotate(m); for (ModelPart.Cuboid c : l.boxes) c.renderCuboid(m.peek(), v, light, overlay, -1); m.pop(); }
+		}
+		boolean shines() { return lamps.length > 0; }
 		/** One sinusoid on one axis of one part: 0-2 pitch yaw roll, 3-5 x y z. */
 		private record Wave(ModelPart part, int axis, float amp, float freq, float phase) {
 			void add(float t, float k) {
@@ -468,7 +492,7 @@ public class CritterRenderer extends MobEntityRenderer<Critter, CritterRenderer.
 				for (Map.Entry<String, ModelPart> e : parts.entrySet()) { if (e.getKey().isEmpty()) continue; float[] big = {0}; e.getValue().forEachCuboid(m, (at, path, i, c) -> { if (path.isEmpty()) { float a = c.maxX - c.minX, b = c.maxY - c.minY, d = c.maxZ - c.minZ, most = Math.max(a, Math.max(b, d)), least = Math.min(a, Math.min(b, d)), mid = a + b + d - most - least; big[0] = Math.max(big[0], (float) Math.sqrt(most * Math.max(mid, .2f))); } }); if (big[0] > 0 && big[0] < 6) { l.add(e.getValue()); z.add(big[0] / 16); } }
 				crumbs = l.toArray(new ModelPart[0]); sizes = new float[crumbs.length]; for (int i = 0; i < sizes.length; i++) sizes[i] = z.get(i);
 			}
-			double far = Math.sqrt(s.squaredDistanceToCamera); float see = far < 14 ? 0 : (float) far * .0052f / Math.max(.5f, s.baseScale); for (int i = 0; i < crumbs.length; i++) crumbs[i].hidden = sizes[i] < see;
+			double far = Math.sqrt(s.squaredDistanceToCamera); float see = far < 14 ? 0 : (float) (far - 8) * .0085f / Math.max(.5f, s.baseScale); for (int i = 0; i < crumbs.length; i++) crumbs[i].hidden = sizes[i] < see;
 		}
 
 		@Override
@@ -536,6 +560,6 @@ public class CritterRenderer extends MobEntityRenderer<Critter, CritterRenderer.
 	private static class Glow extends FeatureRenderer<State, Model> {
 		private final RenderLayer[] layer;
 		Glow(FeatureRendererContext<State, Model> context, RenderLayer[] layer) { super(context); this.layer = layer; }
-		@Override public void render(MatrixStack matrices, VertexConsumerProvider consumers, int light, State state, float yaw, float pitch) { if (!state.invisible && state.deathTime == 0) getContextModel().render(matrices, consumers.getBuffer(layer[state.breed]), 15728640, OverlayTexture.DEFAULT_UV); }
+		@Override public void render(MatrixStack matrices, VertexConsumerProvider consumers, int light, State state, float yaw, float pitch) { if (!state.invisible && state.deathTime == 0 && getContextModel().shines()) getContextModel().shine(matrices, consumers.getBuffer(layer[state.breed]), 15728640, OverlayTexture.DEFAULT_UV); }
 	}
 }
