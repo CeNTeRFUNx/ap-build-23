@@ -97,7 +97,7 @@ COURT=dict(sand=('Мёртвый город Скарабея','The Dead City of 
  ice=('Ледяное ущелье','The Gorge of Ice','snowy_plains snowy_taiga ice_spikes grove snowy_slopes','courts',0,1),flower=('Стеклянный сад','The Glasshouse','flower_forest forest plains meadow sunflower_plains cherry_grove','courts',0,1),
  snow=('Брошенный каток','The Forsaken Rink','snowy_plains snowy_taiga ice_spikes grove','small_courts',0,1),stocks=('Разбитый острог','The Broken Gaol','plains forest taiga birch_forest savanna windswept_hills','small_courts',0,1),
  forge=('Горнило короля ифритов','The Forge of the Blaze King','nether_wastes basalt_deltas crimson_forest warped_forest soul_sand_valley','hell_courts',34,0),hell=('Девятый круг','The Ninth Ring','nether_wastes crimson_forest soul_sand_valley','hell_courts',58,0),
- creeper=('Пороховой карьер','The Powder Quarry','windswept_hills savanna_plateau windswept_savanna wooded_badlands plains forest birch_forest','courts',0,1),crab=('Отмель трёх крабов','The Shoal of Three Crabs','beach stony_shore','courts',0,1),wyrm=('Змеиный пик','The Serpent Peak','windswept_gravelly_hills windswept_hills windswept_forest stony_peaks savanna savanna_plateau badlands taiga','courts',0,1),
+ creeper=('Пороховой карьер','The Powder Quarry','windswept_hills savanna_plateau windswept_savanna wooded_badlands plains forest birch_forest','courts',0,1),crab=('Отмель трёх крабов','The Shoal of Three Crabs','beach snowy_beach','courts',0,1),wyrm=('Змеиный пик','The Serpent Peak','windswept_gravelly_hills windswept_hills windswept_forest stony_peaks savanna savanna_plateau badlands taiga','courts',0,1),
  piglin=('Пиршественный зал','The Feast Hall','crimson_forest nether_wastes basalt_deltas','hell_courts',40,0),ender=('Расколотое кольцо','The Broken Ring','end_highlands end_midlands small_end_islands end_barrens','end_courts',0,1),
  heaven=('Небесный остров','The Isle of Heaven','plains sunflower_plains meadow forest flower_forest birch_forest savanna cherry_grove taiga snowy_plains','sky_courts',190,0))
 SETS=dict(courts=(22,9,91300725,'hamlets'),small_courts=(18,7,91300726,'courts'),hell_courts=(20,9,91300727,None),end_courts=(20,9,91300728,None),sky_courts=(40,16,91300729,None))
@@ -119,7 +119,7 @@ BOOK[3].insert(BOOK[3].index(None)+1,PAGE2)
 FOLK=dict(goblinguard=('Гоблин-страж','Goblin Guard'),goblinhunter=('Гоблин-охотник','Goblin Hunter'),goblincook=('Гоблин-повар','Goblin Cook'),goblinelder=('Старый гоблин','Goblin Elder'),goblincub=('Гоблинёнок','Goblin Cub'),angelguard=('Страж небес','Guard of Heaven'),angel=('Ангел','Angel'),cherub=('Херувим','Cherub'))
 def courts():
     for n,(_,_,b,_,y,land) in COURT.items():
-        d={'type':N('colossus'),'biomes':'#'+N(f'has_structure/court_{n}'),'step':'top_layer_modification','spawn_overrides':{},'terrain_adaptation':'beard_thin' if land else 'none','shape':f'court_{n}'}
+        d={'type':N('colossus'),'biomes':'#'+N(f'has_structure/court_{n}'),'step':'top_layer_modification','spawn_overrides':{'monster':{'bounding_box':'piece','spawns':[]}},'terrain_adaptation':'beard_thin' if land else 'none','shape':f'court_{n}'}
         if y:d['y']=y
         J(D+f'worldgen/structure/court_{n}.json',d);J(D+f'tags/worldgen/biome/has_structure/court_{n}.json',{'values':[V(x) for x in b.split()]})
     for k,(a,b,z,ex) in SETS.items():
