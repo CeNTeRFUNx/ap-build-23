@@ -181,7 +181,7 @@ public class SpiderMob extends SpiderEntity implements Combat.Limbed, Plague.Hos
 	public int broken() { return dataTracker.get(FLAGS) >> 4 & 3; }
 	private float plate, grip; private boolean desperate;
 	private void bear() {
-		Brute.put(this, EntityAttributes.ARMOR, (broken() & Brute.PLATE) != 0 ? -.85 : 0); Brute.put(this, EntityAttributes.MOVEMENT_SPEED, ((broken() & Brute.PLATE) != 0 ? .12 : 0) + (desperate ? .12 : 0)); Brute.put(this, EntityAttributes.ATTACK_DAMAGE, (broken() & Brute.ARM) != 0 ? -.25 : 0);
+		Brute.put(this, net.minecraft.entity.attribute.EntityAttributes.ARMOR, (broken() & Brute.PLATE) != 0 ? -.85 : 0); Brute.put(this, net.minecraft.entity.attribute.EntityAttributes.MOVEMENT_SPEED, ((broken() & Brute.PLATE) != 0 ? .12 : 0) + (desperate ? .12 : 0)); Brute.put(this, net.minecraft.entity.attribute.EntityAttributes.ATTACK_DAMAGE, (broken() & Brute.ARM) != 0 ? -.25 : 0);
 	}
 	void smash(ServerWorld w, int what) { dataTracker.set(FLAGS, (byte) (dataTracker.get(FLAGS) | what << 4)); bear(); end(); skillCooldown = Math.max(skillCooldown, 50); shake(w, .8f); Brute.shatter(this, w, what, Fx.GOLD); }
 	@Override protected void applyDamage(ServerWorld w, DamageSource source, float amount) {
