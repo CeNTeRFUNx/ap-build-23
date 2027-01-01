@@ -1,4 +1,10 @@
-# Centraria 2.4.0 (Fabric 1.21.4)
+# Centraria 2.4.1 (Fabric 1.21.4)
+
+## 2.4.1
+
+- The seventeen great lords come apart as well: armour, horns, the sword of the Bone King, one head of the Twin. Without them they lose moves. Under a fifth of their health they despair.
+- Every lord has a prize of his own, enchanted; every piece broken off adds one more.
+- The first lords hit weaker: two or three blows in iron instead of one or two. Numbers are in BALANCE.md.
 
 ## 2.4.0
 
