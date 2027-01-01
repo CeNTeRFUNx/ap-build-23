@@ -187,7 +187,7 @@ public class SpiderMob extends SpiderEntity implements Combat.Limbed, Plague.Hos
 	@Override protected void applyDamage(ServerWorld w, DamageSource source, float amount) {
 		float had = getHealth(); super.applyDamage(w, source, amount); float lost = had - getHealth(); Shed g = SHED.get(kind); if (lost <= 0 || g == null || !isAlive() || isTame() || !(source.getAttacker() instanceof LivingEntity by)) return;
 		if (by.getMainHandStack().getItem() instanceof net.minecraft.item.AxeItem) lost *= 1.6f; if (by instanceof PlayerEntity p && Vigor.heavy(p)) lost *= 1.5f;
-		if (!g.arm.isEmpty() && (broken() & Brute.ARM) == 0 && skill != null && skillTick <= skill.warn) { grip += lost; if (grip > getMaxHealth() * .07f) smash(w, Brute.ARM); }
+		if (!g.arm.isEmpty() && (broken() & Brute.ARM) == 0 && (skill != null || strikeCooldown > 12)) { grip += lost; if (grip > getMaxHealth() * .08f) smash(w, Brute.ARM); }
 		else if ((broken() & Brute.PLATE) == 0) { plate += lost; if (plate > getMaxHealth() * .24f) smash(w, Brute.PLATE); }
 	}
 	/** The last fifth. The Mother has three faces of her own. */
