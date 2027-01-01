@@ -126,7 +126,7 @@ public class CritterRenderer extends MobEntityRenderer<Critter, CritterRenderer.
 		if (Config.I.gibs && !e.gone && e.deathTime >= (e.staged() ? Critter.SCENE - 4 : scene(e) ? 92 : 1) && e.getWorld() instanceof net.minecraft.client.world.ClientWorld) { e.gone = true; s.shatter = true; remains(e); }
 		else if (e.gone) { s.invisible = true; s.invisibleToPlayer = true; s.gone = true; }
 		if (!(e.clientAnim instanceof Motion)) e.clientAnim = new Motion(e.getId());
-		s.m = (Motion) e.clientAnim; s.m.follow(e, delta, s.squaredDistanceToCamera < 40 * 40); if (e.hasPassengers() && !e.species.exo()) dev.center.arachnophobia.client.Saddle.beast(e, s.m); s.m.walk(getModel().rig, e, delta, s.squaredDistanceToCamera < 40 * 40, s.hang); shape(e, s);
+		s.m = (Motion) e.clientAnim; s.m.follow(e, delta, s.squaredDistanceToCamera < 40 * 40); if (e.hasPassengers() && !e.species.exo()) dev.center.arachnophobia.client.Saddle.beast(e, s.m); s.m.pace(getModel(), e, delta, s.hang); s.m.walk(getModel().rig, e, delta, s.squaredDistanceToCamera < 40 * 40, s.hang); shape(e, s);
 	}
 
 	/** Every box of the model where it is drawn, for whoever takes aim at it. */
@@ -219,7 +219,16 @@ public class CritterRenderer extends MobEntityRenderer<Critter, CritterRenderer.
 		private final java.util.Random rnd;
 		private double t = Double.NaN, x, y, z, yaw, vx, vy, vz;
 		double lean, roll, drag, dragV, lift, liftV, squash, squashV, flinch, side = 1, air, slopeP, slopeR, sink, slopePV, slopeRV, carry, carryV, carryTo, pitchTo, rollTo, bent, glance, glanceTo, graze, grazeTo, chew, pace, next = 2;
-		private int hurt; private double felt, stept = Double.NaN; Stride stride;
+		private int hurt; private double felt, stept = Double.NaN; Stride stride; Pace feet;
+		/** Two or four legs: forward is where the body looks, the clock runs by the way that was really made. */
+		void pace(Model q, Critter e, float delta, float hang) {
+			if (q.bones == null) return; if (feet == null) feet = new Pace(q.bones, hind(e.species), e.species == Critter.Species.KANGAROO); if (!feet.walks()) return;
+			double now = (e.age + delta) / 20.0, dt = now - paced; paced = now; boolean stands = (e.isOnGround() || air < .5 && Math.abs(vy) < 6) && !e.species.flies && !(e.isTouchingWater() && !e.isOnGround()) && hang < .1f && bent < .4 && !e.hasVehicle();
+			feet.step(dt, -vx * Math.sin(yaw) + vz * Math.cos(yaw), turned, (size > 0 ? size : e.species.size()) * e.getScale() / 16.0, stands ? 1 - air : 0);
+		}
+		private double paced = Double.NaN, turned;
+		/** A bird's and a hoofed beast's heel points back; whoever is heavy, or stands up like a man, bends his knees forward. */
+		private static int hind(Critter.Species s) { return switch (s) { case ELEPHANT, MAMMOTH, RHINO, HIPPO, GORILLA, MACAQUE, BROWN_BEAR, BLACK_BEAR, WHITE_BEAR, BRACHIOSAURUS, STEGOSAURUS, ANKYLOSAURUS, TRICERATOPS -> -1; case OSTRICH, FLAMINGO, PEAFOWL, PHEASANT, TURKEY -> 1; default -> 0; }; }
 		void walk(Stride.Rig rig, Critter e, float delta, boolean near, float hang) {
 			if (rig.legs.isEmpty() && rig.spine.isEmpty()) return; if (stride == null) stride = new Stride(rig);
 			double now = (e.age + delta) / 20.0, dt = now - stept; stept = now; net.minecraft.util.math.Vec3d p = e.getLerpedPos(delta);
@@ -245,7 +254,7 @@ public class CritterRenderer extends MobEntityRenderer<Critter, CritterRenderer.
 			double fx = -Math.sin(w), fz = Math.cos(w), speed = Math.hypot(vx, vz), acc = ((vx - ox) * fx + (vz - oz) * fz) / dt, turn = Math.IEEEremainder(w - yaw, 2 * Math.PI) / dt, q = Math.min(dt, .03), size = e.species.height;
 			boolean fly = e.species.flies || e.isTouchingWater(), up = !e.isOnGround() && !fly && Math.abs(vy) > 1.2;
 			bent = ease(bent, e.isTight() ? 1 : 0, dt * 7);
-			lean = ease(lean, Math.max(-.22, Math.min(.22, acc * .018)) + (e.wet() && e.isTouchingWater() ? Math.max(-.6, Math.min(.6, -vy * .22)) : fly ? Math.min(.35, speed * .05) : 0), dt * 7);
+			turned = ease(turned, turn, dt * 9); lean = ease(lean, Math.max(-.22, Math.min(.22, acc * .018)) + (e.wet() && e.isTouchingWater() ? Math.max(-.6, Math.min(.6, -vy * .22)) : fly ? Math.min(.35, speed * .05) : 0), dt * 7);
 			roll = ease(roll, Math.max(-.26, Math.min(.26, turn * Math.min(2.5, speed) * (fly ? .06 : .03))), dt * 6);
 			dragV += (-drag * 70 - dragV * 7 - Math.max(-7, Math.min(7, turn)) * 8) * q; drag = Math.max(-.8, Math.min(.8, drag + dragV * q));
 			liftV += (-lift * 80 - liftV * 8 + Math.max(-9, Math.min(9, vy)) * 7) * q; lift = Math.max(-.9, Math.min(.9, lift + liftV * q));
@@ -326,8 +335,9 @@ public class CritterRenderer extends MobEntityRenderer<Critter, CritterRenderer.
 		private final boolean data;
 
 		private final boolean exo; final Stride.Rig rig; private final Map<String, float[]> rest = new HashMap<>(); private final java.util.List<Wave> steps = new java.util.ArrayList<>();
+		final java.util.List<Stride.Part> bones; private float beat = 1; private static final java.util.List<Stride.Part> list = new java.util.ArrayList<>();
 		private static Stride.Rig rig(JsonObject o, Critter.Species species, Map<String, float[]> rest) {
-			java.util.List<Stride.Part> list = new java.util.ArrayList<>();
+			list.clear();
 			for (JsonElement e : o.getAsJsonArray("parts")) {
 				JsonObject p = e.getAsJsonObject(); java.util.List<double[]> boxes = new java.util.ArrayList<>(); JsonArray t = p.getAsJsonArray("pivot"), r = p.getAsJsonArray("rot");
 				for (JsonElement q : p.getAsJsonArray("boxes")) { JsonArray c = q.getAsJsonObject().getAsJsonArray("box"); double[] b = new double[6]; for (int i = 0; i < 6; i++) b[i] = c.get(i).getAsDouble(); boxes.add(b); }
@@ -357,7 +367,7 @@ public class CritterRenderer extends MobEntityRenderer<Critter, CritterRenderer.
 		private static float turned(float a) { return (float) Math.IEEEremainder(a, 2 * Math.PI); }
 
 		Model(Map<String, ModelPart> parts, JsonObject o, Critter.Species species) {
-			super(parts.get("")); exo = species.exo(); rig = rig(o, species, rest);
+			super(parts.get("")); exo = species.exo(); rig = rig(o, species, rest); bones = o.has("idle") && !species.flies ? new java.util.ArrayList<>(list) : null; list.clear();
 			this.parts = parts;
 			for (Map.Entry<String, ModelPart> e : parts.entrySet()) {
 				String n = e.getKey();
@@ -373,6 +383,7 @@ public class CritterRenderer extends MobEntityRenderer<Critter, CritterRenderer.
 			data = o.has("idle");
 			if (!data) return;
 			waves(o.getAsJsonArray("idle"), idle); waves(o.getAsJsonArray("walk"), walk); if (!rig.legs.isEmpty()) { java.util.Set<ModelPart> own = new java.util.HashSet<>(); for (Stride.Rig.Leg l : rig.legs) { own.add(parts.get(l.name)); own.add(parts.get(l.shin)); } for (Wave w : walk) if (own.contains(w.part)) steps.add(w); walk.removeAll(steps); }
+			if (rig.legs.isEmpty() && bones != null && new Pace(bones, 1, false).walks()) { for (Wave w : walk) { if (w.part == parts.get("leg0") && w.axis == 0) beat = w.freq; for (int i = 0; i < 4; i++) if (w.part == parts.get("leg" + i) || w.part == parts.get("shin" + i) || w.part == parts.get("paw" + i)) { steps.add(w); break; } } walk.removeAll(steps); }
 			if (o.has("end")) { JsonObject z = o.getAsJsonObject("end"); for (Map.Entry<String, JsonElement> e : z.getAsJsonObject("tracks").entrySet()) { JsonArray rows = e.getValue().getAsJsonArray(); float[][] keys = new float[rows.size()][]; for (int i = 0; i < keys.length; i++) { JsonArray r = rows.get(i).getAsJsonArray(); keys[i] = new float[8]; for (int j = 0; j < 8; j++) keys[i][j] = f(r, j) * (j > 0 && j < 4 ? MathHelper.RADIANS_PER_DEGREE : 1); } end.add(new Track(part(e.getKey()), keys)); } cues = z.getAsJsonArray("cues"); }
 			for (Map.Entry<String, JsonElement> clip : o.getAsJsonObject("clips").entrySet()) {
 				java.util.List<Track> tracks = new java.util.ArrayList<>();
@@ -388,7 +399,7 @@ public class CritterRenderer extends MobEntityRenderer<Critter, CritterRenderer.
 		private ModelPart part(String name) { ModelPart p = parts.get(name); if (p == null) throw new IllegalStateException("No model part " + name); return p; }
 		private void waves(JsonArray in, java.util.List<Wave> out) { for (JsonElement e : in) { JsonArray a = e.getAsJsonArray(); int axis = a.get(1).getAsInt(); out.add(new Wave(part(a.get(0).getAsString()), axis, f(a, 2) * (axis < 3 ? MathHelper.RADIANS_PER_DEGREE : 1), f(a, 3), f(a, 4))); } }
 
-		private static float m_(State s) { return s.m.stride == null ? 0 : (float) s.m.stride.weight(); }
+		private static float m_(State s) { return s.m.feet != null && s.m.feet.walks() ? (float) s.m.feet.weight() : s.m.stride == null ? 0 : (float) s.m.stride.weight(); }
 		private void animate(State s) {
 			for (java.util.List<Track> c : clips) for (Track t : c) t.part.zScale = 1; for (Track t : end) t.part.xScale = t.part.yScale = t.part.zScale = 1;
 			if (s.death > 0 && !end.isEmpty()) { for (Track t : end) t.play(s.death); return; }
@@ -398,8 +409,10 @@ public class CritterRenderer extends MobEntityRenderer<Critter, CritterRenderer.
 			}
 			else if (s.asleep) return; // a statue
 			float step = s.limbFrequency * .6662f / Math.max(s.species.lap() || s.species.cat() ? 1 : .6f, size(s)), amp = Math.min(1, s.limbAmplitudeMultiplier);
+			Pace feet = s.m == null || s.m.feet == null || !s.m.feet.walks() ? null : s.m.feet; if (feet != null && feet.weight() > .01) step = MathHelper.lerp((float) feet.weight(), step, (float) (feet.turns() * 2 * Math.PI) / beat);
 			for (Wave w : idle) w.add(s.age, s.species.bird() ? 1 - s.sit * .96f : 1);
 			if (amp > .01f) { for (Wave w : walk) w.add(step, amp); if (s.m != null && m_(s) < .99f) for (Wave w : steps) w.add(step, amp * (1 - m_(s))); }
+			if (feet != null && feet.weight() > .01 && s.sit < .99f) { float k = 1 - s.sit; feet.solve(); getRootPart().pivotY += (float) feet.drop * k; for (Pace.Leg l : feet.legs) { parts.get(l.leg).pitch += (float) l.a * k; if (l.shin != null) parts.get(l.shin).pitch += (float) l.b * k; if (l.paw != null) parts.get(l.paw).pitch += (float) l.c * k; } }
 			int clip = s.species.mini || s.m != null && s.m.scene ? s.clip - 1 : 0;
 			if (s.since >= 0 && clip >= 0 && clip < clips.size()) for (Track t : clips.get(clip)) t.add(s.since, 1);
 			int was = s.clipWas - 1; float fade = 1 - s.since / 6; if (s.species.mini && fade > 0 && fade <= 1 && was >= 0 && was < clips.size()) for (Track t : clips.get(was)) t.add(s.sinceWas - s.since, fade * fade * (3 - 2 * fade)); // a blow grows out of the one before it

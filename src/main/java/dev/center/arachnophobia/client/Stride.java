@@ -64,7 +64,7 @@ public final class Stride {
 			for (double[] b : p.boxes) for (int a = 0; a < 3; a++) for (int e = 0; e < 2; e++) { double[] c = {b[0] + b[3] / 2, b[1] + b[4] / 2, b[2] + b[5] / 2}; c[a] = b[a] + e * b[a + 3]; if (len(c) > len(best)) best = c; }
 			return best;
 		}
-		private static double[] at(Map<String, Part> by, String part, double[] v) { for (Part p = by.get(part); p != null; p = by.get(p.parent)) v = add(p.pivot, apply(turn(p.rot[0], p.rot[1], p.rot[2]), v)); return v; }
+		static double[] at(Map<String, Part> by, String part, double[] v) { for (Part p = by.get(part); p != null; p = by.get(p.parent)) v = add(p.pivot, apply(turn(p.rot[0], p.rot[1], p.rot[2]), v)); return v; }
 	}
 
 	private final Rig rig;

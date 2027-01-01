@@ -54,7 +54,7 @@ final class Proof {
 		if (scene.contains("bars")) bars(c, t);
 		if (scene.contains("home")) home(c, t); if (scene.contains("wild")) wild(c, t); if (scene.contains("deep")) deep(c, t); if (scene.contains("sea")) sea(c, t); if (scene.contains("fight")) fight(c, t); if (scene.contains("night")) night(c, t); if (scene.contains("work")) work(c, t); if (scene.contains("hunt")) hunt(c, t);
 		if (scene.contains("raid")) raid(c, t);
-		if (scene.contains("trophy")) trophy(c, t); if (scene.contains("tails")) tails(c, t); if (scene.contains("dark")) dark(c, t); if (scene.contains("ride")) ride(c, t); if (scene.contains("split")) split(c, t); if (scene.contains("tune")) tune(c, t); if (scene.contains("goods")) goods(c, t); if (scene.contains("mother")) mother(c, t);
+		if (scene.contains("trophy")) trophy(c, t); if (scene.contains("tails")) tails(c, t); if (scene.contains("dark")) dark(c, t); if (scene.contains("ride")) ride(c, t); if (scene.contains("split")) split(c, t); if (scene.contains("tune")) tune(c, t); if (scene.contains("steps")) steps(c, t); if (scene.contains("goods")) goods(c, t); if (scene.contains("mother")) mother(c, t);
 		if (scene.contains("isles")) isles(c, t); if (scene.contains("loom")) loom(c, t);
 		if (scene.contains("pack")) pack(c, t);
 		if (scene.contains("lairs")) lairs(c, t, scene);
@@ -467,6 +467,13 @@ final class Proof {
 		StringBuilder b = new StringBuilder(); been.forEach((k, f) -> b.append(k).append(" wet ").append((int) f[0]).append(" dry ").append((int) f[1]).append(" went ").append((int) f[4]).append(" health ").append(f[5]).append("; ")); System.out.println("[Proof] shore " + b); say(been.values().stream().allMatch(f -> f[5] > .9f && f[4] > 2), "they live in both"); System.out.println("[Proof] carried " + java.util.Arrays.stream(Critter.Species.values()).filter(Critter.Species::carried).map(Critter.Species::id).toList()); c.runOnClient(q -> q.options.hudHidden = false);
 	}
 	/** 2.0: nobody of the old kin is left, the lords wear box coats, fight and fall. */
+	/** How they walk: each is driven straight past the camera, eight pictures of every one. */
+	private static void steps(ClientGameTestContext c, TestServerContext t) {
+		c.runOnClient(q -> q.options.hudHidden = true); for (String n : "tabby_cat lion moose elephant gorilla ostrich penguin brown_bear triceratops okapi kangaroo cultist butcher iron_colossus zebra rotwolf".split(" ")) {
+			reset(t); double[] far = new double[1]; int id = t.computeOnServer(s -> { var m = put(s, all().get(n), -2.5, 0, true); m.refreshPositionAndAngles(-2.5, Y, 0, -90, 0); m.bodyYaw = m.headYaw = -90; far[0] = Math.max(m.getHeight() * 1.5, m.getWidth() * 1.6) + 1.2; return m.getId(); }); t.runCommand("gamemode spectator @a"); t.runOnServer(s -> { var e = s.getOverworld().getEntityById(id); stand(me(s), 0, Y + e.getHeight() * .4 - 1.1, far[0], new Vec3d(0, Y + e.getHeight() * .45, 0)); }); c.waitTicks(10);
+			double v = t.computeOnServer(s -> Math.max(.05, Math.min(.2, .16 * Math.sqrt(s.getOverworld().getEntityById(id).getHeight())))); for (int i = 0; i < 34; i++) { t.runOnServer(s -> { var e = (MobEntity) s.getOverworld().getEntityById(id); if (e == null) return; e.refreshPositionAndAngles(e.getX() + v, e.getY(), 0, -90, 0); e.setOnGround(true); e.bodyYaw = e.headYaw = -90; }); c.waitTick(); if (i > 17 && i % 2 == 0) { c.takeScreenshot("walk_" + n + "_" + (i - 18) / 2); } }
+		} c.runOnClient(q -> q.options.hudHidden = false); say(true, "walkers filmed");
+	}
 	/** 2.3.0: the title and the settings as they are seen, and the numbers that were mended. */
 	private static void tune(ClientGameTestContext c, TestServerContext t) {
 		c.runOnClient(q -> q.setScreen(new ArachnoMenu())); c.waitTicks(30); c.takeScreenshot("tune_title"); c.runOnClient(q -> { var s = q.currentScreen; q.setScreen(new ArachnoMenu.Settings(null)); }); c.waitTicks(4);
