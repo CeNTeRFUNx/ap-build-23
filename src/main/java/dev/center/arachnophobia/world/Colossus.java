@@ -124,7 +124,7 @@ public class Colossus extends Structure {
 
 		private static boolean soil(BlockState b) { return b.isOpaqueFullCube() && !b.isIn(net.minecraft.registry.tag.BlockTags.LOGS) && !b.isIn(net.minecraft.registry.tag.BlockTags.LEAVES) && !b.isOf(Blocks.RED_MUSHROOM_BLOCK) && !b.isOf(Blocks.BROWN_MUSHROOM_BLOCK) && !b.isOf(Blocks.MUSHROOM_STEM) && !b.isOf(Blocks.PUMPKIN) && !b.isOf(Blocks.MELON); }
 		/** Where the land itself ends, under trees and grass; low: give up below it. */
-		private static int skin(StructureWorldAccess w, BlockPos.Mutable p, int x, int z, int low) { for (int y = Math.min(w.getTopYInclusive(), w.getTopY(Heightmap.Type.MOTION_BLOCKING, x, z)); y > low; y--) if (soil(w.getBlockState(p.set(x, y, z)))) return y; return Integer.MIN_VALUE; }
+		private static int skin(StructureWorldAccess w, BlockPos.Mutable p, int x, int z, int low) { /* what hangs in the sky above is not the land */ for (int y = Math.min(low + 100, w.getTopY(Heightmap.Type.MOTION_BLOCKING, x, z)); y > low; y--) if (soil(w.getBlockState(p.set(x, y, z)))) return y; return Integer.MIN_VALUE; }
 		private static BlockState under(StructureWorldAccess w, BlockPos.Mutable p, int x, int y, int z) { BlockState b = w.getBlockState(p.set(x, y - 2, z)); return soil(b) ? b : Blocks.DIRT.getDefaultState(); }
 		/** One column of the land brought to the height of the place, with its own skin on top. */
 		private void even(StructureWorldAccess w, BlockPos.Mutable p, int x, int z) {
