@@ -10,7 +10,7 @@ def place(n,biomes,y=None):
 def sset(n,l,sp,se,salt,**k):w(D+f'worldgen/structure_set/{n}.json',{"structures":[{"structure":N+a,"weight":b} for a,b in l],"placement":{"type":"minecraft:random_spread","spacing":sp,"separation":se,"salt":salt,**k}})
 m=lambda s:['minecraft:'+x for x in s.split()];o_=lambda s:[N+x for x in s.split()]
 place('court_kingdom',m('plains sunflower_plains meadow forest flower_forest birch_forest old_growth_birch_forest savanna taiga snowy_plains cherry_grove snowy_taiga savanna_plateau dark_forest')+o_('pollen_meadow jade_grove moon_steppe fern_lowland webbed_forest scarlet_litter'))
-place('court_titan',m('plains meadow forest dark_forest taiga old_growth_pine_taiga old_growth_spruce_taiga windswept_hills windswept_forest savanna jungle sparse_jungle birch_forest cherry_grove snowy_taiga swamp')+o_('jade_grove cap_forest fungus_wood fern_lowland'))
+place('court_titan',m('plains meadow forest dark_forest taiga old_growth_pine_taiga old_growth_spruce_taiga windswept_hills windswept_forest savanna birch_forest cherry_grove snowy_taiga swamp')+o_('jade_grove cap_forest fungus_wood fern_lowland'))
 place('court_eden',["#minecraft:is_overworld"],392);place('court_atlantis',m('deep_ocean deep_cold_ocean deep_lukewarm_ocean ocean lukewarm_ocean cold_ocean warm_ocean deep_frozen_ocean'))
 place('court_voidnest',m('end_highlands end_midlands end_barrens small_end_islands')+o_('crystal_web husk_shores nacre_reef void_orchard silent_molt star_hive'),96)
 place('court_hang',rd(D+'tags/worldgen/biome/has_structure/cathedral.json')['values'],84)
