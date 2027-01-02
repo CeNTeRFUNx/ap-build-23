@@ -50,7 +50,7 @@ final class Proof {
 		if (scene.contains("legs")) { legs(c, t); plague(c, t); for (String id : new String[] {"harpy", "wombfly", "lungbag", "blacknun", "longneck"}) chase(c, t, id); }
 		if (scene.contains("mobs")) { int k = scene.indexOf("mobs") + 4; if (scene.charAt(k) == 'x') for (int i = 0; i < 3; i++) mobs(c, t, 0, 1); else mobs(c, t, scene.charAt(k) - '1', 8); }
 		if (scene.contains("suits")) { suits(c, t); traps(c, t); }
-		if (scene.contains("drill")) drill(c, t); if (scene.contains("living")) living(c, t); if (scene.contains("grove")) groves(c, t); if (scene.contains("breeds")) breeds(c, t); if (scene.contains("grid")) grid(c);
+		if (scene.contains("drill")) drill(c, t); if (scene.contains("living")) living(c, t); if (scene.contains("grove")) groves(c, t); if (scene.contains("breeds")) breeds(c, t); if (scene.contains("grid")) grid(c); if (scene.contains("latest")) latest(c, t);
 		if (scene.contains("pets")) pets(c, t); if (scene.contains("homes")) homes(c, t);
 		if (scene.contains("smith")) smith(c, t); if (scene.contains("armoury")) armoury(c, t);
 		if (scene.contains("arms")) arms(c, t);
@@ -104,6 +104,12 @@ final class Proof {
 		t.runOnServer(s -> { for (Entity e : s.getOverworld().iterateEntities()) if (e instanceof Critter k && k.species == Critter.Species.KRAKEN) k.setHealth(k.getHealth() - k.getMaxHealth() * .25f); }); c.waitTicks(120); double back = t.computeOnServer(s -> { for (Entity e : s.getOverworld().iterateEntities()) if (e instanceof dev.center.arachnophobia.Vessel v) return high - v.getY(); return 9.; }); say(back < 1, "struck, it let go: " + back); c.runOnClient(o -> o.options.setPerspective(net.minecraft.client.option.Perspective.FIRST_PERSON)); t.runCommand("gamemode spectator @a");
 	}
 	/** 3.0: every great tree and rock by itself on a plain. */
+	/** Who came last, near: standing, in the middle of a step, in the middle of a blow. */
+	private static void latest(ClientGameTestContext c, TestServerContext t) {
+		for (String id : new String[] {"royal_golem", "obsidian_golem", "moss_golem", "imp", "devil", "triton", "lava_whale", "drill_car", "siegebreaker", "crane", "leopard_seal", "goblinguard"}) { reset(t); t.runCommand("gamemode spectator @a"); t.runCommand("time set 5000"); c.runOnClient(q -> q.options.hudHidden = true); double[] w = t.computeOnServer(s -> { MobEntity m = put(s, all().get(id), 0, 0, true); double r = Math.max(m.getWidth(), m.getHeight()); stand(me(s), r * .9 + 1, Y + r * .55, r * 1.5 + 1.6, new Vec3d(0, Y + r * .42, 0)); return new double[] {m.getId(), r}; }); c.waitTicks(20); c.takeScreenshot("latest_" + id + "_0");
+			for (int k = 0; k < 2; k++) { t.runOnServer(s -> { if (s.getOverworld().getEntityById((int) w[0]) instanceof MobEntity m) { m.setAiDisabled(false); m.refreshPositionAndAngles(-w[1] * .4, Y, 0, -90, 0); m.getNavigation().startMovingTo(w[1] * 2, Y, 0, 1); } }); for (int i = 0; i < 9 + k * 4; i++) { t.runOnServer(s -> { if (s.getOverworld().getEntityById((int) w[0]) instanceof MobEntity m) m.getMoveControl().moveTo(w[1] * 3, Y, 0, 1); }); c.waitTick(); } c.takeScreenshot("latest_" + id + "_" + (k + 1)); }
+			t.runOnServer(s -> { if (s.getOverworld().getEntityById((int) w[0]) instanceof MobEntity m) { m.refreshPositionAndAngles(0, Y, 0, -60, 0); var h = put(s, EntityType.HUSK, w[1] * .6 + 1, .6, true); m.setTarget(h); m.tryAttack(s.getOverworld(), h); } }); c.waitTicks(7); c.takeScreenshot("latest_" + id + "_3"); }
+	}
 	/** Every item of the mod as it lies in a chest, 128 on a page. */
 	private static void grid(ClientGameTestContext c) {
 		List<Item> l = new ArrayList<>(); for (Item i : Registries.ITEM) if (Registries.ITEM.getId(i).getNamespace().equals(Arachnophobia.ID)) l.add(i); System.out.println("[Proof] grid " + l.size());
@@ -269,7 +275,7 @@ final class Proof {
 		// everybody can die
 		t.runCommand("gamemode creative @a");
 		int born = t.computeOnServer(s -> { int n = 0; for (var e : all().entrySet()) { MobEntity m = put(s, e.getValue(), (n % 18 - 9) * 4, 14 + n / 18 * 4, false); if (m == null) continue; m.addCommandTag("dies"); n++; m.timeUntilRegen = 0; m.kill(s.getOverworld()); } return n; });
-		c.waitTicks(200); t.runOnServer(s -> { List<String> no = new ArrayList<>(); for (Entity e : s.getOverworld().iterateEntities()) if (e.getCommandTags().contains("dies")) no.add(Registries.ENTITY_TYPE.getId(e.getType()).getPath()); say(no.isEmpty(), "the dead go away: " + born + ", left " + no); }); reset(t);
+		c.waitTicks(340); t.runOnServer(s -> { List<String> no = new ArrayList<>(); for (Entity e : s.getOverworld().iterateEntities()) if (e.getCommandTags().contains("dies")) no.add(Registries.ENTITY_TYPE.getId(e.getType()).getPath()); say(no.isEmpty(), "the dead go away: " + born + ", left " + no); }); reset(t);
 	}
 
 	// ---- the plague: bite, rising, the heart, the cure

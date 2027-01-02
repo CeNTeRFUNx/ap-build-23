@@ -1,6 +1,1 @@
-{
- "model": {
-  "type": "minecraft:model",
-  "model": "arachnophobia_nightmare:block/brood_nest"
- }
-}
+{"model":{"type":"minecraft:model","model":"arachnophobia_nightmare:item/fit/brood_nest"}}

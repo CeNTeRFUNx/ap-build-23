@@ -54,7 +54,7 @@ public class Colossus extends Structure {
 	@Override
 	protected Optional<StructurePosition> getStructurePosition(Context c) {
 		if (!deep(shape)) return at(c, c.chunkPos().getCenterX(), c.chunkPos().getCenterZ()); int far = shape.equals("court_atlantis") ? 30 : 56; // the towns of the deep look round for a hollow large enough
-		for (int i = 0; i < 9; i++) { int k = new int[] {4, 1, 3, 5, 7, 0, 2, 6, 8}[i]; var o = at(c, c.chunkPos().getCenterX() + (k % 3 - 1) * far, c.chunkPos().getCenterZ() + (k / 3 - 1) * far); if (o.isPresent()) return o; } return Optional.empty();
+		for (int i = 0; i < 9; i++) { int k = new int[] {4, 1, 3, 5, 7, 0, 2, 6, 8}[i]; int x = c.chunkPos().getCenterX() + (k % 3 - 1) * far, z = c.chunkPos().getCenterZ() + (k / 3 - 1) * far; if (Depths.basin(c.seed(), x, z) < .7) continue; var o = at(c, x, z); if (o.isPresent()) return o; } return Optional.empty();
 	}
 	private Optional<StructurePosition> at(Context c, int x, int z) {
 		int at = y;
