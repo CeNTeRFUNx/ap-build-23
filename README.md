@@ -1,6 +1,6 @@
-# Centraria 2.7.0 (Fabric 1.21.4)
+# Centraria 3.0.0 (Fabric 1.21.4)
 
-## 2.7.0
+## 3.0.0
 
 - Young ones in the wild and of your own: feed two healthy friends. Six new breeds come of crossing cats, a liger of a lion and a tiger.
 - Friendship up to level 20, stroking (hold right click), a place for the night, a welcome after a long way. Collars of any dye, armour for any beast in its own size.

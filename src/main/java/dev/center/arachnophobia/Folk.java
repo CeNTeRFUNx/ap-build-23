@@ -116,7 +116,7 @@ public class Folk extends Critter implements Merchant {
 		boolean hit = super.damage(world, source, amount);
 		if (hit && source.getAttacker() instanceof PlayerEntity p && !p.isCreative()) {
 			fame(p, isDead() ? -14 : -3);
-			for (Folk g : world.getEntitiesByClass(Folk.class, getBoundingBox().expand(24), Folk::guard)) g.setTarget(p);
+			if (isDead() || !excused(this)) for (Folk g : world.getEntitiesByClass(Folk.class, getBoundingBox().expand(24), Folk::guard)) g.setTarget(p);
 		}
 		return hit;
 	}

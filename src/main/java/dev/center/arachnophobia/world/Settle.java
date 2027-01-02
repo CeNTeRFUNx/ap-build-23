@@ -30,7 +30,7 @@ abstract class Settle extends Grid {
 		if (hw > 3) p(x, z, hd, f, 0, y + F + 2, 0, pane(k.glass, f % 2 == 0));
 		// the door, its step, a lamp
 		p(x, z, hd, f, 0, y + 1, 0, "spruce_door[half=lower,facing=" + in + "]"); p(x, z, hd, f, 0, y + 2, 0, "spruce_door[half=upper,facing=" + in + "]"); p(x, z, hd, f, 0, y + 1, -1, "air"); p(x, z, hd, f, 0, y + 2, -1, "air"); p(x, z, hd, f, 0, y, -1, mix(k.base, x, y, z)); p(x, z, hd, f, 1, y + 3, -1, "wall_torch[facing=" + out + "]");
-		for (int q : new int[] {-2, 2}) if (h(x, q, z) < .7 && hw > 3) { p(x, z, hd, f, q, y + 1, -1, h(x + q, 3, z) < .5 ? "flowering_azalea_leaves[persistent=true]" : "~flower_box"); }
+		for (int q : new int[] {-2, 2}) if (h(x, q, z) < .7 && hw > 3) { p(x, z, hd, f, q, y + 1, -1, h(x + q, 3, z) < .5 ? "flowering_azalea_leaves[persistent=true]" : "~window_box"); }
 		// inside
 		p(x, z, hd, f, -hw + 1, y + 1, D - 1, "furnace[facing=" + out + "]"); p(x, z, hd, f, -hw + 2, y + 1, D - 1, "crafting_table"); p(x, z, hd, f, -hw + 1, y + 1, D - 2, "barrel[facing=up]"); p(x, z, hd, f, hw - 2, y + 1, hd, "oak_fence"); p(x, z, hd, f, hw - 2, y + 2, hd, k.cloth + "_carpet"); p(x, z, hd, f, hw - 2, y + 1, hd + 1, "spruce_stairs[facing=" + in + "]"); p(x, z, hd, f, hw - 2, y + 1, hd - 1, "spruce_stairs[facing=" + out + "]"); p(x, z, hd, f, 0, y + 4, hd, "lantern[hanging=true]");
 		for (int u = -1; u <= 1; u++) for (int v = hd - 1; v <= hd + 1; v++) if (u < hw - 2) p(x, z, hd, f, u, y + 1, v, k.cloth + "_carpet");

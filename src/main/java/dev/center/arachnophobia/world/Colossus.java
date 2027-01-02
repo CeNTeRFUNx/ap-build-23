@@ -85,7 +85,7 @@ public class Colossus extends Structure {
 			int b = k.indexOf('['); String n = b < 0 ? k : k.substring(0, b);
 			if (n.equals("air")) return Blocks.CAVE_AIR.getDefaultState();
 			Identifier id = n.contains(":") ? Identifier.of(n) : Arachnophobia.id(n);
-			if (!Registries.BLOCK.containsId(id)) throw new IllegalStateException("No block " + id);
+			if (!Registries.BLOCK.containsId(id)) { System.err.println("[Arachnophobia] FAIL No block " + id); return Blocks.CAVE_AIR.getDefaultState(); } // a wrong name must not stop a world
 			BlockState st = Registries.BLOCK.get(id).getDefaultState();
 			if (b > 0) for (String kv : k.substring(b + 1, k.length() - 1).split(",")) { int e = kv.indexOf('='); Property<?> p = st.getBlock().getStateManager().getProperty(kv.substring(0, e)); if (p == null) throw new IllegalStateException(k); st = with(st, p, kv.substring(e + 1)); }
 			return st;

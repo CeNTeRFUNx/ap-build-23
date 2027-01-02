@@ -4420,5 +4420,171 @@
     ]
    }
   ]
+ },
+ {
+  "i": "arachnophobia_nightmare:drill_car",
+  "n": "New worlds",
+  "c": 4156550,
+  "l": [
+   {
+    "h": "Down",
+    "x": [
+     {
+      "t": "The world goes down to −256. Under the slate a crystal belt, then the ember deep, and at the bottom the core of the earth with a sea of lava."
+     },
+     {
+      "t": "Round shafts of brick lead there from the old bottom."
+     },
+     {
+      "w": "arachnophobia_nightmare:heartite",
+      "t": "Heartite grows in the black spheres by the core."
+     }
+    ]
+   },
+   {
+    "h": "The drilling rig",
+    "x": [
+     {
+      "w": "arachnophobia_nightmare:drill_rig",
+      "t": "Set it down, a head in the first slot, fuel in the second. It drills 3 by 3 to the bottom."
+     },
+     {
+      "t": "Ore stays in the store, waste is ground to dust. Water and lava are walled off. Sneak + right click: stop."
+     }
+    ]
+   },
+   {
+    "h": "The boring machine",
+    "x": [
+     {
+      "w": "arachnophobia_nightmare:drill_car",
+      "t": "Sit down, press jump: the bit turns. It digs where you look."
+     },
+     {
+      "t": "Up and down in steps, straight down if you look at the floor. Refuel: right click with coal or lava."
+     }
+    ]
+   },
+   {
+    "h": "Three heads",
+    "x": [
+     {
+      "w": "arachnophobia_nightmare:drill_head_iron",
+      "t": "Iron: down to −112."
+     },
+     {
+      "w": "arachnophobia_nightmare:drill_head_prism",
+      "t": "Prismite: down to −212."
+     },
+     {
+      "w": "arachnophobia_nightmare:drill_head_heart",
+      "t": "Heartite: to the bottom and through obsidian."
+     }
+    ]
+   },
+   {
+    "h": "The Abyss of the Nether",
+    "x": [
+     {
+      "t": "Under the old bottom of the Nether lie 128 blocks more: flesh, bones and flame. Satan sits there now."
+     },
+     {
+      "m": "arachnophobia_nightmare:devil",
+      "t": "The Devil: a mini boss with a trident."
+     },
+     {
+      "m": "arachnophobia_nightmare:imp",
+      "t": "Imps go in packs."
+     },
+     {
+      "m": "arachnophobia_nightmare:lava_whale",
+      "t": "The lava whale, peaceful."
+     }
+    ]
+   },
+   {
+    "h": "Paradise",
+    "x": [
+     {
+      "t": "A city on firm clouds at 392. A glass pipe of water leads up from the land: step into the basin at its foot and the water lifts you."
+     }
+    ]
+   },
+   {
+    "h": "Kingdoms",
+    "x": [
+     {
+      "t": "A capital behind a round wall: palace, minster, market, barracks."
+     },
+     {
+      "m": "arachnophobia_nightmare:royal_golem",
+      "t": "The Royal Colossus at the gate."
+     },
+     {
+      "m": "arachnophobia_nightmare:obsidian_golem",
+      "t": "The Obsidian Warden."
+     }
+    ]
+   },
+   {
+    "h": "The town on his back",
+    "x": [
+     {
+      "t": "A stone golem fell asleep and people built on him. The stair goes over the right arm. Under the well beats a heart."
+     },
+     {
+      "m": "arachnophobia_nightmare:moss_golem",
+      "t": "The Hill Golem."
+     }
+    ]
+   },
+   {
+    "h": "People remember",
+    "x": [
+     {
+      "t": "After a raid people mend what the foes broke. What you have built they leave alone."
+     },
+     {
+      "t": "Guards do not attack for a single blow by mistake."
+     }
+    ]
+   },
+   {
+    "h": "The deep sea",
+    "x": [
+     {
+      "t": "The oceans have basins up to 85 blocks deep. In some stands Atlantis: domes full of air. Come in from below, through the wells in the floor."
+     },
+     {
+      "m": "arachnophobia_nightmare:triton",
+      "t": "Tritons guard the city."
+     }
+    ]
+   },
+   {
+    "h": "The sea hears",
+    "x": [
+     {
+      "t": "A ship makes noise, its cannon more. The Megalodon or the Kraken comes to it. The Kraken pulls the ship down: strike until it lets go."
+     }
+    ]
+   },
+   {
+    "h": "The End",
+    "x": [
+     {
+      "t": "The dragon is large now, 620 health, drops stones and calls spiders. The Mother of the Void lives in her own egg on the far islands. Bring the dragon back with crystals and she comes herself."
+     }
+    ]
+   },
+   {
+    "h": "Feuds of giants",
+    "x": [
+     {
+      "t": "Sometimes two great ones meet near you. Watch or take a side. Torn earth and bones stay behind."
+     }
+    ]
+   }
+  ]
  }
 ]
