@@ -45,6 +45,7 @@ public class Colossus extends Structure {
 			Codec.INT.optionalFieldOf("y", 999).forGetter(s -> s.y)).apply(i, Colossus::new));
 	private static final java.util.Set<String> SEA = java.util.Set.of("seacity", "grotto", "whalers", "wrecks", "lighthouse", "piratebay", "court_crab");
 	private static final java.util.Set<String> VOID = java.util.Set.of("nautilus", "chrysalis", "clockwork", "organ", "court_ender");
+	private static boolean deep(String s) { return s.equals("court_atlantis") || s.equals("court_coral") || s.equals("court_vents"); }
 	private final String shape;
 	/** The floor, or 999: on the ground. */
 	private final int y;
@@ -54,7 +55,7 @@ public class Colossus extends Structure {
 	protected Optional<StructurePosition> getStructurePosition(Context c) {
 		int x = c.chunkPos().getCenterX(), z = c.chunkPos().getCenterZ(), at = y;
 		if (y == 999) {
-			int step = shape.equals("court_kingdom") ? 38 : shape.equals("court_titan") || shape.equals("court_atlantis") ? 33 : Court.is(shape) ? 27 : 21; if (y == 999 && SEA.contains(shape)) for (int a = -2; a <= 2; a++) for (int b = -2; b <= 2; b++) if (Depths.basin(c.seed(), x + a * 30, z + b * 30) > .02) return Optional.empty(); // the old places of the sea keep out of its basins
+			int step = shape.equals("court_kingdom") ? 38 : shape.equals("court_titan") || shape.equals("court_atlantis") ? 33 : deep(shape) ? 22 : Court.is(shape) ? 27 : 21; if (y == 999 && SEA.contains(shape)) for (int a = -2; a <= 2; a++) for (int b = -2; b <= 2; b++) if (Depths.basin(c.seed(), x + a * 30, z + b * 30) > .02) return Optional.empty(); // the old places of the sea keep out of its basins
 			 int[] h = new int[25]; for (int a = -2; a <= 2; a++) for (int b = -2; b <= 2; b++) h[(a + 2) * 5 + b + 2] = c.chunkGenerator().getHeightInGround(x + a * step, z + b * step, Heightmap.Type.OCEAN_FLOOR_WG, c.world(), c.noiseConfig());
 			int mid = h[12]; java.util.Arrays.sort(h);
 			if (VOID.contains(shape)) { // islands: enough ground in the middle, the rest may hang over nothing on its own foundation
@@ -62,7 +63,7 @@ public class Colossus extends Structure {
 			}
 			int lo = h[3], hi = h[21]; long sum = 0; for (int k = 3; k < 22; k++) sum += h[k]; // a single pit or crag does not count
 			int even = (int) (sum / 19);
-			if (shape.equals("court_atlantis")) { for (int a = -2; a <= 2; a++) for (int b = -2; b <= 2; b++) h[(a + 2) * 5 + b + 2] = Depths.sea(c.seed(), x + a * step, z + b * step, c.chunkGenerator().getHeightInGround(x + a * step, z + b * step, Heightmap.Type.OCEAN_FLOOR_WG, c.world(), c.noiseConfig())); int m = h[12]; java.util.Arrays.sort(h); return h[21] > 6 || h[24] > 40 ? Optional.empty() : found(c, x, Math.min(m, h[14]), z); }
+			if (deep(shape)) { for (int a = -2; a <= 2; a++) for (int b = -2; b <= 2; b++) h[(a + 2) * 5 + b + 2] = Depths.sea(c.seed(), x + a * step, z + b * step, c.chunkGenerator().getHeightInGround(x + a * step, z + b * step, Heightmap.Type.OCEAN_FLOOR_WG, c.world(), c.noiseConfig())); int m = h[12]; java.util.Arrays.sort(h); return h[21] > (shape.equals("court_atlantis") ? 6 : 10) || h[24] > 40 ? Optional.empty() : found(c, x, Math.min(m, h[14]), z); }
 			if (shape.equals("sunken")) { if (hi > 43 || hi - lo > 18) return Optional.empty(); return found(c, x, Math.min(even, 40), z); }
 			if (shape.equals("seacity")) { if (hi > 44 || hi - lo > 13) return Optional.empty(); return found(c, x, Math.min(even, 38), z); } if (shape.equals("grotto")) { if (mid > 43 || h[24] > 52) return Optional.empty(); return found(c, x, Math.min(mid, 42), z); }
 			if (shape.equals("whalers") || shape.equals("wrecks") || Isle.is(shape)) { if (h[24] > 49 || mid > 46) return Optional.empty(); return found(c, x, 64, z); } // the open sea, deep enough to hide in
@@ -74,7 +75,17 @@ public class Colossus extends Structure {
 	}
 	private Optional<StructurePosition> found(Context c, int x, int at, int z) {
 		BlockPos o = new BlockPos(x, at, z);
-		return Optional.of(new StructurePosition(o, p -> p.addPiece(new Piece(shape, o, c.random().nextLong(), c.random().nextInt(4)))));
+		return Optional.of(new StructurePosition(o, p -> { p.addPiece(new Piece(shape, o, c.random().nextLong(), c.random().nextInt(4))); if (y == 999) round(p, c, o); }));
+	}
+	/** The neighbours: each looks for ground of its own that is even enough, its door to the middle. */
+	private void round(net.minecraft.structure.StructurePiecesCollector p, Context c, BlockPos o) {
+		String[] plan = Annex.plan(shape); if (plan == null) return; int[] b = Vast.box(shape); double R = Math.min(78, Math.max(b[0], (b[4] - b[3]) / 2.0) + 19), a0 = c.random().nextDouble() * 6.283; int n = Integer.parseInt(plan[1]), first = c.random().nextInt(plan.length - 2);
+		for (int i = 0; i < n; i++) for (int t = 0; t < 4; t++) {
+			double a = a0 + (i + (t == 0 ? 0 : (c.random().nextDouble() - .5) * .5)) * 6.283 / n, k = R + c.random().nextDouble() * 9; int x = o.getX() + (int) Math.round(Math.cos(a) * k), z = o.getZ() + (int) Math.round(Math.sin(a) * k), lo = 999, hi = -999, sum = 0;
+			for (int[] q : new int[][] {{0, 0}, {11, 0}, {-11, 0}, {0, 11}, {0, -11}}) { int h = c.chunkGenerator().getHeightInGround(x + q[0], z + q[1], Heightmap.Type.OCEAN_FLOOR_WG, c.world(), c.noiseConfig()); lo = Math.min(lo, h); hi = Math.max(hi, h); sum += h; }
+			if (lo < 62 || hi - lo > 9 || Math.abs(sum / 5 - o.getY()) > 26) continue;
+			int dx = o.getX() - x, dz = o.getZ() - z; p.addPiece(new Piece("court_annex_" + plan[0] + "_" + plan[2 + (first + i) % (plan.length - 2)], new BlockPos(x, sum / 5, z), c.random().nextLong(), Math.abs(dz) >= Math.abs(dx) ? dz > 0 ? 0 : 2 : dx > 0 ? 3 : 1)); break;
+		}
 	}
 	@Override public StructureType<?> getType() { return WorldGen.COLOSSUS; }
 
@@ -111,7 +122,7 @@ public class Colossus extends Structure {
 		private Vast vast() { Vast v = vast; if (v == null) vast = v = new Vast(shape, seed); return v; }
 
 		private static BlockBox box(String s, BlockPos o, int turn) {
-			int[] b = Vast.box(s); BlockRotation r = BlockRotation.values()[turn]; int e = Court.land(s) ? Grid.APRON : 0;
+			int[] b = Vast.box(s); BlockRotation r = BlockRotation.values()[turn]; int e = Court.lean(s) ? Grid.APRON : 0;
 			return BlockBox.create(new BlockPos(-b[0] - e, b[1], b[3] - e).rotate(r).add(o), new BlockPos(b[0] + e, b[2], b[4] + e).rotate(r).add(o));
 		}
 		public Piece(String shape, BlockPos o, long seed, int turn) { super(WorldGen.COLOSSUS_PIECE, 0, box(shape, o, turn)); this.shape = shape; this.seed = seed; this.turn = turn; cx = o.getX(); cy = o.getY(); cz = o.getZ(); }
@@ -138,7 +149,7 @@ public class Colossus extends Structure {
 			int y = skin(w, p, x, z, cy - 40); if (y == Integer.MIN_VALUE) return; double t = Math.max(0, Math.min(1, (far - 1 + 5 * (Keep.soft(x * .13, 4, z * .13) - .5)) / (Grid.APRON - 3.0))); t = t * t * (3 - 2 * t); int to = (int) Math.round(cy + (y - cy) * t); boolean wet = !w.getFluidState(p.set(x, y + 1, z)).isEmpty(); BlockState top = w.getBlockState(p.set(x, y, z)), under = under(w, p, x, y, z);
 			if (to > y) { if (!wet) for (int k = 26; k > 0; k--) move(w, p, x, y + k, to + k, z); for (int k = y; k < to; k++) put(w, p.set(x, k, z), under); put(w, p.set(x, to, z), top); }
 			else if (to < y && !wet) { put(w, p.set(x, to, z), top); for (int k = 1; k <= 26 + y - to; k++) move(w, p, x, y + k, to + k, z); } else to = y; if (!wet) prop(w, p, x, Math.min(y, to) - 1, z, under);
-			if (wet && to <= y) return; double roll = Dress.hash(seed, x, 7, z), thin = 1 - far / (double) Grid.APRON; int[] door = Court.door(shape); String[] track = Court.track(shape); double bend = lx - door[0] - 5 * Math.sin((lz - door[2]) * .07);
+			if (wet && to <= y) return; double roll = Dress.hash(seed, x, 7, z), thin = 1 - far / (double) Grid.APRON; int[] door = Vast.door(shape); String[] track = Court.track(shape); double bend = lx - door[0] - 5 * Math.sin((lz - door[2]) * .07);
 			if (track != null && lz > door[2] - 20 && Math.abs(bend) < 1.6 + 1.2 * Keep.soft(x * .3, 1, z * .3)) { if (roll < .25 + .65 * thin) { put(w, p.set(x, to, z), state("minecraft:" + track[(int) (roll * 31 % 1 * track.length)])); BlockState on = w.getBlockState(p.set(x, to + 1, z)); if (!on.isAir() && on.isReplaceable()) put(w, p, Blocks.AIR.getDefaultState()); } }
 			else if (roll < .07 * thin) { BlockState on = w.getBlockState(p.set(x, to + 1, z)), b = state(Court.litter(shape, Dress.hash(seed, x, 8, z), false)); if (on.isAir() || on.isReplaceable() && on.getFluidState().isEmpty()) if (b.canPlaceAt(w, p)) put(w, p, b); }
 		}
@@ -151,12 +162,12 @@ public class Colossus extends Structure {
 		@Override
 		public void generate(StructureWorldAccess w, StructureAccessor a, ChunkGenerator g, Random random, BlockBox chunk, ChunkPos cp, BlockPos pivot) {
 			Vast vast = vast(); BlockBox q = super.getBoundingBox(); BlockPos.Mutable p = new BlockPos.Mutable();
-			BlockRotation rot = BlockRotation.values()[turn]; boolean sunk = shape.equals("seacity") || shape.equals("grotto") || shape.equals("court_atlantis"); if (shape.equals("court_eden")) lift(w, chunk, spot(0, 0, 76));
+			BlockRotation rot = BlockRotation.values()[turn]; boolean sunk = shape.equals("seacity") || shape.equals("grotto") || deep(shape); if (shape.equals("court_eden")) lift(w, chunk, spot(0, 0, 76));
 			int y0 = Math.max(q.getMinY(), w.getBottomY() + 1), y1 = Math.min(q.getMaxY(), w.getTopYInclusive() - 1);
 			for (int x = Math.max(q.getMinX(), chunk.getMinX()); x <= Math.min(q.getMaxX(), chunk.getMaxX()); x++) for (int z = Math.max(q.getMinZ(), chunk.getMinZ()); z <= Math.min(q.getMaxZ(), chunk.getMaxZ()); z++) {
 				int wx = x - cx, wz = z - cz; // back into the plan
 				int lx = switch (turn) { case 1 -> wz; case 2 -> -wx; case 3 -> -wz; default -> wx; }, lz = switch (turn) { case 1 -> -wx; case 2 -> -wz; case 3 -> wx; default -> wz; };
-				if (Court.land(shape)) { int far = vast.away(lx, lz); if (far == 99) continue; if (far > 0) blend(w, p, x, z, lx, lz, far); else if ("ground".equals(vast.at(lx, 0, lz))) even(w, p, x, z); }
+				if (Court.lean(shape)) { int far = vast.away(lx, lz); if (far == 99) continue; if (far > 0) blend(w, p, x, z, lx, lz, far); else if ("ground".equals(vast.at(lx, 0, lz))) even(w, p, x, z); }
 				for (int y = y0; y <= y1; y++) {
 					String s = vast.at(lx, y - cy, lz);
 					if (s == null || s.equals("ground")) continue;
@@ -190,11 +201,12 @@ public class Colossus extends Structure {
 		}
 		private static EntityType<?> c(Critter.Species s) { return Arachnophobia.CRITTERS.get(s); }
 		private EntityType<?> who(int rank, int i) {
+			if (Court.annex(shape)) return switch (rank) { case 1 -> i % 2 == 0 ? c(FOLK[(int) Math.floorMod(seed / 5 + i, 6)]) : EntityType.VILLAGER; case 2 -> c(Critter.Species.SILKGUARD); case 6 -> EntityType.CAT; case 10 -> EntityType.COW; case 11 -> EntityType.SHEEP; case 12 -> EntityType.PIG; case 13 -> c(Critter.Species.ALPACA); case 20 -> i % 2 == 0 ? EntityType.PILLAGER : EntityType.VINDICATOR; case 21 -> EntityType.SKELETON; default -> EntityType.VILLAGER; };
 			if (Court.is(shape)) return switch (shape) { // those who keep the court until its lord wakes
 				case "court_sand" -> rank == 1 ? EntityType.HUSK : Arachnophobia.type(Kind.SCARAB); case "court_gold", "court_flower" -> c(rank == 1 ? Critter.Species.ROOTWALKER : Critter.Species.THORNLING);
 				case "court_star" -> rank == 1 ? EntityType.EVOKER : c(Critter.Species.WRAITH); case "court_knight" -> c(rank == 1 ? Critter.Species.EMPTYARMOR : Critter.Species.GRAVEGUARD); case "court_bone" -> c(rank == 1 ? Critter.Species.GRAVEGUARD : Critter.Species.BONEHOUND);
 				case "court_kingdom", "court_titan" -> switch (rank) { case 0 -> EntityType.VILLAGER; case 2 -> c(Critter.Species.SILKGUARD); case 3 -> c(Critter.Species.ROYAL_GOLEM); case 4 -> c(Critter.Species.IRON_COLOSSUS); case 5 -> c(Critter.Species.OBSIDIAN_GOLEM); case 6 -> EntityType.CAT; case 7 -> c(Critter.Species.MOSS_GOLEM); default -> FOLK[i % FOLK.length] == null ? EntityType.VILLAGER : c(FOLK[i % FOLK.length]); };
-				case "court_eden" -> c(rank == 1 ? Critter.Species.ANGELGUARD : rank == 2 ? Critter.Species.CHERUB : Critter.Species.ANGEL); case "court_atlantis" -> c(rank == 2 ? Critter.Species.ABYSSAL : rank == 3 ? Critter.Species.MANTA : rank == 4 ? Critter.Species.WHALE_SHARK : Critter.Species.TRITON); case "court_voidnest" -> c(rank == 1 ? Critter.Species.VOIDWORM : Critter.Species.ENDER_SPIDER); case "court_hang" -> c(rank == 1 ? Critter.Species.SILKGUARD : rank == 2 ? Critter.Species.ELDER : FOLK[i % FOLK.length]);
+				case "court_eden" -> c(rank == 1 ? Critter.Species.ANGELGUARD : rank == 2 ? Critter.Species.CHERUB : Critter.Species.ANGEL); case "court_coral" -> rank == 2 ? EntityType.DOLPHIN : rank == 3 ? EntityType.TURTLE : c(Critter.Species.TRITON); case "court_vents" -> rank == 2 ? c(Critter.Species.MANTA) : rank == 3 ? EntityType.DROWNED : c(i % 3 == 0 ? Critter.Species.HERBALIST : Critter.Species.CHITINSMITH); case "court_atlantis" -> c(rank == 2 ? Critter.Species.ABYSSAL : rank == 3 ? Critter.Species.MANTA : rank == 4 ? Critter.Species.WHALE_SHARK : Critter.Species.TRITON); case "court_voidnest" -> c(rank == 1 ? Critter.Species.VOIDWORM : Critter.Species.ENDER_SPIDER); case "court_hang" -> c(rank == 1 ? Critter.Species.SILKGUARD : rank == 2 ? Critter.Species.ELDER : FOLK[i % FOLK.length]);
 				case "court_goblin" -> switch (rank) { case 2 -> c(Critter.Species.GOBLINHUNTER); case 3 -> c(Critter.Species.GOBLINCOOK); case 4 -> c(Critter.Species.GOBLINELDER); case 5 -> c(Critter.Species.GOBLINCUB); case 6 -> EntityType.PIG; default -> c(Critter.Species.GOBLINGUARD); };
 				case "court_ice" -> c(Critter.Species.WHITE_BEAR); case "court_creeper" -> rank == 1 ? c(Critter.Species.BLOATER) : EntityType.CREEPER; case "court_ender" -> rank == 1 ? c(Critter.Species.VOIDWORM) : EntityType.ENDERMAN; case "court_piglin" -> rank == 2 ? EntityType.HOGLIN : rank == 1 ? EntityType.PIGLIN_BRUTE : EntityType.PIGLIN; case "court_crab" -> c(rank == 1 ? Critter.Species.DECKHAND : Critter.Species.STONECRAB); case "court_wyrm" -> c(rank == 1 ? Critter.Species.ASHKNIGHT : Critter.Species.BONE_SNAKE); case "court_heaven" -> c(rank == 2 ? Critter.Species.CHERUB : rank == 1 ? Critter.Species.ANGELGUARD : Critter.Species.ANGEL); case "court_snow" -> c(Critter.Species.WRAITH); case "court_stocks" -> c(rank == 1 ? Critter.Species.ROTVILLAGER : Critter.Species.ROTWALKER); case "court_forge" -> rank == 1 ? EntityType.WITHER_SKELETON : EntityType.BLAZE; case "court_hell" -> rank == 1 ? EntityType.WITHER_SKELETON : c(Critter.Species.EMBERLING);
 				default -> EntityType.SKELETON; };

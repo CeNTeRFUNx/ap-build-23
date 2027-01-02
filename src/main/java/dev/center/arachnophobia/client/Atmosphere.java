@@ -66,6 +66,7 @@ public final class Atmosphere {
 				case "husk_shores" -> { tr = .34f; tg = .31f; tb = .27f; te = 150; } case "nacre_reef" -> { tr = .30f; tg = .37f; tb = .42f; te = 160; } case "void_orchard" -> { tr = .13f; tg = .10f; tb = .21f; te = 130; } case "silent_molt" -> { tr = .20f; tg = .19f; tb = .22f; te = 96; } case "star_hive" -> { tr = .32f; tg = .25f; tb = .15f; te = 150; }
 				case "slate_deep" -> { tr = .05f; tg = .06f; tb = .09f; te = 90; } case "crystal_deep" -> { tr = .16f; tg = .10f; tb = .24f; te = 120; } case "ember_deep" -> { tr = .17f; tg = .08f; tb = .05f; te = 110; } case "earth_core" -> { tr = .42f; tg = .16f; tb = .05f; te = 150; }
 				case "abyss_flesh" -> { tr = .20f; tg = .03f; tb = .04f; te = 190; } case "abyss_bone" -> { tr = .11f; tg = .13f; tb = .14f; te = 190; } case "abyss_fire" -> { tr = .24f; tg = .07f; tb = .03f; te = 210; }
+				case "gilded_hollow" -> { tr = .29f; tg = .20f; tb = .05f; te = 120; } case "ghost_fen" -> { tr = .05f; tg = .23f; tb = .24f; te = 96; } case "glass_waste" -> { tr = .35f; tg = .09f; tb = .04f; te = 150; }
 				case "pyre_hive" -> { tr = .36f; tg = .17f; tb = .08f; te = 120; } case "brood_gardens" -> { tr = .22f; tg = .13f; tb = .19f; te = 100; } case "carrion_flats" -> { tr = .23f; tg = .18f; tb = .15f; te = 110; }
 				case "womb" -> { tr = .20f; tg = .065f; tb = .06f; te = 300; }
 				case "blade_sea" -> { tr = 0.6f; tg = 0.68f; tb = 0.46f; te = 232; }

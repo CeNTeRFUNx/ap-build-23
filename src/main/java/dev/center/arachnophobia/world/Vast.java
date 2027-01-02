@@ -45,7 +45,16 @@ public final class Vast {
 	private final long seed;
 	public Vast(String shape, long seed) { this.shape = shape; this.seed = seed; court = Court.is(shape) ? Court.of(shape, seed) : null; realm = Realm.is(shape) ? new Realm(shape, seed) : null; CHESTS = court != null ? court.chests.toArray(Object[][]::new) : realm == null ? chests(shape) : realm.chests(); FOLK = court != null ? court.folk.toArray(int[][]::new) : realm == null ? folk(shape) : realm.folk(); }
 	private final Grid court;
-	int away(int x, int z) { return court == null ? 99 : court.away(x, z); }
+	private byte[] near; private int[] bb;
+	/** As in {@link Grid#away}, for the places that are no grids. */
+	synchronized int away(int x, int z) {
+		if (court != null) return court.away(x, z); if (!Court.lean(shape)) return 99; final int A = Grid.APRON; if (bb == null) bb = box(shape); int W = 2 * bb[0] + 1 + 2 * A, D = bb[4] - bb[3] + 1 + 2 * A;
+		if (near == null) { double[] v = new double[W * D]; for (int j = 0; j < D; j++) for (int i = 0; i < W; i++) { int X = i - A - bb[0], Z = j - A + bb[3]; boolean in = i >= A && j >= A && i < W - A && j < D - A && (raw(X, 0, Z) != null || raw(X, 1, Z) != null); v[j * W + i] = in ? 0 : 99; }
+			for (int j = 1; j < D; j++) for (int i = 1; i < W - 1; i++) { int k = j * W + i; v[k] = Math.min(Math.min(v[k], v[k - 1] + 1), Math.min(v[k - W] + 1, Math.min(v[k - W - 1], v[k - W + 1]) + 1.414)); }
+			for (int j = D - 2; j >= 0; j--) for (int i = W - 2; i > 0; i--) { int k = j * W + i; v[k] = Math.min(Math.min(v[k], v[k + 1] + 1), Math.min(v[k + W] + 1, Math.min(v[k + W - 1], v[k + W + 1]) + 1.414)); }
+			byte[] n = new byte[W * D]; for (int k = 0; k < n.length; k++) n[k] = (byte) Math.min(99, Math.ceil(v[k])); near = n; }
+		int i = x + bb[0] + A, j = z - bb[3] + A; return i < 0 || j < 0 || i >= W || j >= D || near[j * W + i] > A ? 99 : near[j * W + i];
+	}
 	/** The shell with everything that stands, hangs and burns in it. */
 	public String at(int x, int y, int z) {
 		if (court != null) return court.at(x, y, z);

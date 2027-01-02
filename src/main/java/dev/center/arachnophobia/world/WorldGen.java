@@ -51,6 +51,7 @@ public final class WorldGen {
 		LAIR_PIECE = Registry.register(Registries.STRUCTURE_PIECE, Arachnophobia.id("lair"), LairPiece::new);
 		LANDMARK = Registry.register(Registries.STRUCTURE_TYPE, Arachnophobia.id("landmark"), () -> Landmark.CODEC);
 		LANDMARK_PIECE = Registry.register(Registries.STRUCTURE_PIECE, Arachnophobia.id("landmark"), Landmark.Piece::new);
+		Registry.register(Registries.DENSITY_FUNCTION_TYPE, Arachnophobia.id("relief"), Relief.CODEC);
 		COLOSSUS = Registry.register(Registries.STRUCTURE_TYPE, Arachnophobia.id("colossus"), () -> Colossus.CODEC);
 		COLOSSUS_PIECE = Registry.register(Registries.STRUCTURE_PIECE, Arachnophobia.id("colossus"), Colossus.Piece::new);
 		for (Giants.Type t : Giants.Type.values()) Registry.register(Registries.FEATURE, Arachnophobia.id("giant_" + t.name().toLowerCase(java.util.Locale.ROOT)), (Feature<DefaultFeatureConfig>) new Giants(t));
@@ -81,6 +82,7 @@ public final class WorldGen {
 		Greens.grow();
 		NetherBiomes.addNetherBiome(EMBER_NEST, MultiNoiseUtil.createNoiseHypercube(.35f, .35f, 0, 0, 0, 0, .1f));
 		NetherBiomes.addNetherBiome(biome("pyre_hive"), MultiNoiseUtil.createNoiseHypercube(.62f, -.30f, 0, 0, 0, 0, .05f)); NetherBiomes.addNetherBiome(biome("brood_gardens"), MultiNoiseUtil.createNoiseHypercube(-.42f, .50f, 0, 0, 0, 0, .05f)); NetherBiomes.addNetherBiome(biome("carrion_flats"), MultiNoiseUtil.createNoiseHypercube(-.12f, -.62f, 0, 0, 0, 0, .05f));
+		NetherBiomes.addNetherBiome(biome("gilded_hollow"), MultiNoiseUtil.createNoiseHypercube(.72f, .18f, 0, 0, 0, 0, .04f)); NetherBiomes.addNetherBiome(biome("ghost_fen"), MultiNoiseUtil.createNoiseHypercube(-.55f, -.12f, 0, 0, 0, 0, .04f)); NetherBiomes.addNetherBiome(biome("glass_waste"), MultiNoiseUtil.createNoiseHypercube(.22f, -.72f, 0, 0, 0, 0, .04f));
 		TheEndBiomes.addHighlandsBiome(CRYSTAL_WEB, 1.1); TheEndBiomes.addMidlandsBiome(CRYSTAL_WEB, CRYSTAL_WEB, 2);
 		for (String b : new String[] {"husk_shores", "nacre_reef", "void_orchard", "silent_molt", "star_hive"}) { RegistryKey<Biome> k = biome(b); TheEndBiomes.addHighlandsBiome(k, .8); TheEndBiomes.addMidlandsBiome(k, k, 3); TheEndBiomes.addBarrensBiome(k, k, 3); }
 

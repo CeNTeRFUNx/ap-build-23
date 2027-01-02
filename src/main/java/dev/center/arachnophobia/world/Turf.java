@@ -24,6 +24,7 @@ public class Turf extends Feature<DefaultFeatureConfig> {
 		Map.entry("silent_molt", new String[] {"webbed_soil", "husk_sand", "webbed_silkstone"}),
 		Map.entry("star_hive", new String[] {"comb_moss", "wax_soil", "honey_rock"}),
 		Map.entry("pyre_hive", new String[] {"pyre_moss", "pyre_ash", "pyre_rock"}),
+		Map.entry("gilded_hollow", new String[] {"minecraft:blackstone", "minecraft:gilded_blackstone", "minecraft:blackstone"}), Map.entry("ghost_fen", new String[] {"minecraft:soul_soil", "minecraft:soul_sand", "minecraft:soul_soil"}), Map.entry("glass_waste", new String[] {"minecraft:smooth_basalt", "minecraft:obsidian", "cinder_rock"}),
 		Map.entry("brood_gardens", new String[] {"brood_moss", "brood_loam", "brood_rock"}),
 		Map.entry("carrion_flats", new String[] {"bone_gravel", "ossuary_sand", "crumbling_bone"}),
 		Map.entry("horsetail_marsh", new String[] {"minecraft:moss_block", "minecraft:mud", "minecraft:mud"}),

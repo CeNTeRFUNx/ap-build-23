@@ -55,7 +55,7 @@ jobs:
       fail-fast: false
       max-parallel: 12
       matrix:
-        scenes: [heights, voids, seas, olden, under, realms, proofwild, proofdrill, proofliving, proofdeep]
+        scenes: [ground, villages, seas, abyss, olden]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4

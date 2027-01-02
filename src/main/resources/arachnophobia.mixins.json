@@ -12,6 +12,8 @@
   "QuietMixin",
   "BobberMixin",
   "HeightMixin",
+  "RegionMixin",
+  "ChunkMixin",
   "FlatMixin",
   "SpawnDepthMixin"
  ],
