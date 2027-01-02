@@ -87,11 +87,11 @@ public class Colossus extends Structure {
 			Identifier id = n.contains(":") ? Identifier.of(n) : Arachnophobia.id(n);
 			if (!Registries.BLOCK.containsId(id)) { System.err.println("[Arachnophobia] FAIL No block " + id); return Blocks.CAVE_AIR.getDefaultState(); } // a wrong name must not stop a world
 			BlockState st = Registries.BLOCK.get(id).getDefaultState();
-			if (b > 0) for (String kv : k.substring(b + 1, k.length() - 1).split(",")) { int e = kv.indexOf('='); Property<?> p = st.getBlock().getStateManager().getProperty(kv.substring(0, e)); if (p == null) throw new IllegalStateException(k); st = with(st, p, kv.substring(e + 1)); }
+			if (b > 0) for (String kv : k.substring(b + 1, k.length() - 1).split(",")) { int e = kv.indexOf('='); Property<?> p = st.getBlock().getStateManager().getProperty(kv.substring(0, e)); if (p == null) { System.err.println("[Arachnophobia] FAIL no property " + k); continue; } st = with(st, p, kv.substring(e + 1)); }
 			return st;
 		});
 	}
-	private static <T extends Comparable<T>> BlockState with(BlockState s, Property<T> p, String v) { return s.with(p, p.parse(v).orElseThrow(() -> new IllegalStateException(s + " " + p + " " + v))); }
+	private static <T extends Comparable<T>> BlockState with(BlockState s, Property<T> p, String v) { java.util.Optional<T> t = p.parse(v); if (t.isEmpty()) System.err.println("[Arachnophobia] FAIL no value " + s + " " + p.getName() + " " + v); return t.map(q -> s.with(p, q)).orElse(s); }
 	/** Places a block the way a chunk being born wants it. */
 	static void put(StructureWorldAccess w, BlockPos p, BlockState s) {
 		w.setBlockState(p, s, Block.NOTIFY_LISTENERS);

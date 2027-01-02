@@ -353,7 +353,7 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 		DRILL_CAR(false, 300, 18, .20, 2.4f, 2.6f, t -> t.pitch(0).armor(16).fireproof().ride(.21, .2, 1.3).be(Habit.CALM)),
 		ROYAL_GOLEM(false, 640, 25, .25, 3.3f, 7.2f, t -> t.pitch(.6).size(1.25).wind(12).armor(18)), OBSIDIAN_GOLEM(false, 560, 27, .22, 3.5f, 6.2f, t -> t.pitch(.6).size(1.2).wind(13).armor(20)), MOSS_GOLEM(false, 600, 22, .21, 3.8f, 6.6f, t -> t.pitch(.6).size(1.2).wind(13).armor(14)),
 		IMP(true, 22, 6, .33, .7f, 1.5f, t -> t.like("gnawer", 1.5).size(.85).wind(6).fireproof().burns(3).be(Habit.POUNCE, Habit.PACK)), DEVIL(420, 17, .27, 1.7f, 5.2f, t -> t.like("hellhound", .55).armor(14).size(1.15).fireproof().burns(5).aura(6, () -> ParticleTypes.FLAME)),
-		TRITON(false, 70, 10, .28, .9f, 2.7f, t -> t.like("mirelurk", .8).size(.9).armor(12).wind(9).be(Habit.CALM, Habit.PACK, Habit.BOTTOM)), LAVA_WHALE(false, 380, 16, .2, 5.4f, 4.6f, t -> t.pitch(0).size(1.35).armor(12).fireproof().be(Habit.CALM));
+		TRITON(false, 70, 10, .28, .9f, 2.7f, t -> t.like("mirelurk", .8).size(.9).armor(12).wind(9).be(Habit.CALM, Habit.PACK)), LAVA_WHALE(false, 380, 16, .2, 5.4f, 4.6f, t -> t.pitch(0).size(1.35).armor(12).fireproof().be(Habit.CALM));
 
 		public boolean goblin() { return ordinal() >= GOBLINGUARD.ordinal() && ordinal() <= GOBLINCUB.ordinal(); }
 		public boolean angel() { return ordinal() >= ANGELGUARD.ordinal() && ordinal() <= CHERUB.ordinal(); }
