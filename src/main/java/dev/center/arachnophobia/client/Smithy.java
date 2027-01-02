@@ -51,7 +51,7 @@ final class Smithy extends HandledScreen<Runes.Smith> {
 	}
 	private List<Text> hints(ItemStack s) {
 		List<Text> l = new ArrayList<>(); if (s.isEmpty()) { l.add(say("anvil.put")); return l; } if (Jewels.is(s)) { l.add(say("anvil.jewel", Jewels.level(s))); if (Jewels.second(s) == null) l.add(say("anvil.merge")); return l; }
-		if (Runes.stages(s)) l.add(say("anvil.stage", Runes.stage(s), Runes.STAGES)); l.add(say("anvil.book")); return l;
+		if (Runes.stages(s)) l.add(say(Runes.suit(s) ? "anvil.stage.suit" : "anvil.stage.arm", Runes.stage(s), Runes.STAGES)); l.add(say("anvil.book")); return l;
 	}
 	private String trim(String s, int w) { return textRenderer.getWidth(s) <= w ? s : textRenderer.trimToWidth(s, w - 6) + "…"; }
 	private int note(DrawContext d, Text t, int px, int py, int w, int color) { TextRenderer r = textRenderer; for (var o : r.wrapLines(t, w)) { d.drawText(r, o, x + px, y + py, color, false); py += 10; } return py; }

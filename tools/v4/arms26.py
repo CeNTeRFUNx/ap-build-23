@@ -96,14 +96,14 @@ def put(n,o,z,disp=None):
     return c
 def rot(rx,ry,rz):
     x,y,z=np.radians((rx,ry,rz));X=np.array([[1,0,0],[0,C(x),-S(x)],[0,S(x),C(x)]]);Y=np.array([[C(y),0,S(y)],[0,1,0],[-S(y),0,C(y)]]);Z=np.array([[C(z),-S(z),0],[S(z),C(z),0],[0,0,1]]);return X@Y@Z
-def held(r,t,k,left=False,ours=.47): # the game's shield is modelled round the corner of the cube, ours round its middle
+def held(r,t,k,left=False,ours=.42): # the game's shield is modelled round the corner of the cube, ours round its middle
     if left:q=(-t[0],*t[1:]);R=rot(r[0],-r[1],-r[2])
     else:q=t;R=rot(*r)
     v=np.array(q)+R@(k*np.array([-8,-8,-6.5]));v=v*([-1,1,1] if left else [1,1,1]);return {'rotation':list(r),'translation':[round(float(x),2) for x in v],'scale':[round(k*ours*1.15,3)]*3}
 IDLE={'thirdperson_righthand':held((0,90,0),(10,6,-4),1),'thirdperson_lefthand':held((0,90,0),(10,6,12),1,True),'firstperson_righthand':held((0,180,5),(-10,2,-10),1.25),'firstperson_lefthand':held((0,180,5),(10,0,-10),1.25,True)}
 GUARD={'thirdperson_righthand':held((45,135,0),(3.51,11,-2),1),'thirdperson_lefthand':held((45,135,0),(3.51,11,14),1,True),'firstperson_righthand':held((0,180,-5),(-15,5,-11),1.25),'firstperson_lefthand':held((0,180,-5),(5,5,-11),1.25,True)}
-BD={'thirdperson_righthand':{'rotation':[-80,260,-40],'translation':[-1,-2,2.5],'scale':[.42]*3},'thirdperson_lefthand':{'rotation':[-80,-280,40],'translation':[-1,-2,2.5],'scale':[.42]*3},'firstperson_righthand':{'rotation':[0,-90,25],'translation':[1.13,3.2,1.13],'scale':[.32]*3},'firstperson_lefthand':{'rotation':[0,90,-25],'translation':[1.13,3.2,1.13],'scale':[.32]*3}}
-XD={'thirdperson_righthand':{'rotation':[-90,0,30],'translation':[2,.1,-3],'scale':[.44]*3},'thirdperson_lefthand':{'rotation':[-90,0,120],'translation':[2,.1,-3],'scale':[.44]*3},'firstperson_righthand':{'rotation':[-90,0,35],'translation':[1.13,3.2,1.13],'scale':[.34]*3},'firstperson_lefthand':{'rotation':[-90,0,125],'translation':[1.13,3.2,1.13],'scale':[.34]*3}}
+BD={'thirdperson_righthand':{'rotation':[-80,260,-40],'translation':[-1,-2,2.5],'scale':[.42]*3},'thirdperson_lefthand':{'rotation':[-80,-280,40],'translation':[-1,-2,2.5],'scale':[.42]*3},'firstperson_righthand':{'rotation':[0,-90,25],'translation':[1.13,3.2,1.13],'scale':[.235]*3},'firstperson_lefthand':{'rotation':[0,90,-25],'translation':[1.13,3.2,1.13],'scale':[.235]*3}}
+XD={'thirdperson_righthand':{'rotation':[-90,0,30],'translation':[2,.1,-3],'scale':[.44]*3},'thirdperson_lefthand':{'rotation':[-90,0,120],'translation':[2,.1,-3],'scale':[.44]*3},'firstperson_righthand':{'rotation':[-90,0,35],'translation':[1.13,3.2,1.13],'scale':[.245]*3},'firstperson_lefthand':{'rotation':[-90,0,125],'translation':[1.13,3.2,1.13],'scale':[.245]*3}}
 def sq(f,n,k):s=Sculpt();f(s if k==1 else Less(s,k));return s.render(n,n,n/2,n/2,8 if n==48 else 10,halo=False,cov=.40,lc=1.6)
 class Less:
     def __init__(q,s,k):q.s=s;q.k=k;q.m=lambda p:tuple(v*k for v in p)

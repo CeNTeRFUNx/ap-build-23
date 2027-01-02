@@ -120,7 +120,7 @@ public final class Runes {
 	/** What each stage asks for: ores first, then what only the strong leave behind. */
 	public static final String[][] TOLL = {{"moonsilver_ingot", "arachnite_ingot", "bloodstone", "venomite_ingot"}, {"prismite", "cinderite_ingot"}, {"voidsteel_ingot"}, {"lord_seal"}, {"fate_thread", "night_shard", "colossus_heart"}};
 	public static final int[] MUCH = {6, 6, 4, 2, 1};
-	static boolean suit(ItemStack s) { var e = s.get(DataComponentTypes.EQUIPPABLE); return e != null && e.slot().isArmorSlot() && s.isDamageable(); }
+	public static boolean suit(ItemStack s) { var e = s.get(DataComponentTypes.EQUIPPABLE); return e != null && e.slot().isArmorSlot() && s.isDamageable(); }
 	private static double base(ItemStack s) { double d = 0; for (var e : s.getOrDefault(DataComponentTypes.ATTRIBUTE_MODIFIERS, AttributeModifiersComponent.DEFAULT).modifiers()) if (e.attribute().equals(EntityAttributes.ATTACK_DAMAGE) && e.modifier().operation() == EntityAttributeModifier.Operation.ADD_VALUE && !e.modifier().id().getPath().startsWith("stage")) d += e.modifier().value(); return d; }
 	/** Whether the anvil can raise it. */
 	public static boolean stages(ItemStack s) { return !s.isEmpty() && s.isDamageable() && (suit(s) || base(s) > 1 || s.getItem() instanceof Armoury.Bow || s.getItem() instanceof Armoury.Crossbow); }

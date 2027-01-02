@@ -124,7 +124,8 @@ public final class Armoury {
 			Shot k = s.getItem() instanceof Bow b ? b.kind : s.getItem() instanceof Crossbow c ? c.kind : null; if (k == null) return; Vec3d c = Fx.middle(t);
 			switch (k) {
 				case STAR -> { int n = 0; w.playSound(null, t.getBlockPos(), SoundEvents.BLOCK_AMETHYST_CLUSTER_BREAK, SoundCategory.PLAYERS, 1, .7f); Fx.at(w, Fx.Kind.BURST, Fx.PRISM, c, 1.6, 10); for (LivingEntity e : Arsenal.around(w, by, t.getPos(), 7)) if (e != t && n++ < 3) { Arsenal.extra(w, e, by, taken * .4f); Fx.at(w, Fx.Kind.BOLT, Fx.STORM, c, Fx.middle(e), .5, 9); } }
-				case HIVE -> Arsenal.give(t, StatusEffects.POISON, 80, 1, by);
+				case TWIN -> t.timeUntilRegen = 0; // the second arrow counts too
+				case HIVE -> { Arsenal.give(t, StatusEffects.POISON, 80, 1, by); t.timeUntilRegen = 0; }
 				case EMBER -> { t.setOnFireFor(6); Fx.at(w, Fx.Kind.BURST, Fx.CINDER, c, 2.2, 12); w.playSound(null, t.getBlockPos(), SoundEvents.ENTITY_GENERIC_EXPLODE.value(), SoundCategory.PLAYERS, .6f, 1.5f); for (LivingEntity e : Arsenal.around(w, by, t.getPos(), 3)) if (e != t) { Arsenal.extra(w, e, by, taken * .5f); e.setOnFireFor(3); } }
 				case SIEGE -> { t.takeKnockback(.9, by.getX() - t.getX(), by.getZ() - t.getZ()); Arsenal.give(t, StatusEffects.SLOWNESS, 30, 2, by); }
 				default -> { }

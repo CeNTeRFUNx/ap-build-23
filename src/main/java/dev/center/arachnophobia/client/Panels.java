@@ -65,16 +65,16 @@ final class Panels {
 		}
 		@Override protected void drawForeground(DrawContext d, int mx, int my) {
 			d.drawText(textRenderer, title, titleX, titleY, 0xE8D6B0, false); d.drawText(textRenderer, playerInventoryTitle, 8, playerInventoryTitleY, 0xB8A488, false);
-			int line = 20; // who favours you
+			int line = 21; // who favours you
 			for (String kin : KIN) {
-				int n = 0; for (int i = 0; i < Jewels.PANEL.length; i++) { ItemStack s = handler.getSlot(i).getStack(); for (Jewels.Jewel j : Jewels.Jewel.values()) if (j.kin.equals(kin) && s.isOf(Jewels.get(j))) n++; }
+				int n = 0; for (int i = 0; i < Jewels.PANEL.length; i++) { ItemStack s = handler.getSlot(i).getStack(); for (Jewels.Jewel j : Jewels.Jewel.values()) if (j.kin.equals(kin) && (s.isOf(Jewels.get(j)) || Jewels.second(s) == j)) n++; }
 				boolean on = n >= 3; d.drawText(textRenderer, Text.translatable("kin." + Arachnophobia.ID + "." + kin), 104, line, on ? 0xFFD68A : n > 0 ? 0xD8C8B0 : 0x7A6A62, false);
-				for (int k = 0; k < 3; k++) d.fill(206 + k * 8, line + 1, 212 + k * 8, line + 7, k < n ? on ? 0xFFFFC85A : 0xFFB48A4A : 0xFF33262A); line += 9;
+				for (int k = 0; k < 3; k++) d.fill(206 + k * 8, line + 1, 212 + k * 8, line + 7, k < n ? on ? 0xFFFFC85A : 0xFFB48A4A : 0xFF33262A); line += 8;
 			}
 		}
 		@Override public void render(DrawContext d, int mx, int my, float delta) {
 			super.render(d, mx, my, delta); drawMouseoverTooltip(d, mx, my);
-			if (mx >= x + 104 && mx < x + 232 && my >= y + 19 && my < y + 85) { String[] kin = KIN; int i = (my - y - 19) / 9; if (i < KIN.length) d.drawOrderedTooltip(textRenderer, textRenderer.wrapLines(Text.translatable("favour." + Arachnophobia.ID + "." + kin[i]), 180), mx, my); }
+			if (mx >= x + 104 && mx < x + 232 && my >= y + 19 && my < y + 85) { String[] kin = KIN; int i = (my - y - 19) / 8; if (i < KIN.length) d.drawOrderedTooltip(textRenderer, textRenderer.wrapLines(Text.translatable("favour." + Arachnophobia.ID + "." + kin[i]), 180), mx, my); }
 			else for (int i = 0; i < Jewels.PANEL.length; i++) if (handler.getCursorStack().isEmpty() && !handler.getSlot(i).hasStack() && isPointWithinBounds(Jewels.slotX(i), Jewels.slotY(i), 16, 16, mx, my)) d.drawTooltip(textRenderer, Text.translatable("place." + Arachnophobia.ID + "." + Jewels.PANEL[i].name().toLowerCase(java.util.Locale.ROOT)), mx, my);
 		}
 	}
