@@ -30,6 +30,7 @@ public class LairStructure extends Structure {
 	protected Optional<StructurePosition> getStructurePosition(Context context) {
 		Random r = context.random();
 		int x = context.chunkPos().getCenterX(), z = context.chunkPos().getCenterZ(), top = context.chunkGenerator().getHeightInGround(x, z, Heightmap.Type.WORLD_SURFACE_WG, context.world(), context.noiseConfig());
+		if (Colossus.hollow(context, x, z, 30)) return Optional.empty();
 		int y = minY + r.nextInt(Math.max(1, maxY - minY + 1));
 		if (theme.equals("end")) { if (top < 50) return Optional.empty(); y = top - 26; }
 		if (stairs && top < y + 24) return Optional.empty();

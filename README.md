@@ -5,7 +5,7 @@
 - Every creature model is checked for pieces that hang in the air: 48 of them are mended (stegosaurus, whales, wreckback, skeleton king, scarab lord, birds' wings and others).
 - Textures keep their detail levels far away: six pictures of an odd size switched them off for all blocks.
 - Small decor fills its slot in the inventory. Four advancements had their names and texts mixed up.
-- Atlantis and the two sea towns can no longer grow into one another or stand on shallows; every chest of the coral town can be reached.
+- Atlantis and the two sea towns can no longer grow into one another or stand on shallows. Sunken halls and catacombs no longer hang in the water of the deep basins; every chest of the coral town can be reached.
 - The glow of creatures is not drawn where nobody can see it.
 
 ## 3.1.0

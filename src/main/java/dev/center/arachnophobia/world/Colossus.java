@@ -43,7 +43,7 @@ import net.minecraft.world.gen.structure.StructureType;
 public class Colossus extends Structure {
 	public static final MapCodec<Colossus> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(configCodecBuilder(i), Codec.STRING.fieldOf("shape").forGetter(s -> s.shape),
 			Codec.INT.optionalFieldOf("y", 999).forGetter(s -> s.y)).apply(i, Colossus::new));
-	private static final java.util.Set<String> SEA = java.util.Set.of("seacity", "grotto", "whalers", "wrecks", "lighthouse", "piratebay", "court_crab");
+	private static final java.util.Set<String> SEA = java.util.Set.of("seacity", "grotto", "whalers", "wrecks", "lighthouse", "piratebay", "court_crab", "sunken");
 	private static final java.util.Set<String> VOID = java.util.Set.of("nautilus", "chrysalis", "clockwork", "organ", "court_ender");
 	private static boolean deep(String s) { return s.equals("court_atlantis") || s.equals("court_coral") || s.equals("court_vents"); }
 	private final String shape;
@@ -56,10 +56,12 @@ public class Colossus extends Structure {
 		if (!deep(shape)) return at(c, c.chunkPos().getCenterX(), c.chunkPos().getCenterZ()); int far = shape.equals("court_atlantis") ? 30 : 56; // the towns of the deep look round for a hollow large enough
 		for (int i = 0; i < 9; i++) { int k = new int[] {4, 1, 3, 5, 7, 0, 2, 6, 8}[i]; int x = c.chunkPos().getCenterX() + (k % 3 - 1) * far, z = c.chunkPos().getCenterZ() + (k / 3 - 1) * far; if (Depths.basin(c.seed(), x, z) < .7) continue; var o = at(c, x, z); if (o.isPresent()) return o; } return Optional.empty();
 	}
+	/** Is there a basin of the deep sea about? Rooms that were dug for solid ground would hang in its water. */
+	static boolean hollow(Context c, int x, int z, int step) { if (c.chunkGenerator().getSeaLevel() != 63) return false; for (int a = -2; a <= 2; a++) for (int b = -2; b <= 2; b++) if (Depths.basin(c.seed(), x + a * step, z + b * step) > .02 && c.chunkGenerator().getHeightInGround(x + a * step, z + b * step, Heightmap.Type.OCEAN_FLOOR_WG, c.world(), c.noiseConfig()) < 48) return true; return false; }
 	private Optional<StructurePosition> at(Context c, int x, int z) {
-		int at = y;
+		int at = y; if (SEA.contains(shape) && hollow(c, x, z, 30)) return Optional.empty(); // the old places of the sea keep out of its basins
 		if (y == 999) {
-			int step = shape.equals("court_kingdom") ? 38 : shape.equals("court_titan") || shape.equals("court_atlantis") ? 33 : deep(shape) ? 22 : Court.is(shape) ? 27 : 21; if (y == 999 && SEA.contains(shape)) for (int a = -2; a <= 2; a++) for (int b = -2; b <= 2; b++) if (Depths.basin(c.seed(), x + a * 30, z + b * 30) > .02) return Optional.empty(); // the old places of the sea keep out of its basins
+			int step = shape.equals("court_kingdom") ? 38 : shape.equals("court_titan") || shape.equals("court_atlantis") ? 33 : deep(shape) ? 22 : Court.is(shape) ? 27 : 21;
 			 int[] h = new int[25]; for (int a = -2; a <= 2; a++) for (int b = -2; b <= 2; b++) h[(a + 2) * 5 + b + 2] = c.chunkGenerator().getHeightInGround(x + a * step, z + b * step, Heightmap.Type.OCEAN_FLOOR_WG, c.world(), c.noiseConfig());
 			int mid = h[12]; java.util.Arrays.sort(h);
 			if (VOID.contains(shape)) { // islands: enough ground in the middle, the rest may hang over nothing on its own foundation
