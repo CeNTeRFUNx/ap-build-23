@@ -46,7 +46,7 @@ public final class Kindred {
 	private Kindred() { }
 	public static final AttachmentType<NbtCompound> PET = AttachmentRegistry.create(Arachnophobia.id("pet"), b -> b.persistent(NbtCompound.CODEC).syncWith(PacketCodecs.NBT_COMPOUND, AttachmentSyncPredicate.all()));
 	public static NbtCompound of(LivingEntity c) { NbtCompound n = c.getAttached(PET); return n == null ? new NbtCompound() : n; }
-	private static void set(Critter c, java.util.function.Consumer<NbtCompound> f) { NbtCompound n = of(c).copy(); f.accept(n); c.setAttached(PET, n); }
+	static void set(Critter c, java.util.function.Consumer<NbtCompound> f) { NbtCompound n = of(c).copy(); f.accept(n); c.setAttached(PET, n); }
 	public static boolean young(LivingEntity c) { return of(c).contains("Grows"); }
 	public static boolean giant(LivingEntity c) { return of(c).getBoolean("Giant"); }
 	public static boolean howdah(LivingEntity c) { return of(c).getBoolean("Howdah"); }
