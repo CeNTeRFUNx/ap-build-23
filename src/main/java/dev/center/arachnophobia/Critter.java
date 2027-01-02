@@ -523,8 +523,8 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 		if (!species.mini && species.width > .55f && reason == net.minecraft.entity.SpawnReason.NATURAL && random.nextInt(species.hostile ? deep ? 13 : 22 : 70) == 0) sicken();
 		return d;
 	}
-	@Override public void writeCustomDataToNbt(net.minecraft.nbt.NbtCompound nbt) { super.writeCustomDataToNbt(nbt); if (car != null) nbt.put("Car", car.write(getRegistryManager())); if (grown > 0) nbt.putInt("Grown", grown); if (adult != null) nbt.putString("Adult", adult.id()); nbt.putBoolean("Asleep", asleep()); if (lost() != 0) nbt.putInt("Lost", lost()); if (owner() != null) nbt.putUuid("Owner", owner()); nbt.putByte("Flags", dataTracker.get(FLAGS)); nbt.putInt("Leaves", leaves); nbt.putInt("Trust", trust); if (post != null) nbt.putLong("Post", post.asLong()); if (laden()) nbt.put("Cargo", cargo.toNbtList(getRegistryManager())); }
-	@Override public void readCustomDataFromNbt(net.minecraft.nbt.NbtCompound nbt) { super.readCustomDataFromNbt(nbt); if (car != null && nbt.contains("Car")) car.read(nbt.getCompound("Car"), getRegistryManager()); grown = nbt.getInt("Grown"); if (nbt.contains("Adult")) for (Species q : Species.values()) if (q.id().equals(nbt.getString("Adult"))) adult = q; dataTracker.set(ASLEEP, nbt.getBoolean("Asleep")); if (nbt.contains("Lost") && pairs() != null) { lose(nbt.getInt("Lost")); Combat.limp(this, this); } dataTracker.set(FLAGS, nbt.getByte("Flags")); leaves = nbt.getInt("Leaves"); trust = nbt.getInt("Trust"); if (nbt.contains("Post")) post = BlockPos.fromLong(nbt.getLong("Post")); if (laden()) cargo.readNbtList(nbt.getList("Cargo", net.minecraft.nbt.NbtElement.COMPOUND_TYPE), getRegistryManager()); if (sick()) crave(); if (nbt.containsUuid("Owner")) { dataTracker.set(OWNER, java.util.Optional.of(nbt.getUuid("Owner"))); settle(); } }
+	@Override public void writeCustomDataToNbt(net.minecraft.nbt.NbtCompound nbt) { super.writeCustomDataToNbt(nbt); if (!bag.isEmpty()) nbt.put("Bag", bag.toNbt(getRegistryManager())); if (car != null) nbt.put("Car", car.write(getRegistryManager())); if (grown > 0) nbt.putInt("Grown", grown); if (adult != null) nbt.putString("Adult", adult.id()); nbt.putBoolean("Asleep", asleep()); if (lost() != 0) nbt.putInt("Lost", lost()); if (owner() != null) nbt.putUuid("Owner", owner()); nbt.putByte("Flags", dataTracker.get(FLAGS)); nbt.putInt("Leaves", leaves); nbt.putInt("Trust", trust); if (post != null) nbt.putLong("Post", post.asLong()); if (laden()) nbt.put("Cargo", cargo.toNbtList(getRegistryManager())); }
+	@Override public void readCustomDataFromNbt(net.minecraft.nbt.NbtCompound nbt) { super.readCustomDataFromNbt(nbt); bag = nbt.contains("Bag") ? ItemStack.fromNbt(getRegistryManager(), nbt.get("Bag")).orElse(ItemStack.EMPTY) : ItemStack.EMPTY; if (car != null && nbt.contains("Car")) car.read(nbt.getCompound("Car"), getRegistryManager()); grown = nbt.getInt("Grown"); if (nbt.contains("Adult")) for (Species q : Species.values()) if (q.id().equals(nbt.getString("Adult"))) adult = q; dataTracker.set(ASLEEP, nbt.getBoolean("Asleep")); if (nbt.contains("Lost") && pairs() != null) { lose(nbt.getInt("Lost")); Combat.limp(this, this); } dataTracker.set(FLAGS, nbt.getByte("Flags")); leaves = nbt.getInt("Leaves"); trust = nbt.getInt("Trust"); if (nbt.contains("Post")) post = BlockPos.fromLong(nbt.getLong("Post")); if (laden()) cargo.readNbtList(nbt.getList("Cargo", net.minecraft.nbt.NbtElement.COMPOUND_TYPE), getRegistryManager()); if (sick()) crave(); if (nbt.containsUuid("Owner")) { dataTracker.set(OWNER, java.util.Optional.of(nbt.getUuid("Owner"))); settle(); } }
 
 	// ---- tamed
 
@@ -589,12 +589,14 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 	}
 	@Override public void onTrackedDataSet(net.minecraft.entity.data.TrackedData<?> data) { super.onTrackedDataSet(data); if (FLAGS.equals(data)) calculateDimensions(); }
 	/** What the bear carries. */
+	/** The pack on its back, empty if it has none. */
+	ItemStack bag = ItemStack.EMPTY;
 	private final net.minecraft.inventory.SimpleInventory cargo = new net.minecraft.inventory.SimpleInventory(27) { @Override public boolean canPlayerUse(PlayerEntity p) { return isAlive() && p.squaredDistanceTo(Critter.this) < 64; } };
 	/** The machine's own things; null in everybody else. */
 	Drill.Car car;
 	public boolean laden() { return (dataTracker.get(FLAGS) & 16) != 0; }
 	@Override protected void dropLoot(ServerWorld w, DamageSource s, boolean byPlayer) {
-		if (Kindred.young(this)) return; if (Kindred.howdah(this)) dropStack(w, new ItemStack(net.minecraft.registry.Registries.ITEM.get(Arachnophobia.id("war_howdah")))); if (Kindred.plate(this) != null) dropStack(w, new ItemStack(net.minecraft.registry.Registries.ITEM.get(Arachnophobia.id(Kindred.plate(this).id()))));
+		if (!bag.isEmpty()) { dropStack(w, bag); bag = ItemStack.EMPTY; } if (Kindred.young(this)) return; if (Kindred.howdah(this)) dropStack(w, new ItemStack(net.minecraft.registry.Registries.ITEM.get(Arachnophobia.id("war_howdah")))); if (Kindred.plate(this) != null) dropStack(w, new ItemStack(net.minecraft.registry.Registries.ITEM.get(Arachnophobia.id(Kindred.plate(this).id()))));
 		super.dropLoot(w, s, byPlayer); if (species.mini) for (int i = Lords.company(this); i > 1; i--) super.dropLoot(w, s, byPlayer); // everybody who came gets his share
 		if (species.mini) Materials.spoils(this, w, s, species.id(), this instanceof Brute b ? b.broken() : 0, getAttributeBaseValue(net.minecraft.entity.attribute.EntityAttributes.MAX_HEALTH) > 500);
 		if (car != null) { net.minecraft.util.ItemScatterer.spawn(w, this, cargo); dropStack(w, car.head); }
@@ -637,6 +639,7 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 			return ActionResult.SUCCESS;
 		}
 		if (!mine || hand != Hand.MAIN_HAND) return null;
+		ActionResult packed = Satchel.beast(this, player, s); if (packed != null) return packed;
 		if (s.isOf(Materials.SADDLE) && species.mount() && !saddled() && !laden()) { if (!getWorld().isClient) { flag(2, true); s.decrementUnlessCreative(1, player); playSound(SoundEvents.ENTITY_HORSE_SADDLE, 1, 1); } return ActionResult.SUCCESS; }
 		if (species.porter() && !saddled() && !laden() && (s.isOf(Items.CHEST) || s.isOf(Items.BARREL))) { if (!getWorld().isClient) { flag(16, true); s.decrementUnlessCreative(1, player); playSound(SoundEvents.ENTITY_DONKEY_CHEST, 1, .8f); } return ActionResult.SUCCESS; }
 		if (laden() && s.isEmpty() && !player.isSneaking()) { if (!getWorld().isClient) player.openHandledScreen(new net.minecraft.screen.SimpleNamedScreenHandlerFactory((id, inv, who) -> new net.minecraft.screen.GenericContainerScreenHandler(net.minecraft.screen.ScreenHandlerType.GENERIC_9X3, id, inv, cargo, 3), getDisplayName())); return ActionResult.SUCCESS; }

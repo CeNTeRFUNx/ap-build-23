@@ -86,10 +86,21 @@ public final class Satchel {
 		}
 	}
 
+	/** A beast of one's own carries a pack: put it on with the pack in the hand, look into it crouching with an empty hand, take it off crouching with shears. Null: none of these. */
+	static ActionResult beast(Critter c, PlayerEntity p, ItemStack s) {
+		boolean has = Kindred.of(c).getInt("Bag") > 0;
+		if (!has && s.getItem() instanceof Pack k && !c.laden() && !Kindred.young(c) && !Kindred.howdah(c) && !c.species.exo()) { if (p instanceof ServerPlayerEntity q) { c.bag = s.copyWithCount(1); s.decrement(1); Kindred.set(c, n -> n.putInt("Bag", k.size.ordinal() + 1)); c.setPersistent(); c.playSound(SoundEvents.ENTITY_DONKEY_CHEST, 1, 1.1f); q.sendMessage(Text.translatable("message.arachnophobia_nightmare.pack_on", c.getName()), true); } return ActionResult.SUCCESS; }
+		if (!has || !p.isSneaking()) return null;
+		if (s.isOf(net.minecraft.item.Items.SHEARS)) { if (p instanceof ServerPlayerEntity q) { if (busy(c)) { q.sendMessage(Text.translatable("message.arachnophobia_nightmare.pack_taken"), true); return ActionResult.SUCCESS; } ItemStack b = c.bag; c.bag = ItemStack.EMPTY; Kindred.set(c, n -> n.remove("Bag")); q.getInventory().offerOrDrop(b); c.playSound(SoundEvents.ENTITY_SHEEP_SHEAR, 1, 1); } return ActionResult.SUCCESS; }
+		if (!s.isEmpty()) return null;
+		if (p instanceof ServerPlayerEntity q && !c.bag.isEmpty()) { if (busy(c)) q.sendMessage(Text.translatable("message.arachnophobia_nightmare.pack_taken"), true); else { BORNE.put(c.bag, c); open(q, c.bag); LOOKS.put(c, java.util.Map.entry(q, q.currentScreenHandler)); } } return ActionResult.SUCCESS;
+	}
+	private static final Map<ItemStack, Critter> BORNE = new java.util.WeakHashMap<>(); private static final Map<Critter, Map.Entry<ServerPlayerEntity, net.minecraft.screen.ScreenHandler>> LOOKS = new java.util.WeakHashMap<>();
+	private static boolean busy(Critter c) { var e = LOOKS.get(c); return e != null && !e.getKey().isDisconnected() && e.getKey().currentScreenHandler == e.getValue() && e.getValue() != e.getKey().playerScreenHandler; }
 	private static boolean on(PlayerEntity p, ItemStack bag) { for (ItemStack s : Jewels.worn(p)) if (s == bag) return true; return false; }
 	/** Set down on the ground: one looks into it at a time. */
 	private static final Map<ItemStack, LyingEntity> OPEN = new java.util.WeakHashMap<>();
-	private static boolean lies(ItemStack bag, PlayerEntity p) { for (LyingEntity e : OPEN.values()) if (e.bag == bag && !e.isRemoved() && e.getPos().isWithinDistance(p.getPos(), 8)) return true; return false; }
+	private static boolean lies(ItemStack bag, PlayerEntity p) { Critter c = BORNE.get(bag); if (c != null && c.bag == bag && c.isAlive() && c.squaredDistanceTo(p) < 64) return true; for (LyingEntity e : OPEN.values()) if (e.bag == bag && !e.isRemoved() && e.getPos().isWithinDistance(p.getPos(), 8)) return true; return false; }
 	/** For the great window, whose own rules know only the inventory. */
 	static boolean reach(ItemStack bag, PlayerEntity p) { return lies(bag, p) || on(p, bag); }
 	public static net.minecraft.block.Block LYING; public static net.minecraft.block.entity.BlockEntityType<LyingEntity> LYING_TYPE;
