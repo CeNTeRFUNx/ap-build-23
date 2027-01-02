@@ -29,6 +29,7 @@ final class Greens {
 		put(bad.or(in(BiomeKeys.DESERT, BiomeKeys.WINDSWEPT_SAVANNA, BiomeKeys.WINDSWEPT_HILLS, BiomeKeys.WINDSWEPT_GRAVELLY_HILLS, BiomeKeys.STONY_SHORE)), Groves.Type.ROCK_ARCH, 14); put(bad.or(in(BiomeKeys.DESERT, BiomeKeys.WINDSWEPT_HILLS, BiomeKeys.WINDSWEPT_GRAVELLY_HILLS, BiomeKeys.ICE_SPIKES)), Groves.Type.ROCK_SPIRE, 12);
 		put(land, Groves.Type.BOULDERS, 7); put(wood.or(taiga), Groves.Type.FALLEN, 2); put(wood.or(taiga).or(in(BiomeKeys.PLAINS, BiomeKeys.MEADOW, BiomeKeys.SUNFLOWER_PLAINS)), Groves.Type.THICKET, 2); put(land.and(bad.or(in(BiomeKeys.DESERT)).negate()), Groves.Type.POND, 24);
 		put(in(BiomeKeys.THE_END), Groves.Type.END_THORNS, 3); put(in(BiomeKeys.THE_END), Groves.Type.END_RIBS, 14); put(in(BiomeKeys.END_HIGHLANDS, BiomeKeys.END_MIDLANDS), Groves.Type.END_THORNS, 9); put(in(BiomeKeys.END_HIGHLANDS), Groves.Type.END_RIBS, 26);
+		put(in(BiomeKeys.CRIMSON_FOREST, BiomeKeys.WARPED_FOREST), Groves.Type.HELL_TREE, 2); put(in(BiomeKeys.NETHER_WASTES), Groves.Type.HELL_TREE, 9); put(in(BiomeKeys.NETHER_WASTES, BiomeKeys.BASALT_DELTAS), Groves.Type.HELL_HORNS, 6); put(in(BiomeKeys.SOUL_SAND_VALLEY), Groves.Type.HELL_RIBS, 5);
 		BiomeModifications.addSpawn(BiomeSelectors.foundInTheNether(), SpawnGroup.MONSTER, Arachnophobia.CRITTERS.get(Critter.Species.IMP), 6, 2, 4); BiomeModifications.addSpawn(BiomeSelectors.foundInTheNether(), SpawnGroup.CREATURE, Arachnophobia.CRITTERS.get(Critter.Species.LAVA_WHALE), 30, 1, 1);
 	}
 }

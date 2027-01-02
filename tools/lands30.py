@@ -25,7 +25,7 @@ import re
 src=open('/home/claude/work/mod/src/main/java/dev/center/arachnophobia/world/Greens.java').read()
 for t,c in set(re.findall(r'Groves\.Type\.(\w+), (\d+)\)',src)):
     n='grove_'+t.lower();w(D+f'worldgen/configured_feature/{n}.json',{"type":N+n,"config":{}})
-    w(D+f'worldgen/placed_feature/{n}_{c}.json',{"feature":N+n,"placement":[*([{"type":"minecraft:rarity_filter","chance":int(c)}] if int(c)>1 else []),{"type":"minecraft:in_square"},ground if t in('SKY_ISLE','ROCK_ARCH','ROCK_SPIRE','BOULDERS') else surf,{"type":"minecraft:biome"}]})
+    w(D+f'worldgen/placed_feature/{n}_{c}.json',{"feature":N+n,"placement":[*([{"type":"minecraft:rarity_filter","chance":int(c)}] if int(c)>1 else []),{"type":"minecraft:count_on_every_layer","count":1},{"type":"minecraft:biome"}] if t.startswith("HELL") else [*([{"type":"minecraft:rarity_filter","chance":int(c)}] if int(c)>1 else []),{"type":"minecraft:in_square"},ground if t in('SKY_ISLE','ROCK_ARCH','ROCK_SPIRE','BOULDERS') else surf,{"type":"minecraft:biome"}]})
 biome('sunless_deep',0x02060c,0x0a2038,{"type":"minecraft:white_ash"},.0006,'minecraft:ambient.underwater.loop',[('minecraft:drowned',6,1,1),('abyssal',6,1,1)],temp=.5)
 q=rd(D+'worldgen/biome/sunless_deep.json');q['spawners'].update(monster=spawn([('minecraft:drowned',6,1,1),('seaspider',6,1,2)]),creature=spawn([('isopod',10,1,3)]),water_creature=spawn([('giant_squid',8,1,1),('sperm_whale',3,1,1),('anglerfish',16,1,2),('jellyfish',18,2,4),('abyssal',4,1,1)]),underground_water_creature=spawn([('minecraft:glow_squid',14,2,4)]));q['effects']['water_fog_color']=0x020812;w(D+'worldgen/biome/sunless_deep.json',q)
 def lang(d):
