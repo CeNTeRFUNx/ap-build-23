@@ -44,7 +44,7 @@ final class Suits {
 				net.minecraft.util.math.Vec3d back = by.getPos().subtract(Arsenal.flat(by).multiply(by.getWidth() * .5 + 1.3)); if (!w.isSpaceEmpty(p, p.getDimensions(p.getPose()).getBoxAt(back))) return true;
 				w.spawnParticles(ParticleTypes.WHITE_ASH, p.getX(), p.getY() + 1, p.getZ(), 90, .4, .8, .4, .05); w.playSound(null, p.getBlockPos(), Arachnophobia.sound("void_blink"), net.minecraft.sound.SoundCategory.PLAYERS, 1, 1.3f); p.networkHandler.requestTeleport(back.x, back.y, back.z, by.getYaw(), 0); give(p, StatusEffects.STRENGTH, 60, 1); return false;
 			}
-			if ("void".equals(own) && source.isOf(net.minecraft.entity.damage.DamageTypes.OUT_OF_WORLD) && ready(p, "void", 20 * 60)) { p.requestTeleport(p.getX(), w.getTopYInclusive() - 40, p.getZ()); p.fallDistance = 0; give(p, StatusEffects.SLOW_FALLING, 20 * 25, 0); return false; }
+			if ("void".equals(own) && source.isOf(net.minecraft.entity.damage.DamageTypes.OUT_OF_WORLD) && ready(p, "void", 20 * 60)) { p.requestTeleport(p.getX(), Math.min(260, w.getTopYInclusive() - 40), p.getZ()); p.fallDistance = 0; give(p, StatusEffects.SLOW_FALLING, 20 * 25, 0); return false; }
 			return true;
 		});
 		ServerLivingEntityEvents.AFTER_DEATH.register(Suits::spoils);

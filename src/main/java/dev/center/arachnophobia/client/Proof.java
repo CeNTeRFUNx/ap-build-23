@@ -50,6 +50,7 @@ final class Proof {
 		if (scene.contains("legs")) { legs(c, t); plague(c, t); for (String id : new String[] {"harpy", "wombfly", "lungbag", "blacknun", "longneck"}) chase(c, t, id); }
 		if (scene.contains("mobs")) { int k = scene.indexOf("mobs") + 4; if (scene.charAt(k) == 'x') for (int i = 0; i < 3; i++) mobs(c, t, 0, 1); else mobs(c, t, scene.charAt(k) - '1', 8); }
 		if (scene.contains("suits")) { suits(c, t); traps(c, t); }
+		if (scene.contains("drill")) drill(c, t);
 		if (scene.contains("pets")) pets(c, t); if (scene.contains("homes")) homes(c, t);
 		if (scene.contains("smith")) smith(c, t); if (scene.contains("armoury")) armoury(c, t);
 		if (scene.contains("arms")) arms(c, t);
@@ -71,6 +72,21 @@ final class Proof {
 		if (scene.contains("load")) load(c, t);
 		if (scene.contains("zoo")) zoo(c, t); if (scene.contains("errand")) errand(c, t); if (scene.contains("arena")) arena(c, t); if (scene.contains("craft")) craft(c, t); if (scene.contains("ends")) ends(c, t, scene.charAt(scene.length() - 1) - '1');
 		System.out.println("[Proof] TOTAL " + scene + " good " + good + " bad " + bad);
+	}
+	/** 3.0: the rig and the machine. */
+	private static void drill(ClientGameTestContext c, TestServerContext t) {
+		reset(t); t.runCommand("gamemode survival @a"); t.runCommand("effect give @a resistance 9999 4 true"); t.runCommand("fill -6 -64 -12 6 -61 6 minecraft:stone"); t.runCommand("fill -40 -61 -40 40 -61 40 minecraft:grass_block keep");
+		t.runOnServer(s -> { var w = s.getOverworld(); for (int x = -4; x <= 4; x++) for (int z = -14; z <= -6; z++) for (int y = Y; y < Y + 7; y++) w.setBlockState(new BlockPos(x, y, z), (x + y + z) % 11 == 0 ? net.minecraft.block.Blocks.IRON_ORE.getDefaultState() : net.minecraft.block.Blocks.STONE.getDefaultState()); w.setBlockState(new BlockPos(2, Y + 1, -9), net.minecraft.block.Blocks.LAVA.getDefaultState()); w.setBlockState(new BlockPos(0, Y, -7), net.minecraft.block.Blocks.CHEST.getDefaultState());
+			Critter k = (Critter) put(s, all().get("drill_car"), .5, 1, false); k.setYaw(180); me(s).setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new ItemStack(Items.COAL, 20)); k.interact(me(s), net.minecraft.util.Hand.MAIN_HAND); me(s).setStackInHand(net.minecraft.util.Hand.MAIN_HAND, ItemStack.EMPTY); k.interact(me(s), net.minecraft.util.Hand.MAIN_HAND); });
+		c.runOnClient(q -> { q.player.setYaw(180); q.player.setPitch(5); q.options.setPerspective(net.minecraft.client.option.Perspective.THIRD_PERSON_BACK); }); c.waitTicks(20); c.takeScreenshot("drill_ready");
+		t.runOnServer(s -> ((Critter) me(s).getVehicle()).startJumping(60)); c.getInput().holdKey(o -> o.forwardKey); c.waitTicks(90); c.takeScreenshot("drill_wall"); c.waitTicks(110); c.getInput().releaseKey(o -> o.forwardKey);
+		String r = t.computeOnServer(s -> { var w = s.getOverworld(); int air = 0; for (BlockPos q : BlockPos.iterate(-1, Y, -14, 1, Y + 2, -6)) if (w.getBlockState(q).isAir()) air++; var v = me(s).getVehicle(); var n = new net.minecraft.nbt.NbtCompound(); v.writeNbt(n); return air + " of 81 z " + (int) v.getZ() + " chest " + w.getBlockState(new BlockPos(0, Y, -7)).isOf(net.minecraft.block.Blocks.CHEST) + " hold " + n.getCompound("Car").getList("Hold", 10).size() + " fuel " + n.getCompound("Car").getInt("Fuel"); });
+		String[] a = r.split(" "); say(Integer.parseInt(a[0]) > 40 && a[6].equals("true") && Integer.parseInt(a[8]) > 0, "machine digs: " + r);
+		c.runOnClient(q -> q.options.setPerspective(net.minecraft.client.option.Perspective.FIRST_PERSON)); t.runOnServer(s -> me(s).stopRiding()); c.waitTicks(5); reset(t);
+		t.runOnServer(s -> { var w = s.getOverworld(); for (int x = -3; x <= 3; x++) for (int z = -5; z <= 1; z++) for (int y = -120; y < Y; y++) w.setBlockState(new BlockPos(x, y, z), y % 9 == 0 ? net.minecraft.block.Blocks.DEEPSLATE_DIAMOND_ORE.getDefaultState() : net.minecraft.block.Blocks.DEEPSLATE.getDefaultState(), 2); w.setBlockState(new BlockPos(0, Y, -2), Registries.BLOCK.get(dev.center.arachnophobia.Arachnophobia.id("drill_rig")).getDefaultState()); var in = (net.minecraft.inventory.Inventory) w.getBlockEntity(new BlockPos(0, Y, -2)); in.setStack(0, new ItemStack(it("drill_head_iron"))); in.setStack(1, new ItemStack(Items.LAVA_BUCKET)); me(s).requestTeleport(.5, Y, 3.5); });
+		c.runOnClient(q -> { q.player.setYaw(180); q.player.setPitch(-4); }); c.waitTicks(60); c.takeScreenshot("drill_rig"); c.waitTicks(1900);
+		String g = t.computeOnServer(s -> { var w = s.getOverworld(); int low = 0; for (int y = Y - 1; y > -130 && w.getBlockState(new BlockPos(0, y, -2)).isOf(Registries.BLOCK.get(dev.center.arachnophobia.Arachnophobia.id("drill_pipe"))); y--) low = y; var in = (net.minecraft.inventory.Inventory) w.getBlockEntity(new BlockPos(0, Y, -2)); return low + " diamonds " + in.count(Items.DIAMOND) + " bucket " + in.getStack(1).isOf(Items.BUCKET); });
+		say(Integer.parseInt(g.split(" ")[0]) < -100 && Integer.parseInt(g.split(" ")[2]) > 20 && g.endsWith("true"), "rig went down to " + g); open(t.computeOnServer(s -> s), 0, -2); c.waitTicks(10); c.takeScreenshot("drill_menu"); c.setScreen(() -> null);
 	}
 	private static Critter pet(MinecraftServer s, String id, double x, double z) { Critter k = (Critter) put(s, all().get(id), x, z, false); k.tame(me(s)); k.stay(true); return k; }
 	private static void give(MinecraftServer s, Critter k, String what) { me(s).setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new ItemStack(it(what), 16)); k.interact(me(s), net.minecraft.util.Hand.MAIN_HAND); }

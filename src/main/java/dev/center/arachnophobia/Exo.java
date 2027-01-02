@@ -27,7 +27,7 @@ import net.minecraft.util.math.Vec3d;
 /** Dead chitin that walks while somebody sits in it: five frames, each with a way of its own. They take the blows meant for the rider. */
 public final class Exo {
 	private Exo() { }
-	static final Critter.Species[] ALL = {Critter.Species.EXO_SPIDER, Critter.Species.EXO_BEETLE, Critter.Species.EXO_DRAGONFLY, Critter.Species.EXO_SCORPION, Critter.Species.EXO_MANTIS, Critter.Species.SIEGE_RAM, Critter.Species.SIEGE_BALLISTA, Critter.Species.SIEGE_CATAPULT};
+	static final Critter.Species[] ALL = {Critter.Species.EXO_SPIDER, Critter.Species.EXO_BEETLE, Critter.Species.EXO_DRAGONFLY, Critter.Species.EXO_SCORPION, Critter.Species.EXO_MANTIS, Critter.Species.SIEGE_RAM, Critter.Species.SIEGE_BALLISTA, Critter.Species.SIEGE_CATAPULT, Critter.Species.DRILL_CAR};
 	private static final java.util.Map<Critter.Species, Item> ITEMS = new java.util.EnumMap<>(Critter.Species.class);
 
 	static void register() {
@@ -51,11 +51,11 @@ public final class Exo {
 		}
 	}
 	static ActionResult touch(Critter c, PlayerEntity p, Hand hand) {
-		if (hand != Hand.MAIN_HAND) return ActionResult.PASS; ItemStack s = p.getStackInHand(hand);
+		if (hand != Hand.MAIN_HAND) return ActionResult.PASS; ItemStack s = p.getStackInHand(hand); if (c.car != null) { ActionResult own = Drill.touch(c, c.car, p, s); if (own != null) return own; }
 		if (s.isOf(c.species.engine() ? net.minecraft.item.Items.IRON_INGOT : Content.CHITIN) && c.getHealth() < c.getMaxHealth()) { if (!p.getWorld().isClient) { s.decrementUnlessCreative(1, p); c.heal(15); c.playSound(SoundEvents.ENTITY_IRON_GOLEM_REPAIR, .8f, 1.3f); } return ActionResult.SUCCESS; }
 		if (c.hasPassengers()) return ActionResult.PASS;
 		if (p.isSneaking()) { // folded up it fits into a bag
-			if (!p.getWorld().isClient) { ItemStack f = new ItemStack(ITEMS.get(c.species)); f.setDamage(Math.min(f.getMaxDamage() - 1, (int) (c.getMaxHealth() - c.getHealth()))); if (c.hasCustomName()) f.set(net.minecraft.component.DataComponentTypes.CUSTOM_NAME, c.getCustomName()); p.getInventory().offerOrDrop(f); c.playSound(SoundEvents.ITEM_ARMOR_EQUIP_TURTLE.value(), 1, .7f); c.discard(); }
+			if (!p.getWorld().isClient) { ItemStack f = new ItemStack(ITEMS.get(c.species)); f.setDamage(Math.min(f.getMaxDamage() - 1, (int) (c.getMaxHealth() - c.getHealth()))); if (c.hasCustomName()) f.set(net.minecraft.component.DataComponentTypes.CUSTOM_NAME, c.getCustomName()); if (c.car != null && !c.car.head.isEmpty()) p.getInventory().offerOrDrop(c.car.head); p.getInventory().offerOrDrop(f); c.playSound(SoundEvents.ITEM_ARMOR_EQUIP_TURTLE.value(), 1, .7f); c.discard(); }
 			return ActionResult.SUCCESS;
 		}
 		if (!p.getWorld().isClient) { p.setYaw(c.getYaw()); p.startRiding(c); c.playSound(SoundEvents.ITEM_ARMOR_EQUIP_TURTLE.value(), 1, 1.1f); p.sendMessage(Text.translatable("message." + Arachnophobia.ID + "." + c.species.id()), true); }
@@ -76,6 +76,7 @@ public final class Exo {
 				Vec3d at = Arsenal.spot(w, p, 9); c.playSound(SoundEvents.ENTITY_EVOKER_FANGS_ATTACK, 1.3f, .6f); Fx.at(w, Fx.Kind.RUNE, Fx.VENOM, at, 3, 14);
 				Arsenal.later(t -> { if (t < 9) return true; Fx.at(w, Fx.Kind.BURST, Fx.VENOM, at.add(0, .6, 0), 3, 14); Fx.at(w, Fx.Kind.CRACK, Fx.VENOM, at, 2.6, 60); w.playSound(null, at.x, at.y, at.z, Arachnophobia.sound("slam"), SoundCategory.PLAYERS, 1, 1.4f); for (LivingEntity e : Arsenal.around(w, p, at.add(0, .8, 0), 3)) { e.timeUntilRegen = 0; e.damage(w, w.getDamageSources().mobAttack(c), (float) c.species.damage * 1.7f); e.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(StatusEffects.POISON, 200, 2), c); } return false; });
 			}
+			case DRILL_CAR -> Drill.toggle(c, c.car, p);
 			case SIEGE_RAM -> { // doors, fences, glass, earth and bricks; whoever stands behind them too
 				c.playSound(SoundEvents.ENTITY_RAVAGER_STEP, 1.4f, .5f); c.setVelocity(dir.multiply(.5 + height * .006)); c.velocityModified = true;
 				Arsenal.later(t -> { if (t < 9) return true; if (!c.isAlive()) return false; Vec3d at = c.getPos().add(dir.multiply(2.6)).add(0, 1.1, 0); Fx.at(w, Fx.Kind.RING, Fx.BONE, at, 2.6, 10); Fx.at(w, Fx.Kind.CRACK, Fx.BONE, at.add(0, -1, 0), 3, 40); c.playSound(Arachnophobia.sound("heavy_slam"), 1.3f, .9f);

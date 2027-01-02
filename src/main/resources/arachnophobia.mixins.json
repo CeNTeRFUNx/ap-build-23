@@ -10,7 +10,10 @@
   "ClampMixin",
   "DamageMixin",
   "QuietMixin",
-  "BobberMixin"
+  "BobberMixin",
+  "HeightMixin",
+  "FlatMixin",
+  "SpawnDepthMixin"
  ],
  "injectors": {
   "defaultRequire": 1

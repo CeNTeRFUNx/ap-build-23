@@ -55,7 +55,7 @@ public final class Banner {
 	}
 	/** Everybody the Banner came for. */
 	static boolean hated(LivingEntity e) { return e instanceof Folk || e instanceof MerchantEntity || e instanceof IronGolemEntity || e instanceof Critter c && c.species.golem(); }
-	static Item mends(Critter.Species s) { return switch (s) { case SAND_GUARDIAN -> Items.SANDSTONE; case SNOW_TITAN -> Items.SNOW_BLOCK; case COPPER_SENTINEL -> Items.COPPER_INGOT; default -> Items.IRON_INGOT; }; }
+	static Item mends(Critter.Species s) { return switch (s) { case SAND_GUARDIAN -> Items.SANDSTONE; case SNOW_TITAN -> Items.SNOW_BLOCK; case COPPER_SENTINEL -> Items.COPPER_INGOT; case OBSIDIAN_GOLEM -> Items.OBSIDIAN; case MOSS_GOLEM -> Items.MOSS_BLOCK; case ROYAL_GOLEM -> Items.GOLD_INGOT; default -> Items.IRON_INGOT; }; }
 
 	static void bolt(ServerWorld w, LivingEntity by, LivingEntity at, double damage, float speed, float spread) {
 		ArrowEntity a = new ArrowEntity(w, by, new ItemStack(Items.ARROW), null); double dx = at.getX() - by.getX(), dz = at.getZ() - by.getZ(), dy = at.getBodyY(.4) - a.getY();

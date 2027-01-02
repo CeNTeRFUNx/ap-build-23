@@ -59,7 +59,7 @@ public class Warren extends Feature<DefaultFeatureConfig> {
 
 	/** What it costs, for the tests. */
 	public static final java.util.concurrent.atomic.AtomicLong NANOS = new java.util.concurrent.atomic.AtomicLong(), CHUNKS = new java.util.concurrent.atomic.AtomicLong();
-	@Override public boolean generate(FeatureContext<DefaultFeatureConfig> c) { long t = System.nanoTime(); boolean b = grow(c); NANOS.addAndGet(System.nanoTime() - t); CHUNKS.incrementAndGet(); return b; }
+	@Override public boolean generate(FeatureContext<DefaultFeatureConfig> c) { Depths.lay(c.getWorld(), c.getOrigin(), c.getRandom()); long t = System.nanoTime(); boolean b = grow(c); NANOS.addAndGet(System.nanoTime() - t); CHUNKS.incrementAndGet(); return b; }
 	private boolean grow(FeatureContext<DefaultFeatureConfig> c) {
 		StructureWorldAccess w = c.getWorld(); if (!w.toServerWorld().getGameRules().getBoolean(Omens.CAVES)) return false;
 		int x0 = c.getOrigin().getX() & ~15, z0 = c.getOrigin().getZ() & ~15, lo = w.getBottomY() < -64 ? -118 : -54, NY = lo < -60 ? 43 : 27; long s = w.getSeed(); Random r = c.getRandom(); BlockPos.Mutable p = new BlockPos.Mutable(), q = new BlockPos.Mutable();

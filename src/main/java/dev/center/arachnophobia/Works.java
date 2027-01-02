@@ -121,6 +121,8 @@ public final class Works {
 		plan(5, "rune_altar", 1, " RER /EOOOE/ BTB / BOB /GGOGG", 'R', "master_rune", 'E', "minecraft:lapis_block", 'O', "minecraft:obsidian", 'B', "minecraft:bookshelf", 'T', "minecraft:enchanting_table", 'G', "minecraft:gold_block"),
 		plan(5, "master_anvil", 1, "NNANN/ NLN /  N  / GNG /NNNNN", 'N', IB, 'A', "minecraft:anvil", 'L', "lord_seal", 'G', "minecraft:gold_block"),
 		plan(5, "house_scroll", 1, "GSSSG/SPPPS/SPRPS/SPPPS/GSSSG", 'G', G, 'S', "strong_silk", 'P', "minecraft:paper", 'R', "voidsteel_ingot"),
+		plan(5, "drill_rig", 1, " IGI / ICI /BPSPB/I P I/B P B", 'I', I, 'G', "old_gear", 'C', "steam_core", 'B', IB, 'P', "minecraft:chain", 'S', "minecraft:blast_furnace"), plan(5, "drill_car", 1, "WWWWB/I  CF/IGSFF/BBBBB/GIGIG", 'W', W, 'B', IB, 'I', I, 'C', "steam_core", 'F', "minecraft:copper_block", 'G', "old_gear", 'S', "beast_saddle"),
+		plan(4, "drill_head_iron", 1, " BB /BIIB/ II / I  ", 'B', IB, 'I', I), plan(4, "drill_head_prism", 1, " RR /RDDR/ DD / D  ", 'R', "prismite", 'D', D), plan(4, "drill_head_heart", 1, " HH /HNNH/ NN / N  ", 'H', "heartite", 'N', "minecraft:netherite_scrap"), plan(4, "core_pick", 1, "HHHH/H SH/  S /  S ", 'H', "heartite", 'S', "minecraft:blaze_rod"),
 		plan(4, "twin_pick", 1, "IIII/I SI/  S /  S ", 'I', I, 'S', "minecraft:stick"),
 		plan(4, "luck_pick", 1, "GEEG/G SG/  S /  S ", 'G', "minecraft:gold_block", 'E', "minecraft:emerald_block", 'S', "minecraft:blaze_rod"),
 		plan(4, "swift_axe", 1, "DPD /DSP / S  / S  ", 'D', D, 'P', "prismite", 'S', "minecraft:bone"),
@@ -195,8 +197,8 @@ public final class Works {
 				if (i == 4) continue; int u = i % 3 - 1, v = i / 3 - 1; BlockPos q = a == Direction.Axis.X ? at.add(0, u, v) : a == Direction.Axis.Y ? at.add(u, 0, v) : at.add(u, v, 0); BlockState s = w.getBlockState(q); float h = s.getHardness(w, q);
 				if (h >= 0 && h <= hard + 2 && s.isIn(BlockTags.PICKAXE_MINEABLE) && !s.hasBlockEntity() && tool.isSuitableFor(s)) p.interactionManager.tryBreakBlock(q); if (p.getMainHandStack() != tool || tool.isEmpty()) return;
 			}
-		} else if (tool.isOf(item("twin_pick")) && was.isIn(BlockTags.PICKAXE_MINEABLE) || tool.isOf(item("quarry_spade")) && was.isIn(BlockTags.SHOVEL_MINEABLE)) {
-			boolean two = tool.isOf(item("twin_pick")); var kind = two ? BlockTags.PICKAXE_MINEABLE : BlockTags.SHOVEL_MINEABLE; float hard = was.getHardness(w, at); Direction.Axis a = Direction.getFacing(p.getRotationVec(1)).getAxis();
+		} else if ((tool.isOf(item("twin_pick")) || tool.isOf(item("core_pick"))) && was.isIn(BlockTags.PICKAXE_MINEABLE) || tool.isOf(item("quarry_spade")) && was.isIn(BlockTags.SHOVEL_MINEABLE)) {
+			boolean two = tool.isOf(item("twin_pick")); var kind = !tool.isOf(item("quarry_spade")) ? BlockTags.PICKAXE_MINEABLE : BlockTags.SHOVEL_MINEABLE; float hard = was.getHardness(w, at); Direction.Axis a = Direction.getFacing(p.getRotationVec(1)).getAxis();
 			for (int u = two ? 0 : -1; u <= 1; u++) for (int v = two ? 0 : -1; v <= 1; v++) {
 				if (u == 0 && v == 0) continue; BlockPos q = a == Direction.Axis.X ? at.add(0, -v, u) : a == Direction.Axis.Y ? at.add(u, 0, v) : at.add(u, -v, 0); BlockState s = w.getBlockState(q); float h = s.getHardness(w, q);
 				if (h >= 0 && h <= hard + 2 && s.isIn(kind) && !s.hasBlockEntity() && (!s.isToolRequired() || tool.isSuitableFor(s))) p.interactionManager.tryBreakBlock(q); if (p.getMainHandStack() != tool || tool.isEmpty()) return;
