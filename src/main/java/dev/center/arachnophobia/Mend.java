@@ -70,7 +70,7 @@ public final class Mend {
 		if (WORK.isEmpty() || w.getTime() % 5 != 0) return; Gap g = WORK.peek(); MobEntity who = null; double d = 1e9;
 		if (w.isChunkLoaded(g.at.getX() >> 4, g.at.getZ() >> 4)) for (MobEntity m : w.getEntitiesByClass(MobEntity.class, new Box(g.at).expand(60, 30, 60), e -> e.isAlive() && (e instanceof VillagerEntity v && !v.isBaby() || e instanceof Folk))) { double q = m.squaredDistanceTo(g.at.toCenterPos()); if (q < d) { d = q; who = m; } }
 		if (who == null) { if (w.getTime() % 1200 == 0) WORK.clear(); return; } // nobody is left to build
-		if (d > 30) { if (w.getTime() % 20 == 0) who.getNavigation().startMovingTo(g.at.getX() + .5, g.at.getY(), g.at.getZ() + .5, .9); if (d > 700 || w.getTime() % 60 != 0) return; }
+		if (d > 144) { if (w.getTime() % 20 == 0) who.getNavigation().startMovingTo(g.at.getX() + .5, g.at.getY(), g.at.getZ() + .5, .9); if (d > 700 || w.getTime() % 60 != 0) return; }
 		for (int i = 0; i < 6 && !WORK.isEmpty(); i++) { Gap q = WORK.poll(); BlockState now = w.getBlockState(q.at); if (!now.isAir() && !now.isReplaceable() || his(w, q.at) || !w.getOtherEntities(null, new Box(q.at), e -> e instanceof LivingEntity).isEmpty()) continue; w.setBlockState(q.at, q.was, Block.NOTIFY_LISTENERS | Block.FORCE_STATE); w.spawnParticles(ParticleTypes.HAPPY_VILLAGER, q.at.getX() + .5, q.at.getY() + .5, q.at.getZ() + .5, 2, .3, .3, .3, 0); if (i == 0) w.playSound(null, q.at, q.was.getSoundGroup().getPlaceSound(), SoundCategory.BLOCKS, .8f, .9f); }
 		who.getLookControl().lookAt(g.at.toCenterPos()); who.swingHand(Hand.MAIN_HAND);
 	}
