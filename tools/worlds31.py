@@ -22,5 +22,5 @@ def place(n,biomes):
     w(D+f'worldgen/structure/{n}.json',{"type":N+"colossus","biomes":"#"+N+'has_structure/'+n,"step":"top_layer_modification","spawn_overrides":{"monster":{"bounding_box":"piece","spawns":[]}},"terrain_adaptation":"none","shape":n});w(D+f'tags/worldgen/biome/has_structure/{n}.json',{"values":biomes})
 o=['minecraft:'+x for x in 'deep_ocean deep_cold_ocean deep_lukewarm_ocean ocean lukewarm_ocean cold_ocean warm_ocean'.split()]
 place('court_coral',o+[N+'trilobite_reef']);place('court_vents',o+['minecraft:deep_frozen_ocean'])
-w(D+'worldgen/structure_set/sea_towns.json',{"structures":[{"structure":N+'court_coral',"weight":1},{"structure":N+'court_vents',"weight":1}],"placement":{"type":"minecraft:random_spread","spacing":12,"separation":5,"salt":70130311,"exclusion_zone":{"other_set":N+"atlantis","chunk_count":15}}})
+w(D+'worldgen/structure_set/atlantis.json',{"structures":[{"structure":N+'court_'+k,"weight":v} for k,v in (('atlantis',2),('coral',2),('vents',2))],"placement":{"type":"minecraft:random_spread","spacing":18,"separation":13,"salt":70130302}}) # one set: they never meet
 # the walls of the forts hold no wrong names
