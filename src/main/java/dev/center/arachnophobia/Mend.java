@@ -61,6 +61,8 @@ public final class Mend {
 	}
 	/** Called by {@link Siege} when it begins and when it is over. */
 	static void siege(ServerWorld w, BlockPos middle) { if (middle != null) siege = look(w, middle); else { plan(w, siege); siege = null; } }
+	/** For the tests: look at a town, or send its people to work. */
+	public static void trial(ServerWorld w, BlockPos middle, boolean before) { siege(w, before ? middle : null); }
 	public static int left() { return WORK.size(); }
 
 	private static void tick(ServerWorld w) {

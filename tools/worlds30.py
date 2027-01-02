@@ -8,10 +8,16 @@ R='/home/claude/work/mod/src/main/resources/';D=R+'data/arachnophobia_nightmare/
 def w(p,o):
     os.makedirs(os.path.dirname(p),exist_ok=True);json.dump(o,open(p,'w'),separators=(',',':'),ensure_ascii=False)
 def spawn(l): return [{"type":(a if ':' in a else N+a),"weight":b,"minCount":c,"maxCount":d} for a,b,c,d in l]
+CR=open('/home/claude/work/mod/src/main/java/dev/center/arachnophobia/Critter.java').read();KD=open('/home/claude/work/mod/src/main/java/dev/center/arachnophobia/Arachnophobia.java').read()
+def hostile(n): # the game counts a creature by its own group: in the wrong list it is born without end
+    if n.startswith('minecraft:'):return True
+    import re
+    m=re.search(r'\b'+n.upper()+r'\((true|false|[\d.]+),',CR);assert m,n
+    return m.group(1)!='false'
 def biome(name,fog,water,part,pp,amb,mobs,animals=(),temp=.8):
     w(D+f'worldgen/biome/{name}.json',{"carvers":[],"downfall":0.0,"has_precipitation":False,"temperature":temp,"features":[],"spawn_costs":{},
      "effects":{"fog_color":fog,"sky_color":fog,"water_color":water,"water_fog_color":fog,"ambient_sound":amb,"particle":{"options":part,"probability":pp},"mood_sound":{"sound":N+"h_whisper","tick_delay":4200,"block_search_extent":8,"offset":2.0},"music_volume":1.0},
-     "spawners":{"monster":spawn(mobs),"creature":[],"ambient":spawn(animals),"axolotls":[],"misc":[],"underground_water_creature":[],"water_ambient":[],"water_creature":[]}})
+     "spawners":{"monster":spawn([m for m in mobs if hostile(m[0])]),"creature":spawn([m for m in (*mobs,*animals) if not hostile(m[0])]),"ambient":[],"axolotls":[],"misc":[],"underground_water_creature":[],"water_ambient":[],"water_creature":[]}})
 P=lambda t:{"type":"minecraft:"+t}
 biome('slate_deep',0x0b0d14,0x2c4a66,P('ash'),.004,'minecraft:ambient.cave',[('minecraft:zombie',20,2,3),('minecraft:skeleton',20,2,3),('cavecricket',16,1,3),('whipspider',14,1,2),('blindmole',10,1,2),('lurker',6,1,1),('longneck',4,1,1),('gnawer',12,2,4)],[('dreadbat',6,1,1)])
 biome('crystal_deep',0x2a1a3e,0x7a5ad0,P('end_rod'),.0016,N+'amb_mire',[('amethyst_spider',26,1,3),('crystalback',12,1,1),('crystalman',8,1,1),('ghost_spider',10,1,2),('stonecrab',12,1,2),('minecraft:skeleton',8,1,2)],[('glowcrawler',8,1,2)])
