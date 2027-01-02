@@ -312,7 +312,7 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 		ENDERKING(1100, 20, 0.29, 4.6f, 15.7f, t -> t.like("voidherald", 0.55).armor(12).size(1.207)),
 		MUTANTRAIDER(700, 17, 0.28, 4.6f, 11.0f, t -> t.like("axe_captain", 0.65).armor(14).size(1.039)),
 		WYRM(1500, 24, 0.3, 5.5f, 16.5f, t -> t.like("chitinknight", 0.55).armor(16).size(2.076)),
-		GREATKNIGHT(1150, 21, 0.29, 4.6f, 13.9f, t -> t.like("mirrorknight", 0.7).armor(16).size(1.511)),
+		GREATKNIGHT(1150, 19, 0.29, 4.6f, 13.9f, t -> t.like("mirrorknight", 0.7).armor(16).size(1.511)),
 		STOCKGIANT(620, 18, 0.25, 5.4f, 10.5f, t -> t.like("icegiant", 0.8).armor(10).size(1.283)),
 		SCARABLORD(1200, 20, 0.28, 5.0f, 13.5f, t -> t.like("pharaoh", 0.65).armor(16).size(1.393)),
 		GOLDFACE(1250, 21, 0.24, 6.2f, 12.9f, t -> t.like("icegiant", 0.55).armor(18).size(1.321)),
@@ -339,7 +339,16 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 		GOBLINGUARD(false, 34, 6, .29, .8f, 1.9f, t -> t.like("gnawer", 1.1).armor(6).wind(9).size(.42).be(Habit.CALM, Habit.PACK)), GOBLINHUNTER(false, 24, 5, .30, .7f, 1.8f, t -> t.like("gnawer", 1.2).armor(2).wind(12).size(.4).be(Habit.CALM, Habit.PACK, Habit.VIAL)),
 		GOBLINCOOK(false, 26, 4, .25, .8f, 1.8f, t -> t.like("gnawer", .9).wind(8).size(.42).be(Habit.CALM)), GOBLINELDER(false, 22, 3, .20, .7f, 1.6f, t -> t.like("gnawer", .8).wind(8).size(.4).be(Habit.CALM)), GOBLINCUB(false, 10, 1, .33, .5f, 1.0f, t -> t.like("gnawer", 1.7).wind(8).size(.25).be(Habit.CALM)),
 		// the people of heaven
-		ANGELGUARD(false, 80, 9, .30, .8f, 2.5f, t -> t.like("bride", 1.5).armor(12).wind(10).size(.44).be(Habit.CALM, Habit.PACK)), ANGEL(false, 46, 4, .27, .7f, 2.4f, t -> t.like("bride", 1.7).armor(4).wind(9).size(.42).be(Habit.CALM, Habit.PACK)), CHERUB(false, 20, 2, .33, .6f, 1.2f, t -> t.like("bride", 2).wind(9).size(.33).be(Habit.CALM));
+		ANGELGUARD(false, 80, 9, .30, .8f, 2.5f, t -> t.like("bride", 1.5).armor(12).wind(10).size(.44).be(Habit.CALM, Habit.PACK)), ANGEL(false, 46, 4, .27, .7f, 2.4f, t -> t.like("bride", 1.7).armor(4).wind(9).size(.42).be(Habit.CALM, Habit.PACK)), CHERUB(false, 20, 2, .33, .6f, 1.2f, t -> t.like("bride", 2).wind(9).size(.33).be(Habit.CALM)),
+		// 2.7: of two parents, and what is pushed against a wall
+		SMOKE_CAT(false, 18, 4, .31, 0.65f, 0.75f, t -> t.size(0.88).tone(0.9).wind(4).eats(() -> Items.COD).be(Habit.CALM, Habit.POUNCE)),
+		MARBLE_CAT(false, 16, 4, .31, 0.6f, 0.72f, t -> t.size(0.88).tone(1.05).wind(4).eats(() -> Items.COD).be(Habit.CALM, Habit.POUNCE)),
+		SUNSET_CAT(false, 16, 4, .31, 0.62f, 0.72f, t -> t.size(0.88).tone(1).wind(4).eats(() -> Items.COD).be(Habit.CALM, Habit.POUNCE)),
+		SNOWLYNX_CAT(false, 22, 4, .31, 0.72f, 0.85f, t -> t.size(0.88).tone(0.8).wind(4).eats(() -> Items.COD).be(Habit.CALM, Habit.POUNCE)),
+		LEOPARD_CAT(false, 20, 4, .31, 0.65f, 0.75f, t -> t.size(0.88).tone(0.9).wind(4).eats(() -> Items.COD).be(Habit.CALM, Habit.POUNCE)),
+		NIGHT_CAT(false, 18, 4, .31, 0.6f, 0.72f, t -> t.size(0.88).tone(1.1).wind(4).eats(() -> Items.COD).be(Habit.CALM, Habit.POUNCE)),
+		WHITE_SEAL(false, 24, 0, .22, 1f, .8f, t -> t.size(.5).tone(1.3).eats(() -> Items.COD).be(Habit.CALM)), LIGER(false, 90, 14, .33, 1.5f, 1.7f, t -> t.tone(.7).armor(5).wind(6).eats(() -> Items.BEEF).ride(.39, .9, 1.42).be(Habit.CALM, Habit.POUNCE)),
+		SIEGE_RAM(false, 340, 30, .20, 2.4f, 2.5f, t -> t.pitch(0).armor(14).ride(.24, .2, .35).be(Habit.CALM)), SIEGE_BALLISTA(false, 220, 26, .20, 2.4f, 2.1f, t -> t.pitch(0).armor(10).ride(.22, .2, .35).be(Habit.CALM)), SIEGE_CATAPULT(false, 240, 34, .18, 2.5f, 2.4f, t -> t.pitch(0).armor(10).ride(.19, .2, .35).be(Habit.CALM));
 
 		public boolean goblin() { return ordinal() >= GOBLINGUARD.ordinal() && ordinal() <= GOBLINCUB.ordinal(); }
 		public boolean angel() { return ordinal() >= ANGELGUARD.ordinal() && ordinal() <= CHERUB.ordinal(); }
@@ -351,7 +360,7 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 		/** Whom the sea keeps: they come and go with it. */
 		public boolean sea() { return ordinal() >= ORCA.ordinal() && ordinal() <= SEAHORSE.ordinal() && this != SEAL && this != WALRUS || this == ABYSSAL || this == SEA_COW; }
 		/** At home in the water and on the shore: an hour of this, an hour of that. */
-		public boolean hauls() { return switch (this) { case SEAL, WALRUS, FUR_SEAL, LEOPARD_SEAL, ELEPHANT_SEAL -> true; default -> false; }; }
+		public boolean hauls() { return switch (this) { case SEAL, WHITE_SEAL, WALRUS, FUR_SEAL, LEOPARD_SEAL, ELEPHANT_SEAL -> true; default -> false; }; }
 		/** Carries a chest on its back. */
 		public boolean porter() { return this == BROWN_BEAR || this == BLACK_BEAR || this == WHITE_BEAR || this == ELEPHANT || this == GIANT_TORTOISE; }
 		public boolean fish() { return sea() && !hostile && height < .75f && this != MANTA && this != STINGRAY; }
@@ -389,11 +398,11 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 		float saddled() { if (traits != null) return traits.ride; return switch (this) { case THORNBOAR -> .30f; case MOONSTAG -> .34f; case EMBERTORT -> .20f; case SPINEBILL -> .36f; case CRYSTALBACK -> .24f; default -> .26f; }; }
 		float leap() { if (traits != null) return traits.leap; return switch (this) { case MOONSTAG -> 1.05f; case SPINEBILL -> .85f; case EMBERTORT, CRYSTALBACK -> .45f; default -> .62f; }; }
 		/** A cat, whatever its size. */
-		public boolean cat() { return ordinal() >= TABBY_CAT.ordinal() && ordinal() <= SPIDER_CAT.ordinal(); }
+		public boolean cat() { return ordinal() >= TABBY_CAT.ordinal() && ordinal() <= SPIDER_CAT.ordinal() || ordinal() >= SMOKE_CAT.ordinal() && ordinal() <= NIGHT_CAT.ordinal(); }
 		/** Small and friendly enough to be carried in one's arms. */
 		public boolean lap() { return cat() || this == LION_CUB || this == RED_PANDA || this == HEDGEHOG || this == MACAQUE || this == SOOTCAT || this == OWLCAT || switch (this) { case RACCOON, OTTER, SQUIRREL, SKUNK, MEERKAT, LEMUR, KOALA, CHAMELEON -> true; default -> false; }; }
 		/** Goes on one's arms: every friend that is small enough and nobody's saddle beast. */
-		public boolean carried() { return lap() || !hostile && !mini && !exo() && !mount() && !folk() && !golem() && !sea() && food() != null && width <= .95f && height <= 1.1f; }
+		public boolean carried() { return lap() || this == SEAL || this == WHITE_SEAL || this == FUR_SEAL || !hostile && !mini && !exo() && !mount() && !folk() && !golem() && !sea() && food() != null && width <= .95f && height <= 1.1f; }
 		/** One that folds its wings and sits down. */
 		public boolean bird() { return ordinal() >= SPARROW.ordinal() && ordinal() <= GOOSE.ordinal(); }
 		boolean floats() { return switch (this) { case SWAN, MALLARD, GOOSE, PELICAN, SEAGULL -> true; default -> false; }; }
@@ -445,7 +454,9 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 		/** Born of the Rot: it carries it from the first breath. */
 		public boolean rot() { return ordinal() >= ROTCOW.ordinal() && ordinal() <= PROGENITOR.ordinal(); }
 		/** A frame to sit in, not a beast. */
-		public boolean exo() { return ordinal() >= EXO_SPIDER.ordinal() && ordinal() <= EXO_MANTIS.ordinal(); }
+		public boolean exo() { return ordinal() >= EXO_SPIDER.ordinal() && ordinal() <= EXO_MANTIS.ordinal() || engine(); }
+		/** Pushed against walls: ram, ballista, catapult. */
+		public boolean engine() { return ordinal() >= SIEGE_RAM.ordinal() && ordinal() <= SIEGE_CATAPULT.ordinal(); }
 		public String id() { return name().toLowerCase(Locale.ROOT); }
 	}
 
@@ -503,6 +514,7 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 		net.minecraft.entity.EntityData d = super.initialize(world, difficulty, reason, data);
 		if (species.mini) addCommandTag(reason == net.minecraft.entity.SpawnReason.NATURAL || reason == net.minecraft.entity.SpawnReason.CHUNK_GENERATION ? Brute.WANDERER : Brute.LORD);
 		boolean deep = world.toServerWorld().getRegistryKey() == Arachnophobia.WEB_WORLD || world.toServerWorld().getRegistryKey() == Arachnophobia.CINDER_WILDS || world.toServerWorld().getRegistryKey() == Arachnophobia.UNDERGROWTH;
+		if ((reason == net.minecraft.entity.SpawnReason.NATURAL || reason == net.minecraft.entity.SpawnReason.CHUNK_GENERATION) && Kindred.grows(species) && random.nextInt(8) == 0) { Kindred.infant(this, Kindred.CHILDHOOD); return d; } // a litter now and then
 		if (!species.mini && species.width > .55f && reason == net.minecraft.entity.SpawnReason.NATURAL && random.nextInt(species.hostile ? deep ? 13 : 22 : 70) == 0) sicken();
 		return d;
 	}
@@ -575,6 +587,7 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 	private final net.minecraft.inventory.SimpleInventory cargo = new net.minecraft.inventory.SimpleInventory(27) { @Override public boolean canPlayerUse(PlayerEntity p) { return isAlive() && p.squaredDistanceTo(Critter.this) < 64; } };
 	public boolean laden() { return (dataTracker.get(FLAGS) & 16) != 0; }
 	@Override protected void dropLoot(ServerWorld w, DamageSource s, boolean byPlayer) {
+		if (Kindred.young(this)) return; if (Kindred.howdah(this)) dropStack(w, new ItemStack(net.minecraft.registry.Registries.ITEM.get(Arachnophobia.id("war_howdah")))); if (Kindred.plate(this) != null) dropStack(w, new ItemStack(net.minecraft.registry.Registries.ITEM.get(Arachnophobia.id(Kindred.plate(this).id()))));
 		super.dropLoot(w, s, byPlayer); if (species.mini) for (int i = Lords.company(this); i > 1; i--) super.dropLoot(w, s, byPlayer); // everybody who came gets his share
 		if (species.mini) Materials.spoils(this, w, s, species.id(), this instanceof Brute b ? b.broken() : 0, getAttributeBaseValue(net.minecraft.entity.attribute.EntityAttributes.MAX_HEALTH) > 500);
 		if (laden()) { net.minecraft.util.ItemScatterer.spawn(w, this, cargo); dropStack(w, new ItemStack(Items.CHEST)); cargo.clear(); }
@@ -593,7 +606,7 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 		goalSelector.clear(g -> true); targetSelector.clear(g -> true); setTarget(null);
 		var step = getAttributeInstance(net.minecraft.entity.attribute.EntityAttributes.STEP_HEIGHT); if (step != null) step.setBaseValue(1.1);
 		if (!species.flies) { goalSelector.add(0, new SwimGoal(this)); goalSelector.add(5, new Follow(this, species.speed > .25 ? 1.1 : 1.5)); goalSelector.add(6, new WanderAroundFarGoal(this, .7, .001f)); }
-		goalSelector.add(1, new Wait(this));
+		goalSelector.add(1, new Wait(this)); if (!species.flies && !species.exo()) goalSelector.add(4, new Kindred.Nest(this));
 		if (getAttributeValue(net.minecraft.entity.attribute.EntityAttributes.ATTACK_DAMAGE) > 0) { if (!species.flies) goalSelector.add(3, new MeleeAttackGoal(this, 1.25, true)); targetSelector.add(1, new Guard(this)); mouser(); }
 		goalSelector.add(7, new LookAtEntityGoal(this, PlayerEntity.class, 8f)); goalSelector.add(8, new LookAroundGoal(this));
 	}
@@ -604,7 +617,7 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 	/** Food tames and heals, a saddle makes a mount of it, an empty hand rides it, sneaking tells it to wait. */
 	private ActionResult hand(PlayerEntity player, Hand hand, ItemStack s) {
 		if (species.exo()) return Exo.touch(this, player, hand);
-		if (species.food() == null) return null;
+		if (species.food() == null) return null; ActionResult kin = Kindred.touch(this, player, hand, s); if (kin != null) return kin;
 		boolean mine = player.getUuid().equals(owner());
 		if (species.eats(s) && (!isTame() || mine && (getHealth() < getMaxHealth() || species == Species.LION_CUB))) {
 			if (getWorld() instanceof ServerWorld w) {
@@ -620,17 +633,23 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 		if (species.porter() && !saddled() && !laden() && (s.isOf(Items.CHEST) || s.isOf(Items.BARREL))) { if (!getWorld().isClient) { flag(16, true); s.decrementUnlessCreative(1, player); playSound(SoundEvents.ENTITY_DONKEY_CHEST, 1, .8f); } return ActionResult.SUCCESS; }
 		if (laden() && s.isEmpty() && !player.isSneaking()) { if (!getWorld().isClient) player.openHandledScreen(new net.minecraft.screen.SimpleNamedScreenHandlerFactory((id, inv, who) -> new net.minecraft.screen.GenericContainerScreenHandler(net.minecraft.screen.ScreenHandlerType.GENERIC_9X3, id, inv, cargo, 3), getDisplayName())); return ActionResult.SUCCESS; }
 		if (player.isSneaking()) { if (!getWorld().isClient) { stay(!stays()); player.sendMessage(net.minecraft.text.Text.translatable(stays() ? "message.arachnophobia_nightmare.waits" : "message.arachnophobia_nightmare.follows", getName()), true); } return ActionResult.SUCCESS; }
-		if (species.carried() && s.isEmpty() && !player.isSneaking()) { if (!getWorld().isClient) { stay(!stays()); player.sendMessage(net.minecraft.text.Text.translatable(stays() ? "message.arachnophobia_nightmare.sits" : "message.arachnophobia_nightmare.follows", getName()), true); if (random.nextInt(3) == 0) playSound(species.cat() ? SoundEvents.ENTITY_CAT_PURREOW : SoundEvents.ENTITY_FOX_SNIFF, .7f, 1); } return ActionResult.SUCCESS; }
+		if (s.isEmpty() && (hasVehicle() || !species.carried() && !saddled())) { Kindred.stroke(this, player); return ActionResult.SUCCESS; }
+		if (species.carried() && s.isEmpty() && !player.isSneaking()) { if (!getWorld().isClient) { int since = age - touched; touched = age; if (since >= 0 && since < 12) { if (!held) { held = true; stay(!stays()); } Kindred.stroke(this, player); return ActionResult.SUCCESS; } held = false; stay(!stays()); if (stays()) Kindred.settled(this); player.sendMessage(net.minecraft.text.Text.translatable(stays() ? "message.arachnophobia_nightmare.sits" : "message.arachnophobia_nightmare.follows", getName()), true); if (random.nextInt(3) == 0) playSound(species.cat() ? SoundEvents.ENTITY_CAT_PURREOW : SoundEvents.ENTITY_FOX_SNIFF, .7f, 1); } return ActionResult.SUCCESS; }
 		if (s.isEmpty() && saddled() && !hasPassengers()) { if (!getWorld().isClient) { stay(false); setTarget(null); player.setYaw(getYaw()); player.startRiding(this); } return ActionResult.SUCCESS; }
 		return null;
 	}
 
+	/** Held down, the button strokes; a single click tells it to sit. */
+	private int touched = -99; private boolean held; public int stroked = -99; public float leap; public double leapY;
+	/** A seat without a saddle: a tower, a back as broad as a hill. */
+	void harness() { flag(2, true); }
+	@Override protected boolean canAddPassenger(Entity e) { return Kindred.howdah(this) ? getPassengerList().size() < 3 : super.canAddPassenger(e); }
 	@Override public LivingEntity getControllingPassenger() { return saddled() && getFirstPassenger() instanceof PlayerEntity p ? p : super.getControllingPassenger(); }
 	/** Client: where the back is drawn just now, and when that was measured. */
 	public Vec3d seat; public int seatAge = -99;
 	/** How high one sits. */
 	public double saddle() { return species.traits() != null && species.traits().seat > 0 ? species.traits().seat : switch (species) { case MOONSTAG -> 1.15; case SPINEBILL -> 1.35; case VOIDRAY -> .55; case CRYSTALBACK -> 1.75; case EMBERTORT -> 1.45; case THORNBOAR -> 1.2; default -> getHeight() * .9; }; }
-	@Override protected Vec3d getPassengerAttachmentPos(Entity passenger, net.minecraft.entity.EntityDimensions d, float scale) { if (getWorld().isClient && seat != null && age - seatAge < 4 && !hangs() && !species.exo()) return seat; return new Vec3d(0, hangs() ? .25 : saddle(), species == Species.MOONSTAG ? -.15 : 0).rotateY(-getYaw() * net.minecraft.util.math.MathHelper.RADIANS_PER_DEGREE); }
+	@Override protected Vec3d getPassengerAttachmentPos(Entity passenger, net.minecraft.entity.EntityDimensions d, float scale) { if (getWorld().isClient && seat != null && age - seatAge < 4 && !hangs() && !species.exo() && !Kindred.howdah(this)) return seat; int n = getPassengerList().indexOf(passenger); double up = Kindred.howdah(this) ? n > 0 ? 1.15 : .05 : 0, back = Kindred.howdah(this) ? n > 0 ? -.2 : .95 : species == Species.MOONSTAG ? -.15 : species.engine() ? species == Species.SIEGE_CATAPULT ? -1.2 : -.8 : 0; return new Vec3d(n > 0 ? n == 1 ? .4 : -.4 : 0, hangs() ? .25 : saddle() * (species.exo() ? 1 : getScale()) + up, back).rotateY(-getYaw() * net.minecraft.util.math.MathHelper.RADIANS_PER_DEGREE); }
 	@Override
 	protected void tickControlled(PlayerEntity rider, Vec3d input) {
 		super.tickControlled(rider, input);
@@ -655,7 +674,7 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 		charge = 0;
 	}
 	@Override protected Vec3d getControlledMovementInput(PlayerEntity rider, Vec3d input) { float f = rider.forwardSpeed; return new Vec3d(rider.sidewaysSpeed * .5f, 0, f <= 0 ? f * .3f : f); }
-	@Override protected float getSaddledSpeed(PlayerEntity rider) { return species.saddled(); }
+	@Override protected float getSaddledSpeed(PlayerEntity rider) { return Kindred.giant(this) ? Math.max(.3f, species.saddled()) : species.saddled(); }
 	@Override public void setJumpStrength(int strength) { charge = strength >= 90 ? 1 : .4f + .4f * Math.max(0, strength) / 90f; }
 	@Override public boolean canJump() { return saddled() && (!species.flies || species == Species.WYVERN || species == Species.DREADBAT || species == Species.MOONMOTH || species == Species.GRIFFIN || species == Species.EMBERDRAKE || species == Species.DRAGONFLY || species == Species.EXO_DRAGONFLY || species == Species.MEGANEURA); }
 	/** On the ground the bar is a leap; in the air it is what the beast has in its throat. */
@@ -751,6 +770,7 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 		super.mobTick(world);
 		if (age % 20 == 0 && larva()) grow(world, 20);
 		if (age % 20 == 0 && species == Species.LION_CUB && isTame() && (grown += 20) >= 36000) { grownUp(world); return; }
+		if (age % 20 == 0 && (isTame() || hasAttached(Kindred.PET))) Kindred.tick(this, world);
 		if (pairs() != null) Combat.heal(this, world, this);
 		if (Combat.stunned(this)) { swing = 0; getNavigation().stop(); setVelocity(getVelocity().multiply(.5, species.flies ? .5 : 1, .5)); return; }
 		if (leaves > 0 && --leaves == 0) { world.spawnParticles(ParticleTypes.POOF, getX(), getBodyY(.5), getZ(), 16, .3, .3, .3, .03); discard(); return; }
@@ -1143,7 +1163,7 @@ public class Critter extends PathAwareEntity implements Combat.Limbed, Plague.Ho
 		return true;
 	}
 
-	@Override public void handleStatus(byte status) { if (status == 60) return; if (status >= 100 && status < 110) { clipWas = clip; clipAge = attackAge; attackAge = age; clip = status - 100; } else super.handleStatus(status); }
+	@Override public void handleStatus(byte status) { if (status == 101) { stroked = age; return; } if (status == 60) return; if (status >= 100 && status < 110) { clipWas = clip; clipAge = attackAge; attackAge = age; clip = status - 100; } else super.handleStatus(status); }
 
 	@Override
 	public boolean damage(ServerWorld world, DamageSource source, float amount) {

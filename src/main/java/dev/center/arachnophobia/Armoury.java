@@ -66,6 +66,8 @@ public final class Armoury {
 	public static final class Crossbow extends CrossbowItem {
 		public final Shot kind;
 		Crossbow(Shot k, Settings s) { super(s); kind = k; }
+		/** The game draws the loading of its own crossbow only; held as a bow, ours is seen too. */
+		@Override public net.minecraft.item.consume.UseAction getUseAction(ItemStack s) { return net.minecraft.item.consume.UseAction.BOW; }
 		@Override protected ProjectileEntity createArrowEntity(World w, LivingEntity who, ItemStack bow, ItemStack arrow, boolean crit) { return strong(super.createArrowEntity(w, who, bow, arrow, crit), kind, bow); }
 		@Override protected void shoot(LivingEntity who, ProjectileEntity e, int index, float speed, float spread, float yaw, LivingEntity target) { super.shoot(who, e, index, speed, spread, yaw, target); ItemStack bow = (who.getMainHandStack().getItem() == this ? who.getMainHandStack() : who.getOffHandStack()).copy(); if (index == 0 && !bow.isEmpty()) fan(who, e, kind, bow, speed, () -> createArrowEntity(who.getWorld(), who, bow, new ItemStack(Items.ARROW), true)); }
 		@Override public void appendTooltip(ItemStack s, TooltipContext c, List<Text> t, TooltipType type) { super.appendTooltip(s, c, t, type); tip(this, t); }

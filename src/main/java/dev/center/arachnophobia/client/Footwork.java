@@ -60,11 +60,15 @@ public final class Footwork {
 	public static float dip(Entity e) { double t = e == null ? -1 : through(e.getId()); return t < 0 ? 0 : (float) Math.sin(Math.PI * t); }
 
 	/** Over the head, in the way he rolls: forward is -z here. */
+	/** Lying on a couch: null if he does not. */
+	static boolean lies(int id) { var w = MinecraftClient.getInstance().world; return w != null && w.getEntityById(id) instanceof Entity e && e.getVehicle() instanceof dev.center.arachnophobia.Couch.Seat q && q.lies(); }
 	public static void tumble(PlayerEntityRenderState s, MatrixStack m) {
+		if (lies(s.id)) { m.translate(0, .30f, -.95f); m.multiply(RotationAxis.POSITIVE_X.rotationDegrees(90)); return; }
 		double t = through(s.id); if (t < 0) return; float side = MathHelper.wrapDegrees(ROLLS.get(s.id).yaw - s.bodyYaw), low = (float) Math.sin(Math.PI * t) * .28f; double e = t * t * (3 - 2 * t);
 		m.translate(0, .75f - low, 0); m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-side)); m.multiply(RotationAxis.POSITIVE_X.rotationDegrees((float) (-360 * e))); m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(side)); m.translate(0, -.75f, 0);
 	}
 	public static void pose(BipedEntityModel<?> b, BipedEntityRenderState state) {
+		if (state instanceof PlayerEntityRenderState q && state.hasVehicle && lies(q.id)) { b.leftLeg.setAngles(0, 0, -.06f); b.rightLeg.setAngles(0, 0, .06f); b.leftArm.setAngles(-.12f, 0, -.1f); b.rightArm.setAngles(-2.9f, .35f, 0); b.head.pitch = -.1f; b.hat.copyTransform(b.head); return; }
 		double t = state instanceof PlayerEntityRenderState s ? through(s.id) : -1; if (t < 0) return; float k = (float) Math.min(1, Math.sin(Math.PI * t) * 1.6);
 		b.leftLeg.pitch = MathHelper.lerp(k, b.leftLeg.pitch, -1.75f); b.rightLeg.pitch = MathHelper.lerp(k, b.rightLeg.pitch, -1.55f); b.leftArm.pitch = MathHelper.lerp(k, b.leftArm.pitch, -1.25f); b.rightArm.pitch = MathHelper.lerp(k, b.rightArm.pitch, -1.25f); b.leftArm.yaw = MathHelper.lerp(k, b.leftArm.yaw, .45f); b.rightArm.yaw = MathHelper.lerp(k, b.rightArm.yaw, -.45f); b.head.pitch = MathHelper.lerp(k, b.head.pitch, .75f);
 		b.hat.copyTransform(b.head);

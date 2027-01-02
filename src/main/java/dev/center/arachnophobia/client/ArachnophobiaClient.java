@@ -18,6 +18,7 @@ public class ArachnophobiaClient implements ClientModInitializer {
 	public void onInitializeClient() {
 		Arachnophobia.TYPES.forEach((kind, type) -> EntityRendererRegistry.register(type, context -> new PixelBoss(context, kind)));
 		Arachnophobia.CRITTERS.forEach((species, type) -> EntityRendererRegistry.register(type, context -> new CritterRenderer(context, species)));
+		EntityRendererRegistry.register(dev.center.arachnophobia.Couch.SEAT, net.minecraft.client.render.entity.EmptyEntityRenderer::new);
 		EntityRendererRegistry.register(Arachnophobia.WEB_SHOT, context -> new FlyingItemEntityRenderer<>(context, 1.3f, true));
 		Gear.register(); Heavy.register(); Footwork.register(); Handy.register(); Cuddle.register(); Heavens.register(); MotherSight.register(); ArachnoMenu.inGame(); Bench.register(); Yard.register();
 		net.fabricmc.fabric.api.event.player.AttackEntityCallback.EVENT.register((p, w, hand, t, hit) -> { if (w.isClient) Shape.swing(t); return net.minecraft.util.ActionResult.PASS; });

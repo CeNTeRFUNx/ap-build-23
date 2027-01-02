@@ -151,7 +151,13 @@ public final class Works {
 		plan(4, "jewel_saw_arm", 1, "GCDG/OIID/ IDD/  D ", 'G', "old_gear", 'I', I, 'O', "minecraft:copper_block", 'C', "steam_core", 'D', D),
 		plan(4, "jewel_piston_legs", 1, "GCCG/P  P/O  O/II I", 'G', "old_gear", 'I', I, 'O', "minecraft:copper_block", 'C', "steam_core", 'P', "minecraft:piston"),
 		plan(4, "jewel_wheel_legs", 1, "GCCG/I  I/O  O/GR G", 'G', "old_gear", 'I', I, 'O', "minecraft:copper_block", 'C', "steam_core", 'R', "minecraft:redstone_block"),
-		plan(4, "jewel_steam_heart", 1, "OGGO/GCSG/GCCG/OGGO", 'G', "old_gear", 'O', "minecraft:copper_block", 'C', "steam_core", 'S', "lord_seal")
+		plan(4, "jewel_steam_heart", 1, "OGGO/GCSG/GCCG/OGGO", 'G', "old_gear", 'O', "minecraft:copper_block", 'C', "steam_core", 'S', "lord_seal"),
+		// ---- 2.7
+		plan(5, "siege_ram", 1, "PWWWP/L   L/LIIIB/LPPPL/O   O", 'P', P, 'W', W, 'L', L, 'I', L, 'B', IB, 'O', "minecraft:oak_trapdoor"),
+		plan(5, "siege_ballista", 1, "SL LS/ SBS /PPIPP/LPPPL/O   O", 'S', "minecraft:string", 'L', L, 'B', "minecraft:crossbow", 'I', IB, 'P', P, 'O', "minecraft:oak_trapdoor"),
+		plan(5, "siege_catapult", 1, "  C  /L L L/LPLPL/LSISL/O   O", 'C', "minecraft:cauldron", 'L', L, 'P', P, 'S', "strong_silk", 'I', IB, 'O', "minecraft:oak_trapdoor"),
+		plan(4, "war_howdah", 1, "WWWW/L  L/LCCL/PGGP", 'W', W, 'L', L, 'C', "minecraft:crossbow", 'P', P, 'G', "minecraft:gold_block"),
+		plan(4, "titan_serum", 1, " GG /IHHI/ISSI/ GG ", 'G', "minecraft:glass", 'I', "ichor", 'H', "venom_heart", 'S', "lord_seal")
 	);
 	/** The ones this bench can make: the wider one does everything the narrow one does. */
 	public static List<Plan> plans(int size) { return size == 5 ? PLANS : PLANS.stream().filter(p -> p.size == 4).toList(); }

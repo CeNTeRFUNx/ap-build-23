@@ -1,6 +1,6 @@
-# Centraria 2.6.0 (Fabric 1.21.4)
+# Centraria 2.7.0 (Fabric 1.21.4)
 
-## 2.6.0
+## 2.7.0
 
 - Thirty-two new lords: mutants, their kings, the knights, the crabs, Hell, Heaven, the deep and the End. Each has a model, moves, a death, a bar, a trophy and a prize of his own.
 - Mutants come for you from the third day on: at night, on beaches, in snow, on peaks, in the Nether and in the End. They leave a call; put it to open ground and their king comes.

@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"arachnophobia_nightmare:block/chair_oak"},"facing=east":{"model":"arachnophobia_nightmare:block/chair_oak","y":90},"facing=south":{"model":"arachnophobia_nightmare:block/chair_oak","y":180},"facing=west":{"model":"arachnophobia_nightmare:block/chair_oak","y":270}}}

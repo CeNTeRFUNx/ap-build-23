@@ -33,7 +33,7 @@ import net.minecraft.util.math.MathHelper;
 
 /** Box mobs. Geometry comes from assets/.../fauna/*.json, animation from the names of the parts. */
 public class CritterRenderer extends MobEntityRenderer<Critter, CritterRenderer.State, CritterRenderer.Model> {
-	public static class State extends LivingEntityRenderState { float attack, since, sinceWas; int clip, clipWas; boolean angry, asleep, saddled, laden, sick; float hang, sit, climb; int limbs, lost, drop, light, broken; boolean shatter, gone, inside; int breed; net.minecraft.util.math.Vec3d at; Critter.Species species; Motion m; float death; }
+	public static class State extends LivingEntityRenderState { float attack, since, sinceWas; int clip, clipWas; boolean angry, asleep, saddled, laden, sick; float hang, sit, climb; int limbs, lost, drop, light, broken; boolean shatter, gone, inside; int breed; float young, leap, stroked; net.minecraft.nbt.NbtCompound pet = new net.minecraft.nbt.NbtCompound(); boolean engine; net.minecraft.util.math.Vec3d at; Critter.Species species; Motion m; float death; }
 
 	private final Identifier texture;
 	/** Creatures of one kind that are not built alike: the same animal, other models and coats. */
@@ -48,7 +48,7 @@ public class CritterRenderer extends MobEntityRenderer<Critter, CritterRenderer.
 		Identifier glow = Arachnophobia.id("textures/entity/fauna/" + file + "_glow.png");
 		breeds.add(new Breed(model, texture, glow));
 		for (int i = 2; context.getResourceManager().getResource(Arachnophobia.id("fauna/" + file + "_" + i + ".json")).isPresent(); i++) { String n = "textures/entity/fauna/" + file + "_" + i; breeds.add(new Breed(load(context, species, file + "_" + i), Arachnophobia.id(n + ".png"), Arachnophobia.id(n + "_glow.png"))); }
-		addFeature(new Glow(this, breeds.stream().map(b -> RenderLayer.getEyes(b.glow)).toArray(RenderLayer[]::new))); addFeature(new Remains(this)); addFeature(new Sick(this));
+		addFeature(new Glow(this, breeds.stream().map(b -> RenderLayer.getEyes(b.glow)).toArray(RenderLayer[]::new))); addFeature(new Remains(this)); addFeature(new Sick(this)); if (species.food() != null) addFeature(new PetGear(this));
 		if (species.mount()) addFeature(new Saddle(this)); if (species.porter()) addFeature(new Cargo(this));
 	}
 
@@ -77,7 +77,7 @@ public class CritterRenderer extends MobEntityRenderer<Critter, CritterRenderer.
 			Map<String, ModelPart> parts = new HashMap<>();
 			parts.put("", TexturedModelData.of(data, o.get("tw").getAsInt(), o.get("th").getAsInt()).createModel());
 			parent.forEach((name, up) -> parts.put(name, parts.get(up).getChild(name)));
-			Model m = new Model(parts, o, species); m.lamps(context, o, Arachnophobia.id("textures/entity/fauna/" + of + "_glow.png")); return m;
+			Model m = new Model(parts, o, species); for (JsonElement e : o.getAsJsonArray("parts")) if (e.getAsJsonObject().get("name").getAsString().equals("body")) { float[] t = null; float most = 0; for (JsonElement q : e.getAsJsonObject().getAsJsonArray("boxes")) { JsonArray c = q.getAsJsonObject().getAsJsonArray("box"); most = Math.max(most, f(c, 3) * f(c, 4) * f(c, 5)); } for (JsonElement q : e.getAsJsonObject().getAsJsonArray("boxes")) { JsonArray c = q.getAsJsonObject().getAsJsonArray("box"); if (f(c, 3) * f(c, 4) * f(c, 5) < most * .3f) continue; if (t == null) t = new float[] {9e9f, 9e9f, 9e9f, -9e9f, -9e9f, -9e9f}; for (int i = 0; i < 3; i++) { t[i] = Math.min(t[i], f(c, i)); t[i + 3] = Math.max(t[i + 3], f(c, i) + f(c, i + 3)); } } m.trunk = t; } m.lamps(context, o, Arachnophobia.id("textures/entity/fauna/" + of + "_glow.png")); return m;
 		} catch (IOException e) { throw new IllegalStateException("Cannot read " + file, e); }
 	}
 	private static float f(JsonArray a, int i) { return a.get(i).getAsFloat(); }
@@ -123,6 +123,8 @@ public class CritterRenderer extends MobEntityRenderer<Critter, CritterRenderer.
 		{ long now = System.nanoTime(); float dt = Math.min(.1f, (now - e.sitAt) / 1e9f); e.sitAt = now; e.sit += ((e.stays() && !e.hasPassengers() || e.species.bird() && (e.isOnGround() || e.isTouchingWater()) ? 1 : 0) - e.sit) * Math.min(1, dt * 7); s.sit = e.sit; }
 		int lost = e.lost(); s.drop = e.lostSeen < 0 || !e.isAlive() ? 0 : lost & ~e.lostSeen; e.lostSeen = lost; s.lost = lost & ~s.drop; s.at = e.getLerpedPos(delta);
 		net.minecraft.client.MinecraftClient mc = net.minecraft.client.MinecraftClient.getInstance(); s.inside = e.species.exo() && mc.player != null && mc.player.getVehicle() == e && mc.options.getPerspective().isFirstPerson() && mc.getCameraEntity() == mc.player;
+		s.inside &= !e.species.engine(); s.engine = e.species.engine(); s.pet = dev.center.arachnophobia.Kindred.of(e); s.young = s.pet.contains("Grows") ? MathHelper.clamp((1 - e.getScale()) / .55f, 0, 1) : 0; s.stroked = MathHelper.clamp(1 - (e.age + delta - e.stroked) / 16f, 0, 1);
+		if (e.species.cat()) { double y = MathHelper.lerp(delta, e.prevY, e.getY()); float to = e.isOnGround() || e.hasVehicle() || e.isTouchingWater() ? 0 : (float) MathHelper.clamp((e.getY() - e.prevY) * 3.2, -1, 1); e.leap += (to - e.leap) * .22f; s.leap = e.leap; }
 		s.sick = e.sick() && !e.species.rot(); s.shatter = false; s.gone = false;
 		if (e.deathTime == 0) e.gone = false;
 		if (Config.I.gibs && !e.gone && e.deathTime >= (e.staged() ? Critter.SCENE - 4 : scene(e) ? 92 : 1) && e.getWorld() instanceof net.minecraft.client.world.ClientWorld) { e.gone = true; s.shatter = true; remains(e); }
@@ -503,11 +505,26 @@ public class CritterRenderer extends MobEntityRenderer<Critter, CritterRenderer.
 
 		@Override
 		public void setAngles(State s) {
+			if (head0 != null) { head0.xScale = head0.yScale = head0.zScale = 1; }
+			arrange(s);
+		}
+		private ModelPart head0; private boolean looked; float[] trunk;
+		/** A child's big head, a hand on the back, the leap of a cat, wheels. */
+		private void life(State s) {
+			if (!looked) { looked = true; head0 = parts.get("head"); } if (head0 != null && s.young > 0) head0.xScale = head0.yScale = head0.zScale = 1 + .45f * s.young;
+			if (s.stroked > 0 && head0 != null) { float k = MathHelper.sin(s.stroked * MathHelper.PI); head0.pitch -= .22f * k; head0.roll += .30f * k * MathHelper.sin(s.age * .25f); }
+			if (s.engine) for (int i = 0; i < 4; i++) { ModelPart w = parts.get("wheel" + i); if (w != null) w.pitch = -s.limbFrequency * .55f; }
+			if (Math.abs(s.leap) > .01f) { // up: the forelegs reach, the hind ones push; down: all four forward
+				float l = s.leap, up = Math.max(0, l), down = Math.max(0, -l); ModelPart b = parts.get("body"); if (b != null) b.pitch += -.55f * up + .40f * down;
+				for (int i = 0; i < 4; i++) { ModelPart q = parts.get("leg" + i); if (q == null) continue; q.pitch += i < 2 ? -1.25f * up - .7f * down : 1.05f * up + .25f * down; } ModelPart t = parts.get("tail"); if (t != null) t.pitch += .5f * up - .4f * down;
+			}
+		}
+		private void arrange(State s) {
 			super.setAngles(s); if (exo) for (Map.Entry<String, ModelPart> e : parts.entrySet()) { String n = e.getKey(); if (!n.isEmpty()) e.getValue().hidden = s.inside && !n.startsWith("leg") && !n.startsWith("shin"); } // from the seat one sees the legs working below and nothing in front of the eyes
 			for (int i = 0; i < s.limbs; i++) { ModelPart p = parts.get("leg" + ((i >> 1) * 2 + ((i & 1) == 1 ? 0 : 1))); if (p != null) p.visible = (s.lost >> i & 1) == 0; }
 			for (int i = 0; i < off.size(); i++) for (String n : off.get(i)) { ModelPart p = parts.get(n); if (p != null) p.visible = (s.broken >> i & 1) == 0; }
 			if (!exo) crumbs(s);
-			if (data) { animate(s); body(s); if (s.death <= 0 || end.isEmpty()) plant(s); return; }
+			if (data) { animate(s); body(s); if (s.death <= 0 || end.isEmpty()) plant(s); life(s); return; }
 			float walk = s.limbFrequency * .6662f, amp = Math.min(1, s.limbAmplitudeMultiplier), t = s.age;
 			boolean slow = s.species == Critter.Species.EMBERTORT;
 			parts.forEach((name, p) -> {

@@ -27,7 +27,7 @@ import net.minecraft.util.math.Vec3d;
 /** Dead chitin that walks while somebody sits in it: five frames, each with a way of its own. They take the blows meant for the rider. */
 public final class Exo {
 	private Exo() { }
-	static final Critter.Species[] ALL = {Critter.Species.EXO_SPIDER, Critter.Species.EXO_BEETLE, Critter.Species.EXO_DRAGONFLY, Critter.Species.EXO_SCORPION, Critter.Species.EXO_MANTIS};
+	static final Critter.Species[] ALL = {Critter.Species.EXO_SPIDER, Critter.Species.EXO_BEETLE, Critter.Species.EXO_DRAGONFLY, Critter.Species.EXO_SCORPION, Critter.Species.EXO_MANTIS, Critter.Species.SIEGE_RAM, Critter.Species.SIEGE_BALLISTA, Critter.Species.SIEGE_CATAPULT};
 	private static final java.util.Map<Critter.Species, Item> ITEMS = new java.util.EnumMap<>(Critter.Species.class);
 
 	static void register() {
@@ -52,7 +52,7 @@ public final class Exo {
 	}
 	static ActionResult touch(Critter c, PlayerEntity p, Hand hand) {
 		if (hand != Hand.MAIN_HAND) return ActionResult.PASS; ItemStack s = p.getStackInHand(hand);
-		if (s.isOf(Content.CHITIN) && c.getHealth() < c.getMaxHealth()) { if (!p.getWorld().isClient) { s.decrementUnlessCreative(1, p); c.heal(15); c.playSound(SoundEvents.ENTITY_IRON_GOLEM_REPAIR, .8f, 1.3f); } return ActionResult.SUCCESS; }
+		if (s.isOf(c.species.engine() ? net.minecraft.item.Items.IRON_INGOT : Content.CHITIN) && c.getHealth() < c.getMaxHealth()) { if (!p.getWorld().isClient) { s.decrementUnlessCreative(1, p); c.heal(15); c.playSound(SoundEvents.ENTITY_IRON_GOLEM_REPAIR, .8f, 1.3f); } return ActionResult.SUCCESS; }
 		if (c.hasPassengers()) return ActionResult.PASS;
 		if (p.isSneaking()) { // folded up it fits into a bag
 			if (!p.getWorld().isClient) { ItemStack f = new ItemStack(ITEMS.get(c.species)); f.setDamage(Math.min(f.getMaxDamage() - 1, (int) (c.getMaxHealth() - c.getHealth()))); if (c.hasCustomName()) f.set(net.minecraft.component.DataComponentTypes.CUSTOM_NAME, c.getCustomName()); p.getInventory().offerOrDrop(f); c.playSound(SoundEvents.ITEM_ARMOR_EQUIP_TURTLE.value(), 1, .7f); c.discard(); }
@@ -75,6 +75,22 @@ public final class Exo {
 			case EXO_SCORPION -> { // the tail comes over the head
 				Vec3d at = Arsenal.spot(w, p, 9); c.playSound(SoundEvents.ENTITY_EVOKER_FANGS_ATTACK, 1.3f, .6f); Fx.at(w, Fx.Kind.RUNE, Fx.VENOM, at, 3, 14);
 				Arsenal.later(t -> { if (t < 9) return true; Fx.at(w, Fx.Kind.BURST, Fx.VENOM, at.add(0, .6, 0), 3, 14); Fx.at(w, Fx.Kind.CRACK, Fx.VENOM, at, 2.6, 60); w.playSound(null, at.x, at.y, at.z, Arachnophobia.sound("slam"), SoundCategory.PLAYERS, 1, 1.4f); for (LivingEntity e : Arsenal.around(w, p, at.add(0, .8, 0), 3)) { e.timeUntilRegen = 0; e.damage(w, w.getDamageSources().mobAttack(c), (float) c.species.damage * 1.7f); e.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(StatusEffects.POISON, 200, 2), c); } return false; });
+			}
+			case SIEGE_RAM -> { // doors, fences, glass, earth and bricks; whoever stands behind them too
+				c.playSound(SoundEvents.ENTITY_RAVAGER_STEP, 1.4f, .5f); c.setVelocity(dir.multiply(.5 + height * .006)); c.velocityModified = true;
+				Arsenal.later(t -> { if (t < 9) return true; if (!c.isAlive()) return false; Vec3d at = c.getPos().add(dir.multiply(2.6)).add(0, 1.1, 0); Fx.at(w, Fx.Kind.RING, Fx.BONE, at, 2.6, 10); Fx.at(w, Fx.Kind.CRACK, Fx.BONE, at.add(0, -1, 0), 3, 40); c.playSound(Arachnophobia.sound("heavy_slam"), 1.3f, .9f);
+					for (LivingEntity e : Arsenal.around(w, p, at, 2.8)) { e.timeUntilRegen = 0; e.damage(w, w.getDamageSources().mobAttack(c), (float) c.species.damage); Arsenal.push(e, dir.multiply(1.7), .5); }
+					if (p.canModifyBlocks()) for (net.minecraft.util.math.BlockPos b : net.minecraft.util.math.BlockPos.iterateOutwards(net.minecraft.util.math.BlockPos.ofFloored(at), 1, 1, 1)) { var q = w.getBlockState(b); float h = q.getHardness(w, b); if (h >= 0 && h <= 2.2f && !q.hasBlockEntity() && p.canModifyAt(w, b) && net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents.BEFORE.invoker().beforeBlockBreak(w, p, b, q, null)) w.breakBlock(b, true, p); } return false; });
+			}
+			case SIEGE_BALLISTA -> { // one bolt through everything in its way
+				Vec3d from = c.getPos().add(0, 1.7, 0).add(dir.multiply(1.6)); c.playSound(SoundEvents.ITEM_CROSSBOW_SHOOT, 1.6f, .5f); var hit = w.raycast(new net.minecraft.world.RaycastContext(from, from.add(look.multiply(56)), net.minecraft.world.RaycastContext.ShapeType.COLLIDER, net.minecraft.world.RaycastContext.FluidHandling.NONE, c)); Vec3d to = hit.getPos();
+				Fx.at(w, Fx.Kind.BEAM, Fx.BONE, from, to, .22, 9); Fx.at(w, Fx.Kind.BURST, Fx.BONE, to, 1.4, 9);
+				for (LivingEntity e : w.getEntitiesByClass(LivingEntity.class, new net.minecraft.util.math.Box(from, to).expand(1), e -> e != c && Arsenal.foe(p).test(e) && e.getBoundingBox().expand(.35).raycast(from, to).isPresent())) { e.timeUntilRegen = 0; e.damage(w, w.getDamageSources().mobAttack(c), (float) c.species.damage * (.7f + height * .005f)); Arsenal.push(e, look.multiply(.9), .15); }
+			}
+			case SIEGE_CATAPULT -> { // over the wall; it hurts men and beasts, not what they have built
+				Vec3d from = c.getPos().add(0, 3, 0), at = Arsenal.spot(w, p, 48); c.playSound(SoundEvents.ENTITY_ENDER_DRAGON_FLAP, 1.2f, .6f); double far = from.distanceTo(at); int fly = (int) Math.clamp(far * .7, 12, 38);
+				Arsenal.later(t -> { if (t < 6) return true; double k = Math.min(1, (t - 6) / (double) fly); Vec3d q = from.lerp(at, k).add(0, Math.sin(Math.PI * k) * (4 + far * .22), 0); w.spawnParticles(new net.minecraft.particle.BlockStateParticleEffect(ParticleTypes.BLOCK, net.minecraft.block.Blocks.STONE.getDefaultState()), q.x, q.y, q.z, 12, .3, .3, .3, 0); w.spawnParticles(ParticleTypes.LARGE_SMOKE, q.x, q.y, q.z, 2, .1, .1, .1, 0);
+					if (k < 1) return true; Fx.at(w, Fx.Kind.BURST, Fx.BONE, at.add(0, .5, 0), 4, 14); Fx.at(w, Fx.Kind.CRACK, Fx.BONE, at, 4, 70); w.playSound(null, at.x, at.y, at.z, SoundEvents.ENTITY_GENERIC_EXPLODE.value(), SoundCategory.PLAYERS, 1.4f, .7f); for (LivingEntity e : Arsenal.around(w, p, at.add(0, .6, 0), 4.5)) { e.timeUntilRegen = 0; e.damage(w, w.getDamageSources().mobAttack(c), (float) (c.species.damage * (1 - Math.min(.6, e.getPos().distanceTo(at) * .12)))); Arsenal.push(e, e.getPos().subtract(at).normalize(), .6); } return false; });
 			}
 			default -> { }
 		}

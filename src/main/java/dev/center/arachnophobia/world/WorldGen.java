@@ -315,7 +315,7 @@ public final class WorldGen {
 		critter(pines, dev.center.arachnophobia.Critter.Species.BROWN_BEAR, 5, 1, 2);
 		critter(pines, dev.center.arachnophobia.Critter.Species.BLACK_BEAR, 4, 1, 1);
 		critter(ice, dev.center.arachnophobia.Critter.Species.WHITE_BEAR, 6, 1, 2);
-		critter(icyShore, dev.center.arachnophobia.Critter.Species.SEAL, 8, 2, 4);
+		critter(icyShore, dev.center.arachnophobia.Critter.Species.SEAL, 8, 2, 4); critter(icyShore, dev.center.arachnophobia.Critter.Species.WHITE_SEAL, 5, 2, 4);
 		critter(icyShore, dev.center.arachnophobia.Critter.Species.WALRUS, 6, 2, 3);
 		critter(c -> icyShore.test(c) || shore.test(c), dev.center.arachnophobia.Critter.Species.FUR_SEAL, 6, 3, 6);
 		critter(icyShore, dev.center.arachnophobia.Critter.Species.ELEPHANT_SEAL, 4, 1, 3);
