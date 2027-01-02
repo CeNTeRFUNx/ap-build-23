@@ -63,7 +63,7 @@ public class Colossus extends Structure {
 			}
 			int lo = h[3], hi = h[21]; long sum = 0; for (int k = 3; k < 22; k++) sum += h[k]; // a single pit or crag does not count
 			int even = (int) (sum / 19);
-			if (deep(shape)) { for (int a = -2; a <= 2; a++) for (int b = -2; b <= 2; b++) h[(a + 2) * 5 + b + 2] = Depths.sea(c.seed(), x + a * step, z + b * step, c.chunkGenerator().getHeightInGround(x + a * step, z + b * step, Heightmap.Type.OCEAN_FLOOR_WG, c.world(), c.noiseConfig())); int m = h[12]; java.util.Arrays.sort(h); return h[21] > 6 || h[24] > (shape.equals("court_atlantis") ? 40 : 14) ? Optional.empty() : found(c, x, Math.min(m, h[14]), z); }
+			if (deep(shape)) { for (int a = -2; a <= 2; a++) for (int b = -2; b <= 2; b++) h[(a + 2) * 5 + b + 2] = Depths.sea(c.seed(), x + a * step, z + b * step, c.chunkGenerator().getHeightInGround(x + a * step, z + b * step, Heightmap.Type.OCEAN_FLOOR_WG, c.world(), c.noiseConfig())); int m = h[12]; java.util.Arrays.sort(h); return h[21] > (shape.equals("court_atlantis") ? 6 : 9) || h[24] > (shape.equals("court_atlantis") ? 40 : 26) ? Optional.empty() : found(c, x, Math.min(m, h[14]), z); }
 			if (shape.equals("sunken")) { if (hi > 43 || hi - lo > 18) return Optional.empty(); return found(c, x, Math.min(even, 40), z); }
 			if (shape.equals("seacity")) { if (hi > 44 || hi - lo > 13) return Optional.empty(); return found(c, x, Math.min(even, 38), z); } if (shape.equals("grotto")) { if (mid > 43 || h[24] > 52) return Optional.empty(); return found(c, x, Math.min(mid, 42), z); }
 			if (shape.equals("whalers") || shape.equals("wrecks") || Isle.is(shape)) { if (h[24] > 49 || mid > 46) return Optional.empty(); return found(c, x, 64, z); } // the open sea, deep enough to hide in

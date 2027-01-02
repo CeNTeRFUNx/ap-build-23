@@ -191,7 +191,7 @@ public class Brute extends Critter {
 	}
 
 	/** How much larger than its model it stands. What lives in water keeps its measure: the ships were built for it. */
-	private double stature() { return sea() || ghost > 0 || Titans.is(species) ? 1 : switch (species) { case SIEGEBREAKER, CHAINED_KING -> 1.4; case AXE_CAPTAIN, CROW_CAPTAIN, NOOSE_CAPTAIN -> 1.35; default -> species.height > 5 || species.width > 4 ? 1.12 : 1.25; }; }
+	private double stature() { return sea() || ghost > 0 || Titans.is(species) ? 1 : switch (species) { case SIEGEBREAKER -> 2; case CHAINED_KING -> 1.4; case AXE_CAPTAIN, CROW_CAPTAIN, NOOSE_CAPTAIN -> 1.35; default -> species.height > 5 || species.width > 4 ? 1.12 : 1.25; }; }
 	/** It is born as large as it stays; only where that does not fit does it keep the measure of its model. */
 	private void size(double k) { var a = getAttributeInstance(net.minecraft.entity.attribute.EntityAttributes.SCALE); if (a != null && a.getBaseValue() != k) a.setBaseValue(k); }
 	private void grow(ServerWorld w) { if (grown) return; grown = true; double want = stature(); size(w.isSpaceEmpty(this, getType().getDimensions().scaled((float) want).getBoxAt(getPos().add(0, .05, 0))) ? want : 1); }

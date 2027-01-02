@@ -4570,6 +4570,42 @@
     ]
    },
    {
+    "h": "Towns under water",
+    "x": [
+     {
+      "t": "The coral tree: rooms in fruits of glass, a ladder inside the trunk."
+     },
+     {
+      "t": "The copper town stands by hot vents. Both are entered through a well in the floor of the lowest room."
+     }
+    ]
+   },
+   {
+    "h": "New lands of the Nether",
+    "x": [
+     {
+      "t": "Gilded Hollow: black stone, trees crowned with gold, piglins."
+     },
+     {
+      "t": "Ghost Fen: white trees hung with lanterns, ghosts and bones."
+     },
+     {
+      "t": "Glass Waste: splinters of glass with magma inside."
+     }
+    ]
+   },
+   {
+    "h": "Kinds of the common",
+    "x": [
+     {
+      "t": "Cows, pigs, sheep, chickens, zombies, skeletons, creepers and spiders come in kinds: horns, helmets, moss, sacks of powder. They are tougher or faster and leave things of their own."
+     },
+     {
+      "t": "Put a pack on your own beast: use it with the pack. Open it crouching with an empty hand, take it off with shears."
+     }
+    ]
+   },
+   {
     "h": "The End",
     "x": [
      {
