@@ -55,6 +55,7 @@ public final class WorldGen {
 		COLOSSUS_PIECE = Registry.register(Registries.STRUCTURE_PIECE, Arachnophobia.id("colossus"), Colossus.Piece::new);
 		for (Giants.Type t : Giants.Type.values()) Registry.register(Registries.FEATURE, Arachnophobia.id("giant_" + t.name().toLowerCase(java.util.Locale.ROOT)), (Feature<DefaultFeatureConfig>) new Giants(t));
 		Registry.register(Registries.FEATURE, Arachnophobia.id("warren"), (Feature<DefaultFeatureConfig>) new Warren()); Registry.register(Registries.FEATURE, Arachnophobia.id("hole"), (Feature<DefaultFeatureConfig>) new Depths.Hole()); Registry.register(Registries.FEATURE, Arachnophobia.id("turf"), (Feature<DefaultFeatureConfig>) new Turf());
+		for (Groves.Type t : Groves.Type.values()) Registry.register(Registries.FEATURE, Arachnophobia.id(t.id()), (Feature<DefaultFeatureConfig>) new Groves(t));
 		for (Marvel.Type t : Marvel.Type.values()) Registry.register(Registries.FEATURE, Arachnophobia.id("marvel_" + t.name().toLowerCase(java.util.Locale.ROOT)), (Feature<DefaultFeatureConfig>) new Wonders(t));
 		for (Decor.Type t : Decor.Type.values()) Registry.register(Registries.FEATURE, Arachnophobia.id(t.name().toLowerCase(java.util.Locale.ROOT)), (Feature<DefaultFeatureConfig>) new Decor(t));
 
@@ -67,6 +68,7 @@ public final class WorldGen {
 		// striders are put on the water, swimmers and walkers of the bottom into it, everybody else on the ground
 		net.minecraft.entity.SpawnLocation onWater = (world, pos, type) -> type != null && world.getWorldBorder().contains(pos) && world.getFluidState(pos.down()).isIn(FluidTags.WATER) && world.getBlockState(pos).isAir();
 		for (Critter.Species sp : Critter.Species.values()) {
+			if (sp == Critter.Species.LAVA_WHALE) { SpawnRestriction.register(Arachnophobia.CRITTERS.get(sp), SpawnLocationTypes.IN_LAVA, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, (t, world, reason, pos, random) -> world.getFluidState(pos.down(4)).isIn(FluidTags.LAVA) && world.getFluidState(pos.add(6, 0, 0)).isIn(FluidTags.LAVA) && world.getFluidState(pos.add(-6, 0, 0)).isIn(FluidTags.LAVA) && world.getEntitiesByClass(Critter.class, new net.minecraft.util.math.Box(pos).expand(90, 40, 90), c -> c.species == sp).size() < 2); continue; }
 			boolean skate = sp.is(dev.center.arachnophobia.Traits.Habit.SKATE), swim = sp.is(dev.center.arachnophobia.Traits.Habit.SWIM) || sp.is(dev.center.arachnophobia.Traits.Habit.BOTTOM), deep = sp.is(dev.center.arachnophobia.Traits.Habit.DEEP);
 			if (skate) SpawnRestriction.register(Arachnophobia.CRITTERS.get(sp), onWater, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, (t, world, reason, pos, random) -> !sp.hostile || world.getDifficulty() != Difficulty.PEACEFUL);
 			else if (swim) SpawnRestriction.register(Arachnophobia.CRITTERS.get(sp), SpawnLocationTypes.IN_WATER, Heightmap.Type.OCEAN_FLOOR, (t, world, reason, pos, random) -> !sp.hostile || world.getDifficulty() != Difficulty.PEACEFUL && (sp.sea() || reason != net.minecraft.entity.SpawnReason.NATURAL || random.nextInt(10) == 0)) /* otherwise they fill the whole count of monsters */;
@@ -76,6 +78,7 @@ public final class WorldGen {
 
 		BiomeModifications.addFeature(BiomeSelectors.foundInTheNether(), net.minecraft.world.gen.GenerationStep.Feature.RAW_GENERATION, RegistryKey.of(net.minecraft.registry.RegistryKeys.PLACED_FEATURE, Arachnophobia.id("hole")));
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents.CHUNK_LOAD.register(Depths::old);
+		Greens.grow();
 		NetherBiomes.addNetherBiome(EMBER_NEST, MultiNoiseUtil.createNoiseHypercube(.35f, .35f, 0, 0, 0, 0, .1f));
 		NetherBiomes.addNetherBiome(biome("pyre_hive"), MultiNoiseUtil.createNoiseHypercube(.62f, -.30f, 0, 0, 0, 0, .05f)); NetherBiomes.addNetherBiome(biome("brood_gardens"), MultiNoiseUtil.createNoiseHypercube(-.42f, .50f, 0, 0, 0, 0, .05f)); NetherBiomes.addNetherBiome(biome("carrion_flats"), MultiNoiseUtil.createNoiseHypercube(-.12f, -.62f, 0, 0, 0, 0, .05f));
 		TheEndBiomes.addHighlandsBiome(CRYSTAL_WEB, 1.1); TheEndBiomes.addMidlandsBiome(CRYSTAL_WEB, CRYSTAL_WEB, 2);

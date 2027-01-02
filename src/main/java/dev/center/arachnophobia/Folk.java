@@ -67,7 +67,7 @@ public class Folk extends Critter implements Merchant {
 	protected void goals() {
 		goalSelector.add(0, new SwimGoal(this));
 		if (species == Species.SILKGUARD || species == Species.TRAPPER) {
-			goalSelector.add(2, new MeleeAttackGoal(this, 1.2, true)); targetSelector.add(1, new RevengeGoal(this));
+			goalSelector.add(2, new MeleeAttackGoal(this, 1.2, true)); targetSelector.add(1, new RevengeGoal(this) { @Override public boolean canStart() { return !excused(Folk.this) && super.canStart(); } });
 			targetSelector.add(2, new ActiveTargetGoal<>(this, LivingEntity.class, 10, true, false, (e, w) -> foe(e)));
 			if (species == Species.SILKGUARD) targetSelector.add(3, new ActiveTargetGoal<>(this, PlayerEntity.class, 10, true, false, (e, w) -> e instanceof PlayerEntity p && fame(p) <= -10));
 		} else {
@@ -76,6 +76,8 @@ public class Folk extends Critter implements Merchant {
 		goalSelector.add(4, new GoToWalkTargetGoal(this, .9));
 		goalSelector.add(6, new WanderAroundFarGoal(this, .75, .001f)); goalSelector.add(7, new LookAtEntityGoal(this, PlayerEntity.class, 7f)); goalSelector.add(8, new LookAroundGoal(this));
 	}
+	/** A single blow from somebody who is not known for evil is a mistake: a guard does not draw his sword for it. */
+	static boolean excused(net.minecraft.entity.mob.MobEntity m) { return m.getAttacker() instanceof PlayerEntity p && fame(p) > -10 && m.getHealth() > m.getMaxHealth() * .82f; }
 	static boolean foe(LivingEntity e) { return e instanceof SpiderMob s && !s.kind.calm() || e instanceof Critter c && c.species.hostile || e instanceof net.minecraft.entity.mob.Monster && !(e instanceof Critter) && !(e instanceof SpiderMob) && !(e instanceof net.minecraft.entity.mob.CreeperEntity) && !(e instanceof net.minecraft.entity.mob.EndermanEntity); }
 
 	@Override

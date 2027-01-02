@@ -1,1 +1,1 @@
-{"structures":[{"structure":"arachnophobia_nightmare:court_heaven","weight":1}],"placement":{"type":"minecraft:random_spread","spacing":40,"separation":16,"salt":91300729}}
+{"structures":[{"structure":"arachnophobia_nightmare:court_heaven","weight":1},{"structure":"arachnophobia_nightmare:court_eden","weight":1}],"placement":{"type":"minecraft:random_spread","spacing":36,"separation":15,"salt":91300729}}

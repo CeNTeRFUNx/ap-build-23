@@ -16,7 +16,8 @@
   "OptionsMixin",
   "ScreenBox",
   "PlayerRendererMixin",
-  "CoatMixin"
+  "CoatMixin",
+  "SkyMixin"
  ],
  "injectors": {
   "defaultRequire": 1

@@ -49,7 +49,9 @@ import net.minecraft.world.World;
 public class Vessel extends AbstractBoatEntity implements RideableInventory {
 	public static final Map<String, EntityType<Vessel>> TYPES = new java.util.LinkedHashMap<>();
 	public static EntityType<Ball> BALL;
-	private static final TrackedData<Float> HULL = DataTracker.registerData(Vessel.class, TrackedDataHandlerRegistry.FLOAT);
+	private static final TrackedData<Float> HULL = DataTracker.registerData(Vessel.class, TrackedDataHandlerRegistry.FLOAT), PULL = DataTracker.registerData(Vessel.class, TrackedDataHandlerRegistry.FLOAT);
+	/** What the sea has heard of her, and how deep something holds her. */
+	final Feuds.Wake wake = new Feuds.Wake(); float pulled;
 	/** Where they sit: right, up, ahead. The first one is at the helm. */
 	private static final Vec3d[] CREW = {new Vec3d(0, 2.75, -3.95), new Vec3d(-.75, 1.5, 1.4), new Vec3d(.75, 1.5, 1.4), new Vec3d(-.75, 1.5, -1.3), new Vec3d(.75, 1.5, -1.3), new Vec3d(-1.2, 2.75, -4.5), new Vec3d(1.2, 2.75, -4.5), new Vec3d(0, 1.5, 4.4)};
 	private static final Vec3d[] PAIR = {new Vec3d(0, .5, -.95), new Vec3d(0, .5, -.05), new Vec3d(0, .5, .95)};
@@ -75,9 +77,9 @@ public class Vessel extends AbstractBoatEntity implements RideableInventory {
 	protected float whole() { return ship ? 240 + (fitted(0) ? 200 : 0) : 14; }
 	public boolean fitted(int part) { return (dataTracker.get(FITTED) >> part & 1) != 0; }
 	/** How deep she lies. */
-	protected double draft() { return .9; }
+	protected double draft() { return .9 + dataTracker.get(PULL); }
 	public float hull() { return dataTracker.get(HULL); }
-	@Override protected void initDataTracker(DataTracker.Builder b) { super.initDataTracker(b); b.add(HULL, 14f); b.add(FITTED, 0); }
+	@Override protected void initDataTracker(DataTracker.Builder b) { super.initDataTracker(b); b.add(HULL, 14f); b.add(PULL, 0f); b.add(FITTED, 0); }
 	@Override public int getMaxPassengers() { return ship ? CREW.length : PAIR.length; }
 	@Override protected double getPassengerAttachmentY(EntityDimensions d) { return .5; }
 	@Override protected Vec3d getPassengerAttachmentPos(Entity e, EntityDimensions d, float scale) { Vec3d[] seats = ship ? CREW : PAIR; return seats[MathHelper.clamp(getPassengerList().indexOf(e), 0, seats.length - 1)].rotateY(-getYaw() * MathHelper.RADIANS_PER_DEGREE); }
@@ -86,11 +88,11 @@ public class Vessel extends AbstractBoatEntity implements RideableInventory {
 	@Override public void setInputs(boolean l, boolean r, boolean f, boolean b) { super.setInputs(l, r, f, b); ahead = f; }
 
 	/** Height of the water at the keel, NaN when aground. */
-	protected double surface() { BlockPos.Mutable p = new BlockPos.Mutable(MathHelper.floor(getX()), MathHelper.floor(getY() - .3), MathHelper.floor(getZ())); double top = Double.NaN; for (int i = 0; i < 5; i++, p.move(0, 1, 0)) { var f = getWorld().getFluidState(p); if (!f.isIn(FluidTags.WATER)) { if (i == 0) continue; break; } top = p.getY() + f.getHeight(getWorld(), p); } return top; }
+	protected double surface() { BlockPos.Mutable p = new BlockPos.Mutable(MathHelper.floor(getX()), MathHelper.floor(getY() - .3), MathHelper.floor(getZ())); double top = Double.NaN; for (int i = 0; i < 9; i++, p.move(0, 1, 0)) { var f = getWorld().getFluidState(p); if (!f.isIn(FluidTags.WATER)) { if (i == 0) continue; break; } top = p.getY() + f.getHeight(getWorld(), p); } return top; }
 
 	@Override
 	public void tick() {
-		super.tick(); double sea = surface(); if (ship && getWorld() instanceof ServerWorld w) catchShots(w); boolean wet = !Double.isNaN(sea);
+		super.tick(); double sea = surface(); if (ship && getWorld() instanceof ServerWorld w) { catchShots(w); if (wake.held != null || hasPassengers()) Feuds.sail(w, this, wake, Math.hypot(getX() - prevX, getZ() - prevZ) > .1 ? .065 : 0); else if (pulled > 0) pulled = 0; if (Math.abs(dataTracker.get(PULL) - pulled) > .05f || pulled == 0 && dataTracker.get(PULL) != 0) dataTracker.set(PULL, pulled); } boolean wet = !Double.isNaN(sea);
 		if (isLogicalSideForUpdatingMovement() && wet) {
 			Vec3d v = getVelocity(); if (ship) v = new Vec3d(v.x, MathHelper.clamp((sea - draft() - getY()) * .25, -.25, .3), v.z); // deeper than the game lets a boat sit
 			if (ahead && getControllingPassenger() instanceof PlayerEntity) v = v.add(getRotationVector(0, getYaw()).multiply(ship ? fitted(1) ? .05 : .034 : .026)); setVelocity(v);
@@ -110,6 +112,7 @@ public class Vessel extends AbstractBoatEntity implements RideableInventory {
 		if (hull() <= 0 || by.getAttacker() instanceof PlayerEntity p && p.isCreative()) { if (by.getAttacker() instanceof PlayerEntity p && p.isCreative()) { spill(w); discard(); } else killAndDropSelf(w, by); }
 		return true;
 	}
+	void hurt(ServerWorld w, float amount) { strike(w, amount); if (hull() <= 0) killAndDropSelf(w, w.getDamageSources().generic()); }
 	/** The hull after the blow. */
 	protected float strike(ServerWorld w, float amount) {
 		setDamageWobbleSide(-getDamageWobbleSide()); setDamageWobbleTicks(10); setDamageWobbleStrength(Math.min(ship ? 14 : 30, getDamageWobbleStrength() + amount * 4)); scheduleVelocityUpdate(); dataTracker.set(HULL, hull() - amount);
@@ -150,7 +153,7 @@ public class Vessel extends AbstractBoatEntity implements RideableInventory {
 	protected void flash(ServerWorld w, Vec3d from, Vec3d aim, double side) {
 		w.playSound(null, from.x, from.y, from.z, SoundEvents.ENTITY_GENERIC_EXPLODE.value(), SoundCategory.PLAYERS, 2.4f, .7f); Vec3d m = from.add(aim); w.spawnParticles(ParticleTypes.LARGE_SMOKE, m.x, m.y, m.z, 26, .3, .3, .3, .06); w.spawnParticles(ParticleTypes.FLAME, m.x, m.y, m.z, 14, .15, .15, .15, .08); setDamageWobbleSide(side > 0 ? 1 : -1); setDamageWobbleTicks(8); setDamageWobbleStrength(6);
 	}
-	protected static void launch(ServerWorld w, Entity by, Vec3d from, Vec3d aim, float speed, float spread, float power, boolean hot) { Ball b = new Ball(BALL, w); b.setOwner(by); b.power = power; if (hot) b.setOnFireFor(30); b.setPosition(from); b.setVelocity(aim.x, aim.y, aim.z, speed, spread); w.spawnEntity(b); }
+	protected static void launch(ServerWorld w, Entity by, Vec3d from, Vec3d aim, float speed, float spread, float power, boolean hot) { if (by != null && by.getRootVehicle() instanceof Vessel v && v.ship) v.wake.noise += 45; Ball b = new Ball(BALL, w); b.setOwner(by); b.power = power; if (hot) b.setOnFireFor(30); b.setPosition(from); b.setVelocity(aim.x, aim.y, aim.z, speed, spread); w.spawnEntity(b); }
 
 	static final class Shot extends Item {
 		Shot(Settings s) { super(s); }

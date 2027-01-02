@@ -41,13 +41,21 @@ public final class EndEvent {
 
 	private EndEvent() { }
 
-	static void register() { ServerTickEvents.END_WORLD_TICK.register(world -> { if (world.getRegistryKey() == World.END) tick(world); }); }
+	static void register() { ServerTickEvents.END_WORLD_TICK.register(world -> { if (world.getRegistryKey() == World.END) { tick(world); if (!running()) for (EnderDragonEntity d : world.getAliveEnderDragons()) wrath(world, d); } }); }
 
+	/** 3.0: the dragon is as strong as it looks: three times the life, stones that fall where you stand, a beat of wings that throws you, and those it calls. */
+	private static void wrath(ServerWorld w, EnderDragonEntity d) {
+		var hp = d.getAttributeInstance(net.minecraft.entity.attribute.EntityAttributes.MAX_HEALTH); if (hp.getBaseValue() < 500) { float part = d.getHealth() / d.getMaxHealth(); hp.setBaseValue(620); d.setHealth(620 * part); } if (d.getHealth() <= 0) return; List<ServerPlayerEntity> near = w.getPlayers(p -> !p.isCreative() && !p.isSpectator() && p.isAlive() && p.squaredDistanceTo(d) < 110 * 110); if (near.isEmpty()) return; boolean angry = d.getHealth() < d.getMaxHealth() * .5f; int t = d.age;
+		if (t % (angry ? 110 : 170) == 60) for (ServerPlayerEntity p : near) for (int i = 0; i < (angry ? 5 : 3); i++) { double a = w.random.nextDouble() * 6.283, r = i == 0 ? 0 : 3 + w.random.nextDouble() * 7; Vec3d at = w.getTopPosition(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING, BlockPos.ofFloored(p.getX() + Math.cos(a) * r, 0, p.getZ() + Math.sin(a) * r)).toBottomCenterPos(); if (Math.abs(at.y - p.getY()) > 14) continue; int k0 = i * 5; Fx.at(w, Fx.Kind.RUNE, Fx.VOID, at, 3.2, 34 + k0);
+			Arsenal.later(k -> { if (k < 28 + k0) return true; Fx.at(w, Fx.Kind.COMET, Fx.VOID, at.add(6, 24, 3), at, 1.4, 7); Fx.at(w, Fx.Kind.BURST, Fx.VOID, at.add(0, .6, 0), 3.4, 14); Fx.at(w, Fx.Kind.CRACK, Fx.VOID, at, 3, 60); w.playSound(null, at.x, at.y, at.z, Arachnophobia.sound("slam"), net.minecraft.sound.SoundCategory.HOSTILE, 1.6f, .8f); for (ServerPlayerEntity q : w.getPlayers(q -> q.getPos().squaredDistanceTo(at) < 11)) q.damage(w, w.getDamageSources().mobAttack(d), 11); return false; }); }
+		if (t % 240 == 120) for (ServerPlayerEntity p : near) if (p.distanceTo(d) < 26) { Vec3d v = p.getPos().subtract(d.getPos()).multiply(1, 0, 1).normalize(); p.addVelocity(v.x * 1.3, .55, v.z * 1.3); p.velocityModified = true; Fx.at(w, Fx.Kind.RING, Fx.VOID, p.getPos(), 5, 14); w.playSound(null, p.getBlockPos(), SoundEvents.ENTITY_ENDER_DRAGON_FLAP, net.minecraft.sound.SoundCategory.HOSTILE, 3, .5f); }
+		if (angry && t % 620 == 300 && w.getEntitiesByClass(Critter.class, d.getBoundingBox().expand(90), c -> c.species == Critter.Species.ENDER_SPIDER).size() < 5) for (int i = 0; i < 3; i++) { ServerPlayerEntity p = near.get(w.random.nextInt(near.size())); double a = i * 2.1; BlockPos b = w.getTopPosition(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, BlockPos.ofFloored(p.getX() + Math.cos(a) * 8, 0, p.getZ() + Math.sin(a) * 8)); Critter c = Arachnophobia.CRITTERS.get(Critter.Species.ENDER_SPIDER).create(w, net.minecraft.entity.SpawnReason.MOB_SUMMONED); if (c == null || b.getY() < 30) continue; c.refreshPositionAndAngles(b.getX() + .5, b.getY(), b.getZ() + .5, 0, 0); w.spawnEntity(c); c.setTarget(p); Fx.at(w, Fx.Kind.BURST, Fx.VOID, c.getPos().add(0, 1, 0), 2, 12); }
+	}
 	public static boolean running() { return tick >= 0; }
 
 	private static void tick(ServerWorld world) {
 		if (tick < 0) {
-			if (world.getTime() % 5 == 0) for (EnderDragonEntity d : world.getAliveEnderDragons()) if (d.getHealth() > 0 && d.getHealth() < d.getMaxHealth() * .18f && d.getFight() != null) { start(world, d); break; }
+			if (world.getTime() % 5 == 0) for (EnderDragonEntity d : world.getAliveEnderDragons()) if (d.getHealth() > 0 && d.getHealth() < d.getMaxHealth() * .18f && d.getFight() != null && d.getFight().hasPreviouslyKilled()) { start(world, d); break; }
 			heal(world);
 			return;
 		}

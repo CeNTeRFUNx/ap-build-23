@@ -43,6 +43,7 @@ import net.minecraft.world.gen.structure.StructureType;
 public class Colossus extends Structure {
 	public static final MapCodec<Colossus> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(configCodecBuilder(i), Codec.STRING.fieldOf("shape").forGetter(s -> s.shape),
 			Codec.INT.optionalFieldOf("y", 999).forGetter(s -> s.y)).apply(i, Colossus::new));
+	private static final java.util.Set<String> SEA = java.util.Set.of("seacity", "grotto", "whalers", "wrecks", "lighthouse", "piratebay", "court_crab");
 	private static final java.util.Set<String> VOID = java.util.Set.of("nautilus", "chrysalis", "clockwork", "organ", "court_ender");
 	private final String shape;
 	/** The floor, or 999: on the ground. */
@@ -53,17 +54,19 @@ public class Colossus extends Structure {
 	protected Optional<StructurePosition> getStructurePosition(Context c) {
 		int x = c.chunkPos().getCenterX(), z = c.chunkPos().getCenterZ(), at = y;
 		if (y == 999) {
-			int step = Court.is(shape) ? 27 : 21; int[] h = new int[25]; for (int a = -2; a <= 2; a++) for (int b = -2; b <= 2; b++) h[(a + 2) * 5 + b + 2] = c.chunkGenerator().getHeightInGround(x + a * step, z + b * step, Heightmap.Type.OCEAN_FLOOR_WG, c.world(), c.noiseConfig());
+			int step = shape.equals("court_kingdom") ? 38 : shape.equals("court_titan") || shape.equals("court_atlantis") ? 33 : Court.is(shape) ? 27 : 21; if (y == 999 && SEA.contains(shape)) for (int a = -2; a <= 2; a++) for (int b = -2; b <= 2; b++) if (Depths.basin(c.seed(), x + a * 30, z + b * 30) > .02) return Optional.empty(); // the old places of the sea keep out of its basins
+			 int[] h = new int[25]; for (int a = -2; a <= 2; a++) for (int b = -2; b <= 2; b++) h[(a + 2) * 5 + b + 2] = c.chunkGenerator().getHeightInGround(x + a * step, z + b * step, Heightmap.Type.OCEAN_FLOOR_WG, c.world(), c.noiseConfig());
 			int mid = h[12]; java.util.Arrays.sort(h);
 			if (VOID.contains(shape)) { // islands: enough ground in the middle, the rest may hang over nothing on its own foundation
 				if (mid < 52 || h[13] < 48) return Optional.empty(); return found(c, x, h[18], z);
 			}
 			int lo = h[3], hi = h[21]; long sum = 0; for (int k = 3; k < 22; k++) sum += h[k]; // a single pit or crag does not count
 			int even = (int) (sum / 19);
+			if (shape.equals("court_atlantis")) { for (int a = -2; a <= 2; a++) for (int b = -2; b <= 2; b++) h[(a + 2) * 5 + b + 2] = Depths.sea(c.seed(), x + a * step, z + b * step, c.chunkGenerator().getHeightInGround(x + a * step, z + b * step, Heightmap.Type.OCEAN_FLOOR_WG, c.world(), c.noiseConfig())); int m = h[12]; java.util.Arrays.sort(h); return h[21] > 6 || h[24] > 40 ? Optional.empty() : found(c, x, Math.min(m, h[14]), z); }
 			if (shape.equals("sunken")) { if (hi > 43 || hi - lo > 18) return Optional.empty(); return found(c, x, Math.min(even, 40), z); }
 			if (shape.equals("seacity")) { if (hi > 44 || hi - lo > 13) return Optional.empty(); return found(c, x, Math.min(even, 38), z); } if (shape.equals("grotto")) { if (mid > 43 || h[24] > 52) return Optional.empty(); return found(c, x, Math.min(mid, 42), z); }
 			if (shape.equals("whalers") || shape.equals("wrecks") || Isle.is(shape)) { if (h[24] > 49 || mid > 46) return Optional.empty(); return found(c, x, 64, z); } // the open sea, deep enough to hide in
-			int dry = switch (shape) { case "hamlet", "cattown", "oasis", "longhouses", "croft", "camp", "lodge", "burrows", "burgh", "bazaar", "tollgate", "stockade", "gallowsyard", "rookery", "slagworks", "blackkeep" -> 62; case "piles" -> 54; case "mastaba", "apiary", "lanternmine", "viaduct" -> 63; case "pride", "icering", "crater" -> 62; case "drowned" -> 62; case "coil" -> 56; case "court_crab" -> 44; case "court_creeper" -> 61; default -> 58; }, slope = switch (shape) { case "croft", "camp", "lodge", "burrows" -> 10; case "tollgate", "stockade", "gallowsyard", "rookery", "slagworks" -> 12; case "blackkeep" -> 19; case "hamlet", "cattown", "longhouses" -> 11; case "oasis", "burgh" -> 13; case "bazaar" -> 16; case "piles" -> 12; case "mastaba", "apiary" -> 17; case "lanternmine" -> 18; case "viaduct" -> 22; case "coil" -> 12; case "pride" -> 26; case "court_ice" -> 24; case "court_star" -> 16; case "court_wyrm" -> 26; case "court_creeper" -> 18; case "court_crab" -> 26; case "court_snow", "court_goblin" -> 12; case "court_sand", "court_gold", "court_knight", "court_bone", "court_flower", "court_stocks" -> 13; default -> 24; };
+			int dry = switch (shape) { case "court_kingdom" -> 63; case "court_titan" -> 61; case "hamlet", "cattown", "oasis", "longhouses", "croft", "camp", "lodge", "burrows", "burgh", "bazaar", "tollgate", "stockade", "gallowsyard", "rookery", "slagworks", "blackkeep" -> 62; case "piles" -> 54; case "mastaba", "apiary", "lanternmine", "viaduct" -> 63; case "pride", "icering", "crater" -> 62; case "drowned" -> 62; case "coil" -> 56; case "court_crab" -> 44; case "court_creeper" -> 61; default -> 58; }, slope = switch (shape) { case "court_kingdom" -> 22; case "court_titan" -> 20; case "croft", "camp", "lodge", "burrows" -> 10; case "tollgate", "stockade", "gallowsyard", "rookery", "slagworks" -> 12; case "blackkeep" -> 19; case "hamlet", "cattown", "longhouses" -> 11; case "oasis", "burgh" -> 13; case "bazaar" -> 16; case "piles" -> 12; case "mastaba", "apiary" -> 17; case "lanternmine" -> 18; case "viaduct" -> 22; case "coil" -> 12; case "pride" -> 26; case "court_ice" -> 24; case "court_star" -> 16; case "court_wyrm" -> 26; case "court_creeper" -> 18; case "court_crab" -> 26; case "court_snow", "court_goblin" -> 12; case "court_sand", "court_gold", "court_knight", "court_bone", "court_flower", "court_stocks" -> 13; default -> 24; };
 			if (shape.equals("court_crab") && even > 66 || lo < dry || hi - lo > slope || h[0] < dry - 6) return Optional.empty();
 			at = shape.equals("piles") ? Math.max(even, 62) + 3 : shape.equals("coil") ? Math.max(even, 62) : shape.equals("court_crab") ? Math.max(even, 63) : even;
 		}
@@ -98,6 +101,7 @@ public class Colossus extends Structure {
 		if (b instanceof net.minecraft.block.PaneBlock || b instanceof net.minecraft.block.WallBlock || b instanceof net.minecraft.block.FenceBlock || b instanceof net.minecraft.block.StairsBlock) w.getChunk(p).markBlockForPostProcessing(p);
 	}
 
+	private static final Critter.Species[] FOLK = {Critter.Species.SPINNER, Critter.Species.CHITINSMITH, Critter.Species.HERBALIST, Critter.Species.TRAPPER, Critter.Species.NOMAD, Critter.Species.ELDER};
 	public static class Piece extends StructurePiece {
 		private final String shape;
 		private final long seed;
@@ -147,7 +151,7 @@ public class Colossus extends Structure {
 		@Override
 		public void generate(StructureWorldAccess w, StructureAccessor a, ChunkGenerator g, Random random, BlockBox chunk, ChunkPos cp, BlockPos pivot) {
 			Vast vast = vast(); BlockBox q = super.getBoundingBox(); BlockPos.Mutable p = new BlockPos.Mutable();
-			BlockRotation rot = BlockRotation.values()[turn]; boolean sunk = shape.equals("seacity") || shape.equals("grotto");
+			BlockRotation rot = BlockRotation.values()[turn]; boolean sunk = shape.equals("seacity") || shape.equals("grotto") || shape.equals("court_atlantis"); if (shape.equals("court_eden")) lift(w, chunk, spot(0, 0, 76));
 			int y0 = Math.max(q.getMinY(), w.getBottomY() + 1), y1 = Math.min(q.getMaxY(), w.getTopYInclusive() - 1);
 			for (int x = Math.max(q.getMinX(), chunk.getMinX()); x <= Math.min(q.getMaxX(), chunk.getMaxX()); x++) for (int z = Math.max(q.getMinZ(), chunk.getMinZ()); z <= Math.min(q.getMaxZ(), chunk.getMaxZ()); z++) {
 				int wx = x - cx, wz = z - cz; // back into the plan
@@ -176,11 +180,21 @@ public class Colossus extends Structure {
 			for (Object[] c : vast.CHESTS) { BlockPos at = spot((int) c[0], (int) c[1], (int) c[2]); dev.center.arachnophobia.Ware.chest(w, chunk, Random.create(seed ^ at.asLong()), at, RegistryKey.of(RegistryKeys.LOOT_TABLE, Arachnophobia.id("chests/" + c[3])), shape); }
 			int n = 0; for (int[] f : vast.FOLK) mob(w, chunk, who(f[3], n++), spot(f[0], f[1], f[2]));
 		}
+		/** From the land to Paradise: a column of rising water in a pipe of glass, a ring of gold every sixteen blocks, a basin at its foot. */
+		private void lift(StructureWorldAccess w, BlockBox chunk, BlockPos at) {
+			var m = w.toServerWorld().getChunkManager(); int foot = Math.max(63, m.getChunkGenerator().getHeightInGround(at.getX(), at.getZ(), Heightmap.Type.OCEAN_FLOOR_WG, w, m.getNoiseConfig())); BlockPos.Mutable p = new BlockPos.Mutable(); BlockState rise = Blocks.BUBBLE_COLUMN.getDefaultState().with(net.minecraft.state.property.Properties.DRAG, false), glass = Blocks.WHITE_STAINED_GLASS.getDefaultState(), gold = state("gilt"), stone = state("cloud_bricks");
+			for (int x = -7; x <= 7; x++) for (int z = -7; z <= 7; z++) { int X = at.getX() + x, Z = at.getZ() + z; if (X < chunk.getMinX() || X > chunk.getMaxX() || Z < chunk.getMinZ() || Z > chunk.getMaxZ()) continue; double c = Math.hypot(x, z); if (c > 7.4) continue;
+				for (int y = foot - 6; y <= foot + 8; y++) put(w, p.set(X, y, Z), y <= foot ? c < 5.4 && y > foot - 2 && c > 1.5 ? Blocks.WATER.getDefaultState() : c <= 1.5 && y > foot - 2 ? rise : y == foot - 2 && c <= 1.5 ? Blocks.SOUL_SAND.getDefaultState() : stone : y == foot + 1 && c > 5.4 ? gold : c < 7.4 && y > foot + 3 && c > 1.5 && c < 2.6 ? glass : c <= 1.5 ? rise : Blocks.AIR.getDefaultState());
+				if (c < 2.6) for (int y = foot + 1; y < cy + 2; y++) { if (c <= 1.5) put(w, p.set(X, y, Z), rise); else if (y > foot + 3) put(w, p.set(X, y, Z), y % 16 == 0 ? gold : glass); }
+				if (Math.abs(x) == 5 && Math.abs(z) == 5) for (int y = foot + 1; y < foot + 7; y++) put(w, p.set(X, y, Z), y == foot + 6 ? Blocks.PEARLESCENT_FROGLIGHT.getDefaultState() : Blocks.QUARTZ_PILLAR.getDefaultState()); }
+		}
 		private static EntityType<?> c(Critter.Species s) { return Arachnophobia.CRITTERS.get(s); }
 		private EntityType<?> who(int rank, int i) {
 			if (Court.is(shape)) return switch (shape) { // those who keep the court until its lord wakes
 				case "court_sand" -> rank == 1 ? EntityType.HUSK : Arachnophobia.type(Kind.SCARAB); case "court_gold", "court_flower" -> c(rank == 1 ? Critter.Species.ROOTWALKER : Critter.Species.THORNLING);
 				case "court_star" -> rank == 1 ? EntityType.EVOKER : c(Critter.Species.WRAITH); case "court_knight" -> c(rank == 1 ? Critter.Species.EMPTYARMOR : Critter.Species.GRAVEGUARD); case "court_bone" -> c(rank == 1 ? Critter.Species.GRAVEGUARD : Critter.Species.BONEHOUND);
+				case "court_kingdom", "court_titan" -> switch (rank) { case 0 -> EntityType.VILLAGER; case 2 -> c(Critter.Species.SILKGUARD); case 3 -> c(Critter.Species.ROYAL_GOLEM); case 4 -> c(Critter.Species.IRON_COLOSSUS); case 5 -> c(Critter.Species.OBSIDIAN_GOLEM); case 6 -> EntityType.CAT; case 7 -> c(Critter.Species.MOSS_GOLEM); default -> FOLK[i % FOLK.length] == null ? EntityType.VILLAGER : c(FOLK[i % FOLK.length]); };
+				case "court_eden" -> c(rank == 1 ? Critter.Species.ANGELGUARD : rank == 2 ? Critter.Species.CHERUB : Critter.Species.ANGEL); case "court_atlantis" -> c(rank == 2 ? Critter.Species.ABYSSAL : rank == 3 ? Critter.Species.MANTA : rank == 4 ? Critter.Species.WHALE_SHARK : Critter.Species.TRITON); case "court_voidnest" -> c(rank == 1 ? Critter.Species.VOIDWORM : Critter.Species.ENDER_SPIDER); case "court_hang" -> c(rank == 1 ? Critter.Species.SILKGUARD : rank == 2 ? Critter.Species.ELDER : FOLK[i % FOLK.length]);
 				case "court_goblin" -> switch (rank) { case 2 -> c(Critter.Species.GOBLINHUNTER); case 3 -> c(Critter.Species.GOBLINCOOK); case 4 -> c(Critter.Species.GOBLINELDER); case 5 -> c(Critter.Species.GOBLINCUB); case 6 -> EntityType.PIG; default -> c(Critter.Species.GOBLINGUARD); };
 				case "court_ice" -> c(Critter.Species.WHITE_BEAR); case "court_creeper" -> rank == 1 ? c(Critter.Species.BLOATER) : EntityType.CREEPER; case "court_ender" -> rank == 1 ? c(Critter.Species.VOIDWORM) : EntityType.ENDERMAN; case "court_piglin" -> rank == 2 ? EntityType.HOGLIN : rank == 1 ? EntityType.PIGLIN_BRUTE : EntityType.PIGLIN; case "court_crab" -> c(rank == 1 ? Critter.Species.DECKHAND : Critter.Species.STONECRAB); case "court_wyrm" -> c(rank == 1 ? Critter.Species.ASHKNIGHT : Critter.Species.BONE_SNAKE); case "court_heaven" -> c(rank == 2 ? Critter.Species.CHERUB : rank == 1 ? Critter.Species.ANGELGUARD : Critter.Species.ANGEL); case "court_snow" -> c(Critter.Species.WRAITH); case "court_stocks" -> c(rank == 1 ? Critter.Species.ROTVILLAGER : Critter.Species.ROTWALKER); case "court_forge" -> rank == 1 ? EntityType.WITHER_SKELETON : EntityType.BLAZE; case "court_hell" -> rank == 1 ? EntityType.WITHER_SKELETON : c(Critter.Species.EMBERLING);
 				default -> EntityType.SKELETON; };

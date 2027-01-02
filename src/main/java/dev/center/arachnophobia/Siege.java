@@ -40,7 +40,7 @@ public final class Siege {
 	/** under: the Black Banner comes instead of the swarm. */
 	public static boolean begin(ServerWorld w, BlockPos p, boolean under) {
 		if (heart != null) return false; List<Folk> l = folk(w, p, 44); if (l.size() < 4) return false; double x = 0, z = 0; for (Folk f : l) { x += f.getX(); z += f.getZ(); }
-		heart = w.getTopPosition(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, BlockPos.ofFloored(x / l.size(), 0, z / l.size())); wave = 0; clock = 0; born = 1; banner = under; might = under ? War.might(w, heart) : 0;
+		heart = w.getTopPosition(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, BlockPos.ofFloored(x / l.size(), 0, z / l.size())); wave = 0; clock = 0; born = 1; banner = under; Mend.siege(w, heart); might = under ? War.might(w, heart) : 0;
 		bar = new ServerBossBar(Text.translatable(key(""), 1), BossBar.Color.RED, BossBar.Style.NOTCHED_10);
 		for (ServerPlayerEntity q : w.getPlayers(q -> q.squaredDistanceTo(heart.toCenterPos()) < 90 * 90)) { q.sendMessage(Text.translatable(key(".begins")).formatted(Formatting.DARK_RED, Formatting.BOLD), true); w.playSound(null, q.getBlockPos(), Arachnophobia.sound("nova"), SoundCategory.HOSTILE, 1.4f, .6f); }
 		return true;
@@ -83,6 +83,7 @@ public final class Siege {
 		born = Math.max(1, born); w.playSound(null, heart, Arachnophobia.sound("nova"), SoundCategory.HOSTILE, 3, .8f);
 	}
 	private static void end(ServerWorld w, boolean won) {
+		Mend.siege(w, null);
 		if (!won && banner && folk(w, heart, 60).isEmpty()) War.lost(w, heart);
 		if (won && banner) War.held(w, heart);
 		for (MobEntity m : foes(w)) m.discard();
