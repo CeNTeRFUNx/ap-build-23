@@ -74,7 +74,7 @@ public final class Jewels {
 		/** 2.6: the old machines */
 		RAM_ARM(Place.LIMB, "machine", mul(EntityAttributes.ATTACK_DAMAGE, .12), add(EntityAttributes.ATTACK_KNOCKBACK, 1)), HOOK_ARM(Place.LIMB, "machine", add(EntityAttributes.BLOCK_INTERACTION_RANGE, 2), add(EntityAttributes.ENTITY_INTERACTION_RANGE, .7)), SAW_ARM(Place.LIMB, "machine", mul(EntityAttributes.BLOCK_BREAK_SPEED, .35), mul(EntityAttributes.ATTACK_DAMAGE, .06)),
 		PISTON_LEGS(Place.LIMB, "machine", mul(EntityAttributes.JUMP_STRENGTH, .45), add(EntityAttributes.SAFE_FALL_DISTANCE, 12)), WHEEL_LEGS(Place.LIMB, "machine", mul(EntityAttributes.MOVEMENT_SPEED, .20), add(EntityAttributes.STEP_HEIGHT, .5)), STEAM_HEART(Place.AMULET, "machine", add(EntityAttributes.MAX_HEALTH, 8));
-		boolean machine() { return kin.equals("machine"); }
+		public boolean machine() { return kin.equals("machine"); }
 		public final Place place; public final String kin; private final Mod[] mods;
 		Jewel(Place p, String kin, Mod... m) { place = p; this.kin = kin; mods = m; }
 		public String id() { return "jewel_" + name().toLowerCase(java.util.Locale.ROOT); }

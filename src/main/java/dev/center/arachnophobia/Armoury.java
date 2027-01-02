@@ -136,7 +136,7 @@ public final class Armoury {
 	/** What the tool does with the drops: they are in the world one tick later. */
 	private static void after(ServerWorld w, ServerPlayerEntity p, BlockPos at, BlockState s, ItemStack tool) {
 		boolean ore = s.isIn(net.fabricmc.fabric.api.tag.convention.v2.ConventionalBlockTags.ORES);
-		if (ore && tool.isOf(Content.ITEMS.get("luck_pick")) && tool.isSuitableFor(s) && w.random.nextFloat() < .45f) { List<ItemStack> d = Block.getDroppedStacks(s, w, at, null, p, tool); if (d.stream().noneMatch(q -> q.isOf(s.getBlock().asItem()))) { d.forEach(q -> Block.dropStack(w, at, q)); w.spawnParticles(net.minecraft.particle.ParticleTypes.HAPPY_VILLAGER, at.getX() + .5, at.getY() + .5, at.getZ() + .5, 8, .4, .4, .4, 0); } }
+		if (ore && tool.isOf(net.minecraft.registry.Registries.ITEM.get(Arachnophobia.id("luck_pick"))) && tool.isSuitableFor(s) && w.random.nextFloat() < .45f) { List<ItemStack> d = Block.getDroppedStacks(s, w, at, null, p, tool); if (d.stream().noneMatch(q -> q.isOf(s.getBlock().asItem()))) { d.forEach(q -> Block.dropStack(w, at, q)); w.spawnParticles(net.minecraft.particle.ParticleTypes.HAPPY_VILLAGER, at.getX() + .5, at.getY() + .5, at.getZ() + .5, 8, .4, .4, .4, 0); } }
 		int magnet = Runes.level(w, tool, "magnet"), melt = Runes.level(w, tool, "smelter"); if (magnet == 0 && melt == 0) return;
 		Arsenal.later(t -> {
 			if (t < 1) return true;
