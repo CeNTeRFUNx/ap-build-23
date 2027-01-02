@@ -50,7 +50,7 @@ final class Proof {
 		if (scene.contains("legs")) { legs(c, t); plague(c, t); for (String id : new String[] {"harpy", "wombfly", "lungbag", "blacknun", "longneck"}) chase(c, t, id); }
 		if (scene.contains("mobs")) { int k = scene.indexOf("mobs") + 4; if (scene.charAt(k) == 'x') for (int i = 0; i < 3; i++) mobs(c, t, 0, 1); else mobs(c, t, scene.charAt(k) - '1', 8); }
 		if (scene.contains("suits")) { suits(c, t); traps(c, t); }
-		if (scene.contains("drill")) drill(c, t); if (scene.contains("living")) living(c, t); if (scene.contains("grove")) groves(c, t); if (scene.contains("breeds")) breeds(c, t);
+		if (scene.contains("drill")) drill(c, t); if (scene.contains("living")) living(c, t); if (scene.contains("grove")) groves(c, t); if (scene.contains("breeds")) breeds(c, t); if (scene.contains("grid")) grid(c);
 		if (scene.contains("pets")) pets(c, t); if (scene.contains("homes")) homes(c, t);
 		if (scene.contains("smith")) smith(c, t); if (scene.contains("armoury")) armoury(c, t);
 		if (scene.contains("arms")) arms(c, t);
@@ -104,6 +104,12 @@ final class Proof {
 		t.runOnServer(s -> { for (Entity e : s.getOverworld().iterateEntities()) if (e instanceof Critter k && k.species == Critter.Species.KRAKEN) k.setHealth(k.getHealth() - k.getMaxHealth() * .25f); }); c.waitTicks(120); double back = t.computeOnServer(s -> { for (Entity e : s.getOverworld().iterateEntities()) if (e instanceof dev.center.arachnophobia.Vessel v) return high - v.getY(); return 9.; }); say(back < 1, "struck, it let go: " + back); c.runOnClient(o -> o.options.setPerspective(net.minecraft.client.option.Perspective.FIRST_PERSON)); t.runCommand("gamemode spectator @a");
 	}
 	/** 3.0: every great tree and rock by itself on a plain. */
+	/** Every item of the mod as it lies in a chest, 128 on a page. */
+	private static void grid(ClientGameTestContext c) {
+		List<Item> l = new ArrayList<>(); for (Item i : Registries.ITEM) if (Registries.ITEM.getId(i).getNamespace().equals(Arachnophobia.ID)) l.add(i); System.out.println("[Proof] grid " + l.size());
+		for (int p = 0; p * 128 < l.size(); p++) { var page = l.subList(p * 128, Math.min(l.size(), p * 128 + 128)); System.out.println("[Proof] page " + p + " " + String.join(" ", page.stream().map(i -> Registries.ITEM.getId(i).getPath()).toList())); c.runOnClient(q -> q.setScreen(new net.minecraft.client.gui.screen.Screen(net.minecraft.text.Text.empty()) { @Override public void render(net.minecraft.client.gui.DrawContext d, int mx, int my, float f) { d.fill(0, 0, width, height, 0xFF8B8B8B); d.getMatrices().push(); float k = Math.min(width / (16 * 18f), height / (8 * 18f)); d.getMatrices().scale(k, k, k); for (int i = 0; i < page.size(); i++) { d.fill(i % 16 * 18, i / 16 * 18, i % 16 * 18 + 17, i / 16 * 18 + 17, 0xFF707070); d.drawItem(new ItemStack(page.get(i)), i % 16 * 18, i / 16 * 18); } d.getMatrices().pop(); } })); c.waitTicks(6); c.takeScreenshot(String.format("grid_%02d", p)); }
+		c.runOnClient(q -> q.setScreen(null));
+	}
 	/** Every kind of the game's own creatures in a row, and packs on beasts. */
 	private static void breeds(ClientGameTestContext c, TestServerContext t) {
 		reset(t); t.runCommand("time set 5000"); t.runCommand("gamemode creative @a"); EntityType<?>[] e = {EntityType.COW, EntityType.PIG, EntityType.CHICKEN, EntityType.SHEEP, EntityType.ZOMBIE, EntityType.SKELETON, EntityType.CREEPER, EntityType.SPIDER}; c.runOnClient(q -> q.options.hudHidden = true);

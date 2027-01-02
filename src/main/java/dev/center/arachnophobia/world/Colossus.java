@@ -53,7 +53,11 @@ public class Colossus extends Structure {
 
 	@Override
 	protected Optional<StructurePosition> getStructurePosition(Context c) {
-		int x = c.chunkPos().getCenterX(), z = c.chunkPos().getCenterZ(), at = y;
+		if (!deep(shape)) return at(c, c.chunkPos().getCenterX(), c.chunkPos().getCenterZ()); int far = shape.equals("court_atlantis") ? 30 : 56; // the towns of the deep look round for a hollow large enough
+		for (int i = 0; i < 9; i++) { int k = new int[] {4, 1, 3, 5, 7, 0, 2, 6, 8}[i]; var o = at(c, c.chunkPos().getCenterX() + (k % 3 - 1) * far, c.chunkPos().getCenterZ() + (k / 3 - 1) * far); if (o.isPresent()) return o; } return Optional.empty();
+	}
+	private Optional<StructurePosition> at(Context c, int x, int z) {
+		int at = y;
 		if (y == 999) {
 			int step = shape.equals("court_kingdom") ? 38 : shape.equals("court_titan") || shape.equals("court_atlantis") ? 33 : deep(shape) ? 22 : Court.is(shape) ? 27 : 21; if (y == 999 && SEA.contains(shape)) for (int a = -2; a <= 2; a++) for (int b = -2; b <= 2; b++) if (Depths.basin(c.seed(), x + a * 30, z + b * 30) > .02) return Optional.empty(); // the old places of the sea keep out of its basins
 			 int[] h = new int[25]; for (int a = -2; a <= 2; a++) for (int b = -2; b <= 2; b++) h[(a + 2) * 5 + b + 2] = c.chunkGenerator().getHeightInGround(x + a * step, z + b * step, Heightmap.Type.OCEAN_FLOOR_WG, c.world(), c.noiseConfig());
