@@ -2,6 +2,19 @@
 
 ## 3.0.0
 
+- The overworld reaches from -256 to 512. Below the old bedrock lie slate, crystal, ember and the core of the Earth with its hearts; worlds made before keep all that was built and get the new depths as you come.
+- Paradise above the clouds: a city on clouds you can walk on. A lift of water leads up to it.
+- Kingdoms behind walls, with royal and obsidian golems; a town on the back of a sleeping stone titan. Guards forgive one mistaken blow. After a raid the people put back what was broken and never touch what you have built.
+- Villagers have fourteen faces of their own, and not all of one height.
+- A drill rig that digs down by itself and a drill car to sit in, each with a tank and a hold; heads of three kinds.
+- Ten kinds of giant trees, land in the sky, arches, spires, thickets and ponds; great fungi, burnt trees, horns and ribs in the Nether.
+- The sea is up to eighty deep; Atlantis lies there under domes of air. A noisy ship wakes the Megalodon, the Kraken drags a ship under until you strike it.
+- Under the Nether lie three worlds of flesh, bone and fire with imps and devils; Satan's hall is there. Lava whales swim in the lava seas.
+- A new dragon of the End, a new island, and a dungeon of her own for the Mother of the Abyss. Towns hang upside down under the islands of the web world.
+- Giants have enemies. They meet, fight and leave torn earth and bones; you may step in.
+
+## 2.7.0
+
 - Young ones in the wild and of your own: feed two healthy friends. Six new breeds come of crossing cats, a liger of a lion and a tiger.
 - Friendship up to level 20, stroking (hold right click), a place for the night, a welcome after a long way. Collars of any dye, armour for any beast in its own size.
 - Titan serum makes a giant to ride. A war tower for elephants, a ram, a ballista and a catapult to sit in, three suits for horses.
