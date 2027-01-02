@@ -1,4 +1,12 @@
-# Centraria 3.1.0 (Fabric 1.21.4)
+# Centraria 3.2.0 (Fabric 1.21.4)
+
+## 3.2.0
+
+- Every creature model is checked for pieces that hang in the air: 48 of them are mended (stegosaurus, whales, wreckback, skeleton king, scarab lord, birds' wings and others).
+- Textures keep their detail levels far away: six pictures of an odd size switched them off for all blocks.
+- Small decor fills its slot in the inventory. Four advancements had their names and texts mixed up.
+- Sea towns keep their distance from one another and no longer stand on shallows; every chest of the coral town can be reached.
+- The glow of creatures is not drawn where nobody can see it.
 
 ## 3.1.0
 

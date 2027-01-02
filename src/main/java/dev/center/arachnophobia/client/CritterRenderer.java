@@ -584,6 +584,6 @@ public class CritterRenderer extends MobEntityRenderer<Critter, CritterRenderer.
 	private static class Glow extends FeatureRenderer<State, Model> {
 		private final RenderLayer[] layer;
 		Glow(FeatureRendererContext<State, Model> context, RenderLayer[] layer) { super(context); this.layer = layer; }
-		@Override public void render(MatrixStack matrices, VertexConsumerProvider consumers, int light, State state, float yaw, float pitch) { if (!state.invisible && state.deathTime == 0 && getContextModel().shines()) getContextModel().shine(matrices, consumers.getBuffer(layer[state.breed]), 15728640, OverlayTexture.DEFAULT_UV); }
+		@Override public void render(MatrixStack matrices, VertexConsumerProvider consumers, int light, State state, float yaw, float pitch) { if (!state.invisible && state.deathTime == 0 && state.squaredDistanceToCamera < 4096 * Math.max(1, state.width * state.width) && getContextModel().shines()) getContextModel().shine(matrices, consumers.getBuffer(layer[state.breed]), 15728640, OverlayTexture.DEFAULT_UV); }
 	}
 }

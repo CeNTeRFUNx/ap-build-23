@@ -77,8 +77,9 @@ def triton(): # a soldier of the drowned city: shell on the shoulders, a crest f
 
 def whale():
     RP['lvw']=RP['b_b'];L_=[];N_=lambda x_,y,z_,w_,h,d,r,t=4,p='smooth':beasts.B(x_,y,z_,w_,h,d,r,t,p)
-    G=[N_(a,b,c,w_,1.1,d,'b_f',5) for a,b,c,w_,d in((-9,12.9,-20,2,14),(4,12.9,-14,2,20),(-3,12.9,4,2,16),(8,11.4,10,2,12),(-12,11.4,14,2,10))]+[N_(s*13.4-.6,b,c,1.2,2,d,'b_f',5) for s in(-1,1) for b,c,d in((2,-22,16),(-4,-10,14),(4,2,18),(-3,14,14))]+[N_(-7+i*6.4,12.6+(i%2)*.6,-26+i*13,7,3.6+i%2*2,8,'b_k',5) for i in range(4)]
-    S19.swim('lava_whale',(4.2,3.4),'Лавовый кит','Lava Whale','b_b',3,27,25,112,('b_f',3.6),((.78,.62),(.96,.92),(1,1),(.70,.68),(.34,.32)),dorsal=(7,9,5,1.8),dz=12,fins=(30,11,5,22),tail=(26,13,7),flat=1,tw=512,wob=5,f=.05,ey=-.12,ez=.30,low=.3,b1=G,hx=[N_(-9+i*5.6,(6.2,7,7,6.2)[i],-24+(i%2)*6,3.4,2.6,5,'b_k',5) for i in range(4)],mx=[N_(-7+i*2.8,-6.6,-18,1,1,18,'b_f',5) for i in range(6)])
+    sit=lambda x,w_:(12.0 if max(abs(x),abs(x+w_))<7.9 else 9.5 if max(abs(x),abs(x+w_))<11.6 else 7.0)
+    G=[N_(a,sit(a,w_)-.2,c,w_,1.1,d,'b_f',5) for a,c,w_,d in((-10,-16,2,12),(5,-12,2,18),(-3,4,2,14),(8,6,2,10),(-11,10,2,9))]+[N_(s*13.0-.6,b,c,1.2,2,d,'b_f',5) for s in(-1,1) for b,c,d in((2,-16,12),(-4,-10,14),(4,2,14),(-3,12,10))]+[N_(x,10.4,z,6,3.4+k*1.4,7,'b_k',5) for k,(x,z) in enumerate(((-6.4,-18),(.6,-6),(-5.6,5)))]
+    S19.swim('lava_whale',(4.2,3.4),'Лавовый кит','Lava Whale','b_b',3,27,25,112,('b_f',3.6),((.78,.62),(.96,.92),(1,1),(.70,.68),(.34,.32)),dorsal=(7,9,5,1.8),dz=12,fins=(30,11,5,22),tail=(26,13,7),flat=1,tw=512,wob=5,f=.05,ey=-.12,ez=.30,low=.3,b1=G,hx=[N_(-9+i*5.6,(2.6,4.6,4.6,2.6)[i],-20+(i%2)*6,3.4,2.6,5,'b_k',5) for i in range(4)],mx=[N_(-7+i*2.8,-6.6,-18,1,1,18,'b_f',5) for i in range(6)])
     WD['lava_whale']=('Лавовый кит','Lava Whale')
 
 def drill(): # a cabin, a boiler, tracks, and a cone that turns

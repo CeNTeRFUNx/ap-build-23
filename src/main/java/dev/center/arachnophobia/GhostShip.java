@@ -52,6 +52,8 @@ public class GhostShip extends Vessel {
 	private static boolean dark(ServerWorld w) { long t = w.getTimeOfDay() % 24000; return t > 13200 && t < 22400; }
 	private static boolean open(ServerWorld w, BlockPos p) { for (int i = 0; i < 9; i++) { BlockPos q = p.add((i % 3 - 1) * 6, 0, (i / 3 - 1) * 6); if (!w.isChunkLoaded(q) || !w.getFluidState(q).isIn(FluidTags.WATER) || !w.getFluidState(q.down(2)).isIn(FluidTags.WATER) || !w.getBlockState(q.up()).isAir()) return false; } return true; }
 
+	/** For the checks: no ship about. */
+	public static void calm(ServerPlayerEntity p) { p.getServerWorld().getEntitiesByClass(GhostShip.class, p.getBoundingBox().expand(300), g -> true).forEach(net.minecraft.entity.Entity::discard); }
 	public static boolean come(ServerPlayerEntity p) {
 		ServerWorld w = p.getServerWorld(); if (!w.getEntitiesByClass(GhostShip.class, p.getBoundingBox().expand(200), g -> true).isEmpty()) return false;
 		for (int i = 0; i < 48; i++) {
