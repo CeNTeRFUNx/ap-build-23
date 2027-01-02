@@ -63,7 +63,7 @@ public final class Footwork {
 	/** Lying on a couch: null if he does not. */
 	static boolean lies(int id) { var w = MinecraftClient.getInstance().world; return w != null && w.getEntityById(id) instanceof Entity e && e.getVehicle() instanceof dev.center.arachnophobia.Couch.Seat q && q.lies(); }
 	public static void tumble(PlayerEntityRenderState s, MatrixStack m) {
-		if (lies(s.id)) { m.translate(0, .30f, -.95f); m.multiply(RotationAxis.POSITIVE_X.rotationDegrees(90)); return; }
+		if (lies(s.id)) { m.translate(0, .64f, -.95f); m.multiply(RotationAxis.POSITIVE_X.rotationDegrees(90)); return; }
 		double t = through(s.id); if (t < 0) return; float side = MathHelper.wrapDegrees(ROLLS.get(s.id).yaw - s.bodyYaw), low = (float) Math.sin(Math.PI * t) * .28f; double e = t * t * (3 - 2 * t);
 		m.translate(0, .75f - low, 0); m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-side)); m.multiply(RotationAxis.POSITIVE_X.rotationDegrees((float) (-360 * e))); m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(side)); m.translate(0, -.75f, 0);
 	}

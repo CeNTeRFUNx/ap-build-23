@@ -182,7 +182,11 @@ if (j[214:230,192:208,3]>0).sum()==0:
     Image.fromarray(j).save(p)
 # ---- the benches themselves
 t=dict(s='minecraft:block/polished_blackstone',b='minecraft:block/polished_blackstone_bricks',g='minecraft:block/gold_block',n='minecraft:block/netherite_block',i='minecraft:block/iron_block',w='minecraft:block/dark_oak_planks',l='minecraft:block/stripped_dark_oak_log',d='minecraft:block/obsidian',p='minecraft:block/purple_stained_glass',a='minecraft:block/amethyst_block',k='minecraft:block/smooth_stone',c='minecraft:block/copper_block',e='minecraft:block/shroomlight',particle='minecraft:block/polished_blackstone')
-def B(f,to,tx,rot=None,**k):return {'from':f,'to':to,'faces':{d:{'texture':'#'+k.get(d,tx)} for d in('north','south','east','west','up','down')},**({'rotation':dict(origin=rot[0],axis=rot[1],angle=rot[2])} if rot else {})}
+def UV(f,to):
+    w,h,d=[min(16,abs(b-a)) for a,b in zip(f,to)];o=lambda a,n:max(0,min(16-n,a%16 if 0<=a<16 else 0));r=lambda u,v,a,b:[round(u,3),round(v,3),round(u+a,3),round(v+b,3)];x,y,z=o(f[0],w),o(16-to[1],h),o(f[2],d)
+    return dict(north=r(x,y,w,h),south=r(x,y,w,h),east=r(z,y,d,h),west=r(z,y,d,h),up=r(x,z,w,d),down=r(x,z,w,d))
+def B(f,to,tx,rot=None,**k):
+    uv=UV(f,to);return {'from':f,'to':to,'faces':{d:{'uv':uv[d],'texture':'#'+k.get(d,tx)} for d in('north','south','east','west','up','down')},**({'rotation':dict(origin=rot[0],axis=rot[1],angle=rot[2])} if rot else {})}
 MO=dict(
  salvage_bench=[B([x,0,z],[x+3,10,z+3],'l') for x in(0,13) for z in(0,13)]+[B([1,3,1],[15,4.5,15],'w'),B([0,10,0],[16,13,16],'w'),B([-.3,11,-.3],[16.3,12,16.3],'i'),B([6.9,8,3],[9.1,19,14],'k'),B([6.7,9.4,1.4],[9.3,17.6,15.6],'k'),B([4.6,13,7.2],[6.6,15.6,9.8],'i'),B([9.4,13,7.2],[11.4,15.6,9.8],'i'),B([3.4,13.8,8],[13,14.8,9],'i'),B([12.6,13.2,7.6],[13.6,17.4,9.4],'c'),B([1,13,2],[4,13.6,7],'i'),B([1.6,13,10],[3,15,14],'c',([2,13,12],'y',22.5))],
  rune_altar=[B([1,0,1],[15,2,15],'b'),B([2.5,2,2.5],[13.5,3.5,13.5],'g'),B([4,3.5,4],[12,10,12],'d'),B([1,10,1],[15,12.5,15],'s',up='b'),B([.6,11,.6],[15.4,12,15.4],'g'),B([4,12.5,5],[12,13.6,11],'w'),B([4.4,13.6,5.4],[7.8,14.4,10.6],'k',([8,13.6,8],'z',-22.5)),B([8.2,13.6,5.4],[11.6,14.4,10.6],'k',([8,13.6,8],'z',22.5))]+[B([x,12.5,z],[x+2,17-abs(x-7)*.1,z+2],'a') for x in(1.4,12.6) for z in(1.4,12.6)]+[B([x+.4,17,z+.4],[x+1.6,19,z+1.6],'e') for x in(1.4,12.6) for z in(1.4,12.6)]+[B([7.4,4.5,3.6],[8.6,9,4],'e'),B([7.4,4.5,12],[8.6,9,12.4],'e')],

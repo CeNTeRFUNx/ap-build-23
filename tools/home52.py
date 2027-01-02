@@ -89,7 +89,11 @@ for k in('chitin','gilded','void'):
     for c in range(0,26,5):im[20,c,:3]=t[4]
     Image.fromarray(im.astype(np.uint8)).save(A+f'textures/entity/equipment/horse_body/{k}.png');J(A+f'equipment/horse_{k}.json',{'layers':{'horse_body':[{'texture':N(k)}]}})
 # ---- chairs
-def B(f,to,tx,rot=None,**k):return {'from':f,'to':to,'faces':{d:{'texture':'#'+k.get(d,tx)} for d in('north','south','east','west','up','down')},**({'rotation':dict(origin=rot[0],axis=rot[1],angle=rot[2])} if rot else {})}
+def UV(f,to):
+    w,h,d=[min(16,abs(b-a)) for a,b in zip(f,to)];o=lambda a,n:max(0,min(16-n,a%16 if 0<=a<16 else 0));r=lambda u,v,a,b:[round(u,3),round(v,3),round(u+a,3),round(v+b,3)];x,y,z=o(f[0],w),o(16-to[1],h),o(f[2],d)
+    return dict(north=r(x,y,w,h),south=r(x,y,w,h),east=r(z,y,d,h),west=r(z,y,d,h),up=r(x,z,w,d),down=r(x,z,w,d))
+def B(f,to,tx,rot=None,**k):
+    uv=UV(f,to);return {'from':f,'to':to,'faces':{d:{'uv':uv[d],'texture':'#'+k.get(d,tx)} for d in('north','south','east','west','up','down')},**({'rotation':dict(origin=rot[0],axis=rot[1],angle=rot[2])} if rot else {})}
 leg=lambda t,h=3:[B([x,0,z],[x+2,h,z+2],t) for x in(1,13) for z in(1,13)]
 CH=dict(red=('red_wool','dark_oak_planks','gold_block'),gold=('black_wool','polished_blackstone','gold_block'),cream=('white_wool','stripped_oak_log','stripped_oak_log'))
 MO={};RC={}

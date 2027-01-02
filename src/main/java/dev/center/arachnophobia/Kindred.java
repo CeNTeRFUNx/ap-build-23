@@ -133,7 +133,7 @@ public final class Kindred {
 	static void stroke(Critter c, PlayerEntity p) {
 		if (!(c.getWorld() instanceof ServerWorld w)) return; w.sendEntityStatus(c, (byte) 101); w.spawnParticles(ParticleTypes.HEART, c.getX(), c.getBodyY(1) + .1, c.getZ(), 1, c.getWidth() * .3, .1, c.getWidth() * .3, 0);
 		if (c.age % 3 == 0) c.playSound(c.species.cat() ? SoundEvents.ENTITY_CAT_PURR : c.species.hauls() ? SoundEvents.ENTITY_AXOLOTL_IDLE_AIR : SoundEvents.ENTITY_FOX_SNIFF, .7f, c.species.hauls() ? .7f : 1); NbtCompound n = of(c);
-		if (w.getTime() - n.getLong("Petted") > 600) { long now = w.getTime(); set(c, q -> q.putLong("Petted", now)); learn(c, 2); c.heal(2); if (p instanceof net.minecraft.server.network.ServerPlayerEntity q) Fear.add(q, .06f); }
+		if (!n.contains("Petted") || w.getTime() - n.getLong("Petted") > 600) { long now = w.getTime(); set(c, q -> q.putLong("Petted", now)); learn(c, 2); c.heal(2); if (p instanceof net.minecraft.server.network.ServerPlayerEntity q) Fear.add(q, .06f); }
 		n = of(c); int lv = n.getInt("Level"); p.sendMessage(Text.translatable("pet." + Arachnophobia.ID + (lv >= TOP ? ".petted_top" : ".petted"), c.getName(), lv, n.getInt("Xp"), need(lv)), true);
 	}
 
@@ -145,7 +145,7 @@ public final class Kindred {
 		if (!c.isTame() || c.species.exo()) return; if (n != null && loves(c)) { w.spawnParticles(ParticleTypes.HEART, c.getX(), c.getBodyY(1), c.getZ(), 1, .3, .1, .3, 0); if (c.age % 40 < 20) mate(w, c); }
 		PlayerEntity p = Tamed.master(c); if (p == null || p.getWorld() != w) return; double d = c.squaredDistanceTo(p);
 		if (d < 24 * 24) {
-			long seen = n == null ? 0 : n.getLong("Seen"); if (seen > 0 && now - seen > 20 * 60 * 5 && !c.hasPassengers()) greet(c, w, p); if (now - seen > 200 || seen > now) set(c, q -> q.putLong("Seen", now));
+			long seen = n == null ? 0 : n.getLong("Seen"); if (seen != 0 && now - seen > 20 * 60 * 5 && !c.hasPassengers()) greet(c, w, p); if (now - seen > 200 || seen > now) set(c, q -> q.putLong("Seen", now));
 		}
 		if (c.species.cat() && !c.hasVehicle() && !c.stays() && d < 36 && p.getVehicle() instanceof Couch.Seat seat && seat.getPassengerList().size() == 1 && w.random.nextInt(4) == 0) c.startRiding(seat, true); // onto the knees
 		if (howdah(c) && c.age % 60 < 20) { // the men in the tower have a ballista of their own

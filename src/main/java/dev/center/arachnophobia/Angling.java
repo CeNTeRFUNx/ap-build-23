@@ -37,6 +37,7 @@ public final class Angling {
 	}
 	static void begin(FishingBobberEntity b) { Fight f = new Fight(); f.size = b.getWorld().random.nextDouble(); f.far = 50 + f.size * 40; FIGHTS.put(b, f); b.getWorld().playSound(null, b.getBlockPos(), SoundEvents.ENTITY_DOLPHIN_SPLASH, SoundCategory.NEUTRAL, 1.2f, .6f); }
 	public static boolean fights(FishingBobberEntity b) { return FIGHTS.containsKey(b); }
+	public static boolean mad(FishingBobberEntity b) { Fight f = FIGHTS.get(b); return f != null && (f.rage > 0 || f.line > 70); }
 	/** From the float's own tick. */
 	public static void tick(FishingBobberEntity b) {
 		Fight f = FIGHTS.get(b); if (f == null || !(b.getWorld() instanceof ServerWorld w)) return; if (!(b.getPlayerOwner() instanceof ServerPlayerEntity p) || b.isRemoved()) { FIGHTS.remove(b); return; } f.age++;
