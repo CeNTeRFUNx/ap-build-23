@@ -82,7 +82,7 @@ public final class WorldGen {
 		Greens.grow();
 		NetherBiomes.addNetherBiome(EMBER_NEST, MultiNoiseUtil.createNoiseHypercube(.35f, .35f, 0, 0, 0, 0, .1f));
 		NetherBiomes.addNetherBiome(biome("pyre_hive"), MultiNoiseUtil.createNoiseHypercube(.62f, -.30f, 0, 0, 0, 0, .05f)); NetherBiomes.addNetherBiome(biome("brood_gardens"), MultiNoiseUtil.createNoiseHypercube(-.42f, .50f, 0, 0, 0, 0, .05f)); NetherBiomes.addNetherBiome(biome("carrion_flats"), MultiNoiseUtil.createNoiseHypercube(-.12f, -.62f, 0, 0, 0, 0, .05f));
-		NetherBiomes.addNetherBiome(biome("gilded_hollow"), MultiNoiseUtil.createNoiseHypercube(.72f, .18f, 0, 0, 0, 0, .04f)); NetherBiomes.addNetherBiome(biome("ghost_fen"), MultiNoiseUtil.createNoiseHypercube(-.55f, -.12f, 0, 0, 0, 0, .04f)); NetherBiomes.addNetherBiome(biome("glass_waste"), MultiNoiseUtil.createNoiseHypercube(.22f, -.72f, 0, 0, 0, 0, .04f));
+		NetherBiomes.addNetherBiome(biome("gilded_hollow"), MultiNoiseUtil.createNoiseHypercube(.56f, .14f, 0, 0, 0, 0, 0f)); NetherBiomes.addNetherBiome(biome("ghost_fen"), MultiNoiseUtil.createNoiseHypercube(-.34f, -.34f, 0, 0, 0, 0, 0f)); NetherBiomes.addNetherBiome(biome("glass_waste"), MultiNoiseUtil.createNoiseHypercube(.30f, -.42f, 0, 0, 0, 0, 0f));
 		TheEndBiomes.addHighlandsBiome(CRYSTAL_WEB, 1.1); TheEndBiomes.addMidlandsBiome(CRYSTAL_WEB, CRYSTAL_WEB, 2);
 		for (String b : new String[] {"husk_shores", "nacre_reef", "void_orchard", "silent_molt", "star_hive"}) { RegistryKey<Biome> k = biome(b); TheEndBiomes.addHighlandsBiome(k, .8); TheEndBiomes.addMidlandsBiome(k, k, 3); TheEndBiomes.addBarrensBiome(k, k, 3); }
 
