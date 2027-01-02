@@ -55,7 +55,7 @@ jobs:
       fail-fast: false
       max-parallel: 12
       matrix:
-        scenes: [proofpets, proofhomes, proofarmoury]
+        scenes: [proofsmith, proofpets, proofmobs1, proofmobs2, proofmobs3, proofbalance1, proofbalance2, proofwild, proofdeep, proofgoods, proofnight]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
