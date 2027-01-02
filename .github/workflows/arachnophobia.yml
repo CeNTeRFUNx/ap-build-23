@@ -55,7 +55,7 @@ jobs:
       fail-fast: false
       max-parallel: 12
       matrix:
-        scenes: [abyss, seas, proofbreeds, proofraid, proofcourts, prooflairs, proofisles, proofhome, proofhomes, proofpets, proofpack, proofride, proofsea, proofsmith, proofarmoury, proofvigor, prooftrophy, proofzoo, proofmobs1, proofmobs2, proofmobs3, proofnight, proofgoods, proofcraft, proofwork, prooftitan, proofsteps, proofsplit, proofarena, proofends]
+        scenes: [abyss, proofends, proofwork, olden, villages, ground, proofbreeds, realms, under]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4

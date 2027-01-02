@@ -1,4 +1,13 @@
-# Centraria 3.0.0 (Fabric 1.21.4)
+# Centraria 3.1.0 (Fabric 1.21.4)
+
+## 3.1.0
+
+- The land of the overworld has a new relief: uplands, tables with steep sides, gorges, greater mountains. Where new land meets land of an old world it leans towards it, no cliffs at the border.
+- Villages of the mod have grown: farms, barns, orchards, workshops, mills and chapels stand round them, each on its own height. Camps and watchtowers stand round the forts, fallen shrines round the old halls. Thirty older places lean into the land now.
+- Two more towns of the deep: a tree of coral with rooms in fruits of glass, and a copper town over hot vents.
+- Three lands of the Nether: Gilded Hollow, Ghost Fen, Glass Waste, each with trees, plants and creatures.
+- Twenty kinds of the game's own creatures: highland cattle and bison, boars, roosters, rams, zombies of four trades, skeletons in hoods and horned helmets, creepers with mushrooms, antlers or powder, spiders with eggs, thorns or crystals.
+- A pack can be put on any beast of your own. The Siegebreaker of the raids is half as big again.
 
 ## 3.0.0
 
