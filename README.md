@@ -2,6 +2,19 @@
 
 ## 2.7.0
 
+- Young ones in the wild and of your own: feed two healthy friends. Six new breeds come of crossing cats, a liger of a lion and a tiger.
+- Friendship up to level 20, stroking (hold right click), a place for the night, a welcome after a long way. Collars of any dye, armour for any beast in its own size.
+- Titan serum makes a giant to ride. A war tower for elephants, a ram, a ballista and a catapult to sit in, three suits for horses.
+- Ten seats and couches; a cat comes onto the knees. One bite in six is a big fish that has to be tired out.
+
+## 2.6.0
+
+- Salvage Bench, Rune Altar (choose the enchantment), Master's Anvil (five stages for armour and weapons, enchantments up to 3 above the limit, jewels raised and melted).
+- Seven weapons of the new lords, four shields, three bows, three crossbows, four tools, thirteen enchantments with words for every one, two suits above all others.
+- Six machines worn instead of a limb, six apples, four dishes, packs on the ground and in their own place, a scroll that folds a house.
+
+## 2.5.0
+
 - Thirty-two new lords: mutants, their kings, the knights, the crabs, Hell, Heaven, the deep and the End. Each has a model, moves, a death, a bar, a trophy and a prize of his own.
 - Mutants come for you from the third day on: at night, on beaches, in snow, on peaks, in the Nether and in the End. They leave a call; put it to open ground and their king comes.
 - After the siege engine of a raid falls, the mutant raider steps over the wreck.
