@@ -49,10 +49,13 @@ public final class Satchel {
 
 	static void register() {
 		for (Size z : Size.values()) ALL.put(z, Content.item(z.id(), s -> new Pack(z, s), new Item.Settings().maxCount(1).rarity(z.rarity).component(DataComponentTypes.CONTAINER, ContainerComponent.DEFAULT)));
+		var key = net.minecraft.registry.RegistryKey.of(net.minecraft.registry.RegistryKeys.BLOCK, Arachnophobia.id("lying_pack")); LYING = net.minecraft.registry.Registry.register(net.minecraft.registry.Registries.BLOCK, key, new Lying(net.minecraft.block.AbstractBlock.Settings.create().strength(.6f).sounds(net.minecraft.sound.BlockSoundGroup.WOOL).nonOpaque().pistonBehavior(net.minecraft.block.piston.PistonBehavior.BLOCK).registryKey(key)));
+		LYING_TYPE = net.minecraft.registry.Registry.register(net.minecraft.registry.Registries.BLOCK_ENTITY_TYPE, Arachnophobia.id("lying_pack"), net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder.create(LyingEntity::new, LYING).build());
 		ServerTickEvents.END_WORLD_TICK.register(w -> { if (w.getTime() % 10 == 0) for (ServerPlayerEntity p : w.getPlayers()) { ItemStack s = find(p); int is = s.isEmpty() ? 0 : ((Pack) s.getItem()).size.ordinal() + 1; if (p.getAttachedOrElse(WORN, 0) != is) p.setAttached(WORN, is); } });
 	}
 	/** The largest one he has. */
 	static ItemStack find(PlayerEntity p) {
+		for (ItemStack s : Jewels.worn(p)) if (s.getItem() instanceof Pack) return s; // the one in its own place comes first
 		ItemStack best = ItemStack.EMPTY; PlayerInventory v = p.getInventory();
 		for (int i = 0; i < v.size(); i++) if (v.getStack(i).getItem() instanceof Pack a && (best.isEmpty() || a.size.ordinal() > ((Pack) best.getItem()).size.ordinal())) best = v.getStack(i);
 		return best;
@@ -67,7 +70,7 @@ public final class Satchel {
 	private static final class Inside extends SimpleInventory {
 		private final ItemStack bag;
 		Inside(Size z, ItemStack bag) { super(z.room); this.bag = bag; bag.getOrDefault(DataComponentTypes.CONTAINER, ContainerComponent.DEFAULT).copyTo(heldStacks); }
-		@Override public void markDirty() { super.markDirty(); bag.set(DataComponentTypes.CONTAINER, ContainerComponent.fromStacks(heldStacks)); }
+		@Override public void markDirty() { super.markDirty(); bag.set(DataComponentTypes.CONTAINER, ContainerComponent.fromStacks(heldStacks)); LyingEntity e = OPEN.get(bag); if (e != null) e.markDirty(); }
 	}
 	/** An ordinary chest to the client; the server lets nobody move the bag he is looking into, nor put a bag into a bag. */
 	private static final class Bag extends GenericContainerScreenHandler {
@@ -76,15 +79,57 @@ public final class Satchel {
 			super(z.type(), id, inv, in, z.room / 9); this.bag = bag;
 			for (int i = 0; i < z.room; i++) { Slot old = slots.get(i), s = new Slot(in, i, old.x, old.y) { @Override public boolean canInsert(ItemStack q) { return q.getItem().canBeNested(); } }; s.id = i; slots.set(i, s); }
 		}
-		@Override public boolean canUse(PlayerEntity p) { PlayerInventory v = p.getInventory(); for (int i = 0; i < v.size(); i++) if (v.getStack(i) == bag) return true; return false; }
+		@Override public boolean canUse(PlayerEntity p) { if (lies(bag, p) || on(p, bag)) return true; PlayerInventory v = p.getInventory(); for (int i = 0; i < v.size(); i++) if (v.getStack(i) == bag) return true; return false; }
 		@Override public void onSlotClick(int slot, int button, SlotActionType action, PlayerEntity p) {
 			if (slot >= 0 && slot < slots.size() && slots.get(slot).getStack() == bag || action == SlotActionType.SWAP && button >= 0 && button <= PlayerInventory.OFF_HAND_SLOT && p.getInventory().getStack(button) == bag) { syncState(); return; }
 			super.onSlotClick(slot, button, action, p);
 		}
 	}
 
+	private static boolean on(PlayerEntity p, ItemStack bag) { for (ItemStack s : Jewels.worn(p)) if (s == bag) return true; return false; }
+	/** Set down on the ground: one looks into it at a time. */
+	private static final Map<ItemStack, LyingEntity> OPEN = new java.util.WeakHashMap<>();
+	private static boolean lies(ItemStack bag, PlayerEntity p) { for (LyingEntity e : OPEN.values()) if (e.bag == bag && !e.isRemoved() && e.getPos().isWithinDistance(p.getPos(), 8)) return true; return false; }
+	/** For the great window, whose own rules know only the inventory. */
+	static boolean reach(ItemStack bag, PlayerEntity p) { return lies(bag, p) || on(p, bag); }
+	public static net.minecraft.block.Block LYING; public static net.minecraft.block.entity.BlockEntityType<LyingEntity> LYING_TYPE;
+	public static final class Lying extends net.minecraft.block.Block implements net.minecraft.block.BlockEntityProvider {
+		public static final net.minecraft.state.property.IntProperty SIZE = net.minecraft.state.property.IntProperty.of("size", 0, 5); private static final net.minecraft.util.shape.VoxelShape SHAPE = createCuboidShape(2, 0, 2, 14, 13, 14);
+		Lying(Settings s) { super(s); setDefaultState(getStateManager().getDefaultState().with(SIZE, 0).with(net.minecraft.state.property.Properties.HORIZONTAL_FACING, net.minecraft.util.math.Direction.NORTH)); }
+		@Override protected void appendProperties(net.minecraft.state.StateManager.Builder<net.minecraft.block.Block, net.minecraft.block.BlockState> b) { b.add(SIZE, net.minecraft.state.property.Properties.HORIZONTAL_FACING); }
+		@Override protected net.minecraft.util.shape.VoxelShape getOutlineShape(net.minecraft.block.BlockState s, net.minecraft.world.BlockView w, net.minecraft.util.math.BlockPos p, net.minecraft.block.ShapeContext c) { return SHAPE; }
+		@Override public net.minecraft.block.entity.BlockEntity createBlockEntity(net.minecraft.util.math.BlockPos p, net.minecraft.block.BlockState s) { return new LyingEntity(p, s); }
+		@Override protected ActionResult onUse(net.minecraft.block.BlockState s, World w, net.minecraft.util.math.BlockPos at, PlayerEntity p, net.minecraft.util.hit.BlockHitResult hit) {
+			if (!(p instanceof ServerPlayerEntity q) || !(w.getBlockEntity(at) instanceof LyingEntity e)) return ActionResult.SUCCESS; if (e.taken()) { q.sendMessage(Text.translatable("message.arachnophobia_nightmare.pack_taken"), true); return ActionResult.SUCCESS; }
+			if (q.isSneaking() && q.getMainHandStack().isEmpty()) { q.setStackInHand(Hand.MAIN_HAND, e.bag); e.bag = ItemStack.EMPTY; w.removeBlock(at, false); return ActionResult.SUCCESS; }
+			OPEN.put(e.bag, e); Satchel.open(q, e.bag); e.by = q; e.window = q.currentScreenHandler; return ActionResult.SUCCESS;
+		}
+		@Override protected void onStateReplaced(net.minecraft.block.BlockState s, World w, net.minecraft.util.math.BlockPos at, net.minecraft.block.BlockState now, boolean moved) { if (!s.isOf(now.getBlock()) && w.getBlockEntity(at) instanceof LyingEntity e) { if (e.taken()) e.by.closeHandledScreen(); if (!e.bag.isEmpty()) dropStack(w, at, e.bag); e.bag = ItemStack.EMPTY; } super.onStateReplaced(s, w, at, now, moved); }
+		@Override protected ItemStack getPickStack(net.minecraft.world.WorldView w, net.minecraft.util.math.BlockPos p, net.minecraft.block.BlockState s, boolean data) { return new ItemStack(ALL.get(Size.values()[s.get(SIZE)])); }
+	}
+	public static final class LyingEntity extends net.minecraft.block.entity.BlockEntity implements net.minecraft.util.Clearable {
+		ItemStack bag = ItemStack.EMPTY; private ServerPlayerEntity by; private net.minecraft.screen.ScreenHandler window;
+		LyingEntity(net.minecraft.util.math.BlockPos p, net.minecraft.block.BlockState s) { super(LYING_TYPE, p, s); }
+		boolean taken() { return by != null && !by.isDisconnected() && window != null && by.currentScreenHandler == window && window != by.playerScreenHandler; }
+		@Override public void clear() { bag = ItemStack.EMPTY; }
+		@Override protected void writeNbt(net.minecraft.nbt.NbtCompound n, net.minecraft.registry.RegistryWrapper.WrapperLookup r) { super.writeNbt(n, r); if (!bag.isEmpty()) n.put("Bag", bag.toNbt(r)); }
+		@Override protected void readNbt(net.minecraft.nbt.NbtCompound n, net.minecraft.registry.RegistryWrapper.WrapperLookup r) { super.readNbt(n, r); bag = n.contains("Bag") ? ItemStack.fromNbt(r, n.get("Bag")).orElse(ItemStack.EMPTY) : ItemStack.EMPTY; }
+	}
+
 	public static final class Pack extends Item {
 		public final Size size;
+		/** Crouching: down on the ground. */
+		@Override public ActionResult useOnBlock(net.minecraft.item.ItemUsageContext c) {
+			PlayerEntity p = c.getPlayer(); if (p == null || !p.isSneaking()) return ActionResult.PASS; World w = c.getWorld(); var pc = new net.minecraft.item.ItemPlacementContext(c); var at = pc.getBlockPos();
+			if (!pc.canPlace() || !p.canModifyAt(w instanceof net.minecraft.server.world.ServerWorld sw ? sw : null, at) || !w.getBlockState(at.down()).isSideSolidFullSquare(w, at.down(), net.minecraft.util.math.Direction.UP)) return ActionResult.FAIL; if (w.isClient) return ActionResult.SUCCESS;
+			w.setBlockState(at, LYING.getDefaultState().with(Lying.SIZE, size.ordinal()).with(net.minecraft.state.property.Properties.HORIZONTAL_FACING, c.getHorizontalPlayerFacing().getOpposite())); if (!(w.getBlockEntity(at) instanceof LyingEntity e)) return ActionResult.FAIL;
+			e.bag = c.getStack().copyWithCount(1); e.markDirty(); c.getStack().decrement(1); w.playSound(null, at, SoundEvents.BLOCK_WOOL_PLACE, SoundCategory.BLOCKS, 1, .8f); return ActionResult.SUCCESS;
+		}
+		/** The right button on it in the inventory. */
+		@Override public boolean onClicked(ItemStack s, ItemStack other, Slot slot, net.minecraft.util.ClickType click, PlayerEntity p, net.minecraft.inventory.StackReference cursor) {
+			if (click != net.minecraft.util.ClickType.RIGHT || !other.isEmpty() || !(slot.inventory instanceof PlayerInventory) || p.currentScreenHandler != p.playerScreenHandler) return false;
+			if (p instanceof ServerPlayerEntity q) Arsenal.later(t -> { if (slot.getStack() == s) open(q, s); return false; }); return true;
+		}
 		Pack(Size z, Settings s) { super(s); size = z; }
 		@Override public boolean canBeNested() { return false; }
 		@Override public ActionResult use(World w, PlayerEntity p, Hand hand) { if (p instanceof ServerPlayerEntity q) open(q, q.getStackInHand(hand)); return ActionResult.SUCCESS; }

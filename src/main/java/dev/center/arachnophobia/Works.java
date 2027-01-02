@@ -115,7 +115,43 @@ public final class Works {
 		plan(5, "vault_chest", 1, "GIIIG/IC CI/I V I/IC CI/GIIIG", 'G', "minecraft:gold_block", 'I', I, 'C', "great_chest", 'V', "lord_seal"),
 		plan(5, "pack_titan", 1, "KSSSK/SBBBS/SBPBS/SBCBS/KSSSK", 'K', "royal_chitin", 'S', "strong_silk", 'B', "giant_bristle", 'P', "pack_voyager", 'C', "vault_chest"),
 		plan(5, "lord_greatblade", 1, "   VV/  VDV/N VDV/ NLV /RL N ", 'V', "voidsteel_ingot", 'D', "minecraft:diamond_block", 'N', "minecraft:netherite_ingot", 'L', "lord_seal", 'R', "colossus_heart"),
-		plan(5, "lord_maul", 1, "VNNNV/VDLDV/VNRNV/  B  /  B  ", 'V', "voidsteel_ingot", 'N', "minecraft:netherite_scrap", 'D', "minecraft:diamond_block", 'L', "lord_seal", 'R', "colossus_heart", 'B', "minecraft:blaze_rod")
+		plan(5, "lord_maul", 1, "VNNNV/VDLDV/VNRNV/  B  /  B  ", 'V', "voidsteel_ingot", 'N', "minecraft:netherite_scrap", 'D', "minecraft:diamond_block", 'L', "lord_seal", 'R', "colossus_heart", 'B', "minecraft:blaze_rod"),
+		// ---- 2.6
+		plan(4, "salvage_bench", 1, "SFFS/IBBI/PPPP/P  P", 'S', "minecraft:shears", 'F', "minecraft:flint", 'I', I, 'B', IB, 'P', P),
+		plan(5, "rune_altar", 1, " RER /EOOOE/ BTB / BOB /GGOGG", 'R', "master_rune", 'E', "minecraft:lapis_block", 'O', "minecraft:obsidian", 'B', "minecraft:bookshelf", 'T', "minecraft:enchanting_table", 'G', "minecraft:gold_block"),
+		plan(5, "master_anvil", 1, "NNANN/ NLN /  N  / GNG /NNNNN", 'N', IB, 'A', "minecraft:anvil", 'L', "lord_seal", 'G', "minecraft:gold_block"),
+		plan(5, "house_scroll", 1, "GSSSG/SPPPS/SPRPS/SPPPS/GSSSG", 'G', G, 'S', "strong_silk", 'P', "minecraft:paper", 'R', "voidsteel_ingot"),
+		plan(4, "twin_pick", 1, "IIII/I SI/  S /  S ", 'I', I, 'S', "minecraft:stick"),
+		plan(4, "luck_pick", 1, "GEEG/G SG/  S /  S ", 'G', "minecraft:gold_block", 'E', "minecraft:emerald_block", 'S', "minecraft:blaze_rod"),
+		plan(4, "swift_axe", 1, "DPD /DSP / S  / S  ", 'D', D, 'P', "prismite", 'S', "minecraft:bone"),
+		plan(4, "quarry_spade", 1, " BB / BB / S  / S  ", 'B', IB, 'S', "minecraft:blaze_rod"),
+		plan(4, "bone_longbow", 1, " BBT/B  T/B  T/ BBT", 'B', "minecraft:bone_block", 'T', "strong_silk"),
+		plan(4, "twin_bow", 1, " SGT/S  T/S  T/ SGT", 'S', "serpent_scale", 'G', "minecraft:gold_ingot", 'T', "strong_silk"),
+		plan(5, "star_bow", 1, "  PMT/ PV T/MV  T/ PV T/  PMT", 'P', "prismite", 'V', "voidsteel_ingot", 'M', "moonsilver_ingot", 'T', "strong_silk"),
+		plan(4, "siege_crossbow", 1, "IBBI/TSLT/ SL / S  ", 'I', I, 'B', IB, 'T', "minecraft:string", 'S', P, 'L', "minecraft:crossbow"),
+		plan(4, "hive_crossbow", 1, "AQQA/TSLT/ SA / S  ", 'A', "queen_amber", 'Q', "royal_chitin", 'T', "strong_silk", 'S', P, 'L', "minecraft:crossbow"),
+		plan(5, "ember_crossbow", 1, "CCECC/T L T/T S T/ CSC /  S  ", 'C', "cinderite_ingot", 'E', "ember_heart", 'T', "strong_silk", 'L', "minecraft:crossbow", 'S', "minecraft:blaze_rod"),
+		plan(4, "tower_shield", 1, "IPPI/PBBP/PBBP/IPPI", 'I', I, 'P', P, 'B', IB),
+		plan(4, "thorn_shield", 1, "FCCF/CSSC/CSSC/FCCF", 'F', "fang", 'C', "chitin", 'S', "serpent_scale"),
+		plan(4, "frost_shield", 1, "IAAI/ABBA/IABI/ II ", 'I', "minecraft:blue_ice", 'A', "winter_antler", 'B', IB),
+		plan(5, "sun_shield", 1, "G G G/ GVG /GVSVG/ GVG /G G G", 'G', "minecraft:gold_block", 'V', "voidsteel_ingot", 'S', "lord_seal"),
+		plan(5, "sun_greatsword", 1, "   NG/  NVG/G NV /GGN  /RGG  ", 'N', "minecraft:netherite_ingot", 'V', "voidsteel_ingot", 'G', "minecraft:gold_block", 'R', "lord_seal"),
+		plan(5, "heaven_mace", 1, " GMMG/ MSMG/  BMM/ B   /B    ", 'G', "minecraft:gold_block", 'M', "moonsilver_ingot", 'S', "lord_seal", 'B', "minecraft:bone"),
+		plan(5, "star_spear", 1, "   PP/  PVP/  BP / B   /B    ", 'P', "prismite", 'V', "lord_seal", 'B', "minecraft:blaze_rod"),
+		plan(5, "archon_helmet", 1, "G G G/GVSVG/VHFHV/V   V/     ", 'G', "minecraft:gold_block", 'V', "voidsteel_ingot", 'S', "lord_seal", 'H', "colossus_heart", 'F', "fate_helmet"),
+		plan(5, "archon_chestplate", 1, "VG GV/GVSVG/VHFHV/GVSVG/VVVVV", 'G', "minecraft:gold_block", 'V', "voidsteel_ingot", 'S', "lord_seal", 'H', "colossus_heart", 'F', "fate_chestplate"),
+		plan(5, "archon_leggings", 1, "VGSGV/VHFHV/VG GV/VG GV/V   V", 'G', "minecraft:gold_block", 'V', "voidsteel_ingot", 'S', "lord_seal", 'H', "colossus_heart", 'F', "fate_leggings"),
+		plan(5, "archon_boots", 1, "     /V   V/GSFSG/VH HV/VG GV", 'G', "minecraft:gold_block", 'V', "voidsteel_ingot", 'S', "lord_seal", 'H', "colossus_heart", 'F', "fate_boots"),
+		plan(5, "seraph_helmet", 1, "GGGGG/M S M/MHNHM/M   M/     ", 'G', "minecraft:gold_block", 'M', "moonsilver_block", 'S', "lord_seal", 'H', "colossus_heart", 'N', "night_helmet"),
+		plan(5, "seraph_chestplate", 1, "WM MW/WMSMW/MHNHM/WMSMW/WGGGW", 'G', "minecraft:gold_block", 'M', "moonsilver_block", 'S', "lord_seal", 'H', "colossus_heart", 'N', "night_chestplate", 'W', "great_feather"),
+		plan(5, "seraph_leggings", 1, "MGSGM/MHNHM/MG GM/MG GM/M   M", 'G', "minecraft:gold_block", 'M', "moonsilver_block", 'S', "lord_seal", 'H', "colossus_heart", 'N', "night_leggings"),
+		plan(5, "seraph_boots", 1, "     /W   W/GSNSG/MH HM/MG GM", 'G', "minecraft:gold_block", 'M', "moonsilver_block", 'S', "lord_seal", 'H', "colossus_heart", 'N', "night_boots", 'W', "great_feather"),
+		plan(4, "jewel_ram_arm", 1, "GIIG/OCCO/ II / OO ", 'G', "old_gear", 'I', IB, 'O', "minecraft:copper_block", 'C', "steam_core"),
+		plan(4, "jewel_hook_arm", 1, "GCIG/OIIO/ HH /H  H", 'G', "old_gear", 'I', I, 'O', "minecraft:copper_block", 'C', "steam_core", 'H', "minecraft:chain"),
+		plan(4, "jewel_saw_arm", 1, "GCDG/OIID/ IDD/  D ", 'G', "old_gear", 'I', I, 'O', "minecraft:copper_block", 'C', "steam_core", 'D', D),
+		plan(4, "jewel_piston_legs", 1, "GCCG/P  P/O  O/II I", 'G', "old_gear", 'I', I, 'O', "minecraft:copper_block", 'C', "steam_core", 'P', "minecraft:piston"),
+		plan(4, "jewel_wheel_legs", 1, "GCCG/I  I/O  O/GR G", 'G', "old_gear", 'I', I, 'O', "minecraft:copper_block", 'C', "steam_core", 'R', "minecraft:redstone_block"),
+		plan(4, "jewel_steam_heart", 1, "OGGO/GCSG/GCCG/OGGO", 'G', "old_gear", 'O', "minecraft:copper_block", 'C', "steam_core", 'S', "lord_seal")
 	);
 	/** The ones this bench can make: the wider one does everything the narrow one does. */
 	public static List<Plan> plans(int size) { return size == 5 ? PLANS : PLANS.stream().filter(p -> p.size == 4).toList(); }
@@ -152,6 +188,12 @@ public final class Works {
 			for (int i = 0; i < 9; i++) {
 				if (i == 4) continue; int u = i % 3 - 1, v = i / 3 - 1; BlockPos q = a == Direction.Axis.X ? at.add(0, u, v) : a == Direction.Axis.Y ? at.add(u, 0, v) : at.add(u, v, 0); BlockState s = w.getBlockState(q); float h = s.getHardness(w, q);
 				if (h >= 0 && h <= hard + 2 && s.isIn(BlockTags.PICKAXE_MINEABLE) && !s.hasBlockEntity() && tool.isSuitableFor(s)) p.interactionManager.tryBreakBlock(q); if (p.getMainHandStack() != tool || tool.isEmpty()) return;
+			}
+		} else if (tool.isOf(item("twin_pick")) && was.isIn(BlockTags.PICKAXE_MINEABLE) || tool.isOf(item("quarry_spade")) && was.isIn(BlockTags.SHOVEL_MINEABLE)) {
+			boolean two = tool.isOf(item("twin_pick")); var kind = two ? BlockTags.PICKAXE_MINEABLE : BlockTags.SHOVEL_MINEABLE; float hard = was.getHardness(w, at); Direction.Axis a = Direction.getFacing(p.getRotationVec(1)).getAxis();
+			for (int u = two ? 0 : -1; u <= 1; u++) for (int v = two ? 0 : -1; v <= 1; v++) {
+				if (u == 0 && v == 0) continue; BlockPos q = a == Direction.Axis.X ? at.add(0, -v, u) : a == Direction.Axis.Y ? at.add(u, 0, v) : at.add(u, -v, 0); BlockState s = w.getBlockState(q); float h = s.getHardness(w, q);
+				if (h >= 0 && h <= hard + 2 && s.isIn(kind) && !s.hasBlockEntity() && (!s.isToolRequired() || tool.isSuitableFor(s))) p.interactionManager.tryBreakBlock(q); if (p.getMainHandStack() != tool || tool.isEmpty()) return;
 			}
 		} else if (tool.isOf(item("timber_axe")) && was.isIn(BlockTags.LOGS)) {
 			java.util.ArrayDeque<BlockPos> next = new java.util.ArrayDeque<>(List.of(at)); java.util.Set<BlockPos> seen = new java.util.HashSet<>(next); int cut = 0;
@@ -282,7 +324,7 @@ public final class Works {
 		public int page() { return leaf.get(0) == 0 ? -1 : leaf.get(1); }
 		@Override public boolean onButtonClick(PlayerEntity p, int id) { if (!(in instanceof Leaf l) || id < 0 || id > 1) return false; l.page = id; leaf.set(1, id); sendContentUpdates(); return true; }
 		public Inventory inside() { return in instanceof Leaf l ? l.all : in; }
-		@Override public boolean canUse(PlayerEntity p) { if (held == null) return in.canPlayerUse(p); for (int i = 0; i < p.getInventory().size(); i++) if (p.getInventory().getStack(i) == held) return true; return false; }
+		@Override public boolean canUse(PlayerEntity p) { if (held == null) return in.canPlayerUse(p); if (Satchel.reach(held, p)) return true; for (int i = 0; i < p.getInventory().size(); i++) if (p.getInventory().getStack(i) == held) return true; return false; }
 		@Override public void onSlotClick(int slot, int button, SlotActionType action, PlayerEntity p) {
 			if (held != null && (slot >= 0 && slot < slots.size() && slots.get(slot).getStack() == held || action == SlotActionType.SWAP && button >= 0 && button <= PlayerInventory.OFF_HAND_SLOT && p.getInventory().getStack(button) == held)) { syncState(); return; }
 			super.onSlotClick(slot, button, action, p);

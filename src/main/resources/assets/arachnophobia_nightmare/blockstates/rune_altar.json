@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"arachnophobia_nightmare:block/rune_altar"},"facing=east":{"model":"arachnophobia_nightmare:block/rune_altar","y":90},"facing=south":{"model":"arachnophobia_nightmare:block/rune_altar","y":180},"facing=west":{"model":"arachnophobia_nightmare:block/rune_altar","y":270}}}

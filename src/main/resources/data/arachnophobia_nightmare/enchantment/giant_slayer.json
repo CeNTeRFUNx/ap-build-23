@@ -1,0 +1,1 @@
+{"description":{"translate":"enchantment.arachnophobia_nightmare.giant_slayer"},"supported_items":"#minecraft:enchantable/sharp_weapon","weight":1,"max_level":5,"min_cost":{"base":25,"per_level_above_first":8},"max_cost":{"base":49,"per_level_above_first":8},"anvil_cost":8,"slots":["mainhand"],"effects":{}}

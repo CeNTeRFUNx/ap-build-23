@@ -54,7 +54,7 @@ public class ArachnophobiaClient implements ClientModInitializer {
 		WorldRenderEvents.AFTER_ENTITIES.register(Gibs::draw);
 		ClientPlayConnectionEvents.DISCONNECT.register((h, c) -> { Cinema.stop(); FxDraw.stop(); Gibs.clear(); Cuddle.clear(); Audio.stop(); Pages.stop(); Atmosphere.sanity = 1; Atmosphere.threat = 0; });
 		ClientTickEvents.END_CLIENT_TICK.register(c -> { Cinema.tick(); Atmosphere.tick(c); Stagecraft.tick(c); Audio.tick(c); Pages.tick(c); Gibs.tick(c); });
-		EmberSky.register(); Panels.register();
+		EmberSky.register(); Panels.register(); Lore.register();
 		WorldRenderEvents.START.register(c -> SpiderRenderer.newFrame());
 	}
 }

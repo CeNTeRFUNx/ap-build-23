@@ -46,6 +46,14 @@ final class Gear implements ArmorRenderer {
 
 	private Gear(String name) { this.name = name; texture = Arachnophobia.id("textures/entity/fauna/gear_" + name + ".png"); glow = Arachnophobia.id("textures/entity/fauna/gear_" + name + "_glow.png"); }
 
+	/** 2.6: the old machines hang on whoever wears them, over whatever else he has on. */
+	private static final Map<dev.center.arachnophobia.Jewels.Jewel, Gear> LIMBS = new java.util.EnumMap<>(dev.center.arachnophobia.Jewels.Jewel.class);
+	static void limbs(net.minecraft.entity.player.PlayerEntity p, MatrixStack m, VertexConsumerProvider v, int light, BipedEntityRenderState state, BipedEntityModel<BipedEntityRenderState> body) {
+		for (ItemStack s : dev.center.arachnophobia.Jewels.worn(p)) for (var j : new dev.center.arachnophobia.Jewels.Jewel[] {dev.center.arachnophobia.Jewels.first(s), dev.center.arachnophobia.Jewels.second(s)}) if (j != null && j.machine()) {
+			Gear g = LIMBS.computeIfAbsent(j, q -> new Gear("limb_" + q.name().toLowerCase(java.util.Locale.ROOT))); for (EquipmentSlot e : new EquipmentSlot[] {EquipmentSlot.CHEST, EquipmentSlot.LEGS}) g.render(m, v, s, state, e, light, body);
+		}
+	}
+
 	static void register() { Content.SETS.forEach((name, items) -> ArmorRenderer.register(new Gear(name), items)); }
 
 	private static float f(JsonArray a, int i) { return a.get(i).getAsFloat(); }

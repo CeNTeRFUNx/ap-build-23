@@ -1,0 +1,1 @@
+{"description":{"translate":"enchantment.arachnophobia_nightmare.magnet"},"supported_items":"#minecraft:enchantable/mining","weight":3,"max_level":1,"min_cost":{"base":15,"per_level_above_first":10},"max_cost":{"base":39,"per_level_above_first":10},"anvil_cost":2,"slots":["mainhand"],"effects":{}}

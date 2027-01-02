@@ -205,6 +205,7 @@ public final class Content {
 		more("croc", 36, 3, 8, 6, 3, 10, 2.5f, .08f, Rarity.RARE); more("ivory", 42, 4, 9, 7, 3, 9, 3, .15f, Rarity.RARE); more("raptor", 32, 3, 7, 6, 4, 18, 1.5f, 0, Rarity.RARE); more("ender", 34, 3, 8, 6, 3, 26, 1.5f, 0, Rarity.RARE); more("guardian", 36, 3, 8, 6, 3, 14, 2.5f, .05f, Rarity.RARE); more("blaze", 34, 3, 8, 6, 3, 20, 2, 0, Rarity.RARE);
 		more("orca", 30, 3, 7, 6, 3, 16, 2, .1f, Rarity.RARE); more("shark", 34, 3, 8, 6, 3, 14, 2, .05f, Rarity.RARE); more("mega", 58, 5, 10, 8, 4, 14, 4.5f, .2f, Rarity.EPIC); more("kraken", 54, 4, 10, 8, 4, 24, 4, .15f, Rarity.EPIC);
 		more("fate", 66, 9, 18, 15, 8, 28, 5.5f, .20f, Rarity.EPIC); more("night", 74, 10, 20, 16, 9, 20, 6.5f, .24f, Rarity.EPIC); // the Weaver and the Mother of Night
+		more("archon", 82, 11, 22, 18, 10, 24, 7.5f, .25f, Rarity.EPIC); more("seraph", 78, 11, 21, 17, 10, 32, 7, .15f, Rarity.EPIC); // 2.6: made of the two before them
 		more("banner", 46, 4, 9, 7, 4, 16, 3.5f, .15f, Rarity.EPIC);
 		more("winter", 50, 4, 9, 7, 4, 20, 3.5f, .12f, Rarity.EPIC); more("nile", 52, 4, 10, 7, 4, 18, 4, .15f, Rarity.EPIC); more("tyrant", 56, 5, 10, 8, 4, 14, 4.5f, .2f, Rarity.EPIC);
 		more("formic", 44, 4, 9, 7, 4, 16, 3, .1f, Rarity.EPIC); more("mantid", 40, 4, 8, 7, 4, 24, 3, 0, Rarity.EPIC); more("scolo", 46, 4, 9, 7, 4, 14, 3.5f, .1f, Rarity.EPIC); more("serpentine", 40, 4, 8, 7, 4, 28, 3, 0, Rarity.EPIC); more("lunamoth", 36, 3, 8, 7, 3, 30, 2.5f, 0, Rarity.EPIC);
@@ -231,7 +232,7 @@ public final class Content {
 		BLOCK_ITEMS.subList(plain, BLOCK_ITEMS.size()).clear();
 		Materials.register();
 		Props.register(); Ware.register(); Plague.register();
-		Arsenal.register(); Titan.register(); Jewels.register(); Satchel.register(); Arms.register(); Bench.register(); Works.register(); Vessel.register(); Treasure.register(); Exo.register(); Stands.register(); Colony.register();
+		Arsenal.register(); Titan.register(); Jewels.register(); Satchel.register(); Arms.register(); Bench.register(); Works.register(); Armoury.register(); Runes.register(); Fold.register(); Vessel.register(); Treasure.register(); Exo.register(); Stands.register(); Colony.register();
 		net.fabricmc.fabric.api.registry.StrippableBlockRegistry.register(BONEWOOD_LOG, STRIPPED_BONEWOOD_LOG);
 		net.fabricmc.fabric.api.registry.StrippableBlockRegistry.register(GLOAMWOOD_LOG, STRIPPED_GLOAMWOOD_LOG);
 		for (Kind kind : Kind.HERE) {

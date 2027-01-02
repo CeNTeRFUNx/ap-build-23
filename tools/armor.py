@@ -161,7 +161,9 @@ def go(prev=None):
     old=Z.face;Z.face=face;TI=[]
     for n,parts in SET.items():
         g='gear_'+n;Z.MOB[g]=dict(size=(1,2),parts=parts,idle=[],walk=[],clips={},tw=128);P,T=Z.build(g)
-        for nm,s in SLOT.items():I=ortho(P,T,lambda q:q.split('.')[0]==s and not(s=='chest' and 'cape' in q),32,yaw=0 if s!='boots' else 24,pitch=0 if s!='boots' else 14);Image.fromarray(square(outline(I))).save(A_+f'textures/item/{n}_{nm}.png')
+        for nm,s in SLOT.items():
+            if not any(q[0].split('.')[0]==s for q in parts):continue
+            I=ortho(P,T,lambda q:q.split('.')[0]==s and not(s=='chest' and 'cape' in q),32,yaw=0 if s!='boots' else 24,pitch=0 if s!='boots' else 14);Image.fromarray(square(outline(I))).save(A_+f'textures/item/{n}_{nm}.png')
         if prev:
             Z.MOB['tmp_']=dict(size=(1,2),parts=STEVE+parts,idle=[],walk=[],clips={},tw=128);P,T=Z.build('tmp_');TI+=[ortho(P,T,lambda q:True,300,yaw=y,pitch=10,k=8.2,pad=4) for y in(28,205)]
     for f in('textures/entity/fauna/tmp_.png','textures/entity/fauna/tmp__glow.png','fauna/tmp_.json'):
@@ -171,6 +173,8 @@ def go(prev=None):
         W=Image.new('RGB',(4*300*1,3*300+6*70),(96,104,116))
         for i,t in enumerate(TI):q=Image.fromarray(t);W.paste(q,(i%4*300,i//4*300),q)
         for i,n in enumerate(SET):
-            for j,s in enumerate(SLOT):q=Image.open(A_+f'textures/item/{n}_{s}.png').resize((64,64),0);W.paste(q,((i%2)*600+j*100+20,900+i//2*70),q)
+            for j,s in enumerate(SLOT):
+              if not os.path.exists(A_+f'textures/item/{n}_{s}.png'):continue
+              q=Image.open(A_+f'textures/item/{n}_{s}.png').resize((64,64),0);W.paste(q,((i%2)*600+j*100+20,900+i//2*70),q)
         W.save(prev)
 if __name__=='__main__':go('/tmp/arm.png')

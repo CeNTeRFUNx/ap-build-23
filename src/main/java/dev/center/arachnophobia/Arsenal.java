@@ -95,7 +95,8 @@ public final class Arsenal {
 		new Arm("fate_shears", Ore.FATE, 20, -2.2f, 1.2f, Power.CLAMP), new Arm("night_reaper", Ore.NIGHT, 27, -2.8f, 2, Power.DOMINION),
 		new Arm("lord_greatblade", Ore.LORD, 19, -2.7f, 1.4f, Power.DOMINION), new Arm("lord_maul", Ore.LORD, 24, -3.1f, .8f, Power.STAMPEDE),
 		new Arm("tyrant_cleaver", Ore.TYRANT, 15, -2.8f, 1, Power.RAGE), new Arm("tyrant_hammer", Ore.TYRANT, 18, -3.05f, .5f, Power.STAMPEDE), new Arm("winter_glaive", Ore.WINTER, 12, -2.6f, 1.8f, Power.CRESCENT), new Arm("winter_staff", Ore.WINTER, 8, -2.4f, .5f, Power.BLIZZARD), new Arm("nile_khopesh", Ore.NILE, 12, -2.2f, .5f, Power.TIDE), new Arm("nile_trident", Ore.NILE, 11, -2.5f, 2, Power.LUNGE),
-		new Arm("raptor_claws", Ore.RAPTOR, 6.5f, -1.2f, 0, Power.BEHIND), new Arm("ivory_spear", Ore.IVORY, 10, -2.6f, 2.2f, Power.LUNGE), new Arm("powder_mace", Ore.POWDER, 11.5f, -2.9f, 0, Power.BLAST), new Arm("ender_blade", Ore.ENDER, 10, -2.3f, .8f, Power.BLINK), new Arm("blaze_rods", Ore.BLAZE, 8, -2.2f, .5f, Power.METEOR), new Arm("guardian_harpoon", Ore.GUARDIAN, 9, -2.5f, 1.5f, Power.BEAM)
+		new Arm("raptor_claws", Ore.RAPTOR, 6.5f, -1.2f, 0, Power.BEHIND), new Arm("ivory_spear", Ore.IVORY, 10, -2.6f, 2.2f, Power.LUNGE), new Arm("powder_mace", Ore.POWDER, 11.5f, -2.9f, 0, Power.BLAST), new Arm("ender_blade", Ore.ENDER, 10, -2.3f, .8f, Power.BLINK), new Arm("blaze_rods", Ore.BLAZE, 8, -2.2f, .5f, Power.METEOR), new Arm("guardian_harpoon", Ore.GUARDIAN, 9, -2.5f, 1.5f, Power.BEAM),
+		/** 2.6, of the new lords */ new Arm("sun_greatsword", Ore.LORD, 18, -2.8f, 1.2f, Power.FLAME), new Arm("serpent_spear", Ore.SERPENT, 13, -2.5f, 2.4f, Power.BURROW), new Arm("heaven_mace", Ore.MOONSILVER, 17, -2.9f, .4f, Power.WELL), new Arm("scarab_maul", Ore.NILE, 18, -3.05f, .4f, Power.QUAKE), new Arm("ice_greatsword", Ore.WINTER, 16, -2.85f, 1.1f, Power.BLIZZARD), new Arm("goblin_cleaver", Ore.BANNER, 11, -2.4f, .3f, Power.RAGE), new Arm("star_spear", Ore.ENDER, 13, -2.5f, 2.2f, Power.BEAM)
 	};
 	public static final Map<String, Item> WEAPONS = new LinkedHashMap<>();
 	private static final String[] PICKS = {"moon_pickaxe", "arachnite_pickaxe", "blood_pickaxe", "venom_pickaxe", "prism_pickaxe", "cinder_pickaxe", "void_pickaxe"};
@@ -148,11 +149,17 @@ public final class Arsenal {
 			int price = Vigor.price(arm.power); if (!Vigor.can(user, price)) { Vigor.dry(user); return ActionResult.FAIL; }
 			if (held()) { Vigor.spend(user, price); user.setCurrentHand(hand); return ActionResult.CONSUME; }
 			boolean done = !(world instanceof ServerWorld w) || (arm.power.ordinal() >= Power.BALLISTA.ordinal() ? Engines.cast(arm.power, w, user, force(), arm.ore, stack) : cast(arm, w, user));
-			if (!done) return ActionResult.FAIL; Vigor.spend(user, price);
+			if (!done) return ActionResult.FAIL; Vigor.spend(user, price); if (arm.name.endsWith("_staff") && world instanceof ServerWorld sw) chant(sw, user, arm.ore);
 			if (!(arm.power == Power.HARPOON || arm.power == Power.KNIVES || arm.power == Power.SHOTGUN || arm.power == Power.RIFT || arm.power == Power.MINES)) user.getItemCooldownManager().set(stack, arm.power.rest); // those set their own
 			if (!world.isClient) stack.damage(2, user, hand == Hand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND);
 			return ActionResult.SUCCESS;
 		}
+	}
+
+	/** A staff draws its sign on the ground and gathers light at its head before it lets go. */
+	private static void chant(ServerWorld w, PlayerEntity p, Ore ore) {
+		int c = Fx.tint(ore); Vec3d at = p.getPos().add(0, .06, 0), head = p.getEyePos().add(p.getRotationVec(1).multiply(.9)).add(0, .25, 0); Fx.at(w, Fx.Kind.RUNE, c, at, 2.3, 26); Fx.at(w, Fx.Kind.VORTEX, c, head, .9, 12); Fx.at(w, Fx.Kind.BURST, c, head, 1.1, 9);
+		later(t -> { if (t < 8) return true; Fx.at(w, Fx.Kind.RING, c, at, 3, 12); return false; });
 	}
 
 	/** What the metal does to whoever it touches. */

@@ -33,7 +33,7 @@ final class Panels {
 	private static KeyBinding key;
 
 	static void register() {
-		HandledScreens.register(Jewels.PANEL_TYPE, Worn::new); HandledScreens.register(Bench.FORGE, Forge::new); HandledScreens.register(Bench.SPLICE, Splice::new);
+		HandledScreens.register(Jewels.PANEL_TYPE, Worn::new); HandledScreens.register(Bench.FORGE, Forge::new); HandledScreens.register(Bench.SPLICE, Splice::new); for (var t : dev.center.arachnophobia.Runes.TYPES) HandledScreens.register(t, Smithy::new);
 		key = KeyBindingHelper.registerKeyBinding(new KeyBinding("key." + Arachnophobia.ID + ".jewels", org.lwjgl.glfw.GLFW.GLFW_KEY_B, "key.categories.inventory"));
 		KeyBinding craft = KeyBindingHelper.registerKeyBinding(new KeyBinding("key." + Arachnophobia.ID + ".mastery", org.lwjgl.glfw.GLFW.GLFW_KEY_K, "key.categories.inventory")), snare = KeyBindingHelper.registerKeyBinding(new KeyBinding("key." + Arachnophobia.ID + ".snare", org.lwjgl.glfw.GLFW.GLFW_KEY_Z, "key.categories.gameplay"));
 		ClientTickEvents.END_CLIENT_TICK.register(c -> { while (craft.wasPressed()) if (c.player != null && c.currentScreen == null && ClientPlayNetworking.canSend(Net.Learn.ID)) ClientPlayNetworking.send(new Net.Learn(Net.Learn.SHOW)); while (snare.wasPressed()) if (c.player != null && c.currentScreen == null && ClientPlayNetworking.canSend(Net.Learn.ID)) ClientPlayNetworking.send(new Net.Learn(Net.Learn.SNARE)); });
@@ -55,7 +55,7 @@ final class Panels {
 		@Override protected void renderWidget(DrawContext d, int mx, int my, float delta) { place(); d.drawTexture(RenderLayer::getGuiTextured, art("door"), getX(), getY(), 0, isSelected() ? 18 : 0, 18, 18, 18, 36); }
 	}
 
-	private static final String[] KIN = {"formic", "lunamoth", "mantid", "scolo", "serpentine", "wild", "sea"};
+	private static final String[] KIN = {"formic", "lunamoth", "mantid", "scolo", "serpentine", "wild", "sea", "machine"};
 	private static final class Worn extends HandledScreen<Jewels.Panel> {
 		Worn(Jewels.Panel h, PlayerInventory inv, Text title) { super(h, inv, title); backgroundWidth = 236; backgroundHeight = 210; titleX = 8; titleY = 6; playerInventoryTitleY = 117; }
 		@Override protected void drawBackground(DrawContext d, float delta, int mx, int my) {

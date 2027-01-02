@@ -61,8 +61,8 @@ public final class Cuddle {
 
 	private static final class OnBody extends FeatureRenderer<PlayerEntityRenderState, PlayerEntityModel> {
 		OnBody(FeatureRendererContext<PlayerEntityRenderState, PlayerEntityModel> c) { super(c); }
-		@Override public void render(MatrixStack m, VertexConsumerProvider v, int light, PlayerEntityRenderState s, float yaw, float pitch) {
-			PlayerEntity p = who(s); if (p == null || s.invisible || s.spectator) return; PlayerEntityModel b = getContextModel(); int pack = p.getAttachedOrElse(Satchel.WORN, 0);
+		@SuppressWarnings("unchecked") @Override public void render(MatrixStack m, VertexConsumerProvider v, int light, PlayerEntityRenderState s, float yaw, float pitch) {
+			PlayerEntity p = who(s); if (p == null || s.invisible || s.spectator) return; PlayerEntityModel b = getContextModel(); Gear.limbs(p, m, v, light, s, (BipedEntityModel<BipedEntityRenderState>) (BipedEntityModel<?>) b); int pack = p.getAttachedOrElse(Satchel.WORN, 0);
 			if (pack > 0 && Titan.held(p) == null && !p.getEquippedStack(net.minecraft.entity.EquipmentSlot.CHEST).isOf(net.minecraft.item.Items.ELYTRA)) { m.push(); b.getRootPart().rotate(m); b.body.rotate(m); m.translate(0, 0, .13f); Heavy.draw(Satchel.Size.values()[Math.min(pack, Satchel.Size.values().length) - 1].id(), m, v, light, false); m.pop(); }
 			LivingEntity e = s.isGliding || s.leaningPitch > .3f ? null : pet(p); if (e == null) return;
 			m.push(); b.getRootPart().rotate(m); b.body.rotate(m); m.translate(.04f, .60f, -.34f); m.scale(-1, -1, 1); draw(e, 118, 34 + 6 * MathHelper.sin(s.age * .05f), s.age - p.age, m, v, light, .62f); m.pop();
